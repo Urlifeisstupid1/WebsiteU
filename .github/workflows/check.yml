@@ -1,5 +1,5 @@
 # Checks and builds the site on every push and pull request, so a broken change shows up here.
-# Cloudflare Pages does the deploying: it builds the repo itself on every push (README.md, Deploying).
+# Cloudflare does the deploying: it builds the repo itself on every push (README.md, Deploying).
 name: Check
 
 on:

@@ -1,0 +1,11 @@
+// Cloudflare Workers settings: the site is static files only, built into dist/ by `pnpm build`
+// and served as the Worker's assets. Cloudflare's Git integration runs `npx wrangler deploy`.
+{
+  "name": "websiteu",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths get the site's own 404 page.
+    "not_found_handling": "404-page"
+  }
+}

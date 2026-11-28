@@ -25,11 +25,9 @@ pnpm build    # static site in dist/
 | Radio playlist | `pnpm music` syncs a YouTube playlist into `src/data/music.json` (see `scripts/music.mjs`) |
 | Analytics | Put your PostHog project key in `POSTHOG.key` in `src/site.ts`. Empty means off. |
 
-## Deploying (Cloudflare Pages)
+## Deploying (Cloudflare Workers)
 
-1. In the Cloudflare dashboard, go to **Workers & Pages**, **Create**, **Pages**, **Connect to Git**, and pick this repo.
-2. Framework preset: **Astro**. Build command: `pnpm build`. Build output directory: `dist`.
-3. Save and deploy. Every push to `main` deploys again.
+The site deploys as a Cloudflare Worker that serves the built files (`wrangler.jsonc`). Cloudflare's Git integration builds it on every push to `main`: build command `pnpm run build`, deploy command `npx wrangler deploy`.
 
 The site lives at `https://www.coburnstaniland.com` (the Pages project's custom domain). If the address ever changes, change `SITE.url` in `src/site.ts` and `site` in `astro.config.mjs` to match.
 

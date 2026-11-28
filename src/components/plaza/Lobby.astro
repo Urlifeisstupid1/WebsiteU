@@ -16,7 +16,7 @@ import HugeIcon from '../ui/HugeIcon.astro';
 import LinkBadge from '../ui/LinkBadge.astro';
 import { extAttrs, isExternal, NEW_TAB } from '../../lib/external';
 import { resolveLink } from '../../lib/links';
-import { LOBBY_BUILT, LOBBY_NAV, SITE, SUPPORT, WIP, isOpen } from '../../site';
+import { INTRO, LOBBY_BUILT, LOBBY_NAV, SITE, SUPPORT, UNDER_CONSTRUCTION, WIP, isOpen } from '../../site';
 
 /** A section's plaza block art, named after its path: /blogs/ is blogs.webp, as a small copy (art/lobby/). */
 const nav = LOBBY_NAV.map((l) =>
@@ -32,6 +32,11 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
 
 <main id="main" class="lobby" data-lobby>
   <img class="lobby-me" src="/mii/me.webp" alt="" width="256" height="256" decoding="async" />
+  <a class="lobby-say" href={INTRO.href} aria-label={`${INTRO.title} ${INTRO.more}`} data-sfx>
+    <span class="lobby-say-tag">{SITE.title.split(' ')[0]}</span>
+    <p><strong>{INTRO.title}</strong> {INTRO.text}</p>
+    {UNDER_CONSTRUCTION && <p class="lobby-say-wip">{INTRO.wip}</p>}
+  </a>
   <div class="lobby-sides">
     <div class="lobby-menu">
       <h1>{SITE.title}</h1>
@@ -110,7 +115,8 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
      (the 3D plaza blocks take over), while the built/support links dock into the top left corner as
      icons only (dock.ts flies each icon across on the first click). */
   .plaza[data-waiting='false'] ~ .lobby .lobby-menu:not(.is-built),
-  .plaza[data-waiting='false'] ~ .lobby .lobby-me {
+  .plaza[data-waiting='false'] ~ .lobby .lobby-me,
+  .plaza[data-waiting='false'] ~ .lobby .lobby-say {
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
@@ -248,6 +254,97 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
     margin-top: 18px;
   }
 
+  /* The start screen's speech bubble: what the site is, over your floating Mii, its tail pointing
+     down at your head. As the plaza's own bubbles look. It goes with the lobby's menu. */
+  /* A link, so it outranks the lobby's own link styles (.lobby a). */
+  .lobby a.lobby-say {
+    display: block;
+    position: absolute;
+    top: calc(34vh - 18px);
+    left: 50%;
+    width: min(440px, calc(100vw - 40px));
+    padding: 16px 20px 15px;
+    border-radius: 22px;
+    background: var(--color-raise);
+    box-shadow:
+      var(--rim),
+      0 10px 24px -12px light-dark(rgb(30 50 60 / 0.4), rgb(0 0 0 / 0.6));
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.45;
+    text-align: left;
+    text-decoration: none;
+    pointer-events: auto;
+    cursor: pointer;
+    translate: -50% -100%;
+    transform-origin: 50% calc(100% + 9px);
+    animation: lobby-say 0.5s var(--ease-spring) 0.6s both;
+    transition: opacity var(--vt-in) var(--ease-fade);
+  }
+
+  .lobby-say::after {
+    content: '';
+    position: absolute;
+    bottom: -9px;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    border-radius: 0 0 4px;
+    background: inherit;
+    box-shadow: 1px 1px 0 light-dark(rgb(55 70 78 / 0.2), rgb(0 0 0 / 0.6));
+    translate: -50% 0;
+    rotate: 45deg;
+  }
+
+  /* The whole bubble is the link, as the plaza's are: it gives a little as it's pressed. */
+  .lobby a.lobby-say:active {
+    color: var(--color-ink);
+    scale: 0.97;
+  }
+
+  .lobby-say strong {
+    color: var(--color-ink-strong);
+    font-weight: 800;
+  }
+
+  .lobby-say-tag {
+    position: absolute;
+    top: -11px;
+    left: 18px;
+    padding: 0 0.85em;
+    border-radius: 99px;
+    background: var(--color-tag);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.85;
+  }
+
+  .lobby-say-wip {
+    margin-top: 6px;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+  }
+
+  /* Without the plaza, over your portrait instead. */
+  .plaza[data-state='static'] ~ .lobby .lobby-say {
+    top: calc(50% - 96px);
+  }
+
+  @keyframes lobby-say {
+    from {
+      opacity: 0;
+      scale: 0.85;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lobby-say {
+      animation: none;
+    }
+  }
+
   /* Without the plaza, your portrait stands in for your Mii. */
   .lobby-me {
     display: none;
@@ -266,6 +363,23 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
   /* A phone: the name level with the switches in the top right corner (ThemeToggle.astro), then the links as rows of
      tabs, each icon over a short caption, all in one grid of five so the icons line up down the rows as well. */
   @media (max-width: 879px) {
+    .lobby a.lobby-say,
+    .plaza[data-state='static'] ~ .lobby a.lobby-say {
+      top: auto;
+      /* Clear of the corner's social links (Plaza.astro). */
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 52px);
+      font-size: 0.875rem;
+      translate: -50% 0;
+      transform-origin: 50% -9px;
+    }
+
+    .lobby-say::after {
+      top: -9px;
+      bottom: auto;
+      border-radius: 4px 0 0;
+      box-shadow: -1px -1px 0 light-dark(rgb(55 70 78 / 0.2), rgb(0 0 0 / 0.6));
+    }
+
     .lobby-sides {
       top: calc(max(22px, env(safe-area-inset-top)) + 5px);
       right: max(19px, env(safe-area-inset-right));

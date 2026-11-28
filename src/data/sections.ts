@@ -7,6 +7,7 @@ export const TILES: Record<string, CubeStyle> = {
   '/newsletter/': { icon: 'envelope', colors: ['#ffb35c', '#ea6a2a'] },
   '/privacy/': { icon: 'doc', colors: ['#9fb0c8', '#526984'] },
   '/credits/': { icon: 'smile', colors: ['#5fd16f', '#1f9457'] },
+  '/welcome/': { icon: 'smile', colors: ['#ffd23f', '#f29a12'] },
   '/mii/': { icon: 'smile', colors: ['#ffd23f', '#f29a12'] },
   '/apps/terminal/': { icon: 'code', colors: ['#9fb0c8', '#526984'] },
 };

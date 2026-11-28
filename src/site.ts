@@ -21,6 +21,20 @@ export const OPEN: string[] = ['/about/', '/contact/'];
 /** Whether a page is open: always, once the site is; while it's under construction, if its section is in OPEN. */
 export const isOpen = (href: string) => !UNDER_CONSTRUCTION || OPEN.some((path) => href === path || href.startsWith(path));
 
+/**
+ * What the start screen's speech bubble says over your floating Mii (plaza/Lobby.astro): what the
+ * site is and what to do. Gone once the plaza starts.
+ */
+export const INTRO = {
+  title: "Hi, I'm Coburn!",
+  text: "This is my personal site: a Wii U style plaza full of Miis. I share what I'm up to here, from self-hosting and console modding to modded Minecraft servers. Tap anywhere to jump in, or pick a page from the menu.",
+  /** Where the bubble leads, to read more about the site, and what a screen reader hears it as. */
+  href: '/welcome/',
+  more: 'Find out more about the site',
+  /** Shown after it while the site is under construction. */
+  wip: "It's still under construction, so some pages aren't open yet.",
+};
+
 export const SITE = {
   url: 'https://www.coburnstaniland.com',
   title: 'Coburn Staniland',

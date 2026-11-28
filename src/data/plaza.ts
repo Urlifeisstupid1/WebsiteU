@@ -53,7 +53,6 @@ export const DJ = 'Hatsune Miku.png';
  * headset, a ponytail, a hairstyle without its bun (MiiLook in plaza/types.ts).
  */
 export const LOOKS: Record<string, MiiLook> = {
-  'Me.png': { leftEye: '#a68438' },
   'Hatsune Miku.png': { parts: { hair: { color: 61 }, eyebrow: { color: 61 } }, headset: '#39c5bb' },
   'Gumi.png': { parts: { hair: { color: 69 }, eyebrow: { color: 69 } } },
 };

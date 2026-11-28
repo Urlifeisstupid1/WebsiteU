@@ -3,11 +3,13 @@
 // until the site's radio takes over (`release`, src/scripts/music/engine.ts). Where it would start
 // to circle, it can hand over to tracks of your own instead, one while the site's tab is in front
 // and one while it isn't (PLAZA_MUSIC in src/data/plaza.ts).
-import { PLAZA_MUSIC } from '../../data/plaza';
+import { PLAZA_MUSIC, type PlazaTrack } from '../../data/plaza';
 
 const SRC = '/media/warawara-plaza.mp3';
 /** Seconds the two loops take to cross as the tab comes to the front or goes behind. */
 const CROSS = 1.2;
+/** Seconds the recording's opening takes to blend into a loop of your own. */
+const BLEND = 1.6;
 const VOLUME = 0.5;
 
 /** Moments in the recording, in seconds. The opening in main.ts keeps time with them. */
@@ -87,18 +89,21 @@ export function soundtrack(): Soundtrack {
   let ducked = false;
   let released = false;
 
-  // The loops after the opening: '' is the recording's own; the rest are MP3s that loop whole. Each
-  // has its own gain, up while it's the one for the tab's focus.
-  const loops = [...new Set([PLAZA_MUSIC.focused, PLAZA_MUSIC.away || PLAZA_MUSIC.focused])];
-  const trackFor = (front: boolean) => (front ? PLAZA_MUSIC.focused : PLAZA_MUSIC.away || PLAZA_MUSIC.focused);
+  // The loops after the opening: null is the recording's own; the rest are files of your own. Each
+  // has its own gain, up while it's the one for the tab's focus, all through one bus that the opening
+  // blends into.
+  const loops: (PlazaTrack | null)[] = [...new Set([PLAZA_MUSIC.focused, PLAZA_MUSIC.away ?? PLAZA_MUSIC.focused])];
+  const trackFor = (front: boolean) => (front ? PLAZA_MUSIC.focused : (PLAZA_MUSIC.away ?? PLAZA_MUSIC.focused));
+  const bus = ctx.createGain();
+  bus.connect(out);
   const gains = new Map(
     loops.map((track) => {
       const g = ctx.createGain();
-      g.connect(out);
+      g.connect(bus);
       return [track, g] as const;
     }),
   );
-  const buffers = new Map<string, AudioBuffer>();
+  const buffers = new Map<PlazaTrack, AudioBuffer>();
   const inFront = () => document.visibilityState === 'visible' && document.hasFocus();
   /** Brings up the loop for where the visitor is, and takes the other down. */
   const follow = (seconds: number) => {
@@ -137,12 +142,11 @@ export function soundtrack(): Soundtrack {
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.loop = true;
-      if (!track) {
-        src.loopStart = SCORE.loop[0];
-        src.loopEnd = SCORE.loop[1];
-      }
+      const [from, to] = track ? (track.loop ?? [0, buf.duration]) : SCORE.loop;
+      src.loopStart = from;
+      src.loopEnd = to;
       src.connect(gains.get(track)!);
-      src.start(Math.max(when, ctx.currentTime), track ? 0 : SCORE.loop[0]);
+      src.start(Math.max(when, ctx.currentTime), from);
       sources.push(src);
     }
   }
@@ -156,15 +160,29 @@ export function soundtrack(): Soundtrack {
     origin = now - offset;
     if (offset < SCORE.loop[0]) {
       // The opening, from the recording, up to where it would start to circle; the loops take over there.
+      // Into a loop of your own it blends over BLEND seconds; into the recording's own it runs straight on.
+      const blend = trackFor(inFront()) ? BLEND : 0;
       const intro = ctx.createBufferSource();
+      const introGain = ctx.createGain();
       intro.buffer = buffer;
-      intro.connect(out);
+      intro.connect(introGain);
+      introGain.connect(out);
       intro.start(0, offset);
       const handover = now + (SCORE.loop[0] - offset);
-      intro.stop(handover);
+      introGain.gain.setValueAtTime(1, handover);
+      introGain.gain.linearRampToValueAtTime(0, handover + blend);
+      intro.stop(handover + blend);
       sources.push(intro);
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setValueAtTime(blend ? 0 : 1, now);
+      bus.gain.setValueAtTime(blend ? 0 : 1, handover);
+      bus.gain.linearRampToValueAtTime(1, handover + blend);
       startLoops(handover);
-    } else startLoops(now);
+    } else {
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setValueAtTime(1, now);
+      startLoops(now);
+    }
     // From the top the chime keeps its attack. Anywhere else the sound eases in.
     fade(level(), offset < 0.3 ? 0.01 : 0.35);
     emit();
@@ -178,13 +196,13 @@ export function soundtrack(): Soundtrack {
   const ready = () =>
     (loading ??= Promise.all(
       // The recording, and your own loops (a loop that fails to load leaves that one silent).
-      [SRC, ...loops.filter(Boolean)].map((src) =>
-        fetch(src)
-          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`Plaza sound ${src} failed to load (${r.status})`))))
+      [null, ...loops.filter((t): t is PlazaTrack => t !== null)].map((track) =>
+        fetch(track?.src ?? SRC)
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`Plaza sound ${track?.src ?? SRC} failed to load (${r.status})`))))
           .then((data) => ctx.decodeAudioData(data))
           .then((decoded) => {
-            if (src === SRC) buffer = decoded;
-            else buffers.set(src, decoded);
+            if (track) buffers.set(track, decoded);
+            else buffer = decoded;
           })
           .catch((err: unknown) => console.warn(err)),
       ),

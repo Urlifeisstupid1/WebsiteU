@@ -119,12 +119,24 @@ export const BOOMBOX: 'model' | 'drawn' = 'model';
 
 /**
  * The plaza's music once its opening is over (plaza/audio.ts): the Wii U recording plays its opening,
- * then, where it would start to loop, hands over to `focused` while the site's tab is the one in
- * front, or `away` while another tab or window is. Each is the path of an MP3 in public/media/ that
- * loops whole (e.g. '/media/plaza-loop.mp3'), or empty for the recording's own loop. They crossfade
- * as the visitor comes and goes. `away` empty plays `focused` throughout.
+ * then, where it would start to loop, blends into `focused` while the site's tab is the one in front,
+ * or `away` while another tab or window is, crossfading as the visitor comes and goes. Each is an
+ * audio file in public/media/ and the seconds it loops between (the whole file if left out), or null
+ * for the recording's own loop. `away` null plays `focused` throughout.
+ *
+ * The Wii U Menu's two versions, cut to one loop each with a blended join and half a second of the
+ * loop itself either side of the markers, so an MP3 decoder's padding is never heard: In Use 63.00 s,
+ * Not In Use 80.83 s, at their own lengths (they run at different speeds, so they crossfade rather
+ * than swap in step). Raised 3.6 dB to sit level with the plaza's recording.
  */
-export const PLAZA_MUSIC: { focused: string; away: string } = { focused: '', away: '' };
+export interface PlazaTrack {
+  src: string;
+  loop?: [number, number];
+}
+export const PLAZA_MUSIC: { focused: PlazaTrack | null; away: PlazaTrack | null } = {
+  focused: { src: '/media/wiiu-menu-in-use.mp3', loop: [0.5, 63.5] },
+  away: { src: '/media/wiiu-menu-not-in-use.mp3', loop: [0.5, 81.332333] },
+};
 
 /** Crowd size, not counting the group in the middle. */
 export const CROWD = { desktop: 110, mobile: 70 };

@@ -8,10 +8,13 @@ import { extAttrs, NEW_TAB } from '../../lib/external';
 import { resolveLink } from '../../lib/links';
 import { getPlazaData } from '../../lib/plaza';
 import { SOCIALS } from '../../site';
+import { PLAZA_MUSIC } from '../../data/plaza';
 
 const data = await getPlazaData();
 const later = [
   ...['/ffl/FFLResHigh.dat', '/ffl/ffl.wasm', '/ffl/body-m.glb', '/ffl/body-f.glb', '/media/warawara-plaza.mp3'].map((href) => [href, 'fetch']),
+  // The loops of your own the opening hands over to (PLAZA_MUSIC).
+  ...[...new Set([PLAZA_MUSIC.focused?.src, PLAZA_MUSIC.away?.src])].flatMap((href) => (href ? [[href, 'fetch']] : [])),
   ...data.cubes.flatMap((c) => (c.art && !c.feature ? [[c.art, 'image']] : [])),
 ];
 const json = JSON.stringify(data).replace(/</g, '\\u003c');

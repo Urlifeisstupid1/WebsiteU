@@ -14,17 +14,17 @@
 import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../ui/HugeIcon.astro';
 import LinkBadge from '../ui/LinkBadge.astro';
-import { extAttrs, NEW_TAB } from '../../lib/external';
+import { extAttrs, isExternal, NEW_TAB } from '../../lib/external';
 import { resolveLink } from '../../lib/links';
-import { LOBBY_BUILT, LOBBY_NAV, SITE, SUPPORT, UNDER_CONSTRUCTION, WIP } from '../../site';
+import { LOBBY_BUILT, LOBBY_NAV, SITE, SUPPORT, WIP, isOpen } from '../../site';
 
 /** A section's plaza block art, named after its path: /blogs/ is blogs.webp, as a small copy (art/lobby/). */
 const nav = LOBBY_NAV.map((l) =>
-  UNDER_CONSTRUCTION ? { ...l, href: WIP.href, icon: WIP.lobby } : { ...l, icon: `/art/lobby/${l.href.replace(/\//g, '')}.webp` },
+  isOpen(l.href) ? { ...l, icon: `/art/lobby/${l.href.replace(/\//g, '')}.webp` } : { ...l, href: WIP.href, icon: WIP.lobby },
 );
 /** Icons kept in public/lobby/ have small copies too; the rest (favicons) are small already. */
 const built = LOBBY_BUILT.map((l) =>
-  UNDER_CONSTRUCTION ? { ...l, href: WIP.href, icon: WIP.lobby } : { ...l, icon: l.icon.replace(/^\/lobby\/([\w-]+)\.\w+$/, '/art/lobby/$1.webp') },
+  !isOpen(l.href) ? { ...l, href: WIP.href, icon: WIP.lobby } : { ...l, icon: l.icon.replace(/^\/lobby\/([\w-]+)\.\w+$/, '/art/lobby/$1.webp') },
 );
 // Under construction, nothing here leaves for a page that isn't open yet.
 const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform).badge }));
@@ -56,13 +56,13 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
           {
             built.map((l) => (
               <li>
-                <a href={l.href} {...extAttrs(l.href)} aria-label={UNDER_CONSTRUCTION ? l.label : `${l.label} ${NEW_TAB}`} data-sfx>
+                <a href={l.href} {...extAttrs(l.href)} aria-label={isExternal(l.href) ? `${l.label} ${NEW_TAB}` : l.label} data-sfx>
                   <img class="lobby-icon" src={l.icon} alt="" width="48" height="48" decoding="async" />
                   <span class="lobby-label">
                     <span class="is-full">{l.label}</span>
                     <span class="is-short">{l.short}</span>
                   </span>
-                  {!UNDER_CONSTRUCTION && <HugeIcon icon={ArrowUpRight01Icon} size={12} strokeWidth={2.2} class="lobby-out" />}
+                  {isExternal(l.href) && <HugeIcon icon={ArrowUpRight01Icon} size={12} strokeWidth={2.2} class="lobby-out" />}
                 </a>
               </li>
             ))

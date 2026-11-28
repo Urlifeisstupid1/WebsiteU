@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { GAMES } from '../data/games';
 import { gameArt } from './games';
 import { APPS } from '../data/apps';
-import { AUTHOR, FOOTER_NAV, NAV, UNDER_CONSTRUCTION, WIP } from '../site';
+import { AUTHOR, FOOTER_NAV, NAV, UNDER_CONSTRUCTION, WIP, isOpen } from '../site';
 import { SECTION_PATH, getEntries, isoDate, urlOf, type Section } from './content';
 import { folderMiis, resolveMii } from './miis';
 import { timelineKindMeta } from './timeline';
@@ -47,7 +47,7 @@ export async function getPlazaData(): Promise<PlazaData> {
   // Under construction: every block wears the work-in-progress art, and the feature slots turn
   // through nothing but a "Coming soon" block (the real art and entries stay as they are).
   if (UNDER_CONSTRUCTION) {
-    for (const c of sections) c.art = WIP.art;
+    for (const c of sections) if (!isOpen(c.href)) c.art = WIP.art;
     featured.splice(0, featured.length, { ...CUBES['/apps/'], label: 'Coming soon', href: WIP.href, art: WIP.art, feature: true, kind: 'apps' });
   }
   // Without JavaScript the slots show the first few; the plaza swaps in a random pick on each visit.
@@ -63,8 +63,8 @@ export async function getPlazaData(): Promise<PlazaData> {
 
   // Bubbles: every entry on the site (posts, projects, the timeline), each said by someone near its
   // section's block, in a new order on every visit (bubbles.ts).
-  // Under construction they say nothing of the site's pages, which aren't open yet.
-  const entries = UNDER_CONSTRUCTION ? [] : (await Promise.all((Object.keys(SECTION_PATH) as Section[]).map((s) => getEntries(s)))).flat();
+  // Under construction they only talk about the sections already open (OPEN in site.ts).
+  const entries = (await Promise.all((Object.keys(SECTION_PATH) as Section[]).map((s) => getEntries(s)))).flat().filter((e) => isOpen(urlOf(e)));
   // A bubble's icon is about 45px, so a 144px square of the entry's cover stays sharp at 3x.
   const posts: PlazaPost[] = (
     await Promise.all(
@@ -87,7 +87,7 @@ export async function getPlazaData(): Promise<PlazaData> {
     aboutCube < 0
       ? []
       : UNDER_CONSTRUCTION
-        ? WIP_WELCOME.map((text) => ({ cube: aboutCube, tag: me, text, href: WIP.href, me: true }))
+        ? WIP_WELCOME.map((text) => ({ cube: aboutCube, tag: me, text, href: isOpen('/about/') ? '/about/' : WIP.href, me: true }))
         : WELCOME.map((w) => ({ cube: aboutCube, tag: me, text: typeof w === 'string' ? w : w.text, href: typeof w === 'string' ? '/about/' : w.href, me: true }));
   // Under construction, the crowd talks about that instead, spread across the blocks.
   if (UNDER_CONSTRUCTION) {

@@ -1,8 +1,9 @@
 // Serves the site's built files (dist/, the ASSETS binding). While the site is under construction
 // (`WIP` in wrangler.jsonc, with UNDER_CONSTRUCTION in src/site.ts), only the plaza is open: every
 // other page answers with the /wip/ page, and the site's other files (Markdown copies, feeds, search
-// data, PDFs, games) are not found. An address that was never a page still gets the 404 page. What
-// the plaza and the WIP page need to run still loads.
+// data, PDFs, games) are not found. Sections listed in OPEN (src/site.ts, served as /open.json) are
+// already live. An address that was never a page still gets the 404 page. What the plaza and the
+// WIP page need to run still loads.
 
 /** Pages that stay open. */
 const PAGES = new Set(['/', '/wip/']);
@@ -18,10 +19,26 @@ const FILES = [
   /^\/music\/covers\//,
   /^\/ui\//,
   /^\/art\/(lobby|icon|tile)\//,
-  /^\/og\/pages\/(home|wip)\.jpg$/,
+  /^\/og\/pages\/[\w-]+\.jpg$/,
   /^\/\.well-known\//,
-  /^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|robots\.txt)$/,
+  /^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|robots\.txt|open\.json)$/,
 ];
+
+/** The sections already open (OPEN in src/site.ts), read once from /open.json. */
+let opened = null;
+function openList(env, url) {
+  opened ??= env.ASSETS.fetch(new Request(new URL('/open.json', url)))
+    .then((res) => (res.ok ? res.json() : { open: [] }))
+    .then((data) => data.open ?? [])
+    .catch(() => []);
+  return opened;
+}
+
+/** A page under an open section, or that page's Markdown copy (/about.md is /about/'s). */
+const isOpen = (path, open) => {
+  const page = path.endsWith('.md') ? `${path.slice(0, -3)}/` : path;
+  return open.some((p) => page === p || page.startsWith(p));
+};
 
 /** A page rather than a file: no extension, or .html. */
 const isPage = (path) => path.endsWith('/') || path.endsWith('.html') || !/\.[a-z0-9]+$/i.test(path.split('/').pop() ?? '');
@@ -31,7 +48,7 @@ export default {
     if (env.WIP !== 'true') return env.ASSETS.fetch(request);
     const url = new URL(request.url);
     const path = decodeURIComponent(url.pathname);
-    if (PAGES.has(path) || FILES.some((re) => re.test(path))) return env.ASSETS.fetch(request);
+    if (PAGES.has(path) || FILES.some((re) => re.test(path)) || isOpen(path, await openList(env, url))) return env.ASSETS.fetch(request);
     if (!isPage(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     // An address that isn't a page at all gets the 404 page, and one that needs its slash is sent
     // on to it (both as the files answer them); only a real page gets the work in progress page.

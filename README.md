@@ -27,7 +27,7 @@ pnpm build    # static site in dist/
 
 ## Under construction
 
-While `UNDER_CONSTRUCTION` in `src/site.ts` and `WIP` in `wrangler.jsonc` are both on, only the plaza is open. Every plaza block and lobby link shows the work in progress icon (`public/plaza/icons/wip.webp`) and leads to `/wip/`; the plaza's bubbles say nothing about the site's pages; and the Worker (`worker/index.js`) answers every other page with the `/wip/` page, and the site's other files (Markdown copies, feeds, search data, PDFs, games) with not found. Nothing is deleted: set both to `false` to open the whole site again. `pnpm dev` always shows every page, so the real ones can be worked on meanwhile.
+While `UNDER_CONSTRUCTION` in `src/site.ts` and `WIP` in `wrangler.jsonc` are both on, only the plaza is open. Every plaza block and lobby link shows the work in progress icon (`public/plaza/icons/wip.webp`) and leads to `/wip/`; the plaza's bubbles say nothing about the site's pages, and its Miis say the under construction lines instead (`WIP_WELCOME` and `WIP_TALK` in `src/data/plaza.ts`); the radio is off, with its player and the DJ hidden; and the Worker (`worker/index.js`) answers every other page with the `/wip/` page, and the site's other files (Markdown copies, feeds, search data, PDFs, games) with not found. Nothing is deleted: set both to `false` to open the whole site again. `pnpm dev` always shows every page, so the real ones can be worked on meanwhile.
 
 ## Deploying (Cloudflare Workers)
 

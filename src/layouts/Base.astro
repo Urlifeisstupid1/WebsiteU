@@ -243,7 +243,7 @@ const updates = embed || UNDER_CONSTRUCTION ? undefined : (await getUpdates()).h
         <>
           <Plaza />
           <ThemeToggle />
-          <MusicWidget />
+          {!UNDER_CONSTRUCTION && <MusicWidget />}
           <Lobby>
             <slot />
           </Lobby>
@@ -255,7 +255,7 @@ const updates = embed || UNDER_CONSTRUCTION ? undefined : (await getUpdates()).h
           </a>
           <Frame />
           <ThemeToggle />
-          <MusicWidget />
+          {!UNDER_CONSTRUCTION && <MusicWidget />}
           <section class="plaza" data-plaza transition:persist="plaza" />
           {app ? (
             <main id="main" class="col col-app">

@@ -10,6 +10,7 @@
 // - A game or a video on the page holds it (`hold`): it fades out and waits, then comes back.
 // - One tab plays at a time. M mutes it, along with the UI sounds (sfx.ts).
 import { MUSIC, type Track } from '../../data/music';
+import { UNDER_CONSTRUCTION } from '../../site';
 import { track } from '../analytics';
 import { STATE, createPlayer, type Player } from './youtube';
 export { FRAME, stage } from './youtube';
@@ -40,6 +41,11 @@ export interface MusicState {
 const VOLUME = 25;
 const STOPPED = 'music-stopped';
 const tracks = MUSIC.tracks;
+/**
+ * The site under construction (or no tracks): the radio is switched off, never loads YouTube, and
+ * the plaza keeps its own theme.
+ */
+const OFF = tracks.length === 0 || UNDER_CONSTRUCTION;
 
 const state: MusicState = {
   tracks,
@@ -125,6 +131,7 @@ export function showing(): boolean {
 // The player -----------------------------------------------------------------------------------
 
 function ensure(): Promise<Player | null> {
+  if (OFF) return Promise.resolve(null);
   return (making ??= createPlayer({ state: onState, error: onError }).then(
     (p) => {
       player = p;
@@ -154,6 +161,7 @@ export function prepare() {
  * late for, so there it loads after `ms` as before.
  */
 export function prepareOnIntent(ms: number) {
+  if (OFF) return;
   if (ios) return void setTimeout(prepare, ms);
   const events = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
   const go = () => {
@@ -322,6 +330,7 @@ function ended() {
  * than because the visitor asked; `remembered` false when going back, so the way back isn't kept.
  */
 function select(i: number, { fade: fadeSeconds = 0, auto = false, remembered = true } = {}) {
+  if (OFF) return;
   if (!tracks[i]) return;
   track('music_track_changed', { title: tracks[i].title, auto });
   if (remembered && state.index >= 0 && state.index !== i) {
@@ -462,6 +471,7 @@ export function cycleRepeat() {
  * until it is, the plaza keeps its own theme going.
  */
 export function takeOver(seconds: number): Promise<boolean> {
+  if (OFF) return Promise.resolve(false);
   if (stoppedThisSession() && !state.playing) return Promise.resolve(false);
   if (!state.playing) select(primedIndex >= 0 ? primedIndex : random(), { fade: seconds, auto: true });
   primedIndex = -1;
@@ -492,7 +502,7 @@ const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform ==
  * enough to let it play later on its own.
  */
 export function prime() {
-  if (!ios || !player || state.playing || primed || primedIndex >= 0) return;
+  if (OFF || !ios || !player || state.playing || primed || primedIndex >= 0) return;
   primedIndex = random();
   primed = true;
   loaded = tracks[primedIndex].videoId;

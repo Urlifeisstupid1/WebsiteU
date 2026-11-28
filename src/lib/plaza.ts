@@ -1,7 +1,7 @@
 // Build-time data for the home page plaza: cubes from the site nav, speech bubbles from every entry.
 import type { PlazaCube, PlazaData, PlazaMii, PlazaPost } from '../components/plaza/types';
 import { getImage } from 'astro:assets';
-import { BACKUP, BOOMBOX, CROWD, CUBES, DJ, FEATURED, HERO, LOOKS, ME, POLKA, TETORIS, WELCOME, WIDE_SWAPS } from '../data/plaza';
+import { BACKUP, BOOMBOX, CROWD, CUBES, DJ, FEATURED, HERO, LOOKS, ME, POLKA, TETORIS, WELCOME, WIDE_SWAPS, WIP_TALK, WIP_WELCOME } from '../data/plaza';
 import { existsSync } from 'node:fs';
 import { GAMES } from '../data/games';
 import { gameArt } from './games';
@@ -86,7 +86,17 @@ export async function getPlazaData(): Promise<PlazaData> {
   const welcome: PlazaPost[] =
     aboutCube < 0
       ? []
-      : WELCOME.map((w) => ({ cube: aboutCube, tag: me, text: typeof w === 'string' ? w : w.text, href: UNDER_CONSTRUCTION ? WIP.href : typeof w === 'string' ? '/about/' : w.href, me: true }));
+      : UNDER_CONSTRUCTION
+        ? WIP_WELCOME.map((text) => ({ cube: aboutCube, tag: me, text, href: WIP.href, me: true }))
+        : WELCOME.map((w) => ({ cube: aboutCube, tag: me, text: typeof w === 'string' ? w : w.text, href: typeof w === 'string' ? '/about/' : w.href, me: true }));
+  // Under construction, the crowd talks about that instead, spread across the blocks.
+  if (UNDER_CONSTRUCTION) {
+    const blocks = cubes.flatMap((c, i) => (c.feature ? [] : [i]));
+    WIP_TALK.forEach((text, n) => {
+      const cube = blocks[n % blocks.length];
+      posts.push({ cube, tag: cubes[cube].label, text, href: WIP.href, kind: 'wip' });
+    });
+  }
 
   // A Mii from a QR image is named after its file: "Steve Jobs.png" is Steve Jobs.
   const files = await folderMiis();

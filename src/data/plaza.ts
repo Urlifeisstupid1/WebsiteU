@@ -125,6 +125,41 @@ export const CROWD = { desktop: 110, mobile: 70 };
  * speaks. Keep each to about 70 characters: a bubble shows three lines. The Konami code one is
  * true: typing it on the plaza starts a party (plaza/main.ts).
  */
+/**
+ * While the site is under construction (UNDER_CONSTRUCTION in src/site.ts): what your Mii opens
+ * with, in place of WELCOME, and what the crowd says to each other meanwhile, each under a block.
+ * About 70 characters each, as WELCOME.
+ */
+export const WIP_WELCOME: string[] = [
+  "Hi! I'm still building this site. Make yourself at home in the plaza.",
+  'Pardon the cones! The rest of the site is still under construction.',
+  "You're early! Everything past the plaza is behind caution tape for now.",
+  "Welcome! Nothing's finished yet, but the Miis are ready to be thrown.",
+  'Hard hat zone! The pages are coming soon. The plaza is open now.',
+  "Oh, a visitor! Excuse the mess, I'm still putting the place together.",
+];
+
+export const WIP_TALK: string[] = [
+  'Is anything behind these blocks yet?',
+  'I tapped one of the blocks. Just cones.',
+  'Who keeps putting caution tape on everything?',
+  'I heard the CV is coming soon.',
+  'Do you think the pages will be done this week?',
+  "Pretty sure it's traffic cones all the way down.",
+  'Under construction. Again.',
+  'I came for the blog and found a cone.',
+  'At least the plaza works!',
+  "Someone said there's a Wii U project in here somewhere.",
+  "Don't touch the tape. It's load-bearing.",
+  "Coburn says it'll be worth the wait.",
+  "I'm just here for the floor. It's a nice floor.",
+  'Check back soon, they said.',
+  'Hard hats on, everyone.',
+  "I've been waiting here since the page loaded.",
+  'Where did the music go? Coming soon, apparently.',
+  "I asked the cone when it'll be done. No answer.",
+];
+
 export const WELCOME: (string | { text: string; href: string })[] = [
   // Plain hellos.
   'Hi, welcome to my plaza! Tap a block to look around.',

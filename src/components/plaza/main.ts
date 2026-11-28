@@ -226,7 +226,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     pool: data.pool,
     count: small || weak ? data.crowd.mobile : data.crowd.desktop,
     cubes: data.cubes.length,
-    djCube: musicCube,
+    // No DJ while under construction: the radio is off, and pressing them would open its player.
+    djCube: data.wip ? -1 : musicCube,
     dj: data.dj,
     backup: data.backup,
     polka: data.polka,

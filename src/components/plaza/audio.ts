@@ -9,7 +9,12 @@ const SRC = '/media/warawara-plaza.mp3';
 /** Seconds the two loops take to cross as the tab comes to the front or goes behind. */
 const CROSS = 1.2;
 /** Seconds the recording's opening takes to blend into a loop of your own. */
-const BLEND = 1.6;
+const BLEND = 3;
+/**
+ * Seconds into the recording where it starts blending into a loop of your own: a little after the
+ * crowd has settled (SCORE.settled). Into the recording's own loop it runs on to SCORE.loop[0].
+ */
+const HANDOVER = 30;
 const VOLUME = 0.5;
 
 /** Moments in the recording, in seconds. The opening in main.ts keeps time with them. */
@@ -158,17 +163,19 @@ export function soundtrack(): Soundtrack {
     const offset = opening ? Math.max(0, at ?? 0) : SCORE.loop[0];
     const now = ctx.currentTime;
     origin = now - offset;
-    if (offset < SCORE.loop[0]) {
-      // The opening, from the recording, up to where it would start to circle; the loops take over there.
-      // Into a loop of your own it blends over BLEND seconds; into the recording's own it runs straight on.
-      const blend = trackFor(inFront()) ? BLEND : 0;
+    // Into a loop of your own the opening blends over BLEND seconds from HANDOVER; into the
+    // recording's own it runs straight on where it starts to circle.
+    const own = trackFor(inFront()) !== null;
+    const blend = own ? BLEND : 0;
+    const until = own ? HANDOVER : SCORE.loop[0];
+    if (offset < until) {
       const intro = ctx.createBufferSource();
       const introGain = ctx.createGain();
       intro.buffer = buffer;
       intro.connect(introGain);
       introGain.connect(out);
       intro.start(0, offset);
-      const handover = now + (SCORE.loop[0] - offset);
+      const handover = now + (until - offset);
       introGain.gain.setValueAtTime(1, handover);
       introGain.gain.linearRampToValueAtTime(0, handover + blend);
       intro.stop(handover + blend);

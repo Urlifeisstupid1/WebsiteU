@@ -1,6 +1,6 @@
 ---
-// The plaza's volume slider, after the Wii U GamePad's own: VOLUME over a recessed slot, minus and
-// plus either end, a ridged knob to drag. Only the looping music listens (plaza/audio.ts, through a
+// The plaza's volume slider, after the Wii U GamePad's own: VOLUME moulded into matte dark gray
+// plastic over a short notch, minus and plus either side, a ridged dark knob to drag. Only the looping music listens (plaza/audio.ts, through a
 // `plaza-loop-volume` event); the opening, the voices and the radio keep their own levels. It starts
 // full on every visit. Beside the back to the menu button once the plaza is up.
 ---
@@ -33,16 +33,29 @@
 </script>
 
 <style is:global>
-  /* Top right, left of the back to the menu button (StartButton.astro), once the plaza is up. */
+  /* Top right, left of the back to the menu button (StartButton.astro), once the plaza is up. Drawn
+     on its own patch of the GamePad's matte, finely textured dark gray casing, at the slider's real
+     size in millimetres: a short notch about three knob-widths long. (A screen's millimetres are close
+     to real ones on a desktop at normal zoom; phones and zoomed pages scale them like everything else.) */
   .volume {
     position: fixed;
     z-index: 60;
-    top: max(9px, calc(env(safe-area-inset-top) - 3px));
+    top: max(6px, env(safe-area-inset-top));
     right: calc(max(12px, env(safe-area-inset-right)) + 80px);
     display: none;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
+    gap: 1mm;
+    padding: 1.5mm 3mm 1.7mm;
+    border-radius: 2mm;
+    background:
+      radial-gradient(circle at 30% 30%, rgb(255 255 255 / 0.05) 0.2px, transparent 0.6px) 0 0 / 3px 3px,
+      radial-gradient(circle at 70% 60%, rgb(0 0 0 / 0.12) 0.2px, transparent 0.6px) 1px 1px / 3px 3px,
+      linear-gradient(180deg, #4a4d51, #393c3f);
+    box-shadow:
+      inset 0 0.3mm 0 rgb(255 255 255 / 0.1),
+      inset 0 -0.3mm 0 rgb(0 0 0 / 0.25),
+      0 0.4mm 1.4mm rgb(0 0 0 / 0.3);
     user-select: none;
     -webkit-user-select: none;
   }
@@ -51,47 +64,47 @@
     display: flex;
   }
 
-  .volume-name {
-    color: light-dark(rgb(40 44 46 / 0.75), rgb(225 232 236 / 0.75));
-    font-family: var(--font-sans);
-    font-size: 8.5px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
+  /* Lettering moulded into the plastic: darker than it, thin and widely spaced, a faint light edge
+     under each stroke. */
+  .volume-name,
+  .volume-end {
+    color: #17181a;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 500;
     line-height: 1;
+    text-shadow: 0 0.25mm 0 rgb(255 255 255 / 0.12);
+  }
+
+  .volume-name {
+    font-size: 2mm;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
   }
 
   .volume-row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 1.6mm;
   }
 
   .volume-end {
-    width: 8px;
-    color: light-dark(rgb(40 44 46 / 0.7), rgb(225 232 236 / 0.7));
-    font-family: var(--font-sans);
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1;
+    width: 2mm;
+    font-size: 2.8mm;
     text-align: center;
   }
 
-  /* The slot: a recess in glossy black plastic. */
+  /* The notch: cut into the casing, black inside, rounded at its top corners. */
   .volume input {
     --at: 100%;
-    width: 92px;
-    height: 16px;
+    width: 13mm;
+    height: 4.2mm;
     margin: 0;
-    padding: 0;
-    border-radius: 4px;
-    background:
-      linear-gradient(180deg, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0) 45%),
-      linear-gradient(180deg, #2a2d30, #141617);
+    padding: 0 0.3mm;
+    border-radius: 0.9mm 0.9mm 0.4mm 0.4mm;
+    background: linear-gradient(180deg, #050506 0%, #111214 75%, #1b1c1e 100%);
     box-shadow:
-      inset 0 1px 2px rgb(0 0 0 / 0.8),
-      0 1px 0 light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.12)),
-      0 0 0 1px light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.6));
+      inset 0 0.5mm 0.7mm rgb(0 0 0 / 0.95),
+      0 0.3mm 0 rgb(255 255 255 / 0.1);
     cursor: pointer;
     appearance: none;
     -webkit-appearance: none;
@@ -103,34 +116,34 @@
     outline-offset: 3px;
   }
 
-  /* The knob: dark gray, gripped with fine ridges, a touch of shine on top. */
+  /* The knob: a dark block with a thin raised ridge down its middle to push, lit on its left. */
   .volume input::-webkit-slider-thumb {
-    width: 22px;
-    height: 13px;
+    width: 4.6mm;
+    height: 3.6mm;
     border: 0;
-    border-radius: 2.5px;
+    border-radius: 0.7mm;
     background:
-      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.38) 0 1px, rgb(255 255 255 / 0.1) 1px 2px, transparent 2px 3.5px) 5px 3px / 12px 7px no-repeat,
-      linear-gradient(180deg, #8d9296, #54595d 55%, #3e4246);
+      linear-gradient(90deg, transparent calc(50% - 0.55mm), #5a5e62 calc(50% - 0.55mm), #3a3d40 calc(50% - 0.1mm), #1f2123 calc(50% + 0.55mm), transparent calc(50% + 0.55mm)) 0 0.4mm / 100% calc(100% - 0.4mm) no-repeat,
+      linear-gradient(180deg, #34373a, #232527);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.4),
-      0 1px 2px rgb(0 0 0 / 0.6);
+      inset 0 0.25mm 0 rgb(255 255 255 / 0.14),
+      0 0.3mm 0.6mm rgb(0 0 0 / 0.8);
     cursor: grab;
     appearance: none;
     -webkit-appearance: none;
   }
 
   .volume input::-moz-range-thumb {
-    width: 22px;
-    height: 13px;
+    width: 4.6mm;
+    height: 3.6mm;
     border: 0;
-    border-radius: 2.5px;
+    border-radius: 0.7mm;
     background:
-      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.38) 0 1px, rgb(255 255 255 / 0.1) 1px 2px, transparent 2px 3.5px) 5px 3px / 12px 7px no-repeat,
-      linear-gradient(180deg, #8d9296, #54595d 55%, #3e4246);
+      linear-gradient(90deg, transparent calc(50% - 0.55mm), #5a5e62 calc(50% - 0.55mm), #3a3d40 calc(50% - 0.1mm), #1f2123 calc(50% + 0.55mm), transparent calc(50% + 0.55mm)) 0 0.4mm / 100% calc(100% - 0.4mm) no-repeat,
+      linear-gradient(180deg, #34373a, #232527);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.4),
-      0 1px 2px rgb(0 0 0 / 0.6);
+      inset 0 0.25mm 0 rgb(255 255 255 / 0.14),
+      0 0.3mm 0.6mm rgb(0 0 0 / 0.8);
     cursor: grab;
   }
 
@@ -146,16 +159,10 @@
     background: none;
   }
 
-  /* A phone: in line with the bigger buttons, past the light switch and the menu button. */
   @media (max-width: 879px) {
     .volume {
-      top: max(19px, calc(env(safe-area-inset-top) - 3px));
+      top: max(12px, env(safe-area-inset-top));
       right: calc(max(16px, env(safe-area-inset-right)) + 92px);
-    }
-
-    .volume input {
-      width: 84px;
-      height: 18px;
     }
   }
 

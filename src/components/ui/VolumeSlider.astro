@@ -2,7 +2,7 @@
 // The plaza's volume slider, after the Wii U GamePad's own: VOLUME over a short notch, minus and plus
 // either side, a ridged knob to drag. The looping music (plaza/audio.ts) and the radio
 // (scripts/music/engine.ts, on top of its own volume) listen, through a `plaza-loop-volume` event;
-// the opening and the voices keep their own levels. It starts full on every visit. Beside the back
+// the opening and the voices keep their own levels. It's remembered on this device (scripts/volume.ts). Beside the back
 // to the menu button once the plaza is up.
 ---
 
@@ -16,15 +16,21 @@
 </label>
 
 <script>
+  import { storeVolume, storedVolume } from '../../scripts/volume';
+
   function wire() {
     const input = document.querySelector<HTMLInputElement>('[data-volume-input]');
     if (!input || input.dataset.wired) return;
     input.dataset.wired = '1';
+    input.value = String(Math.round(storedVolume() * 100));
     const send = () => {
       input.style.setProperty('--at', `${input.value}%`);
       dispatchEvent(new CustomEvent('plaza-loop-volume', { detail: Number(input.value) / 100 }));
     };
-    input.addEventListener('input', send);
+    input.addEventListener('input', () => {
+      send();
+      storeVolume(Number(input.value) / 100);
+    });
     // The plaza's keys (M, arrows, zoom) stay out of it while the slider has them.
     input.addEventListener('keydown', (e) => e.stopPropagation());
     send();

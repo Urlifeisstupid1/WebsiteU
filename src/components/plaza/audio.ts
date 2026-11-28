@@ -4,6 +4,7 @@
 // to circle, it can hand over to tracks of your own instead, one while the site's tab is in front
 // and one while it isn't (PLAZA_MUSIC in src/data/plaza.ts).
 import { PLAZA_MUSIC, type PlazaTrack } from '../../data/plaza';
+import { storedVolume } from '../../scripts/volume';
 
 const SRC = '/media/warawara-plaza.mp3';
 /** Seconds the two loops take to cross as the tab comes to the front or goes behind. */
@@ -101,11 +102,12 @@ export function soundtrack(): Soundtrack {
   const trackFor = (front: boolean) => (front ? PLAZA_MUSIC.focused : (PLAZA_MUSIC.away ?? PLAZA_MUSIC.focused));
   const bus = ctx.createGain();
   // The looping music's own volume, from the plaza's volume slider (VolumeSlider.astro), which sends
-  // it as a `plaza-loop-volume` event (0 to 1). Starts full each visit.
+  // it as a `plaza-loop-volume` event (0 to 1), starting from where it was left on this device.
   const loopVolume = ctx.createGain();
   bus.connect(loopVolume);
   loopVolume.connect(out);
-  let loopLevel = 1;
+  let loopLevel = storedVolume();
+  loopVolume.gain.value = loopLevel * loopLevel;
   addEventListener('plaza-loop-volume', (e) => {
     const v = Math.min(1, Math.max(0, Number((e as CustomEvent<number>).detail) || 0));
     const now = ctx.currentTime;

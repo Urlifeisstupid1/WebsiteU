@@ -11,6 +11,7 @@
 // - One tab plays at a time. M mutes it, along with the UI sounds (sfx.ts).
 import { MUSIC, type Track } from '../../data/music';
 import { UNDER_CONSTRUCTION } from '../../site';
+import { storedVolume } from '../volume';
 import { track } from '../analytics';
 import { STATE, createPlayer, type Player } from './youtube';
 export { FRAME, stage } from './youtube';
@@ -172,10 +173,10 @@ export function prepareOnIntent(ms: number) {
 }
 
 /**
- * The plaza's volume slider (VolumeSlider.astro), 0 to 1, on top of the radio's own volume. Full
- * on every visit; it keeps its last setting as the visitor moves between pages.
+ * The plaza's volume slider (VolumeSlider.astro), 0 to 1, on top of the radio's own volume, from
+ * where it was left on this device.
  */
-let slider = 1;
+let slider = storedVolume();
 addEventListener('plaza-loop-volume', (e) => {
   slider = Math.min(1, Math.max(0, Number((e as CustomEvent<number>).detail) || 0));
   apply();

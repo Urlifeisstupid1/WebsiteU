@@ -105,12 +105,40 @@ export function soundtrack(): Soundtrack {
   const loopVolume = ctx.createGain();
   bus.connect(loopVolume);
   loopVolume.connect(out);
+  let loopLevel = 1;
   addEventListener('plaza-loop-volume', (e) => {
     const v = Math.min(1, Math.max(0, Number((e as CustomEvent<number>).detail) || 0));
     const now = ctx.currentTime;
     loopVolume.gain.cancelScheduledValues(now);
     loopVolume.gain.setTargetAtTime(v * v, now, 0.03);
+    const was = loopLevel;
+    loopLevel = v;
+    if ((was === 0) !== (v === 0)) shapeIntro();
   });
+
+  /** The opening's own fade into the loops, while it's still sounding. */
+  let opener: { gain: GainNode; handover: number; blend: number } | null = null;
+  /**
+   * How the opening fades: into the loops from the handover as usual, or, with the slider down to
+   * nothing (no loops to hear), out by the time the crowd's last footsteps stop.
+   */
+  function shapeIntro() {
+    if (!opener) return;
+    const { gain, handover, blend } = opener;
+    const now = ctx.currentTime;
+    if (now >= handover + blend) return;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    if (loopLevel === 0) {
+      gain.gain.linearRampToValueAtTime(0, Math.max(now + 0.25, origin + SCORE.settled));
+    } else {
+      if (now < handover) {
+        gain.gain.linearRampToValueAtTime(1, Math.min(handover, now + 0.3));
+        gain.gain.setValueAtTime(1, handover);
+      }
+      gain.gain.linearRampToValueAtTime(0, handover + blend);
+    }
+  }
   const gains = new Map(
     loops.map((track) => {
       const g = ctx.createGain();
@@ -146,6 +174,7 @@ export function soundtrack(): Soundtrack {
   const stopAll = () => {
     for (const src of sources) src.stop();
     sources = [];
+    opener = null;
   };
 
   /** Starts every loop at context time `when`, the recording's own from where it circles. */
@@ -190,6 +219,10 @@ export function soundtrack(): Soundtrack {
       introGain.gain.linearRampToValueAtTime(0, handover + blend);
       intro.stop(handover + blend);
       sources.push(intro);
+      if (blend) {
+        opener = { gain: introGain, handover, blend };
+        shapeIntro();
+      }
       bus.gain.cancelScheduledValues(now);
       bus.gain.setValueAtTime(blend ? 0 : 1, now);
       bus.gain.setValueAtTime(blend ? 0 : 1, handover);

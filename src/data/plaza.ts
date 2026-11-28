@@ -150,13 +150,15 @@ export const JUST_OPENED: Record<string, string[]> = {
     "The About page is open! Now we know who's behind all the cones.",
     'Coburn has an About page now. Go and say hi!',
     'Did you know Coburn mods consoles? It says so on the About page.',
+    'The About page says Coburn runs modded Minecraft servers!',
+    "Read the About page yet? Coburn's from Leeds, apparently.",
   ],
   '/contact/': [
     'Contact is open now. You can finally send Coburn a note.',
     'The envelope block works! Drop Coburn a line.',
     'Found Coburn on YouTube through the Contact page.',
-    'Write a letter copies the email address too. No mail app needed.',
-    "Coburn's Discord name copies with one tap on the Contact page.",
+    "Coburn's socials are all on the Contact page now.",
+    'Someone finally fixed the envelope block. Come and say hello.',
   ],
 };
 
@@ -179,12 +181,6 @@ export const WIP_TALK: string[] = [
   "I've been waiting here since the page loaded.",
   'Where did the music go? Coming soon, apparently.',
   "I asked the cone when it'll be done. No answer.",
-  // The new faces in the middle.
-  'Is that Jensen Huang in the middle? In a leather jacket, obviously.',
-  'Jensen keeps asking if the plaza runs on a GPU. It does.',
-  'Ava and Jensen got the best spots, right next to Coburn.',
-  'I wanted to stand in the middle too. Ava got there first.',
-  'Jensen Huang walked in and the frame rate went up. Coincidence?',
 ];
 
 export const WELCOME: (string | { text: string; href: string })[] = [

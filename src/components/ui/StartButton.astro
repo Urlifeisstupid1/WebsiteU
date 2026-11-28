@@ -1,0 +1,83 @@
+---
+// Back to the start: beside the light switch once the plaza is up, a list icon that takes you back
+// to the home page's start screen (your Mii and the lobby's links, Lobby.astro), as the page first
+// opens. Clicking in there starts the plaza again, as before. Nothing is remembered.
+import { LeftToRightListBulletIcon } from '@hugeicons/core-free-icons';
+import HugeIcon from './HugeIcon.astro';
+---
+
+<button type="button" class="start-button" aria-label="Back to the menu" title="Back to the menu" data-start-button>
+  <HugeIcon icon={LeftToRightListBulletIcon} size={22} strokeWidth={1.8} />
+</button>
+
+<script>
+  // A fresh load of the plain home page is what shows the start screen. A reload rather than a
+  // navigation, which would start a page transition the reload then cuts short; the address is
+  // made plain first, since /#0 would skip the start screen.
+  function wire() {
+    const button = document.querySelector<HTMLButtonElement>('[data-start-button]');
+    if (!button || button.dataset.wired) return;
+    button.dataset.wired = '1';
+    button.addEventListener('click', () => {
+      history.replaceState(null, '', '/');
+      location.reload();
+    });
+  }
+  wire();
+  document.addEventListener('astro:page-load', wire);
+</script>
+
+<style is:global>
+  /* Just left of the light switch (ThemeToggle.astro), with its look, once the plaza has started. */
+  .start-button {
+    position: fixed;
+    z-index: 60;
+    top: max(12px, env(safe-area-inset-top));
+    right: calc(max(12px, env(safe-area-inset-right)) + 38px);
+    display: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: light-dark(rgb(63 68 70 / 0.45), rgb(220 230 235 / 0.5));
+    view-transition-name: start-button;
+    transition: color 0.2s ease;
+  }
+
+  .start-button:hover {
+    color: light-dark(rgb(63 68 70 / 0.8), rgb(220 230 235 / 0.85));
+  }
+
+  .start-button svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  /* Only on the home page, and only once the plaza is up: on the start screen you're already there. */
+  :root[data-home] .plaza[data-state='live'][data-waiting='false'] ~ .start-button {
+    display: grid;
+  }
+
+  @media (max-width: 879px) {
+    .start-button {
+      top: max(22px, env(safe-area-inset-top));
+      right: calc(max(16px, env(safe-area-inset-right)) + 44px);
+      width: 40px;
+      height: 40px;
+    }
+
+    .start-button svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  @media print {
+    .start-button {
+      display: none;
+    }
+  }
+</style>

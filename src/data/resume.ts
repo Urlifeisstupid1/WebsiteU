@@ -24,6 +24,8 @@ export interface ResumeProject {
 
 export interface EducationItem {
   school: string;
+  /** Its website: the school's name links there, as an employer's does. */
+  url?: string;
   /** What it was, in brackets after the school: "Spear (Personal and Career Development Programme)". */
   degree?: string;
   field?: string;
@@ -80,6 +82,7 @@ export const resume: {
     {
       degree: 'Personal and Career Development Programme',
       school: 'Spear',
+      url: 'https://www.spear.org.uk',
       start: '2025-09',
       end: '2026-03',
       highlights: [

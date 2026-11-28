@@ -25,6 +25,10 @@ pnpm build    # static site in dist/
 | Radio playlist | `pnpm music` syncs a YouTube playlist into `src/data/music.json` (see `scripts/music.mjs`) |
 | Analytics | Put your PostHog project key in `POSTHOG.key` in `src/site.ts`. Empty means off. |
 
+## Under construction
+
+While `UNDER_CONSTRUCTION` in `src/site.ts` and `WIP` in `wrangler.jsonc` are both on, only the plaza is open. Every plaza block and lobby link shows the work in progress icon (`public/plaza/icons/wip.webp`) and leads to `/wip/`; the plaza's bubbles say nothing about the site's pages; and the Worker (`worker/index.js`) answers every other page with the `/wip/` page, and the site's other files (Markdown copies, feeds, search data, PDFs, games) with not found. Nothing is deleted: set both to `false` to open the whole site again. `pnpm dev` always shows every page, so the real ones can be worked on meanwhile.
+
 ## Deploying (Cloudflare Workers)
 
 The site deploys as a Cloudflare Worker that serves the built files (`wrangler.jsonc`). Cloudflare's Git integration builds it on every push to `main`: build command `pnpm run build`, deploy command `npx wrangler deploy`.

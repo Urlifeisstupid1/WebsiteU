@@ -1,5 +1,16 @@
 // Site-wide identity, navigation, social links, booking and newsletter settings.
 
+/**
+ * While true, the site is under construction: the plaza and its lobby stay up, but every block and
+ * lobby link shows the work-in-progress icon and leads to /wip/, and the plaza says nothing about the
+ * site's pages. The Worker (worker/index.js) also serves the /wip/ page in place of every other page,
+ * by its own switch, `WIP` in wrangler.jsonc. Set both to false to open the site. Nothing else is
+ * removed while it's on: every page and its art stay in the repo, ready.
+ */
+export const UNDER_CONSTRUCTION = true;
+/** Where everything leads while UNDER_CONSTRUCTION, and the art that stands in for every block. */
+export const WIP = { href: '/wip/', art: '/plaza/icons/wip.webp', lobby: '/art/lobby/wip.webp' };
+
 export const SITE = {
   url: 'https://www.coburnstaniland.com',
   title: 'Coburn Staniland',

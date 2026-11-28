@@ -1,11 +1,20 @@
-// Cloudflare Workers settings: the site is static files only, built into dist/ by `pnpm build`
-// and served as the Worker's assets. Cloudflare's Git integration runs `npx wrangler deploy`.
+// Cloudflare Workers settings: the site is static files, built into dist/ by `pnpm build` and
+// served as the Worker's assets. Cloudflare's Git integration runs `npx wrangler deploy`.
+// worker/index.js runs first for every request, so it can keep pages shut while `WIP` is "true".
 {
   "name": "websiteu",
+  "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
     // Unknown paths get the site's own 404 page.
     "not_found_handling": "404-page"
+  },
+  "vars": {
+    // Under construction: only the plaza and /wip/ are open (worker/index.js). Set to "false", with
+    // UNDER_CONSTRUCTION in src/site.ts, to open the whole site.
+    "WIP": "true"
   }
 }

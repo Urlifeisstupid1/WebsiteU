@@ -96,6 +96,8 @@ export interface PlazaMii extends MiiLook {
 
 export interface PlazaData {
   cubes: PlazaCube[];
+  /** Under construction (UNDER_CONSTRUCTION in site.ts): every block keeps its work-in-progress art. */
+  wip?: boolean;
   /** The slot each block takes on a wide screen (a phone puts block `i` in slot `i`). */
   wide: number[];
   posts: PlazaPost[];

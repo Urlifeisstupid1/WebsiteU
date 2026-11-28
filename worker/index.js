@@ -1,0 +1,42 @@
+// Serves the site's built files (dist/, the ASSETS binding). While the site is under construction
+// (`WIP` in wrangler.jsonc, with UNDER_CONSTRUCTION in src/site.ts), only the plaza is open: every
+// other page answers with the /wip/ page, and the site's other files (Markdown copies, feeds, search
+// data, PDFs, games) are not found. What the plaza and the WIP page need to run still loads.
+
+/** Pages that stay open. */
+const PAGES = new Set(['/', '/wip/']);
+
+/** What the plaza and the WIP page are built from: scripts, styles, fonts, Miis, art, sound. */
+const FILES = [
+  /^\/_astro\//,
+  /^\/mii\//,
+  /^\/plaza\//,
+  /^\/ffl\//,
+  /^\/fonts\//,
+  /^\/media\//,
+  /^\/music\/covers\//,
+  /^\/ui\//,
+  /^\/art\/(lobby|icon|tile)\//,
+  /^\/og\/pages\/(home|wip)\.jpg$/,
+  /^\/\.well-known\//,
+  /^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|robots\.txt)$/,
+];
+
+/** A page rather than a file: no extension, or .html. */
+const isPage = (path) => path.endsWith('/') || path.endsWith('.html') || !/\.[a-z0-9]+$/i.test(path.split('/').pop() ?? '');
+
+export default {
+  async fetch(request, env) {
+    if (env.WIP !== 'true') return env.ASSETS.fetch(request);
+    const url = new URL(request.url);
+    const path = decodeURIComponent(url.pathname);
+    if (PAGES.has(path) || FILES.some((re) => re.test(path))) return env.ASSETS.fetch(request);
+    if (!isPage(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    // Every other page: the work in progress page, at the address that was asked for.
+    const wip = await env.ASSETS.fetch(new Request(new URL('/wip/', url), request));
+    const res = new Response(wip.body, wip);
+    res.headers.set('X-Robots-Tag', 'noindex');
+    res.headers.set('Cache-Control', 'no-store');
+    return res;
+  },
+};

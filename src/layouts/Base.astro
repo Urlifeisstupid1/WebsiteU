@@ -15,7 +15,7 @@ import '@fontsource/m-plus-1p/latin-500.css';
 import '@fontsource/m-plus-1p/latin-700.css';
 import '@fontsource/m-plus-1p/latin-800.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
-import { AUTHOR, FOOTER_NAV, SITE } from '../site';
+import { AUTHOR, FOOTER_NAV, SITE, UNDER_CONSTRUCTION } from '../site';
 import { absUrl, pagePath } from '../lib/content';
 import { OG_HEIGHT, OG_WIDTH, ogAlt, ogPathForPage } from '../lib/og';
 import { person, website } from '../lib/schema';
@@ -114,7 +114,8 @@ const colors = tileFor(path)?.colors;
 const accent = colors ? `--c1:${colors[0]};--c2:${colors[1]}` : undefined;
 const year = new Date().getFullYear();
 // What's new since a visitor was last here is worked out in the browser (src/scripts/updates/), from this hash.
-const updates = embed ? undefined : (await getUpdates()).hash;
+// Not while under construction: there is nothing open to be new (and /updates.json is shut).
+const updates = embed || UNDER_CONSTRUCTION ? undefined : (await getUpdates()).hash;
 ---
 
 <!doctype html>

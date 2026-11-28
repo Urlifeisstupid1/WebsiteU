@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { GAMES } from '../data/games';
 import { gameArt } from './games';
 import { APPS } from '../data/apps';
-import { AUTHOR, FOOTER_NAV, NAV } from '../site';
+import { AUTHOR, FOOTER_NAV, NAV, UNDER_CONSTRUCTION, WIP } from '../site';
 import { SECTION_PATH, getEntries, isoDate, urlOf, type Section } from './content';
 import { folderMiis, resolveMii } from './miis';
 import { timelineKindMeta } from './timeline';
@@ -44,6 +44,12 @@ export async function getPlazaData(): Promise<PlazaData> {
     const file = `${app.href.replace(/^\/|\/$/g, '').replace(/[/#]+/g, '-')}.webp`;
     if (existsSync(`public/plaza/icons/${file}`)) featured.push({ ...CUBES['/apps/'], label: app.label, href: app.href, art: `/plaza/icons/${file}`, feature: true, kind: 'apps' });
   }
+  // Under construction: every block wears the work-in-progress art, and the feature slots turn
+  // through nothing but a "Coming soon" block (the real art and entries stay as they are).
+  if (UNDER_CONSTRUCTION) {
+    for (const c of sections) c.art = WIP.art;
+    featured.splice(0, featured.length, { ...CUBES['/apps/'], label: 'Coming soon', href: WIP.href, art: WIP.art, feature: true, kind: 'apps' });
+  }
   // Without JavaScript the slots show the first few; the plaza swaps in a random pick on each visit.
   const cubes: PlazaCube[] = [...featured.slice(0, FEATURED), ...sections];
   const cubeOf = (href: string) => cubes.findIndex((c) => !c.feature && c.href === href);
@@ -57,7 +63,8 @@ export async function getPlazaData(): Promise<PlazaData> {
 
   // Bubbles: every entry on the site (posts, projects, the timeline), each said by someone near its
   // section's block, in a new order on every visit (bubbles.ts).
-  const entries = (await Promise.all((Object.keys(SECTION_PATH) as Section[]).map((s) => getEntries(s)))).flat();
+  // Under construction they say nothing of the site's pages, which aren't open yet.
+  const entries = UNDER_CONSTRUCTION ? [] : (await Promise.all((Object.keys(SECTION_PATH) as Section[]).map((s) => getEntries(s)))).flat();
   // A bubble's icon is about 45px, so a 144px square of the entry's cover stays sharp at 3x.
   const posts: PlazaPost[] = (
     await Promise.all(
@@ -79,7 +86,7 @@ export async function getPlazaData(): Promise<PlazaData> {
   const welcome: PlazaPost[] =
     aboutCube < 0
       ? []
-      : WELCOME.map((w) => ({ cube: aboutCube, tag: me, text: typeof w === 'string' ? w : w.text, href: typeof w === 'string' ? '/about/' : w.href, me: true }));
+      : WELCOME.map((w) => ({ cube: aboutCube, tag: me, text: typeof w === 'string' ? w : w.text, href: UNDER_CONSTRUCTION ? WIP.href : typeof w === 'string' ? '/about/' : w.href, me: true }));
 
   // A Mii from a QR image is named after its file: "Steve Jobs.png" is Steve Jobs.
   const files = await folderMiis();
@@ -97,5 +104,5 @@ export async function getPlazaData(): Promise<PlazaData> {
 
   const backup = await Promise.all(BACKUP.map(async ({ from, ...made }) => ({ ...made, code: await resolveMii(from, made.name) })));
 
-  return { cubes, wide, posts, welcome, hero, pool, dj, backup, polka: POLKA, tetoris: TETORIS, boombox: BOOMBOX, crowd: CROWD, featured };
+  return { cubes, wide, posts, welcome, hero, pool, dj, backup, polka: POLKA, tetoris: TETORIS, boombox: BOOMBOX, crowd: CROWD, featured, wip: UNDER_CONSTRUCTION };
 }

@@ -206,8 +206,9 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   );
   // The Music block shows what the radio is playing.
   const musicCube = data.cubes.findIndex((c) => c.href === '/apps/music/');
+  // Not while under construction: every block keeps its work-in-progress art.
   const coverArt =
-    musicCube >= 0
+    musicCube >= 0 && !data.wip
       ? new NowPlaying(
           cubes.items[musicCube].mesh.material.uniforms.uIcon,
           cubes.items[musicCube].mesh.material.uniforms.uIcon.value,
@@ -216,7 +217,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
         )
       : null;
   // And, once a track's video is playing, the video itself in place of the cover.
-  const film = musicCube >= 0 && !calm ? new Film(cubes, musicCube, root, canvas) : null;
+  const film = musicCube >= 0 && !calm && !data.wip ? new Film(cubes, musicCube, root, canvas) : null;
   const random = rng(2012);
   const crowd = new Crowd(scene, {
     kit,

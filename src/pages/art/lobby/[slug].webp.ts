@@ -12,7 +12,8 @@ const BUILT = 'public/lobby';
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const from = async (dir: string) =>
-    (await readdir(dir)).filter((f) => /\.(webp|png)$/.test(f)).map((f) => ({ params: { slug: f.replace(/\.\w+$/, '') }, props: { file: path.join(dir, f) } }));
+    // A folder with nothing in it is not in git, so it may not exist.
+    (await readdir(dir).catch(() => [] as string[])).filter((f) => /\.(webp|png)$/.test(f)).map((f) => ({ params: { slug: f.replace(/\.\w+$/, '') }, props: { file: path.join(dir, f) } }));
   return [...(await from(ICONS)), ...(await from(BUILT))];
 };
 

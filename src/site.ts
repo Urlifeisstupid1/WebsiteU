@@ -1,7 +1,7 @@
 // Site-wide identity, navigation, social links, booking and newsletter settings.
 
 export const SITE = {
-  url: 'https://websiteu.pages.dev',
+  url: 'https://coburnstaniland.com',
   title: 'Your Name',
   description: 'Placeholder: one line about who you are and what you make.',
   locale: 'en_US',

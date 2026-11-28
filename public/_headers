@@ -1,0 +1,6 @@
+# Cloudflare Pages response headers (https://developers.cloudflare.com/pages/configuration/headers/).
+# Matrix delegation: coburnstaniland.com hands Matrix to matrix.coburnstaniland.com. Clients read
+# these files from other sites (Element on the web), so they need JSON and CORS.
+/.well-known/matrix/*
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *

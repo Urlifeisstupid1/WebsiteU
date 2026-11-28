@@ -5,7 +5,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import { externalLinks } from './src/lib/external-links.ts';
 
 export default defineConfig({
-  site: 'https://websiteu.pages.dev',
+  site: 'https://coburnstaniland.com',
   // Links out of the site open in a new tab (src/lib/external.ts).
   markdown: { processor: satteri({ hastPlugins: [externalLinks] }) },
   // Pages load ahead on hover, so moving between them starts the moment you click.

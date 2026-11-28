@@ -31,7 +31,11 @@ pnpm build    # static site in dist/
 2. Framework preset: **Astro**. Build command: `pnpm build`. Build output directory: `dist`.
 3. Save and deploy. Every push to `main` deploys again.
 
-The site address is `https://websiteu.pages.dev` if the Pages project is named `websiteu`. If it ends up different (or you add your own domain), change `SITE.url` in `src/site.ts` and `site` in `astro.config.mjs` to match. GitHub Actions (`.github/workflows/check.yml`) checks and builds every push, but doesn't deploy.
+The site lives at `https://coburnstaniland.com`: in the Pages project, **Custom domains**, add `coburnstaniland.com`. If the address ever changes, change `SITE.url` in `src/site.ts` and `site` in `astro.config.mjs` to match.
+
+### Matrix
+
+Matrix runs on `matrix.coburnstaniland.com` (Synapse), with addresses like `@you:coburnstaniland.com`. That works because this site serves two small files that point Matrix apps there: `public/.well-known/matrix/server` and `public/.well-known/matrix/client`. Keep them, or Matrix stops finding the server. `public/_headers` serves them as JSON that other sites can read. GitHub Actions (`.github/workflows/check.yml`) checks and builds every push, but doesn't deploy.
 
 ---
 

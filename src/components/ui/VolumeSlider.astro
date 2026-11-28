@@ -1,8 +1,9 @@
 ---
-// The plaza's volume slider, after the Wii U GamePad's own: VOLUME moulded into matte dark gray
-// plastic over a short notch, minus and plus either side, a ridged dark knob to drag. Only the looping music listens (plaza/audio.ts, through a
-// `plaza-loop-volume` event); the opening, the voices and the radio keep their own levels. It starts
-// full on every visit. Beside the back to the menu button once the plaza is up.
+// The plaza's volume slider, after the Wii U GamePad's own: VOLUME over a short notch, minus and plus
+// either side, a ridged knob to drag. The looping music (plaza/audio.ts) and the radio
+// (scripts/music/engine.ts, on top of its own volume) listen, through a `plaza-loop-volume` event;
+// the opening and the voices keep their own levels. It starts full on every visit. Beside the back
+// to the menu button once the plaza is up.
 ---
 
 <label class="volume" data-volume>

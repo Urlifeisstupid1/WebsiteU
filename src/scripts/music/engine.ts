@@ -171,8 +171,18 @@ export function prepareOnIntent(ms: number) {
   for (const type of events) addEventListener(type, go, { capture: true, passive: true });
 }
 
+/**
+ * The plaza's volume slider (VolumeSlider.astro), 0 to 1, on top of the radio's own volume. Full
+ * on every visit; it keeps its last setting as the visitor moves between pages.
+ */
+let slider = 1;
+addEventListener('plaza-loop-volume', (e) => {
+  slider = Math.min(1, Math.max(0, Number((e as CustomEvent<number>).detail) || 0));
+  apply();
+});
+
 function apply() {
-  player?.setVolume(Math.round(state.muted ? 0 : state.volume * gain));
+  player?.setVolume(Math.round(state.muted ? 0 : state.volume * gain * slider * slider));
 }
 
 /** Eases the fade multiplier to `to`; `then` runs once it gets there. */

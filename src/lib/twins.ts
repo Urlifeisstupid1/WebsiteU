@@ -97,7 +97,7 @@ async function homeTwin() {
       linkTo('Timeline', '/timeline/', 'wins, launches, projects and milestones by date'),
       linkTo('CV', '/cv/', 'experience, education and skills'),
       linkTo('Apps', '/apps/', 'a live chat, Paint, a Guestbook, a Terminal with a real Linux, and more'),
-      linkTo('Games', '/games/', 'his game jam entries and classics that play in the browser'),
+      linkTo('Games', '/games/', 'classic games that play in the browser'),
       linkTo('Contact', '/contact/', 'how to reach him'),
     ])}`,
     `## Latest posts\n\n${await latest('blog', 5)}`,

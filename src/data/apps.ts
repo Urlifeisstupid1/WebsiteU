@@ -21,7 +21,7 @@ export const APPS: App[] = [
     description: 'Inspect any Wii U / 3DS Mii in 3D, decode QR codes, or shuffle the plaza crowd.',
     href: '/mii/',
   },
-  { id: 'games', label: 'Games', description: 'My game jam entries and classics like DOOM and Quake III Arena, playing right on the TV.', href: '/games/' },
-  { id: 'music', label: 'Music', description: 'An iTunes-style player for the game soundtracks and songs I work to, playing on across the site.', href: '/apps/music/' },
+  { id: 'games', label: 'Games', description: 'Classics like DOOM, Quake III Arena and old Flash games, playing right on the TV.', href: '/games/' },
+  { id: 'music', label: 'Music', description: 'An iTunes-style radio with Cover Flow that keeps playing as you move around the site.', href: '/apps/music/' },
   { id: 'terminal', label: 'Terminal', description: 'A command line over the whole site, with a real Linux to boot and things hidden in it.', href: '/apps/terminal/' },
 ];

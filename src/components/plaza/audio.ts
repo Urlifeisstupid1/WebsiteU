@@ -1,7 +1,13 @@
 // The plaza's sound: one recording, cut from the console's own. It opens on the chime the plaza
 // appears to, runs through the passage the crowd pours in over, then circles on the main theme
-// until the site's radio takes over (`release`, src/scripts/music/engine.ts).
+// until the site's radio takes over (`release`, src/scripts/music/engine.ts). Where it would start
+// to circle, it can hand over to tracks of your own instead, one while the site's tab is in front
+// and one while it isn't (PLAZA_MUSIC in src/data/plaza.ts).
+import { PLAZA_MUSIC } from '../../data/plaza';
+
 const SRC = '/media/warawara-plaza.mp3';
+/** Seconds the two loops take to cross as the tab comes to the front or goes behind. */
+const CROSS = 1.2;
 const VOLUME = 0.5;
 
 /** Moments in the recording, in seconds. The opening in main.ts keeps time with them. */
@@ -71,7 +77,8 @@ export function soundtrack(): Soundtrack {
   out.connect(ctx.destination);
 
   let buffer: AudioBuffer | null = null;
-  let source: AudioBufferSourceNode | null = null;
+  /** What's sounding now: the opening, then the loops. */
+  let sources: AudioBufferSourceNode[] = [];
   let where: (() => number | null) | null = null;
   /** Context time at which the recording's first second would have played. */
   let origin = 0;
@@ -79,6 +86,31 @@ export function soundtrack(): Soundtrack {
   let muted = false;
   let ducked = false;
   let released = false;
+
+  // The loops after the opening: '' is the recording's own; the rest are MP3s that loop whole. Each
+  // has its own gain, up while it's the one for the tab's focus.
+  const loops = [...new Set([PLAZA_MUSIC.focused, PLAZA_MUSIC.away || PLAZA_MUSIC.focused])];
+  const trackFor = (front: boolean) => (front ? PLAZA_MUSIC.focused : PLAZA_MUSIC.away || PLAZA_MUSIC.focused);
+  const gains = new Map(
+    loops.map((track) => {
+      const g = ctx.createGain();
+      g.connect(out);
+      return [track, g] as const;
+    }),
+  );
+  const buffers = new Map<string, AudioBuffer>();
+  const inFront = () => document.visibilityState === 'visible' && document.hasFocus();
+  /** Brings up the loop for where the visitor is, and takes the other down. */
+  const follow = (seconds: number) => {
+    const now = ctx.currentTime;
+    const want = trackFor(inFront());
+    for (const [track, g] of gains) {
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(g.gain.value, now);
+      g.gain.linearRampToValueAtTime(track === want ? 1 : 0, now + seconds);
+    }
+  };
+  for (const type of ['visibilitychange', 'focus', 'blur'] as const) (type === 'visibilitychange' ? document : window).addEventListener(type, () => follow(CROSS));
 
   const level = () => (muted || ducked || released ? 0 : VOLUME);
   const fade = (to: number, seconds: number) => {
@@ -91,38 +123,72 @@ export function soundtrack(): Soundtrack {
   const listeners = new Set<() => void>();
   const emit = () => listeners.forEach((fn) => fn());
 
+  const stopAll = () => {
+    for (const src of sources) src.stop();
+    sources = [];
+  };
+
+  /** Starts every loop at context time `when`, the recording's own from where it circles. */
+  function startLoops(when: number) {
+    follow(0);
+    for (const track of loops) {
+      const buf = track ? buffers.get(track) : buffer;
+      if (!buf) continue;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      if (!track) {
+        src.loopStart = SCORE.loop[0];
+        src.loopEnd = SCORE.loop[1];
+      }
+      src.connect(gains.get(track)!);
+      src.start(Math.max(when, ctx.currentTime), track ? 0 : SCORE.loop[0]);
+      sources.push(src);
+    }
+  }
+
   function play(at: number | null) {
     if (!buffer || released) return;
-    source?.stop();
+    stopAll();
     opening = at !== null && at < SCORE.settled;
     const offset = opening ? Math.max(0, at ?? 0) : SCORE.loop[0];
-    source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-    source.loopStart = SCORE.loop[0];
-    source.loopEnd = SCORE.loop[1];
-    source.connect(out);
-    source.start(0, offset);
-    origin = ctx.currentTime - offset;
+    const now = ctx.currentTime;
+    origin = now - offset;
+    if (offset < SCORE.loop[0]) {
+      // The opening, from the recording, up to where it would start to circle; the loops take over there.
+      const intro = ctx.createBufferSource();
+      intro.buffer = buffer;
+      intro.connect(out);
+      intro.start(0, offset);
+      const handover = now + (SCORE.loop[0] - offset);
+      intro.stop(handover);
+      sources.push(intro);
+      startLoops(handover);
+    } else startLoops(now);
     // From the top the chime keeps its attack. Anywhere else the sound eases in.
     fade(level(), offset < 0.3 ? 0.01 : 0.35);
     emit();
   }
 
   const start = () => {
-    if (buffer && where && !source && ctx.state === 'running') play(where());
+    if (buffer && where && !sources.length && ctx.state === 'running') play(where());
   };
 
   let loading: Promise<void> | null = null;
   const ready = () =>
-    (loading ??= fetch(SRC)
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`Plaza sound failed to load (${r.status})`))))
-      .then((data) => ctx.decodeAudioData(data))
-      .then((decoded) => {
-        buffer = decoded;
-        start();
-      })
-      .catch((err: unknown) => console.warn(err)));
+    (loading ??= Promise.all(
+      // The recording, and your own loops (a loop that fails to load leaves that one silent).
+      [SRC, ...loops.filter(Boolean)].map((src) =>
+        fetch(src)
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`Plaza sound ${src} failed to load (${r.status})`))))
+          .then((data) => ctx.decodeAudioData(data))
+          .then((decoded) => {
+            if (src === SRC) buffer = decoded;
+            else buffers.set(src, decoded);
+          })
+          .catch((err: unknown) => console.warn(err)),
+      ),
+    ).then(() => start()));
 
   ctx.addEventListener('statechange', () => {
     start();
@@ -145,13 +211,13 @@ export function soundtrack(): Soundtrack {
       start();
     },
     position() {
-      if (!opening || !source) return null;
+      if (!opening || !sources.length) return null;
       const at = ctx.currentTime - origin;
       if (at >= SCORE.settled) opening = false;
       return opening ? at : null;
     },
     settle() {
-      if (!source || !opening || released) return;
+      if (!sources.length || !opening || released) return;
       opening = false;
       fade(0, 0.18);
       setTimeout(() => play(null), 200);
@@ -164,10 +230,8 @@ export function soundtrack(): Soundtrack {
       if (released) return;
       released = true;
       fade(0, seconds);
-      const gone = source;
       setTimeout(() => {
-        gone?.stop();
-        if (source === gone) source = null;
+        stopAll();
         opening = false;
         emit();
       }, seconds * 1000 + 50);
@@ -180,7 +244,7 @@ export function soundtrack(): Soundtrack {
       return muted;
     },
     get playing() {
-      return source !== null;
+      return sources.length > 0;
     },
     setMuted(on) {
       if (on === muted) return;

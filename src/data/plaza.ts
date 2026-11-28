@@ -117,6 +117,15 @@ export const TETORIS: Record<string, [number, number][]> = {
  */
 export const BOOMBOX: 'model' | 'drawn' = 'model';
 
+/**
+ * The plaza's music once its opening is over (plaza/audio.ts): the Wii U recording plays its opening,
+ * then, where it would start to loop, hands over to `focused` while the site's tab is the one in
+ * front, or `away` while another tab or window is. Each is the path of an MP3 in public/media/ that
+ * loops whole (e.g. '/media/plaza-loop.mp3'), or empty for the recording's own loop. They crossfade
+ * as the visitor comes and goes. `away` empty plays `focused` throughout.
+ */
+export const PLAZA_MUSIC: { focused: string; away: string } = { focused: '', away: '' };
+
 /** Crowd size, not counting the group in the middle. */
 export const CROWD = { desktop: 110, mobile: 70 };
 

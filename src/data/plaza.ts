@@ -36,10 +36,10 @@ export const WIDE_SWAPS: [string, string][] = [
  */
 
 /** You, front and center. */
-export const ME = 'Me.png';
+export const ME = 'Coburn.png';
 
 /** Up to nine friends who stand around you and applaud. With fewer than seven, the crowd fills in. */
-export const HERO: string[] = [];
+export const HERO: string[] = ['Ava.png'];
 
 /**
  * The DJ: stands under the Music block with a boombox on their shoulder, bobbing while music

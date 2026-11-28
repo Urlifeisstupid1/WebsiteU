@@ -25,6 +25,7 @@ import { getUpdates } from '../lib/updates';
 import Frame from '../components/ui/Frame.astro';
 import ThemeToggle from '../components/ui/ThemeToggle.astro';
 import StartButton from '../components/ui/StartButton.astro';
+import VolumeSlider from '../components/ui/VolumeSlider.astro';
 import Plaza from '../components/plaza/Plaza.astro';
 import Lobby from '../components/plaza/Lobby.astro';
 import MusicWidget from '../components/music/Widget.astro';
@@ -245,6 +246,7 @@ const updates = embed || UNDER_CONSTRUCTION ? undefined : (await getUpdates()).h
           <Plaza />
           <ThemeToggle />
           <StartButton />
+          <VolumeSlider />
           {!UNDER_CONSTRUCTION && <MusicWidget />}
           <Lobby>
             <slot />

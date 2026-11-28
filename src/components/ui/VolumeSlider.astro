@@ -1,0 +1,167 @@
+---
+// The plaza's volume slider, after the Wii U GamePad's own: VOLUME over a recessed slot, minus and
+// plus either end, a ridged knob to drag. Only the looping music listens (plaza/audio.ts, through a
+// `plaza-loop-volume` event); the opening, the voices and the radio keep their own levels. It starts
+// full on every visit. Beside the back to the menu button once the plaza is up.
+---
+
+<label class="volume" data-volume>
+  <span class="volume-name">Volume</span>
+  <span class="volume-row">
+    <span class="volume-end" aria-hidden="true">&minus;</span>
+    <input type="range" min="0" max="100" value="100" step="1" aria-label="Music volume" data-volume-input />
+    <span class="volume-end" aria-hidden="true">+</span>
+  </span>
+</label>
+
+<script>
+  function wire() {
+    const input = document.querySelector<HTMLInputElement>('[data-volume-input]');
+    if (!input || input.dataset.wired) return;
+    input.dataset.wired = '1';
+    const send = () => {
+      input.style.setProperty('--at', `${input.value}%`);
+      dispatchEvent(new CustomEvent('plaza-loop-volume', { detail: Number(input.value) / 100 }));
+    };
+    input.addEventListener('input', send);
+    // The plaza's keys (M, arrows, zoom) stay out of it while the slider has them.
+    input.addEventListener('keydown', (e) => e.stopPropagation());
+    send();
+  }
+  wire();
+  document.addEventListener('astro:page-load', wire);
+</script>
+
+<style is:global>
+  /* Top right, left of the back to the menu button (StartButton.astro), once the plaza is up. */
+  .volume {
+    position: fixed;
+    z-index: 60;
+    top: max(9px, calc(env(safe-area-inset-top) - 3px));
+    right: calc(max(12px, env(safe-area-inset-right)) + 80px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :root[data-home] .plaza[data-state='live'][data-waiting='false'] ~ .volume {
+    display: flex;
+  }
+
+  .volume-name {
+    color: light-dark(rgb(40 44 46 / 0.75), rgb(225 232 236 / 0.75));
+    font-family: var(--font-sans);
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .volume-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .volume-end {
+    width: 8px;
+    color: light-dark(rgb(40 44 46 / 0.7), rgb(225 232 236 / 0.7));
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+  }
+
+  /* The slot: a recess in glossy black plastic. */
+  .volume input {
+    --at: 100%;
+    width: 92px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    border-radius: 4px;
+    background:
+      linear-gradient(180deg, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0) 45%),
+      linear-gradient(180deg, #2a2d30, #141617);
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / 0.8),
+      0 1px 0 light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.12)),
+      0 0 0 1px light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.6));
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    touch-action: none;
+  }
+
+  .volume input:focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 3px;
+  }
+
+  /* The knob: dark gray, gripped with fine ridges, a touch of shine on top. */
+  .volume input::-webkit-slider-thumb {
+    width: 22px;
+    height: 13px;
+    border: 0;
+    border-radius: 2.5px;
+    background:
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.38) 0 1px, rgb(255 255 255 / 0.1) 1px 2px, transparent 2px 3.5px) 5px 3px / 12px 7px no-repeat,
+      linear-gradient(180deg, #8d9296, #54595d 55%, #3e4246);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      0 1px 2px rgb(0 0 0 / 0.6);
+    cursor: grab;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .volume input::-moz-range-thumb {
+    width: 22px;
+    height: 13px;
+    border: 0;
+    border-radius: 2.5px;
+    background:
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.38) 0 1px, rgb(255 255 255 / 0.1) 1px 2px, transparent 2px 3.5px) 5px 3px / 12px 7px no-repeat,
+      linear-gradient(180deg, #8d9296, #54595d 55%, #3e4246);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      0 1px 2px rgb(0 0 0 / 0.6);
+    cursor: grab;
+  }
+
+  .volume input:active::-webkit-slider-thumb {
+    cursor: grabbing;
+  }
+
+  .volume input:active::-moz-range-thumb {
+    cursor: grabbing;
+  }
+
+  .volume input::-moz-range-track {
+    background: none;
+  }
+
+  /* A phone: in line with the bigger buttons, past the light switch and the menu button. */
+  @media (max-width: 879px) {
+    .volume {
+      top: max(19px, calc(env(safe-area-inset-top) - 3px));
+      right: calc(max(16px, env(safe-area-inset-right)) + 92px);
+    }
+
+    .volume input {
+      width: 84px;
+      height: 18px;
+    }
+  }
+
+  @media print {
+    .volume {
+      display: none;
+    }
+  }
+</style>

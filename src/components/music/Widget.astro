@@ -516,8 +516,8 @@ import { MUSIC } from '../../data/music';
   /* The plaza: left of the light switch, over the scene, a little lighter. */
   :root[data-home] .music {
     top: max(12px, env(safe-area-inset-top));
-    /* Past the light switch and the back to the menu button (StartButton.astro). */
-    right: calc(max(12px, env(safe-area-inset-right)) + 76px);
+    /* Past the light switch, the back to the menu button and the volume slider (VolumeSlider.astro). */
+    right: calc(max(12px, env(safe-area-inset-right)) + 210px);
     bottom: auto;
     left: auto;
     flex-direction: row-reverse;
@@ -573,7 +573,7 @@ import { MUSIC } from '../../data/music';
 
     :root[data-home] .music {
       top: max(22px, env(safe-area-inset-top));
-      right: calc(max(16px, env(safe-area-inset-right)) + 88px);
+      right: calc(max(16px, env(safe-area-inset-right)) + 214px);
     }
 
     html[data-reading] .music:not(:focus-within, :has(.music-pop:popover-open)) {

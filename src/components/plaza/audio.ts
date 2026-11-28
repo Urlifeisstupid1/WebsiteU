@@ -100,7 +100,17 @@ export function soundtrack(): Soundtrack {
   const loops: (PlazaTrack | null)[] = [...new Set([PLAZA_MUSIC.focused, PLAZA_MUSIC.away ?? PLAZA_MUSIC.focused])];
   const trackFor = (front: boolean) => (front ? PLAZA_MUSIC.focused : (PLAZA_MUSIC.away ?? PLAZA_MUSIC.focused));
   const bus = ctx.createGain();
-  bus.connect(out);
+  // The looping music's own volume, from the plaza's volume slider (VolumeSlider.astro), which sends
+  // it as a `plaza-loop-volume` event (0 to 1). Starts full each visit.
+  const loopVolume = ctx.createGain();
+  bus.connect(loopVolume);
+  loopVolume.connect(out);
+  addEventListener('plaza-loop-volume', (e) => {
+    const v = Math.min(1, Math.max(0, Number((e as CustomEvent<number>).detail) || 0));
+    const now = ctx.currentTime;
+    loopVolume.gain.cancelScheduledValues(now);
+    loopVolume.gain.setTargetAtTime(v * v, now, 0.03);
+  });
   const gains = new Map(
     loops.map((track) => {
       const g = ctx.createGain();

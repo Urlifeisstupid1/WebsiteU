@@ -1,6 +1,6 @@
 // schema.org JSON-LD builders. Base.astro always emits website() and person();
 // pages add their own nodes and point at those two by @id.
-import { AUTHOR, SITE, SOCIALS } from '../site';
+import { AUTHOR, SITE, SOCIALS, UNDER_CONSTRUCTION } from '../site';
 import { absUrl, isoDate, urlOf, type Entry } from './content';
 
 export const WEBSITE_ID = `${SITE.url}/#website`;
@@ -24,11 +24,16 @@ export const person = (): Node => ({
   name: AUTHOR.name,
   alternateName: AUTHOR.alternateName,
   url: absUrl('/'),
-  email: `mailto:${AUTHOR.email}`,
-  jobTitle: AUTHOR.jobTitle,
-  worksFor: { '@type': 'Organization', ...AUTHOR.worksFor },
-  ...(AUTHOR.alumniOf && { alumniOf: { '@type': 'CollegeOrUniversity', ...AUTHOR.alumniOf } }),
-  ...(AUTHOR.knowsAbout?.length && { knowsAbout: AUTHOR.knowsAbout }),
+  // Under construction, the rest is still placeholders: only the name and links go out.
+  ...(UNDER_CONSTRUCTION
+    ? {}
+    : {
+        email: `mailto:${AUTHOR.email}`,
+        jobTitle: AUTHOR.jobTitle,
+        worksFor: { '@type': 'Organization', ...AUTHOR.worksFor },
+        ...(AUTHOR.alumniOf && { alumniOf: { '@type': 'CollegeOrUniversity', ...AUTHOR.alumniOf } }),
+        ...(AUTHOR.knowsAbout?.length && { knowsAbout: AUTHOR.knowsAbout }),
+      }),
   sameAs: SOCIALS.map((s) => s.url),
 });
 

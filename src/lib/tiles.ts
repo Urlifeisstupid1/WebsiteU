@@ -6,7 +6,7 @@ import { channelSvg, iconSvg } from '../components/plaza/glyphs';
 import type { CubeStyle } from '../components/plaza/types';
 import { CUBES, FEATURED } from '../data/plaza';
 import { TILES } from '../data/sections';
-import { FOOTER_NAV, NAV } from '../site';
+import { FOOTER_NAV, NAV, UNDER_CONSTRUCTION } from '../site';
 import type { Entry } from './content';
 import { sectionOf } from './nav';
 
@@ -37,7 +37,8 @@ export function tileFor(path: string): Tile | undefined {
   if (!style) return undefined;
   const label = style.label ?? [...NAV, ...FOOTER_NAV].find((l) => l.href === href)?.label ?? slugOf(href);
   const slug = slugOf(href);
-  const art = existsSync(`${ICONS}/${slug}.webp`) ? `/art/icon/${slug}.webp` : `/art/tile/${slug}.svg`;
+  // Under construction, every section wears the work-in-progress art, as the plaza's blocks do.
+  const art = UNDER_CONSTRUCTION ? '/art/icon/wip.webp' : existsSync(`${ICONS}/${slug}.webp`) ? `/art/icon/${slug}.webp` : `/art/tile/${slug}.svg`;
   return { href, label, colors: style.colors, src: art };
 }
 

@@ -1,8 +1,6 @@
 ---
 title: "Coburn Staniland"
-description: "Placeholder: one line about who you are and what you make."
+description: "Coburn Staniland's personal site. It's under construction, but the Mii plaza is open."
 ---
 
-I'm Coburn Staniland. This is a placeholder: edit it in `src/content/pages/home.md`.
-
-Say what you build, what you're into, and what people will find here.
+I'm Coburn Staniland. This site is still being built: the Mii plaza is open, and the rest is coming soon.

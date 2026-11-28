@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import satori from 'satori';
 import sharp from 'sharp';
-import { AUTHOR, SITE } from '../site';
+import { AUTHOR, SITE, UNDER_CONSTRUCTION } from '../site';
 import { formatDate, readingMinutes, type Entry } from './content';
 import frame from '../assets/og/plaza.json';
 
@@ -167,7 +167,7 @@ export function specForEntry(entry: Entry): OgSpec {
 const PAGE_ART: Record<string, string> = { home: 'about', blog: 'blogs', music: 'apps-music' };
 
 export function specForPage(id: string, title: string, description: string): OgSpec {
-  if (id === 'home') return { seed: 'pages/home', tag: AUTHOR.name, title: SITE.title, subtitle: description, meta: AUTHOR.worksFor.name, art: PAGE_ART.home };
+  if (id === 'home') return { seed: 'pages/home', tag: AUTHOR.name, title: SITE.title, subtitle: description, meta: UNDER_CONSTRUCTION ? 'Under construction' : AUTHOR.worksFor.name, art: PAGE_ART.home };
   return { seed: `pages/${id}`, tag: title, title, subtitle: description, art: PAGE_ART[id] ?? id };
 }
 

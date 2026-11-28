@@ -7,14 +7,14 @@
  * by its own switch, `WIP` in wrangler.jsonc. Set both to false to open the site. Nothing else is
  * removed while it's on: every page and its art stay in the repo, ready.
  */
-export const UNDER_CONSTRUCTION = true;
+export const UNDER_CONSTRUCTION: boolean = true;
 /** Where everything leads while UNDER_CONSTRUCTION, and the art that stands in for every block. */
 export const WIP = { href: '/wip/', art: '/plaza/icons/wip.webp', lobby: '/art/lobby/wip.webp' };
 
 export const SITE = {
   url: 'https://www.coburnstaniland.com',
   title: 'Coburn Staniland',
-  description: 'Placeholder: one line about who you are and what you make.',
+  description: "Coburn Staniland's personal site. It's under construction, but the Mii plaza is open.",
   locale: 'en_US',
   lang: 'en',
 };

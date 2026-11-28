@@ -164,7 +164,7 @@ export function specForEntry(entry: Entry): OgSpec {
 }
 
 /** Block art for pages whose name isn't their art's: the apps' are named after their paths. */
-const PAGE_ART: Record<string, string> = { home: 'about', blog: 'blogs', chat: 'apps-chat', music: 'apps-music' };
+const PAGE_ART: Record<string, string> = { home: 'about', blog: 'blogs', music: 'apps-music' };
 
 export function specForPage(id: string, title: string, description: string): OgSpec {
   if (id === 'home') return { seed: 'pages/home', tag: AUTHOR.name, title: SITE.title, subtitle: description, meta: AUTHOR.worksFor.name, art: PAGE_ART.home };

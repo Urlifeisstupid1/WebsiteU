@@ -54,21 +54,17 @@
     display: flex;
   }
 
-  /* No casing of its own: it sits straight on the plaza, drawn for the light one, and turned inside
-     out for the dark (the hue turned back, so nothing goes off-color). */
-  :root[data-theme='dark'] .volume {
-    filter: invert(1) hue-rotate(180deg);
-  }
+  /* No casing of its own: it sits straight on the plaza. By day a light gray notch and a pale knob,
+     by night a black notch and a dark knob, the GamePad's own (the dark rules below). */
 
-  /* Lettering moulded into the plastic: darker than it, thin and widely spaced, a faint light edge
-     under each stroke. */
+  /* The lettering: thin and widely spaced, as moulded into the GamePad. */
   .volume-name,
   .volume-end {
-    color: #17181a;
+    /* The same as the corner's other icons (ThemeToggle.astro). */
+    color: light-dark(rgb(63 68 70 / 0.45), rgb(220 230 235 / 0.5));
     font-family: 'Helvetica Neue', Arial, sans-serif;
     font-weight: 500;
     line-height: 1;
-    text-shadow: 0 0.25mm 0 rgb(255 255 255 / 0.12);
   }
 
   .volume-name {
@@ -97,10 +93,10 @@
     margin: 0;
     padding: 0 0.3mm;
     border-radius: 0.9mm 0.9mm 0.4mm 0.4mm;
-    background: linear-gradient(180deg, #050506 0%, #111214 75%, #1b1c1e 100%);
+    background: linear-gradient(180deg, #a9afb3 0%, #bfc4c8 75%, #c9cdd0 100%);
     box-shadow:
-      inset 0 0.5mm 0.7mm rgb(0 0 0 / 0.95),
-      0 0.3mm 0 rgb(255 255 255 / 0.1);
+      inset 0 0.5mm 0.7mm rgb(0 0 0 / 0.28),
+      0 0.3mm 0 rgb(255 255 255 / 0.6);
     cursor: pointer;
     appearance: none;
     -webkit-appearance: none;
@@ -119,11 +115,11 @@
     border: 0;
     border-radius: 0.7mm;
     background:
-      linear-gradient(90deg, transparent calc(50% - 0.55mm), #5a5e62 calc(50% - 0.55mm), #3a3d40 calc(50% - 0.1mm), #1f2123 calc(50% + 0.55mm), transparent calc(50% + 0.55mm)) 0 0.4mm / 100% calc(100% - 0.4mm) no-repeat,
-      linear-gradient(180deg, #34373a, #232527);
+      linear-gradient(90deg, transparent calc(50% - 0.55mm), #ffffff calc(50% - 0.55mm), #dfe3e6 calc(50% - 0.1mm), #b9bfc3 calc(50% + 0.55mm), transparent calc(50% + 0.55mm)) 0 0.4mm / 100% calc(100% - 0.4mm) no-repeat,
+      linear-gradient(180deg, #f4f6f7, #d9dde0);
     box-shadow:
-      inset 0 0.25mm 0 rgb(255 255 255 / 0.14),
-      0 0.3mm 0.6mm rgb(0 0 0 / 0.8);
+      inset 0 0.25mm 0 rgb(255 255 255 / 0.9),
+      0 0.3mm 0.6mm rgb(0 0 0 / 0.3);
     cursor: grab;
     appearance: none;
     -webkit-appearance: none;
@@ -135,11 +131,11 @@
     border: 0;
     border-radius: 0.7mm;
     background:
-      linear-gradient(90deg, transparent calc(50% - 0.55mm), #5a5e62 calc(50% - 0.55mm), #3a3d40 calc(50% - 0.1mm), #1f2123 calc(50% + 0.55mm), transparent calc(50% + 0.55mm)) 0 0.4mm / 100% calc(100% - 0.4mm) no-repeat,
-      linear-gradient(180deg, #34373a, #232527);
+      linear-gradient(90deg, transparent calc(50% - 0.55mm), #ffffff calc(50% - 0.55mm), #dfe3e6 calc(50% - 0.1mm), #b9bfc3 calc(50% + 0.55mm), transparent calc(50% + 0.55mm)) 0 0.4mm / 100% calc(100% - 0.4mm) no-repeat,
+      linear-gradient(180deg, #f4f6f7, #d9dde0);
     box-shadow:
-      inset 0 0.25mm 0 rgb(255 255 255 / 0.14),
-      0 0.3mm 0.6mm rgb(0 0 0 / 0.8);
+      inset 0 0.25mm 0 rgb(255 255 255 / 0.9),
+      0 0.3mm 0.6mm rgb(0 0 0 / 0.3);
     cursor: grab;
   }
 
@@ -154,6 +150,33 @@
   .volume input::-moz-range-track {
     background: none;
   }
+
+  /* Night: the GamePad's own black notch and dark knob. */
+  :root[data-theme='dark'] .volume input {
+    background: linear-gradient(180deg, #050506 0%, #111214 75%, #1b1c1e 100%);
+    box-shadow:
+      inset 0 0.5mm 0.7mm rgb(0 0 0 / 0.95),
+      0 0.3mm 0 rgb(255 255 255 / 0.1);
+  }
+
+  :root[data-theme='dark'] .volume input::-webkit-slider-thumb {
+    background:
+      linear-gradient(90deg, transparent calc(50% - 0.55mm), #5a5e62 calc(50% - 0.55mm), #3a3d40 calc(50% - 0.1mm), #1f2123 calc(50% + 0.55mm), transparent calc(50% + 0.55mm)) 0 0.4mm / 100% calc(100% - 0.4mm) no-repeat,
+      linear-gradient(180deg, #34373a, #232527);
+    box-shadow:
+      inset 0 0.25mm 0 rgb(255 255 255 / 0.14),
+      0 0.3mm 0.6mm rgb(0 0 0 / 0.8);
+  }
+
+  :root[data-theme='dark'] .volume input::-moz-range-thumb {
+    background:
+      linear-gradient(90deg, transparent calc(50% - 0.55mm), #5a5e62 calc(50% - 0.55mm), #3a3d40 calc(50% - 0.1mm), #1f2123 calc(50% + 0.55mm), transparent calc(50% + 0.55mm)) 0 0.4mm / 100% calc(100% - 0.4mm) no-repeat,
+      linear-gradient(180deg, #34373a, #232527);
+    box-shadow:
+      inset 0 0.25mm 0 rgb(255 255 255 / 0.14),
+      0 0.3mm 0.6mm rgb(0 0 0 / 0.8);
+  }
+
 
   @media (max-width: 879px) {
     .volume {

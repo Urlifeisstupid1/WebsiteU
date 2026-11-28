@@ -23,51 +23,122 @@ export interface ResumeProject {
 }
 
 export interface EducationItem {
+  /** What it was: a qualification, or a programme's name. */
   degree: string;
-  field: string;
+  /** Its subject, shown as "degree in field"; left out, the degree reads alone. */
+  field?: string;
   school: string;
   start?: string;
   end?: string;
+  /** Grades and what came of it, one line each. */
+  highlights?: string[];
 }
 
 export interface SkillGroup {
   label: string;
   items: string[];
+  /** One per line ("Name: what it means" sets the name in bold), rather than a run of commas. */
+  list?: boolean;
 }
 
 export const resume: {
   pdf: string;
   summary: string;
+  /** A last line, e.g. "Available on request." under References. */
+  references?: string;
   experience: ExperienceItem[];
   projects: ResumeProject[];
   education: EducationItem[];
   skills: SkillGroup[];
 } = {
   pdf: '/cv.pdf',
-  summary: 'Placeholder: a two-line summary of who you are and what you do best. Edit it in `src/data/resume.ts`.',
-  // None yet: About's Work section and the CV's Experience show once there is one.
-  experience: [],
-  projects: [
+  summary:
+    'I am a friendly and motivated individual with strong interpersonal skills. I am teachable and dedicated, able to work well as part of a team, and able to show initiative and self-motivate where required. I am resilient, honest and committed to my own personal development and to supporting others to achieve their goals. I have a long-standing passion for technology, from hosting servers to repairing and restoring devices, and I enjoy learning how things work by building and fixing them. I believe these skills and attributes would make me a strong asset to your organisation.',
+  experience: [
     {
-      name: 'Generic Wupstream Program for Linux',
-      url: 'https://github.com/Urlifeisstupid1/t',
-      more: '/projects/wii-u-gamepad-streamer/',
-      tech: ['C', 'x264', 'X11', 'PulseAudio'],
-      start: '2026-11',
-      highlights: ['Streams a Linux desktop and sound to a Wii U GamePad, which works as a virtual Xbox 360 controller.'],
+      role: 'Front of House Team Member',
+      org: "Nando's",
+      url: 'https://www.nandos.co.uk',
+      location: 'White Rose, Leeds',
+      start: '2026-03',
+      summary: 'Front of house on the restaurant floor: guests, orders, service and the till.',
+      highlights: [
+        'Work on the restaurant floor as part of a team in a fast-paced environment, keeping to food safety and hygiene standards.',
+        'Welcome and seat guests, take food and drink orders, and serve food and drinks to tables.',
+        'Handle card and cash payments accurately at the till.',
+        'Resolve customer queries and complaints calmly, keeping a friendly, positive attitude.',
+        'Keep the dining area, tables and service stations clean, tidy and stocked.',
+        'Communicate with the kitchen and the wider team to keep orders accurate and on time.',
+        'Regularly receive positive feedback and reviews from customers for my service.',
+      ],
     },
   ],
+  projects: [],
   education: [
     {
-      degree: 'Your Degree',
-      field: 'Your Field',
-      school: 'Your School',
+      degree: 'Personal and Career Development Programme',
+      school: 'Spear',
+      start: '2025-09',
+      end: '2026-03',
+      highlights: [
+        'Developed confident communication and interpersonal skills: delivered presentations, networked with professionals, and demonstrated effective teamwork.',
+        'Implemented change based on feedback.',
+        'Demonstrated reliability and organisational skills over the course of the programme.',
+      ],
+    },
+    {
+      degree: 'P-Tech (Level 3)',
+      field: 'Computing',
+      school: 'Leeds City College',
+      start: '2023-09',
+      end: '2025-07',
+      highlights: ['P-Tech (Level 3) in Computing: Distinction and Merit', 'GCSE in English Language (5)'],
+    },
+    {
+      degree: 'GCSEs',
+      school: 'Dixons Unity Academy',
+      start: '2018-09',
+      end: '2023-07',
+      highlights: ['GCSEs in Maths (4), English Literature (4), Combined Sciences (5, 5)', 'Drama BTEC (Merit)'],
     },
   ],
   skills: [
-    { label: 'Languages', items: ['C', 'Python'] },
-    { label: 'Tools', items: ['Linux', 'Git'] },
+    {
+      label: 'Skills',
+      list: true,
+      items: [
+        'Communication: able to present and share ideas with confidence',
+        'Leadership: willing to show up authentically and lead',
+        'Kind: prepared to look out for others and offer support',
+        'Time Management: able to prioritise tasks and meet deadlines',
+        'Mindful of Others: emotionally intelligent, able to show empathy and understanding',
+        'Problem Solving: able to come up with solutions and collaborate with others',
+        'Teamwork: comfortable working as part of a busy team',
+      ],
+    },
+    {
+      label: 'Technical',
+      list: true,
+      items: [
+        'Self-hosting: run my own home server and services, including Docker, and am currently working towards moving my server to a Linux-based machine',
+        'Server hosting: host and manage modded Minecraft servers',
+        'Hardware repair and modding: repair and restore consoles and other tech products',
+        'Video content: have made YouTube videos since I was young',
+        'Office software: Excel, Word, PowerPoint (Basic)',
+      ],
+    },
+    {
+      label: 'Interests',
+      list: true,
+      items: [
+        'Hosting and managing Minecraft servers, and building modded Minecraft content',
+        'Repairing, restoring and collecting consoles and other tech products',
+        'Gaming, cooking and baking',
+        'Making YouTube videos',
+      ],
+    },
   ],
+  references: 'Available on request.',
 };
 
 export type Experience = ExperienceItem;

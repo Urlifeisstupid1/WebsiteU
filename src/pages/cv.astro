@@ -19,7 +19,7 @@ import { AUTHOR, SITE } from '../site';
         <span aria-hidden="true">&middot;</span>
         <a href={SITE.url}>{SITE.url.replace(/^https?:\/\//, '')}</a>
         <span aria-hidden="true">&middot;</span>
-        <span>{AUTHOR.location}</span>
+        <span>{AUTHOR.location}, UK</span>
       </p>
     </header>
 
@@ -89,10 +89,15 @@ import { AUTHOR, SITE } from '../site';
           <div class="item">
             <p class="when">{e.start ? <>{formatMonth(e.start)} to {formatMonth(e.end)}</> : ''}</p>
             <div>
-              <h3>
-                {e.degree} in {e.field}
-              </h3>
+              <h3>{e.field ? `${e.degree} in ${e.field}` : e.degree}</h3>
               <p class="where">{e.school}</p>
+              {e.highlights && (
+                <ul>
+                  {e.highlights.map((h) => (
+                    <li set:html={inline(h)} />
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         ))
@@ -105,11 +110,35 @@ import { AUTHOR, SITE } from '../site';
         resume.skills.map((s) => (
           <div class="item">
             <p class="when">{s.label}</p>
-            <p class="skills">{s.items.join(', ')}</p>
+            {s.list ? (
+              <ul class="skills">
+                {s.items.map((item) => {
+                  const [name, ...rest] = item.split(': ');
+                  return rest.length ? (
+                    <li>
+                      <strong>{name}</strong>: {rest.join(': ')}
+                    </li>
+                  ) : (
+                    <li>{item}</li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p class="skills">{s.items.join(', ')}</p>
+            )}
           </div>
         ))
       }
     </section>
+
+    {
+      resume.references && (
+        <section>
+          <h2>References</h2>
+          <p>{resume.references}</p>
+        </section>
+      )
+    }
   </article>
 </Page>
 

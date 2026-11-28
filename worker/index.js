@@ -1,7 +1,8 @@
 // Serves the site's built files (dist/, the ASSETS binding). While the site is under construction
 // (`WIP` in wrangler.jsonc, with UNDER_CONSTRUCTION in src/site.ts), only the plaza is open: every
 // other page answers with the /wip/ page, and the site's other files (Markdown copies, feeds, search
-// data, PDFs, games) are not found. What the plaza and the WIP page need to run still loads.
+// data, PDFs, games) are not found. An address that was never a page still gets the 404 page. What
+// the plaza and the WIP page need to run still loads.
 
 /** Pages that stay open. */
 const PAGES = new Set(['/', '/wip/']);
@@ -32,6 +33,10 @@ export default {
     const path = decodeURIComponent(url.pathname);
     if (PAGES.has(path) || FILES.some((re) => re.test(path))) return env.ASSETS.fetch(request);
     if (!isPage(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    // An address that isn't a page at all gets the 404 page, and one that needs its slash is sent
+    // on to it (both as the files answer them); only a real page gets the work in progress page.
+    const page = await env.ASSETS.fetch(request);
+    if (page.status === 404 || (page.status >= 300 && page.status < 400)) return page;
     // Every other page: the work in progress page, at the address that was asked for.
     const wip = await env.ASSETS.fetch(new Request(new URL('/wip/', url), request));
     const res = new Response(wip.body, wip);

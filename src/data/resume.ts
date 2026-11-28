@@ -45,16 +45,8 @@ export const resume: {
 } = {
   pdf: '/cv.pdf',
   summary: 'Placeholder: a two-line summary of who you are and what you do best. Edit it in `src/data/resume.ts`.',
-  experience: [
-    {
-      role: 'Your Role',
-      org: 'Your Company',
-      url: 'https://example.com',
-      start: '2026-01',
-      summary: 'Placeholder: what the job is and the result that matters.',
-      highlights: ['Placeholder: something you built or achieved.', 'Placeholder: another highlight, with a number if you can.'],
-    },
-  ],
+  // None yet: About's Work section and the CV's Experience show once there is one.
+  experience: [],
   projects: [
     {
       name: 'Generic Wupstream Program for Linux',

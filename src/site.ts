@@ -14,7 +14,7 @@ export const WIP = { href: '/wip/', art: '/plaza/icons/wip.webp', lobby: '/art/l
 export const SITE = {
   url: 'https://www.coburnstaniland.com',
   title: 'Coburn Staniland',
-  description: "Coburn Staniland's personal site. It's under construction, but the Mii plaza is open.",
+  description: "I'm Coburn from Leeds. I work at Nando's, and outside of work I'm self-hosting things, modding and collecting consoles, and making and hosting modded Minecraft servers.",
   locale: 'en_US',
   lang: 'en',
 };
@@ -22,18 +22,29 @@ export const SITE = {
 export const AUTHOR = {
   name: 'Coburn Staniland',
   alternateName: ['Coburn', 'Urlifeisstupid1'],
-  jobTitle: 'Developer',
-  worksFor: { name: 'Your Company', url: 'https://example.com' },
+  // No job line yet: with no company, it reads as is (About, CV).
+  jobTitle: 'Under construction',
+  worksFor: { name: '', url: '' },
   alumniOf: { name: 'Your School' },
-  email: 'you@example.com',
-  location: 'Your City',
-  knowsAbout: ['Linux', 'C', 'Wii U Homebrew'],
+  email: 'contact@coburnstaniland.com',
+  location: 'Leeds',
+  knowsAbout: ['Self-hosting', 'Console modding', 'Minecraft servers', 'Linux', 'Wii U homebrew'],
 };
 
 /** Your profiles. Rendered on About and Contact, and used as schema.org sameAs. */
 export const SOCIALS = [
+  { platform: 'YouTube', handle: '@Urlifeisstupid', url: 'https://www.youtube.com/@Urlifeisstupid' },
+  { platform: 'Instagram', handle: '@coburn30107', url: 'https://www.instagram.com/coburn30107/' },
+  { platform: 'Matrix', handle: '@urlifeisstupid:coburnstaniland.com', url: 'https://matrix.to/#/@urlifeisstupid:coburnstaniland.com' },
+  { platform: 'LinkedIn', handle: 'coburn-staniland', url: 'https://uk.linkedin.com/in/coburn-staniland-15520a357' },
   { platform: 'GitHub', handle: '@Urlifeisstupid1', url: 'https://github.com/Urlifeisstupid1' },
 ];
+
+/**
+ * Profiles with no page to link to, only a name to look up: shown beside SOCIALS (About, Contact)
+ * as a button that copies the name. `host` picks the platform's mark (lib/platforms.ts).
+ */
+export const HANDLES = [{ platform: 'Discord', handle: 'urlifeisstupid_alt', host: 'discord.com' }];
 
 /** Where people can chip in for the work. Rendered on About under Socials, where the footer's Support goes, and in the lobby (`short` under its mark on a phone). */
 export const SUPPORT: { platform: string; short: string; url: string }[] = [];

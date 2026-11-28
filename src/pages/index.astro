@@ -17,7 +17,7 @@ const projects = (await getEntries('projects')).length;
 const facts: [string, string][] = UNDER_CONSTRUCTION
   ? [['Status', 'Under construction']]
   : [
-      ['Building', AUTHOR.worksFor.name],
+      ...(AUTHOR.worksFor.name ? [['Building', AUTHOR.worksFor.name] as [string, string]] : []),
       ['Shipped', `${projects} projects`],
     ];
 ---

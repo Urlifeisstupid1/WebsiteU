@@ -362,7 +362,7 @@ export function createShell(screen: Screen, root: Dir, me: Fs['me']) {
           ...(t ? ([['playing', `${t.title}, ${t.artist}`]] as [string, string][]) : []),
           ['up', uptime()],
         ];
-        info.append(span('me', 't-user'), span(`${me.name}, ${me.job} at ${me.at}`, 't-soft'));
+        info.append(span('me', 't-user'), span(me.at ? `${me.name}, ${me.job} at ${me.at}` : me.name, 't-soft'));
         for (const [k, v] of rows) info.append(span(k, 't-dir'), span(v));
         const swatches = document.createElement('span');
         swatches.className = 't-swatches';

@@ -30,7 +30,7 @@ export const person = (): Node => ({
     : {
         email: `mailto:${AUTHOR.email}`,
         jobTitle: AUTHOR.jobTitle,
-        worksFor: { '@type': 'Organization', ...AUTHOR.worksFor },
+        ...(AUTHOR.worksFor.name && { worksFor: { '@type': 'Organization', ...AUTHOR.worksFor } }),
         ...(AUTHOR.alumniOf && { alumniOf: { '@type': 'CollegeOrUniversity', ...AUTHOR.alumniOf } }),
         ...(AUTHOR.knowsAbout?.length && { knowsAbout: AUTHOR.knowsAbout }),
       }),

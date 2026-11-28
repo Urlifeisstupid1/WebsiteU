@@ -29,7 +29,7 @@ export async function GET() {
   const text = [
     `# ${AUTHOR.name}`,
     `> ${SITE.description}`,
-    `${AUTHOR.name} (also known as ${AUTHOR.alternateName.join(', ')}) is ${AUTHOR.jobTitle} at [${AUTHOR.worksFor.name}](${AUTHOR.worksFor.url}).`,
+    `${AUTHOR.name} (also known as ${AUTHOR.alternateName.join(', ')}) ${AUTHOR.worksFor.name ? `is ${AUTHOR.jobTitle} at [${AUTHOR.worksFor.name}](${AUTHOR.worksFor.url})` : `is from ${AUTHOR.location}`}.`,
     `## Pages\n\n${pages.join('\n')}`,
     ...sections.filter(Boolean),
     `## Elsewhere\n\n${SOCIALS.map((s) => `- [${s.platform}](${s.url})`).join('\n')}\n- Email: ${AUTHOR.email}`,

@@ -1,14 +1,8 @@
 ---
 title: "About"
-description: "Placeholder: a short line about you for search results and link previews."
+description: "Coburn from Leeds: self-hosting, modding and collecting consoles, and making and hosting modded Minecraft servers."
 ---
 
-**Placeholder.** Write about yourself here, in `src/content/pages/about.md`.
+I'm Coburn from Leeds. I work at Nando's, and outside of work I self-host things, mod and collect consoles, and make and host modded Minecraft servers.
 
-## How I got here
-
-Where you started, what got you into making things, and what you're working on now.
-
-## Outside work
-
-Hobbies, games, anything else.
+I got into tech young, messing around with games like Minecraft on the family computer and building mock-up future tech out of paper. I've made YouTube videos since those early days and still make one now and then. Along the way I started fixing my own tech, and I still like building things and finding out how they work.

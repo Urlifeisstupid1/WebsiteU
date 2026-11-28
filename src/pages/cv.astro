@@ -25,33 +25,35 @@ import { AUTHOR, SITE } from '../site';
 
     <p class="summary" set:html={inline(resume.summary)} />
 
-    <section>
-      <h2>Experience</h2>
-      {
-        resume.experience.map((e) => (
-          <div class="item">
-            <p class="when">
-              {formatMonth(e.start)} to {formatMonth(e.end)}
-            </p>
-            <div>
-              <h3>
-                {e.role},{' '}
-                <a href={e.url} class:list={[{ ext: isExternal(e.url) }]} {...extAttrs(e.url)}>
-                  {e.org}
-                  {isExternal(e.url) && <span class="sr-only">{NEW_TAB}</span>}
-                </a>
-              </h3>
-              {e.location && <p class="where">{e.location}</p>}
-              <ul>
-                {e.highlights.map((h) => (
-                  <li set:html={inline(h)} />
-                ))}
-              </ul>
+    {resume.experience.length > 0 && (
+      <section>
+        <h2>Experience</h2>
+        {
+          resume.experience.map((e) => (
+            <div class="item">
+              <p class="when">
+                {formatMonth(e.start)} to {formatMonth(e.end)}
+              </p>
+              <div>
+                <h3>
+                  {e.role},{' '}
+                  <a href={e.url} class:list={[{ ext: isExternal(e.url) }]} {...extAttrs(e.url)}>
+                    {e.org}
+                    {isExternal(e.url) && <span class="sr-only">{NEW_TAB}</span>}
+                  </a>
+                </h3>
+                {e.location && <p class="where">{e.location}</p>}
+                <ul>
+                  {e.highlights.map((h) => (
+                    <li set:html={inline(h)} />
+                  ))}
+                </ul>
+              </div>
             </div>
-          </div>
-        ))
-      }
-    </section>
+          ))
+        }
+      </section>
+    )}
 
     {
       resume.projects.length > 0 && (

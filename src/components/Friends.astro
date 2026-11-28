@@ -1,7 +1,7 @@
 ---
 // Your profiles elsewhere, as a Wii U friend roster: one link button each, its platform's real mark.
 import MenuButton from './ui/MenuButton.astro';
-import { SOCIALS } from '../site';
+import { HANDLES, SOCIALS } from '../site';
 ---
 
 <ul class="roster">
@@ -9,6 +9,13 @@ import { SOCIALS } from '../site';
     SOCIALS.map((s) => (
       <li>
         <MenuButton href={s.url} label={s.platform} rel="me" />
+      </li>
+    ))
+  }
+  {
+    HANDLES.map((h) => (
+      <li>
+        <MenuButton label={h.handle} copy={h.handle} host={h.host} />
       </li>
     ))
   }

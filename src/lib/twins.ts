@@ -89,7 +89,7 @@ async function homeTwin() {
   return page(
     AUTHOR.name,
     home.data.description,
-    `${AUTHOR.name} (also known as ${AUTHOR.alternateName.join(', ')}) is ${AUTHOR.jobTitle} at [${AUTHOR.worksFor.name}](${AUTHOR.worksFor.url}). This is ${SITE.title}, their personal site: a Wii U style plaza of Miis on the home page, with their writing, projects, a timeline of their work, and small apps and games.`,
+    `${AUTHOR.name} (also known as ${AUTHOR.alternateName.join(', ')}) ${AUTHOR.worksFor.name ? `is ${AUTHOR.jobTitle} at [${AUTHOR.worksFor.name}](${AUTHOR.worksFor.url})` : `is from ${AUTHOR.location}`}. This is ${SITE.title}, their personal site: a Wii U style plaza of Miis on the home page, with their writing, projects, a timeline of their work, and small apps and games.`,
     `## Sections\n\n${list([
       linkTo('About', '/about/', 'who they are and what they have worked on'),
       linkTo('Blog', '/blogs/', 'posts on AI agents, developer tools and Nintendo 3DS homebrew'),

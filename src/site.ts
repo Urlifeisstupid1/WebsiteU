@@ -2,15 +2,15 @@
 
 export const SITE = {
   url: 'https://www.coburnstaniland.com',
-  title: 'Your Name',
+  title: 'Coburn Staniland',
   description: 'Placeholder: one line about who you are and what you make.',
   locale: 'en_US',
   lang: 'en',
 };
 
 export const AUTHOR = {
-  name: 'Your Name',
-  alternateName: ['Urlifeisstupid1'],
+  name: 'Coburn Staniland',
+  alternateName: ['Coburn', 'Urlifeisstupid1'],
   jobTitle: 'Developer',
   worksFor: { name: 'Your Company', url: 'https://example.com' },
   alumniOf: { name: 'Your School' },

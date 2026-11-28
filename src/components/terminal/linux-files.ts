@@ -8,7 +8,7 @@ export function homeFiles(nick: string): Record<string, string> {
   return {
     '.motd': `
   .--------------------------------.
-  |  website                    |
+  |  website                       |
   |  Linux 5.6, BusyBox, 64 MB     |
   |  running in your browser tab   |
   '--------------------------------'
@@ -28,7 +28,7 @@ Things to do in here:
   ls -a              there is more here than it looks
   cat notes/todo.txt what I am meant to be doing
   less site/blog/    every post on the site, as text
-  grep -ri 3ds site  search the lot
+  grep -ri mii site  search the lot
   miisay hello       a Mii says something
   games/guess.sh     guess the number
   games/plaza.sh     a very small adventure
@@ -51,7 +51,7 @@ Somewhere in here there is a trophy. The adventure knows the way.
 - make the plaza crowd 10% more chaotic
 - teach Miku a second dance
 - fix the bug where Miis thrown off the plaza come back angrier
-- reply to the guestbook
+- write another blog post
 - stop hiding things in the terminal (not happening)
 `,
 
@@ -77,7 +77,7 @@ rm -rf node_modules && pnpm install
 [x] make the Miis throwable
 [x] make the thrown Miis angry about it
 [x] Hatsune Miku DJ with backup dancers
-[x] Paint, Guestbook, Terminal
+[x] a Terminal with a real Linux in it
 [ ] sleep
 [ ] touch grass (the plaza has a floor, does that count)
 `,
@@ -86,8 +86,8 @@ rm -rf node_modules && pnpm install
 
 - a Mii that follows your cursor and judges your scrolling
 - a StreetPass for websites
-- a Tomodachi Life island where the Miis are everyone who signed the guestbook
-- port Silent Hill 2 to something even smaller (the 3DS was not small enough?)
+- a Tomodachi Life island where the Miis are everyone who visited
+- stream the whole plaza to a Wii U GamePad
 `,
 
     'notes/hello.c': `#include <stdio.h>
@@ -125,8 +125,8 @@ P.S. If you are reading this, you are not supposed to be.
 
   You found the trophy, ${nick}.
 
-  Not many people get this far. Sign the guestbook and
-  put WARAWARA somewhere in your note, so I know it was you.
+  Not many people get this far. Send me a note from the
+  contact page with WARAWARA in it, so I know it was you.
 `,
 
     'bin/miisay': `#!/bin/sh

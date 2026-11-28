@@ -57,7 +57,6 @@ export const FOOTER_NAV = [
   { label: 'Projects', href: '/projects/' },
   { label: 'Timeline', href: '/timeline/' },
   { label: 'Apps', href: '/apps/' },
-  { label: 'Support', href: '/about/#support' },
   { label: 'Privacy', href: '/privacy/' },
   { label: 'Credits', href: '/credits/' },
   { label: 'RSS', href: '/blogs/index.xml' },

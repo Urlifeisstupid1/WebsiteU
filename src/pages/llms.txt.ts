@@ -8,7 +8,7 @@ export async function GET() {
   const pages = await Promise.all(
     [
       ['about', '/about/'],
-      ['resume', '/resume/'],
+      ['cv', '/cv/'],
       ['contact', '/contact/'],
       ['newsletter', '/newsletter/'],
     ].map(async ([id, path]) => {

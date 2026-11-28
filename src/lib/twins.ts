@@ -95,7 +95,7 @@ async function homeTwin() {
       linkTo('Blog', '/blogs/', 'posts on AI agents, developer tools and Nintendo 3DS homebrew'),
       linkTo('Projects', '/projects/', 'things he has built'),
       linkTo('Timeline', '/timeline/', 'wins, launches, projects and milestones by date'),
-      linkTo('Resume', '/resume/', 'experience, education and skills'),
+      linkTo('CV', '/cv/', 'experience, education and skills'),
       linkTo('Apps', '/apps/', 'a live chat, Paint, a Guestbook, a Terminal with a real Linux, and more'),
       linkTo('Games', '/games/', 'his game jam entries and classics that play in the browser'),
       linkTo('Contact', '/contact/', 'how to reach him'),
@@ -107,11 +107,11 @@ async function homeTwin() {
 }
 
 async function resumeTwin() {
-  const p = await getPage('resume');
+  const p = await getPage('cv');
   const projects = `## Projects\n\n${resume.projects.map((x) => `### [${x.name}](${absUrl(x.url)})\n\n${x.tech.join(', ')}\n\n${list(x.highlights)}`).join('\n\n')}`;
   const education = `## Education\n\n${list(resume.education.map((e) => `${e.degree} in ${e.field}, ${e.school}${e.start ? ` (${e.start.slice(0, 4)} to ${e.end?.slice(0, 4) ?? 'now'})` : ''}`))}`;
   const skills = `## Skills\n\n${list(resume.skills.map((s) => `${s.label}: ${s.items.join(', ')}`))}`;
-  return page(p.data.title, p.data.description, resume.summary, experience(), projects, education, skills, `The resume as a PDF: ${absUrl(resume.pdf)}`);
+  return page(p.data.title, p.data.description, resume.summary, experience(), projects, education, skills, `The CV as a PDF: ${absUrl(resume.pdf)}`);
 }
 
 async function appsTwin() {
@@ -139,7 +139,7 @@ export async function twins(): Promise<Map<string, () => Promise<string>>> {
         ),
     ],
     ['/contact/', () => pageTwin('contact', BOOKING_URL ? `Book a call: ${BOOKING_URL}` : '', socials())],
-    ['/resume/', resumeTwin],
+    ['/cv/', resumeTwin],
     ['/privacy/', () => pageTwin('privacy')],
     ['/credits/', () => pageTwin('credits')],
     ['/newsletter/', () => pageTwin('newsletter')],

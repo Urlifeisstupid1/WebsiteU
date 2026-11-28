@@ -49,7 +49,7 @@ export async function GET() {
     ['apps', '/apps/'],
     ['games', '/games/'],
     ['about', '/about/'],
-    ['resume', '/resume/'],
+    ['cv', '/cv/'],
     ['contact', '/contact/'],
     ['newsletter', '/newsletter/'],
     ['credits', '/credits/'],

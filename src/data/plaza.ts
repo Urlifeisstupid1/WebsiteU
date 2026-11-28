@@ -18,7 +18,7 @@ export const CUBES: Record<string, CubeStyle> = {
   '/timeline/': { icon: 'flag', colors: ['#5fd16f', '#1f9457'] },
   '/blogs/': { icon: 'pencil', colors: ['#ff9d52', '#ee4a4f'] },
   '/about/': { icon: 'smile', colors: ['#ffd23f', '#f29a12'] },
-  '/resume/': { label: 'Resume', icon: 'doc', colors: ['#9fb0c8', '#526984'] },
+  '/cv/': { label: 'CV', icon: 'doc', colors: ['#9fb0c8', '#526984'] },
   '/projects/': { icon: 'code', colors: ['#45d3c6', '#1c6fd0'] },
   '/apps/': { icon: 'apps', colors: ['#b184ff', '#6a3fd6'] },
 };
@@ -26,7 +26,7 @@ export const CUBES: Record<string, CubeStyle> = {
 /** Blocks that trade places on a wide screen, by href. A phone keeps the order of CUBES. */
 export const WIDE_SWAPS: [string, string][] = [
   ['/games/', '/apps/music/'],
-  ['/blogs/', '/resume/'],
+  ['/blogs/', '/cv/'],
 ];
 
 /**
@@ -127,7 +127,6 @@ export const CROWD = { desktop: 110, mobile: 70 };
  */
 export const WELCOME: (string | { text: string; href: string })[] = [
   // Plain hellos.
-  { text: 'Like what I make? You can buy me a coffee!', href: '/about/#support' },
   'Hi, welcome to my plaza! Tap a block to look around.',
   'Hey, thanks for stopping by. Make yourself at home.',
   'Oh, a visitor! Pick a block, any block.',

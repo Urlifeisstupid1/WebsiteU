@@ -20,7 +20,7 @@ pnpm build    # static site in dist/
 | Blog posts | `src/content/blog/<slug>/index.md` (copy `hello-world`) |
 | Projects | `src/content/projects/<slug>/index.md` |
 | Timeline | `src/content/timeline/<slug>/index.md` |
-| Resume | `src/data/resume.ts` and `public/resume.pdf` |
+| CV | `src/data/resume.ts` and `public/cv.pdf` |
 | Your Mii | Put your Mii's QR code in `src/data/miis/` and set `ME` in `src/data/plaza.ts`. The flat portraits are `public/mii/me*.webp`. |
 | Radio playlist | `pnpm music` syncs a YouTube playlist into `src/data/music.json` (see `scripts/music.mjs`) |
 | Analytics | Put your PostHog project key in `POSTHOG.key` in `src/site.ts`. Empty means off. |

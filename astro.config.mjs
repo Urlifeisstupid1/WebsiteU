@@ -12,6 +12,7 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   // Old addresses that should send visitors somewhere else: '/old/': '/new/'.
   redirects: {
+    '/resume/': '/cv/',
   },
   vite: {
     plugins: [tailwindcss()],

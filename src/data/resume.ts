@@ -1,4 +1,4 @@
-// Resume data. Single source of truth for Resume, About and structured data.
+// CV data. Single source of truth for the CV page, About and structured data.
 // Dates are "YYYY-MM". Leave `end` out for a current role. Highlights support **bold** and [links](url).
 
 export interface ExperienceItem {
@@ -43,7 +43,7 @@ export const resume: {
   education: EducationItem[];
   skills: SkillGroup[];
 } = {
-  pdf: '/resume.pdf',
+  pdf: '/cv.pdf',
   summary: 'Placeholder: a two-line summary of who you are and what you do best. Edit it in `src/data/resume.ts`.',
   experience: [
     {

@@ -52,7 +52,7 @@ export const GET: APIRoute = async () => {
     const p = await getPage(id);
     files.push({ path: `${id}.md`, title: p.data.title, url: path, description: p.data.description, body: p.body ?? '' });
   }
-  files.push({ path: 'resume.pdf', title: 'Resume', url: '/resume.pdf', description: `${AUTHOR.name}'s resume, as a PDF.` });
+  files.push({ path: 'cv.pdf', title: 'CV', url: '/cv.pdf', description: `${AUTHOR.name}'s CV, as a PDF.` });
   for (const a of APPS) {
     if (!a.href) continue;
     files.push({ path: `apps/${a.label.replace(/\s+/g, '')}.app`, title: a.label, url: a.href, description: a.description, run: true });

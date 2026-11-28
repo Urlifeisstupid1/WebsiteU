@@ -58,9 +58,9 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
           <HugeIcon icon={Mail01Icon} size={19} strokeWidth={2} />
           Say hello
         </a>
-        <a href="/resume/" class="cta" data-sfx>
+        <a href="/cv/" class="cta" data-sfx>
           <HugeIcon icon={File02Icon} size={19} strokeWidth={2} />
-          Resume
+          CV
         </a>
       </div>
     </section>
@@ -92,7 +92,7 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
           ))
         }
       </ol>
-      <a href="/resume/" class="more" data-sfx>The full resume, with projects and skills</a>
+      <a href="/cv/" class="more" data-sfx>The full CV, with projects and skills</a>
     </section>
 
     <section aria-labelledby="socials">
@@ -112,22 +112,24 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
       </ul>
     </section>
 
-    <section aria-labelledby="support">
-      <h2 class="section-head" id="support">Support</h2>
-      <ul class="socials">
-        {
-          support.map((s) => (
-            <li>
-              <a href={s.url} rel="noopener" target="_blank">
-                <LinkBadge badge={s.badge} />
-                <span>{s.platform}</span>
-                <span class="sr-only">{NEW_TAB}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+    {support.length > 0 && (
+      <section aria-labelledby="support">
+        <h2 class="section-head" id="support">Support</h2>
+        <ul class="socials">
+          {
+            support.map((s) => (
+              <li>
+                <a href={s.url} rel="noopener" target="_blank">
+                  <LinkBadge badge={s.badge} />
+                  <span>{s.platform}</span>
+                  <span class="sr-only">{NEW_TAB}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    )}
   </div>
 </Page>
 

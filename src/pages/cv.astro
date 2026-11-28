@@ -1,10 +1,18 @@
 ---
 import Page from '../layouts/Page.astro';
 import { resume } from '../data/resume';
-import { formatMonth } from '../lib/content';
+import SkillSection from '../components/SkillSection.astro';
 import { inline } from '../lib/inline';
 import { NEW_TAB, extAttrs, isExternal } from '../lib/external';
 import { AUTHOR, SITE } from '../site';
+
+/** "March 2026", as a CV writes it. */
+const longMonth = (ym?: string) =>
+  ym ? new Date(`${ym}-01T00:00:00Z`).toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'Present';
+/** "September 2023 - July 2025", or "- Present" for one still going. */
+const span = (start: string, end?: string) => `${longMonth(start)} - ${longMonth(end)}`;
+const before = resume.skills.filter((s) => (s.after ?? 'experience') === 'experience');
+const after = resume.skills.filter((s) => s.after === 'education');
 ---
 
 <Page id="cv">
@@ -23,26 +31,27 @@ import { AUTHOR, SITE } from '../site';
       </p>
     </header>
 
-    <p class="summary" set:html={inline(resume.summary)} />
+    <section>
+      <h2>Profile</h2>
+      <p class="summary" set:html={inline(resume.summary)} />
+    </section>
 
-    {resume.experience.length > 0 && (
-      <section>
-        <h2>Experience</h2>
-        {
-          resume.experience.map((e) => (
+    {
+      resume.experience.length > 0 && (
+        <section>
+          <h2>Relevant work experience</h2>
+          {resume.experience.map((e) => (
             <div class="item">
-              <p class="when">
-                {formatMonth(e.start)} to {formatMonth(e.end)}
-              </p>
+              <p class="when">{span(e.start, e.end)}</p>
               <div>
                 <h3>
-                  {e.role},{' '}
                   <a href={e.url} class:list={[{ ext: isExternal(e.url) }]} {...extAttrs(e.url)}>
                     {e.org}
                     {isExternal(e.url) && <span class="sr-only">{NEW_TAB}</span>}
                   </a>
+                  {e.location && <>, {e.location}</>}
                 </h3>
-                {e.location && <p class="where">{e.location}</p>}
+                <p class="role">{e.role}</p>
                 <ul>
                   {e.highlights.map((h) => (
                     <li set:html={inline(h)} />
@@ -50,10 +59,12 @@ import { AUTHOR, SITE } from '../site';
                 </ul>
               </div>
             </div>
-          ))
-        }
-      </section>
-    )}
+          ))}
+        </section>
+      )
+    }
+
+    {before.map((s) => <SkillSection group={s} />)}
 
     {
       resume.projects.length > 0 && (
@@ -61,7 +72,7 @@ import { AUTHOR, SITE } from '../site';
           <h2>Selected projects</h2>
           {resume.projects.map((p) => (
             <div class="item">
-              <p class="when">{formatMonth(p.start)}</p>
+              <p class="when">{longMonth(p.start)}</p>
               <div>
                 <h3>
                   <a href={p.more ?? p.url} class:list={[{ ext: isExternal(p.more ?? p.url) }]} {...extAttrs(p.more ?? p.url)}>
@@ -83,14 +94,16 @@ import { AUTHOR, SITE } from '../site';
     }
 
     <section>
-      <h2>Education</h2>
+      <h2>Education and training</h2>
       {
         resume.education.map((e) => (
           <div class="item">
-            <p class="when">{e.start ? <>{formatMonth(e.start)} to {formatMonth(e.end)}</> : ''}</p>
+            <p class="when">{e.start ? span(e.start, e.end) : ''}</p>
             <div>
-              <h3>{e.field ? `${e.degree} in ${e.field}` : e.degree}</h3>
-              <p class="where">{e.school}</p>
+              <h3>
+                {e.school}
+                {e.degree && <span class="note"> ({e.field ? `${e.degree} in ${e.field}` : e.degree})</span>}
+              </h3>
               {e.highlights && (
                 <ul>
                   {e.highlights.map((h) => (
@@ -104,32 +117,7 @@ import { AUTHOR, SITE } from '../site';
       }
     </section>
 
-    <section>
-      <h2>Skills</h2>
-      {
-        resume.skills.map((s) => (
-          <div class="item">
-            <p class="when">{s.label}</p>
-            {s.list ? (
-              <ul class="skills">
-                {s.items.map((item) => {
-                  const [name, ...rest] = item.split(': ');
-                  return rest.length ? (
-                    <li>
-                      <strong>{name}</strong>: {rest.join(': ')}
-                    </li>
-                  ) : (
-                    <li>{item}</li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p class="skills">{s.items.join(', ')}</p>
-            )}
-          </div>
-        ))
-      }
-    </section>
+    {after.map((s) => <SkillSection group={s} />)}
 
     {
       resume.references && (
@@ -201,7 +189,6 @@ import { AUTHOR, SITE } from '../site';
   }
 
   .summary {
-    margin-top: 1.25rem;
     line-height: 1.7;
   }
 
@@ -209,11 +196,12 @@ import { AUTHOR, SITE } from '../site';
     color: var(--color-ink-strong);
   }
 
-  section {
+  /* The sheet's sections, its own and the skill sections (SkillSection.astro). */
+  .sheet :global(section) {
     margin-top: 2rem;
   }
 
-  h2 {
+  .sheet :global(h2) {
     margin-bottom: 0.9rem;
     padding-bottom: 0.4rem;
     border-bottom: 1px solid var(--color-line);
@@ -226,7 +214,7 @@ import { AUTHOR, SITE } from '../site';
 
   .item {
     display: grid;
-    grid-template-columns: 130px minmax(0, 1fr);
+    grid-template-columns: 150px minmax(0, 1fr);
     gap: 2px 18px;
   }
 
@@ -261,19 +249,34 @@ import { AUTHOR, SITE } from '../site';
     font-size: 0.8125rem;
   }
 
-  ul {
+  /* The job, in italics under the employer, as on the CV. */
+  .role {
+    color: var(--color-ink);
+    font-style: italic;
+  }
+
+  /* The programme in brackets after a school's name. */
+  .note {
+    font-weight: 400;
+  }
+
+  .sheet :global(ul) {
     margin-top: 0.35rem;
     padding-left: 1.1rem;
     list-style: disc;
     line-height: 1.65;
   }
 
-  li::marker {
+  .sheet :global(li::marker) {
     color: var(--color-ink-faint);
   }
 
-  .skills {
+  .sheet :global(.skills) {
     line-height: 1.65;
+  }
+
+  .sheet :global(li strong) {
+    color: var(--color-ink-strong);
   }
 
   @media (max-width: 600px) {

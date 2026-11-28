@@ -23,11 +23,10 @@ export interface ResumeProject {
 }
 
 export interface EducationItem {
-  /** What it was: a qualification, or a programme's name. */
-  degree: string;
-  /** Its subject, shown as "degree in field"; left out, the degree reads alone. */
-  field?: string;
   school: string;
+  /** What it was, in brackets after the school: "Spear (Personal and Career Development Programme)". */
+  degree?: string;
+  field?: string;
   start?: string;
   end?: string;
   /** Grades and what came of it, one line each. */
@@ -35,10 +34,13 @@ export interface EducationItem {
 }
 
 export interface SkillGroup {
+  /** Its section's heading on the CV. */
   label: string;
   items: string[];
   /** One per line ("Name: what it means" sets the name in bold), rather than a run of commas. */
   list?: boolean;
+  /** Where its section goes: after the work experience (default), or after the education. */
+  after?: 'experience' | 'education';
 }
 
 export const resume: {
@@ -87,15 +89,12 @@ export const resume: {
       ],
     },
     {
-      degree: 'P-Tech (Level 3)',
-      field: 'Computing',
       school: 'Leeds City College',
       start: '2023-09',
       end: '2025-07',
       highlights: ['P-Tech (Level 3) in Computing: Distinction and Merit', 'GCSE in English Language (5)'],
     },
     {
-      degree: 'GCSEs',
       school: 'Dixons Unity Academy',
       start: '2018-09',
       end: '2023-07',
@@ -117,7 +116,7 @@ export const resume: {
       ],
     },
     {
-      label: 'Technical',
+      label: 'Technical skills',
       list: true,
       items: [
         'Self-hosting: run my own home server and services, including Docker, and am currently working towards moving my server to a Linux-based machine',
@@ -128,8 +127,9 @@ export const resume: {
       ],
     },
     {
-      label: 'Interests',
+      label: 'Interests and hobbies',
       list: true,
+      after: 'education',
       items: [
         'Hosting and managing Minecraft servers, and building modded Minecraft content',
         'Repairing, restoring and collecting consoles and other tech products',

@@ -1,0 +1,33 @@
+---
+// One of the CV's skill sections (pages/cv.astro): its heading, then its items, one per line with the
+// name before a colon in bold, or as a run of commas.
+import type { SkillGroup } from '../data/resume';
+
+interface Props {
+  group: SkillGroup;
+}
+
+const { group } = Astro.props;
+---
+
+<section>
+  <h2>{group.label}</h2>
+  {
+    group.list ? (
+      <ul class="skill-list">
+        {group.items.map((item) => {
+          const [name, ...rest] = item.split(': ');
+          return rest.length ? (
+            <li>
+              <strong>{name}:</strong> {rest.join(': ')}
+            </li>
+          ) : (
+            <li>{item}</li>
+          );
+        })}
+      </ul>
+    ) : (
+      <p class="skills">{group.items.join(', ')}</p>
+    )
+  }
+</section>

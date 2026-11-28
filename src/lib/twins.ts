@@ -109,7 +109,7 @@ async function homeTwin() {
 async function resumeTwin() {
   const p = await getPage('cv');
   const projects = `## Projects\n\n${resume.projects.map((x) => `### [${x.name}](${absUrl(x.url)})\n\n${x.tech.join(', ')}\n\n${list(x.highlights)}`).join('\n\n')}`;
-  const education = `## Education\n\n${list(resume.education.map((e) => `${e.field ? `${e.degree} in ${e.field}` : e.degree}, ${e.school}${e.start ? ` (${e.start.slice(0, 4)} to ${e.end?.slice(0, 4) ?? 'now'})` : ''}`))}`;
+  const education = `## Education\n\n${list(resume.education.map((e) => `${e.school}${e.degree ? ` (${e.field ? `${e.degree} in ${e.field}` : e.degree})` : ''}${e.start ? ` (${e.start.slice(0, 4)} to ${e.end?.slice(0, 4) ?? 'now'})` : ''}`))}`;
   const skills = `## Skills\n\n${list(resume.skills.map((s) => `${s.label}: ${s.items.join(', ')}`))}`;
   return page(p.data.title, p.data.description, resume.summary, experience(), projects, education, skills, `The CV as a PDF: ${absUrl(resume.pdf)}`);
 }

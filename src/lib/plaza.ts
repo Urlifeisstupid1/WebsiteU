@@ -1,7 +1,7 @@
 // Build-time data for the home page plaza: cubes from the site nav, speech bubbles from every entry.
 import type { PlazaCube, PlazaData, PlazaMii, PlazaPost } from '../components/plaza/types';
 import { getImage } from 'astro:assets';
-import { BACKUP, BOOMBOX, CROWD, CUBES, DJ, FEATURED, HERO, LOOKS, ME, POLKA, TETORIS, WELCOME, WIDE_SWAPS, WIP_TALK, WIP_WELCOME } from '../data/plaza';
+import { BACKUP, BOOMBOX, CROWD, CUBES, DJ, FEATURED, HERO, JUST_OPENED, LOOKS, ME, POLKA, TETORIS, WELCOME, WIDE_SWAPS, WIP_TALK, WIP_WELCOME } from '../data/plaza';
 import { existsSync } from 'node:fs';
 import { GAMES } from '../data/games';
 import { gameArt } from './games';
@@ -83,19 +83,27 @@ export async function getPlazaData(): Promise<PlazaData> {
   // Your own Mii opens with a welcome, one of WELCOME picked on each visit, from the About block.
   const aboutCube = cubeOf('/about/');
   const me = AUTHOR.name.split(' ')[0];
-  const welcome: PlazaPost[] =
-    aboutCube < 0
-      ? []
-      : UNDER_CONSTRUCTION
-        ? WIP_WELCOME.map((text) => ({ cube: aboutCube, tag: me, text, href: isOpen('/about/') ? '/about/' : WIP.href, me: true }))
-        : WELCOME.map((w) => ({ cube: aboutCube, tag: me, text: typeof w === 'string' ? w : w.text, href: typeof w === 'string' ? '/about/' : w.href, me: true }));
-  // Under construction, the crowd talks about that instead, spread across the blocks.
+  // Under construction: the under construction greetings, with the usual ones too once About is open.
+  const greetings = [
+    ...(isOpen('/about/') ? WELCOME.map((w) => (typeof w === 'string' ? { text: w, href: '/about/' } : w)) : []),
+    ...(UNDER_CONSTRUCTION ? WIP_WELCOME.map((text) => ({ text, href: isOpen('/about/') ? '/about/' : WIP.href })) : []),
+  ];
+  const welcome: PlazaPost[] = aboutCube < 0 ? [] : greetings.map(({ text, href }) => ({ cube: aboutCube, tag: me, text, href, me: true }));
   if (UNDER_CONSTRUCTION) {
-    const blocks = cubes.flatMap((c, i) => (c.feature ? [] : [i]));
-    WIP_TALK.forEach((text, n) => {
-      const cube = blocks[n % blocks.length];
-      posts.push({ cube, tag: cubes[cube].label, text, href: WIP.href, kind: 'wip' });
-    });
+    // The crowd talks about the cones, but only under blocks still shut.
+    const shut = cubes.flatMap((c, i) => (c.feature || isOpen(c.href) ? [] : [i]));
+    if (shut.length) {
+      WIP_TALK.forEach((text, n) => {
+        const cube = shut[n % shut.length];
+        posts.push({ cube, tag: cubes[cube].label, text, href: WIP.href, kind: 'wip' });
+      });
+    }
+    // And about the sections that just opened, under their own blocks.
+    for (const [href, lines] of Object.entries(JUST_OPENED)) {
+      const cube = cubeOf(href);
+      if (cube < 0 || !isOpen(href)) continue;
+      for (const text of lines) posts.push({ cube, tag: cubes[cube].label, text, href, kind: 'opened' });
+    }
   }
 
   // A Mii from a QR image is named after its file: "Steve Jobs.png" is Steve Jobs.

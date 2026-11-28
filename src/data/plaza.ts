@@ -126,18 +126,37 @@ export const CROWD = { desktop: 110, mobile: 70 };
  * true: typing it on the plaza starts a party (plaza/main.ts).
  */
 /**
- * While the site is under construction (UNDER_CONSTRUCTION in src/site.ts): what your Mii opens
- * with, in place of WELCOME, and what the crowd says to each other meanwhile, each under a block.
- * About 70 characters each, as WELCOME.
+ * While the site is under construction (UNDER_CONSTRUCTION in src/site.ts): what your Mii may open
+ * with besides WELCOME (WELCOME alone until About opens), and what the crowd says meanwhile, only
+ * ever under blocks still shut. About 70 characters each, as WELCOME. When a section opens, take out
+ * any line here that names it (AGENTS.md, Opening a section).
  */
 export const WIP_WELCOME: string[] = [
   "Hi! I'm still building this site. Make yourself at home in the plaza.",
-  'Pardon the cones! The rest of the site is still under construction.',
-  "You're early! Everything past the plaza is behind caution tape for now.",
-  "Welcome! Nothing's finished yet, but the Miis are ready to be thrown.",
-  'Hard hat zone! The pages are coming soon. The plaza is open now.',
+  'Pardon the cones! Most of the site is still under construction.',
+  "You're early! Most of the site is behind caution tape for now.",
+  "Welcome! Not everything's finished, but the Miis are ready to be thrown.",
+  'Hard hat zone! More pages are coming soon.',
   "Oh, a visitor! Excuse the mess, I'm still putting the place together.",
 ];
+
+/**
+ * What the crowd says about sections that just opened, by path: said under that section's block and
+ * linking to it. Only the newest opening's lines stay: when another section opens, its lines go here
+ * and the earlier ones come out (AGENTS.md, Opening a section).
+ */
+export const JUST_OPENED: Record<string, string[]> = {
+  '/about/': [
+    "The About page is open! Now we know who's behind all the cones.",
+    'Coburn has an About page now. Go and say hi!',
+    'Did you know Coburn mods consoles? It says so on the About page.',
+  ],
+  '/contact/': [
+    'Contact is open now. You can finally send Coburn a note.',
+    'The envelope block works! Drop Coburn a line.',
+    'Found Coburn on YouTube through the Contact page.',
+  ],
+};
 
 export const WIP_TALK: string[] = [
   'Is anything behind these blocks yet?',

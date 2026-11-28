@@ -32,3 +32,14 @@ Read `README.md` first. Conventions to keep:
 - Track with `track()` from `src/scripts/analytics.ts` and add the event to `Events` there. Never import `posthog-js` anywhere else.
 - Hard rule: Never use em dashes (U+2014) or en dashes (U+2013) anywhere in this repo (content, UI copy, metadata, comments, docs, or commit messages). Use standard ASCII hyphens (`-`), commas, colons, parentheses, or separate sentences instead.
 - Run `pnpm check && pnpm build` before calling a change done.
+
+## Opening a section
+
+While the site is under construction (`UNDER_CONSTRUCTION` in `src/site.ts`), sections open one at a time by adding their path to `OPEN` in `src/site.ts`. Every time a section opens, also update the plaza's dialogue in `src/data/plaza.ts`:
+
+1. Restore its usual dialogue: it opens by itself once its path is in `OPEN` (its entries become bubbles, and About brings back `WELCOME`). Check the section's own lines still read right now it's open.
+2. Take out any line in `WIP_TALK` and `WIP_WELCOME` that names the section or says it's closed (for example "I came for the blog and found a cone" once the blog opens).
+3. Add two or three lines about the section being open now to `JUST_OPENED`, keyed by its path. They're said under its block and link to it.
+4. Remove the previous opening's lines from `JUST_OPENED`, so only the newest section's are there.
+
+Then run `pnpm check && pnpm build`, and check the plaza's bubbles in a browser.

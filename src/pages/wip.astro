@@ -1,0 +1,121 @@
+---
+// A page that isn't ready yet, in the style of the 404 page: your Mii scratching their head behind
+// caution tape. Link a section here (or copy this page to its address) until it's built.
+import Base from '../layouts/Base.astro';
+import BackButton from '../components/ui/BackButton.astro';
+import CautionTape from '../components/ui/CautionTape.astro';
+---
+
+<Base title="Work in progress" description="This page is still being built. Check back soon." noindex>
+  <div class="wip">
+    <div class="say">
+      <span class="tag">WIP</span>
+      <h1>Still building this one</h1>
+      <p>Check back soon.</p>
+    </div>
+    <div class="site">
+      <img src="/mii/me-wip.webp" alt="" width="219" height="475" class="mii" />
+      <CautionTape labels={['Work in progress', 'Under construction']} note="Work in progress, under construction" />
+    </div>
+    <BackButton href="/" label="Plaza" />
+  </div>
+</Base>
+
+<style>
+  .wip {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding-top: 6vh;
+    text-align: center;
+  }
+
+  /* A speech bubble over your Mii's head, as on the 404 page. */
+  .say {
+    position: relative;
+    padding: 20px 30px;
+    border-radius: 24px;
+    background: var(--color-raise);
+    box-shadow:
+      var(--rim),
+      0 10px 24px -12px light-dark(rgb(30 50 60 / 0.4), rgb(0 0 0 / 0.6));
+    transform-origin: 50% calc(100% + 9px);
+    animation: say 0.5s var(--ease-spring) 0.15s both;
+  }
+
+  .say::after {
+    content: '';
+    position: absolute;
+    bottom: -9px;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    border-radius: 0 0 4px;
+    background: inherit;
+    box-shadow: 1px 1px 0 light-dark(rgb(55 70 78 / 0.2), rgb(0 0 0 / 0.6));
+    translate: -50% 0;
+    rotate: 45deg;
+  }
+
+  .tag {
+    position: absolute;
+    top: -11px;
+    left: 20px;
+    padding: 0 0.85em;
+    border-radius: 99px;
+    background: #e0a800;
+    color: #141414;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.85;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+
+  .say p {
+    margin-top: 4px;
+    color: var(--color-ink-soft);
+    font-size: 0.95rem;
+  }
+
+  /* The building site: your Mii, with the tape across their legs. It clips the tape's ends. */
+  .site {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    width: min(560px, 100%);
+    overflow: hidden;
+    padding: 4px 0 18px;
+  }
+
+  .mii {
+    height: min(408px, 53vh, 102vw);
+    width: auto;
+    filter: drop-shadow(0 18px 10px rgb(30 50 60 / 0.18));
+    animation: bob 2.6s ease-in-out infinite;
+    transform-origin: 50% 100%;
+  }
+
+  @keyframes say {
+    from {
+      opacity: 0;
+      scale: 0.82;
+    }
+  }
+
+  @keyframes bob {
+    50% {
+      translate: 0 -6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mii,
+    .say {
+      animation: none;
+    }
+  }
+</style>

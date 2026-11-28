@@ -1,31 +1,34 @@
 ---
-// Caution tape for an archived entry. `corner` drapes it across the column's top left corner;
-// otherwise it runs across the cover. Either way the parent clips it, so its ends never show.
+// Caution tape, for an archived entry by default. `corner` drapes it across the column's top left
+// corner; otherwise it runs across its parent. Either way the parent clips it, so its ends never show.
+// `labels` are the words along the strip (the first two in the corner); `note` is what a screen
+// reader hears.
 interface Props {
   corner?: boolean;
+  labels?: [string, string];
+  note?: string;
 }
 
-const { corner = false } = Astro.props;
-const LABELS = ['Archived', 'No longer maintained'];
-const run = Array.from({ length: 6 }, (_, i) => LABELS[i % LABELS.length]);
+const { corner = false, labels = ['Archived', 'No longer maintained'], note = 'Archived, no longer maintained' } = Astro.props;
+const run = Array.from({ length: 6 }, (_, i) => labels[i % labels.length]);
 ---
 
 {
   corner ? (
     <div class="tape corner" role="note">
-      <span class="sr-only">Archived, no longer maintained</span>
+      <span class="sr-only">{note}</span>
       <div class="strip" aria-hidden="true">
         <span class="hazard" />
         <span class="stack">
-          <span class="label">Archived</span>
-          <span class="sub">No longer maintained</span>
+          <span class="label">{labels[0]}</span>
+          <span class="sub">{labels[1]}</span>
         </span>
         <span class="hazard" />
       </div>
     </div>
   ) : (
     <div class="tape across" role="note">
-      <span class="sr-only">Archived, no longer maintained</span>
+      <span class="sr-only">{note}</span>
       <div class="strip" aria-hidden="true">
         {run.map((label) => (
           <>

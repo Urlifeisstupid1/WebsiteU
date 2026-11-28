@@ -46,8 +46,10 @@
   .volume {
     position: fixed;
     z-index: 60;
-    top: max(6px, env(safe-area-inset-top));
-    right: calc(max(12px, env(safe-area-inset-right)) + 80px);
+    /* The notch's middle level with the corner icons' (theirs is 16px down a 32px button), and the
+       plus as far from the menu button's icon as that is from the light switch's. */
+    top: calc(max(12px, env(safe-area-inset-top)) - 8.9px);
+    right: calc(max(12px, env(safe-area-inset-right)) + 71.2px);
     display: none;
     flex-direction: column;
     align-items: center;
@@ -187,8 +189,9 @@
 
   @media (max-width: 879px) {
     .volume {
-      top: max(12px, env(safe-area-inset-top));
-      right: calc(max(16px, env(safe-area-inset-right)) + 92px);
+      /* The phone's buttons are 40px, from 22px down. */
+      top: calc(max(22px, env(safe-area-inset-top)) - 4.9px);
+      right: calc(max(16px, env(safe-area-inset-right)) + 85.7px);
     }
   }
 

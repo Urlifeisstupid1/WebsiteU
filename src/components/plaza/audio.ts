@@ -101,18 +101,26 @@ export function soundtrack(): Soundtrack {
   const loops: (PlazaTrack | null)[] = [...new Set([PLAZA_MUSIC.focused, PLAZA_MUSIC.away ?? PLAZA_MUSIC.focused])];
   const trackFor = (front: boolean) => (front ? PLAZA_MUSIC.focused : (PLAZA_MUSIC.away ?? PLAZA_MUSIC.focused));
   const bus = ctx.createGain();
-  // The looping music's own volume, from the plaza's volume slider (VolumeSlider.astro), which sends
+  // The looping music's own volume (and the opening's, down to half), from the plaza's volume slider
+  // (VolumeSlider.astro), which sends
   // it as a `plaza-loop-volume` event (0 to 1), starting from where it was left on this device.
   const loopVolume = ctx.createGain();
   bus.connect(loopVolume);
   loopVolume.connect(out);
   let loopLevel = storedVolume();
   loopVolume.gain.value = loopLevel * loopLevel;
+  // The opening follows the slider too, but never below half its own level.
+  const introLevel = ctx.createGain();
+  introLevel.connect(out);
+  const introScale = (v: number) => 0.5 + 0.5 * v * v;
+  introLevel.gain.value = introScale(loopLevel);
   addEventListener('plaza-loop-volume', (e) => {
     const v = Math.min(1, Math.max(0, Number((e as CustomEvent<number>).detail) || 0));
     const now = ctx.currentTime;
     loopVolume.gain.cancelScheduledValues(now);
     loopVolume.gain.setTargetAtTime(v * v, now, 0.03);
+    introLevel.gain.cancelScheduledValues(now);
+    introLevel.gain.setTargetAtTime(introScale(v), now, 0.03);
     const was = loopLevel;
     loopLevel = v;
     if ((was === 0) !== (v === 0)) shapeIntro();
@@ -214,7 +222,7 @@ export function soundtrack(): Soundtrack {
       const introGain = ctx.createGain();
       intro.buffer = buffer;
       intro.connect(introGain);
-      introGain.connect(out);
+      introGain.connect(introLevel);
       intro.start(0, offset);
       const handover = now + (until - offset);
       introGain.gain.setValueAtTime(1, handover);

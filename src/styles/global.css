@@ -1,0 +1,1496 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* The home page is the plaza. Every other page is shown on a TV (Frame.astro): a white casing round
+   a pale screen, one white column to read down its middle, and a round button in each top corner.
+   What is on the column is made of the console's own furniture, kept quiet: icon frames, channel
+   tiles, the dark B button, menu buttons with green icons, pill tags, and the blue glow on
+   whatever is pointed at. Each section brings its block's two colors as --c1 (light) and --c2
+   (deep), set on <body> by Base.astro. */
+
+@theme {
+  --font-sans: 'M PLUS 1p', ui-rounded, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  /* Every color that changes in the dark is a light-dark() pair: the light TV, then the black one. */
+  --color-ink: light-dark(#3d4245, #d3dadd);
+  --color-ink-strong: light-dark(#2a2f31, #f0f4f6);
+  --color-ink-soft: light-dark(#747c80, #9ba6ab);
+  --color-ink-faint: light-dark(#a3aaae, #6d787d);
+  --color-ink-quiet: light-dark(#6f787c, #9aa5aa);
+  /* Quiet text that still reads at 4.5:1 on the plaza's haze, as the lobby's links. */
+  --color-ink-mid: light-dark(#5c6468, #a9b3b8);
+  --color-haze: light-dark(#e4f0f2, #13171a);
+  --color-casing: light-dark(#eceff1, #0f1214);
+  --color-screen: light-dark(#f2f4f5, #181c1f);
+  --color-surface: light-dark(#fff, #212629);
+  --color-raise: light-dark(#fff, #2c3236);
+  --color-line: light-dark(rgb(55 70 78 / 0.1), rgb(255 255 255 / 0.08));
+  --color-gloss-top: light-dark(#fff, #363d42);
+  --color-gloss-bottom: light-dark(#eceff0, #272d31);
+  --color-sky: #2fb2e6;
+  --color-tag: light-dark(#3f4346, #4d575d);
+  --color-leaf: #5cbf2a;
+  --color-leaf-deep: #3a9617;
+  --ease-spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+  /* The spring played backwards, for a way out that retraces its way in (a transition can't reverse its own curve). */
+  --ease-spring-back: cubic-bezier(0.5, 0, 0.7, -0.45);
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  /* Behind every page, the plaza too: the one color any page fades out to and in from, so moving
+     between pages never cuts from one color to another. */
+  html {
+    background: var(--color-screen);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    /* The console's glow, for focus and for whatever is pointed at. */
+    --glow: 0 0 0 3px #46c3f0, 0 0 18px 3px rgb(70 195 240 / 0.5);
+    /* Subtle resting ring matching the theme, paired with --glow so hover transitions stay smooth. */
+    --ring: 0 0 0 1px light-dark(rgb(55 70 78 / 0.18), rgb(255 255 255 / 0.14)), 0 0 0 0 rgb(70 195 240 / 0);
+    --rim: 0 0 0 1px light-dark(rgb(55 70 78 / 0.2), rgb(0 0 0 / 0.6));
+    --lift:
+      0 2px 3px light-dark(rgb(30 50 60 / 0.08), rgb(0 0 0 / 0.3)),
+      0 10px 24px -10px light-dark(rgb(30 50 60 / 0.3), rgb(0 0 0 / 0.6));
+  }
+
+  /* Light unless you have picked dark (Base.astro sets data-theme before the page draws). */
+  :root {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  /* The TV's measurements, shared by the casing (Frame.astro) and the column. */
+  :root {
+    --bezel: 14px;
+    --bezel-top: max(var(--bezel), env(safe-area-inset-top));
+    --bezel-bottom: max(var(--bezel), env(safe-area-inset-bottom));
+    /* The screen's rounded corners, across and down; the light switch sits in the corner they leave. */
+    --crt-x: clamp(36px, 5vw, 72px);
+    --crt-y: clamp(48px, 10vh, 96px);
+    --crt: var(--crt-x) / var(--crt-y);
+    /* How long things take to move between pages (the end of this file, src/scripts/motion.ts):
+       what leaves, what arrives, and the big moves that change the whole screen. */
+    --vt-out: 0.24s;
+    --vt-in: 0.45s;
+    --vt-big: 0.62s;
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    /* A fade that starts and ends softly. */
+    --ease-fade: cubic-bezier(0.4, 0, 0.2, 1);
+    /* Arriving: quick to start and long to settle, but not all at once, so a move reads as one. */
+    --ease-page: cubic-bezier(0.3, 0.75, 0.2, 1);
+    scrollbar-color: light-dark(rgb(55 70 78 / 0.28), rgb(255 255 255 / 0.2)) transparent;
+    scrollbar-gutter: stable;
+  }
+
+  @media (max-width: 879px) {
+    :root {
+      --bezel: 8px;
+      --crt-x: 34px;
+      --crt-y: 44px;
+      --crt: var(--crt-x) / var(--crt-y);
+    }
+  }
+
+  body {
+    --c1: #62c4ff;
+    --c2: #2380dc;
+    min-height: 100svh;
+  }
+
+  ::selection {
+    background: rgb(70 195 240 / 0.28);
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--glow);
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--color-ink-strong);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* The pointer is a white glove, as on the console, over anything that can be pressed. */
+  a,
+  button,
+  summary,
+  label[for],
+  [role='button'] {
+    cursor:
+      url('/ui/hand.svg') 11 1,
+      pointer;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    z-index: 60;
+    top: 12px;
+    left: 12px;
+    translate: 0 -200%;
+    transition: translate 0.25s var(--ease-glide);
+  }
+
+  .skip-link:focus {
+    translate: 0 0;
+  }
+
+  /* A section of a page: a heading and what is under it, no box. */
+  .panel + .panel {
+    margin-top: 56px;
+  }
+
+  .panel-head {
+    margin-bottom: 18px;
+    color: var(--color-ink-strong);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  /* Frosted glass, as the Wii U home menu frames its icons: a pale pane with a bright rim, a faint
+     blue depth low down and a gloss across its top half. Icons, the TV's buttons and the menu's
+     tiles are all made of it. */
+  :root {
+    --aero-bg: linear-gradient(
+      to bottom,
+      light-dark(rgb(255 255 255 / 0.96), rgb(255 255 255 / 0.17)),
+      light-dark(rgb(246 251 253 / 0.7), rgb(255 255 255 / 0.07)) 46%,
+      light-dark(rgb(214 233 243 / 0.62), rgb(110 170 205 / 0.12)) 54%,
+      light-dark(rgb(240 248 252 / 0.9), rgb(255 255 255 / 0.12))
+    );
+    --aero-shadow:
+      inset 0 0 0 1.5px light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.2)),
+      0 0 0 1px light-dark(rgb(95 125 142 / 0.38), rgb(0 0 0 / 0.6)),
+      inset 0 -12px 18px -10px light-dark(rgb(110 175 210 / 0.5), rgb(80 160 210 / 0.35)),
+      inset 0 2px 2px light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.18)),
+      0 7px 14px -6px light-dark(rgb(25 60 85 / 0.38), rgb(0 0 0 / 0.5));
+    --aero-gloss: linear-gradient(
+      to bottom,
+      light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.24)),
+      light-dark(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02))
+    );
+  }
+
+  .tile {
+    --s: 56px;
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: var(--s);
+    height: var(--s);
+    padding: calc(var(--s) * 0.08);
+    border-radius: 24%;
+    background: var(--aero-bg);
+    box-shadow: var(--aero-shadow);
+    backdrop-filter: blur(10px) saturate(1.4);
+  }
+
+  .tile::after {
+    content: '';
+    position: absolute;
+    inset: 1px 1px 50%;
+    border-radius: 24% 24% 50% 50% / 30% 30% 12% 12%;
+    background: var(--aero-gloss);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 19%;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px light-dark(rgb(60 90 105 / 0.18), rgb(0 0 0 / 0.4));
+  }
+
+  /* An entry's picture: its cover, or drawn art for entries without one. */
+  .thumb {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+  }
+
+  .thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* A cover with a dark version (Thumb.astro) shows the one that matches the theme. */
+  :root:not([data-theme='dark']) .thumb .dark-only,
+  :root[data-theme='dark'] .thumb .light-only {
+    display: none;
+  }
+
+  /* The plaza's dark name tag. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0 0.85em;
+    border-radius: 99px;
+    background: light-dark(rgb(63 67 70 / 0.92), rgb(78 88 94 / 0.95));
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.9;
+    white-space: nowrap;
+  }
+
+  /* A light tag, for tags and stacks. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.05em 0.75em;
+    border-radius: 99px;
+    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
+    box-shadow: var(--rim);
+    color: var(--color-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.75;
+    white-space: nowrap;
+  }
+
+  /* Link buttons (MenuButton.astro) and the back button (BackButton.astro): the console's plain
+     glossy surface, and the blue glow on whatever is pointed at. Color only lives in a link's badge. */
+  .menu-btn,
+  .back-btn {
+    display: flex;
+    align-items: center;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
+    box-shadow:
+      var(--rim),
+      inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.07)),
+      inset 0 -2px 0 light-dark(rgb(0 0 0 / 0.035), rgb(0 0 0 / 0.2)),
+      0 2px 4px -2px light-dark(rgb(30 50 60 / 0.12), rgb(0 0 0 / 0.5));
+    color: var(--color-ink-strong);
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: left;
+    text-decoration: none;
+    transition:
+      box-shadow 0.18s ease,
+      translate 0.3s var(--ease-spring),
+      scale 0.3s var(--ease-spring);
+  }
+
+  .menu-btn:hover,
+  .menu-btn:focus-visible,
+  .back-btn:hover,
+  .back-btn:focus-visible {
+    box-shadow:
+      var(--glow),
+      inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.07));
+    translate: 0 -1px;
+  }
+
+  .menu-btn:active,
+  .back-btn:active {
+    scale: 0.97;
+    transition-duration: 0.08s;
+  }
+
+  /* A link: its badge, its name, and what pressing it does at the end (an arrow opens a new tab, a
+     chevron stays on the site, a down arrow downloads). */
+  .menu-btn {
+    position: relative;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    height: 52px;
+    padding: 0 14px 0 8px;
+    font-size: 0.9375rem;
+  }
+
+  .menu-btn .label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .menu-btn .end {
+    flex: none;
+    color: var(--color-ink-faint);
+    transition:
+      color 0.18s ease,
+      translate 0.22s var(--ease-spring);
+  }
+
+  .menu-btn:hover .end,
+  .menu-btn:focus-visible .end {
+    color: var(--color-sky);
+  }
+
+  .menu-btn:hover .is-external,
+  .menu-btn:focus-visible .is-external {
+    translate: 1px -1px;
+  }
+
+  .menu-btn:hover .is-internal,
+  .menu-btn:focus-visible .is-internal {
+    translate: 2px 0;
+  }
+
+  .menu-btn:hover .is-download,
+  .menu-btn:focus-visible .is-download {
+    translate: 0 1px;
+  }
+
+  /* A link's badge (LinkBadge.astro): a mark in white on its brand's color with the console's gloss
+     over its top half, a site's own icon, or a section's tile in its glass frame. */
+  .link-badge {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+    border-radius: 11px;
+    background: var(--badge-bg, #56636b);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.14),
+      0 1px 2px rgb(0 0 0 / 0.25);
+    color: #fff;
+  }
+
+  .link-badge::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 50%;
+    border-radius: 11px 11px 40% 40% / 11px 11px 20% 20%;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.04));
+    pointer-events: none;
+  }
+
+  .link-badge svg {
+    position: relative;
+    z-index: 1;
+  }
+
+  .link-badge.is-bleed svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .link-badge.is-fill img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* An icon with see-through corners sits on white in both lights, as browsers show it in a tab. */
+  .link-badge.is-inset {
+    background: #fff;
+    box-shadow:
+      inset 0 0 0 1px rgb(55 70 78 / 0.16),
+      0 1px 2px rgb(0 0 0 / 0.18);
+  }
+
+  .link-badge.is-inset img {
+    position: relative;
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+
+  .link-badge.is-tile {
+    padding: 3px;
+    background: var(--aero-bg);
+    box-shadow:
+      inset 0 0 0 1.5px light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.2)),
+      0 0 0 1px light-dark(rgb(95 125 142 / 0.38), rgb(0 0 0 / 0.6)),
+      0 2px 4px -2px light-dark(rgb(25 60 85 / 0.38), rgb(0 0 0 / 0.5));
+  }
+
+  .link-badge.is-tile::after {
+    display: none;
+  }
+
+  .link-badge.is-tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+
+  /* Back to a section (or the plaza): a chevron that leans the way it goes, the tile, the name. */
+  .back-btn {
+    display: inline-flex;
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px 0 10px;
+    font-size: 0.875rem;
+  }
+
+  .back-btn .chev {
+    flex: none;
+    color: var(--color-ink-faint);
+    transition:
+      color 0.18s ease,
+      translate 0.22s var(--ease-spring);
+  }
+
+  .back-btn:hover .chev,
+  .back-btn:focus-visible .chev {
+    color: var(--color-sky);
+    translate: -2px 0;
+  }
+
+  .back-btn .tile {
+    border-radius: 9px;
+  }
+
+  .back-btn .tile::after {
+    border-radius: 9px 9px 40% 40% / 9px 9px 18% 18%;
+  }
+
+  .back-btn .tile img {
+    border-radius: 7px;
+  }
+
+  .back-home {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--aero-bg);
+    box-shadow:
+      inset 0 0 0 1.5px light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.2)),
+      0 0 0 1px light-dark(rgb(95 125 142 / 0.38), rgb(0 0 0 / 0.6));
+    color: var(--color-sky);
+  }
+
+  /* A link in text that opens a new tab ends in a small arrow (src/lib/external.ts). */
+  a.ext::after {
+    content: '';
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-left: 0.15em;
+    vertical-align: 0.12em;
+    background: var(--color-ink-faint);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8 7h9v9'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transition: background-color 0.2s ease;
+  }
+
+  a.ext:hover::after {
+    background: var(--color-sky);
+  }
+
+  /* The dark button that closes a panel. B on a keyboard presses it. */
+  .b-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 24px 0 8px;
+    border: 0;
+    border-radius: 99px;
+    background: linear-gradient(to bottom, #575b5e, #2f3234);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 4px 10px -3px rgb(0 0 0 / 0.4);
+    color: #fff;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      box-shadow 0.18s ease,
+      scale 0.35s var(--ease-spring);
+  }
+
+  .b-btn:hover {
+    box-shadow:
+      var(--glow),
+      inset 0 1px 0 rgb(255 255 255 / 0.16);
+  }
+
+  .b-btn:active {
+    scale: 0.96;
+    transition-duration: 0.08s;
+  }
+
+  .b-btn .b {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.85);
+    font-size: 0.875rem;
+    font-weight: 800;
+  }
+
+  /* The column: the one thing on the screen, white, down its middle. The page scrolls under the
+     casing's edge as under glass. */
+  /* Wider as the screen allows, up to two thirds of it. Reading text keeps its own measure
+     (.prose, Entry.astro); lists and grids use the room. */
+  .col {
+    --col-pad: clamp(40px, 4.5vw, 72px);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(66vw, 1280px);
+    min-height: 100svh;
+    margin-inline: auto;
+    background: var(--color-surface);
+    box-shadow:
+      -1px 0 0 var(--color-line),
+      1px 0 0 var(--color-line);
+    view-transition-name: col;
+  }
+
+  .col-body {
+    flex: 1;
+    padding: calc(var(--bezel-top) + 48px) var(--col-pad) 0;
+  }
+
+  /* A page's title, its frosted-glass section tile, and the line under it. */
+  .head-bar {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .head-tile {
+    margin-top: 2px;
+  }
+
+  .head-copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .head h1 {
+    font-size: clamp(1.875rem, 1.5rem + 1.6vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.16;
+  }
+
+  .head .intro {
+    max-width: 44rem;
+    margin-top: 10px;
+    color: var(--color-ink-quiet);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .head .intro :where(p + p) {
+    margin-top: 0.65rem;
+    font-size: 0.9375rem;
+    color: var(--color-ink-soft);
+  }
+
+  .head .intro :where(a) {
+    color: var(--color-ink-strong);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: rgb(47 178 230 / 0.5);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s ease;
+  }
+
+  .head .intro :where(a):hover {
+    text-decoration-color: var(--color-sky);
+  }
+
+  .head + * {
+    margin-top: 28px;
+  }
+
+  /* Glossy Wii U filter pill bar shared by Projects, Blog, and Timeline. */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 99px;
+    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
+    box-shadow:
+      var(--rim),
+      inset 0 -2px 0 rgb(0 0 0 / 0.04);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    transition:
+      box-shadow 0.16s ease,
+      color 0.16s ease,
+      background 0.16s ease,
+      scale 0.25s var(--ease-spring);
+  }
+
+  .filter-pill:hover {
+    color: var(--color-ink-strong);
+    box-shadow: var(--glow);
+  }
+
+  .filter-pill:active {
+    scale: 0.95;
+  }
+
+  .filter-pill[aria-pressed='true'] {
+    background: linear-gradient(to bottom, #4ec6f7, #1c94d4);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      0 2px 6px -2px rgb(28 148 212 / 0.55);
+    color: #fff;
+  }
+
+  .filter-pill .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--dot, var(--color-sky));
+    box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.85);
+  }
+
+  .filter-pill[aria-pressed='true'] .dot {
+    background: #fff;
+  }
+
+  .filter-pill .count {
+    opacity: 0.7;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* A friendly Mii speech bubble note (used on Contact, Newsletter, Apps, and Entry sign-offs). */
+  .mii-note {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    border-radius: 20px;
+    background: light-dark(#f6fafc, #262e33);
+    box-shadow:
+      var(--rim),
+      inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / 0.06));
+  }
+
+  .mii-note img {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: light-dark(#e3f1f6, #1b2429);
+    box-shadow:
+      0 0 0 2px light-dark(#fff, #354147),
+      0 3px 8px -2px rgb(30 50 60 / 0.25);
+  }
+
+  .mii-note .bubble {
+    min-width: 0;
+    flex: 1;
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .mii-note .bubble strong {
+    color: var(--color-ink-strong);
+  }
+
+  @media (max-width: 559px) {
+    .head-bar {
+      gap: 14px;
+    }
+
+    .head-tile {
+      --s: 48px !important;
+    }
+
+    .mii-note {
+      align-items: flex-start;
+      padding: 12px 14px;
+    }
+
+    .mii-note img {
+      width: 46px;
+      height: 46px;
+    }
+  }
+
+  /* The site's other pages, at the very end of every page. */
+  .site-foot {
+    display: grid;
+    gap: 14px;
+    margin: 72px var(--col-pad) 0;
+    padding: 24px 0 calc(var(--bezel-bottom) + 32px);
+    border-top: 1px solid var(--color-line);
+    color: var(--color-ink-faint);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .site-foot nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+  }
+
+  .site-foot a {
+    color: var(--color-ink-quiet);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .site-foot a:hover {
+    color: var(--color-sky);
+  }
+
+  /* A phone: the column fills the screen under the two buttons, its top corners rounded. */
+  @media (max-width: 879px) {
+    .col {
+      width: min(640px, 100%);
+      min-height: calc(100svh - var(--bezel-top) - 76px);
+      margin-top: calc(var(--bezel-top) + 76px);
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -1px 0 var(--color-line);
+    }
+
+    .col {
+      --col-pad: 22px;
+    }
+
+    .col-body {
+      padding-top: 26px;
+    }
+
+    .col.col-app {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      border-radius: var(--crt);
+      box-shadow: none;
+    }
+  }
+}
+
+/* Apps. Outside the layers, so these win over the TV's own unlayered styles (Frame.astro,
+   ThemeToggle.astro). An app fills the whole screen, edge to edge with no casing (it slides off
+   past the edges, Frame.astro), and scrolls inside itself. Its TV buttons sit a little higher, level
+   with the app's title bar. */
+html:has(.col-app) {
+  --bezel: 0px;
+  --crt: 0px;
+  overflow: hidden;
+}
+
+.col.col-app {
+  position: fixed;
+  inset: var(--bezel-top) var(--bezel) var(--bezel-bottom);
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--crt);
+  box-shadow: none;
+}
+
+html:has(.col-app) .tv-btn {
+  top: calc(var(--bezel-top) + 14px);
+}
+
+html:has(.col-app) .tv-menu {
+  top: calc(var(--bezel-top) + 14px + 56px + 14px);
+}
+
+/* An app that lists the sections itself (the chat's rail, data-app-nav) has no need of the TV's
+   menu button on a big screen; the light switch takes its corner, in the app's bar. */
+@media (min-width: 880px) {
+  html:has([data-app-nav]) .tv-open {
+    display: none;
+  }
+
+  html:has(.col-app) .theme-toggle {
+    top: 26px;
+    right: 30px;
+    bottom: auto;
+    left: auto;
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  html:has(.col-app) .theme-toggle:hover {
+    color: #fff;
+  }
+}
+
+@media (max-width: 879px) {
+  html:has(.col-app) .tv-menu {
+    top: calc(var(--bezel-top) + 14px + 48px + 12px);
+  }
+}
+
+/* A game playing (pages/games/[game].astro, src/scripts/play.ts): the casing morphs into a CRT's
+   around it while the TV's buttons stay where they always are, the page still behind it, and they
+   stay in view on a phone even if the page was read down. */
+html[data-playing] {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
+html[data-playing] .tv-btn,
+html[data-playing] .theme-toggle {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+/* Power, to stop playing, takes the plaza button's place while a game runs: the plaza button fades
+   out as it fades in. In the top layer (a popover), so it sits on the casing rather than under it
+   with the page. */
+html[data-playing] .tv-btn.tv-home {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tv-btn.tv-stop {
+  inset: calc(var(--bezel-top) + 22px) auto auto calc(var(--bezel) + 26px);
+  margin: 0;
+  overflow: visible;
+}
+
+.tv-btn.tv-stop:popover-open {
+  transition:
+    opacity 0.25s ease,
+    box-shadow 0.18s ease,
+    color 0.18s ease,
+    scale 0.3s var(--ease-spring);
+}
+
+@starting-style {
+  .tv-btn.tv-stop:popover-open {
+    opacity: 0;
+  }
+}
+
+/* Closed, it stays hidden: the TV buttons' own display would otherwise show it. */
+.tv-btn.tv-stop:not(:popover-open) {
+  display: none;
+}
+
+@media (max-width: 879px) {
+  .tv-btn.tv-stop {
+    inset: calc(var(--bezel-top) + 14px) auto auto calc(var(--bezel) + 12px);
+  }
+}
+
+/* Reading text. Outside the layers, so it wins over the typography plugin's own rules. */
+.prose {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: var(--color-ink-strong);
+  --tw-prose-lead: var(--color-ink-soft);
+  --tw-prose-links: var(--color-ink-strong);
+  --tw-prose-bold: var(--color-ink-strong);
+  --tw-prose-counters: var(--color-ink-soft);
+  --tw-prose-bullets: var(--color-sky);
+  --tw-prose-hr: light-dark(rgb(55 70 78 / 0.14), rgb(255 255 255 / 0.1));
+  --tw-prose-quotes: var(--color-ink);
+  --tw-prose-quote-borders: var(--color-sky);
+  --tw-prose-captions: var(--color-ink-soft);
+  --tw-prose-code: var(--color-ink-strong);
+  --tw-prose-pre-code: #e6edf3;
+  --tw-prose-pre-bg: light-dark(#24292e, #14181b);
+  --tw-prose-th-borders: light-dark(rgb(55 70 78 / 0.22), rgb(255 255 255 / 0.18));
+  --tw-prose-td-borders: var(--color-line);
+  max-width: 44rem;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}
+
+.prose :where(h2, h3, h4) {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.prose :where(a) {
+  font-weight: 500;
+  text-decoration-color: rgb(47 178 230 / 0.5);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.prose :where(a):hover {
+  text-decoration-color: var(--color-sky);
+}
+
+.prose :where(img, video, iframe) {
+  display: block;
+  margin-inline: auto;
+  border-radius: 14px;
+  box-shadow: var(--rim);
+}
+
+.prose :where(figure) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.prose :where(figcaption) {
+  text-align: center;
+}
+
+/* A picture with a dark version beside it (<name>.dark.webp right after <name>.webp in the
+   Markdown) shows the one that matches the theme. */
+:root:not([data-theme='dark']) .prose img[src*='.dark.'],
+:root[data-theme='dark'] .prose img:has(+ img[src*='.dark.']) {
+  display: none;
+}
+
+/* A live embed (src/scripts/embeds.ts): the link shows until the page inside says it's ready. */
+.prose :where(figure[data-embed]) {
+  align-items: stretch;
+}
+
+.prose :where(figure[data-embed] iframe) {
+  width: 100%;
+  height: 0;
+  border: 0;
+  margin: 0;
+  background: var(--color-surface);
+}
+
+.prose :where(figure[data-embed][data-ready] iframe) {
+  height: 560px;
+}
+
+.prose :where(figure[data-embed][data-ready] > a) {
+  display: none;
+}
+
+.prose :where(figure[data-embed]:not([data-ready]) iframe) {
+  position: absolute;
+  visibility: hidden;
+}
+
+.prose :where(pre) {
+  border-radius: 14px;
+  padding: 1.1em 1.3em;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.prose :where(:not(pre) > code) {
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  background: light-dark(rgb(63 67 70 / 0.07), rgb(255 255 255 / 0.09));
+  font-size: 0.875em;
+  font-weight: 500;
+}
+
+.prose :where(:not(pre) > code)::before,
+.prose :where(:not(pre) > code)::after {
+  content: none;
+}
+
+.prose :where(blockquote) {
+  border-inline-start-width: 4px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+/* Tables scroll inside themselves on a narrow screen, and numbers line up in their columns. */
+.prose :where(table) {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 14px;
+  box-shadow: var(--rim);
+  background: var(--color-surface);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose :where(thead th) {
+  padding: 0.7em 1em;
+  background: light-dark(rgb(47 178 230 / 0.08), rgb(47 178 230 / 0.12));
+  color: var(--color-ink-strong);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.prose :where(tbody td) {
+  padding: 0.55em 1em;
+}
+
+.prose :where(tbody tr:nth-child(even)) {
+  background: light-dark(rgb(55 70 78 / 0.035), rgb(255 255 255 / 0.03));
+}
+
+.prose :where(tbody tr:last-child) {
+  border-bottom: 0;
+}
+
+.prose :where(details > summary) {
+  cursor: pointer;
+  color: var(--color-ink-strong);
+  font-weight: 700;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+/* Page transitions ------------------------------------------------------------------------------
+   On the TV a page change is a fade: the column fades out and the new one in, while the casing, its
+   buttons and the menu stay put in front (src/scripts/motion.ts). An app is the screen going full
+   size: the casing slides off past the edges as the app grows in (motion.ts animates the casing
+   itself), and back as you leave; a channel on /apps/ grows into its app, which shrinks back into
+   it (html[data-door]). Meanwhile the page under the app is named col-page, so neither is ever
+   stretched to the other's box. From the plaza, its camera zooms into the block you pressed as the
+   plaza fades into its haze, and the page fades in; back to it, the page fades out and the camera
+   pulls back out of the block you came from (plaza/main.ts; motion.ts sets html[data-plaza-move]).
+   Lengths: --vt-out for what leaves, --vt-in for what arrives, --vt-big for the big moves. */
+
+@view-transition {
+  navigation: auto;
+}
+
+/* In front to behind: the TV's buttons, the casing, the column (or app), the page under an app. */
+::view-transition-group(col-page) {
+  z-index: 1;
+}
+
+::view-transition-group(col) {
+  z-index: 2;
+}
+
+::view-transition-group(tv-glass) {
+  z-index: 4;
+}
+
+::view-transition-group(tv-home),
+::view-transition-group(tv-open),
+::view-transition-group(tv-menu),
+::view-transition-group(theme-toggle),
+::view-transition-group(music) {
+  z-index: 5;
+}
+
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* The column's box goes straight to the new page's; only the pictures in it fade. */
+html:not([data-door])::view-transition-group(col),
+::view-transition-group(col-page) {
+  animation: none;
+}
+
+/* The casing and its buttons stay put in front. The casing's slide, into and out of an app, is played
+   on the element itself (motion.ts), which shows through its live picture. */
+::view-transition-group(tv-glass),
+::view-transition-group(tv-menu),
+::view-transition-new(tv-menu),
+::view-transition-new(tv-glass),
+html:not([data-nav^='app'])::view-transition-group(tv-home),
+html:not([data-nav^='app'])::view-transition-group(tv-open),
+html:not([data-nav^='app'])::view-transition-group(theme-toggle),
+html:not([data-nav^='app'])::view-transition-group(music),
+html:not([data-nav^='app'])::view-transition-new(tv-home),
+html:not([data-nav^='app'])::view-transition-new(tv-open),
+html:not([data-nav^='app'])::view-transition-new(theme-toggle),
+html:not([data-nav^='app'])::view-transition-new(music) {
+  animation: none;
+}
+
+::view-transition-old(tv-glass),
+::view-transition-old(tv-menu),
+html:not([data-nav^='app'])::view-transition-old(tv-home),
+html:not([data-nav^='app'])::view-transition-old(tv-open),
+html:not([data-nav^='app'])::view-transition-old(theme-toggle),
+html:not([data-nav^='app'])::view-transition-old(music) {
+  display: none;
+}
+
+/* Into and out of an app the buttons glide to where they stand there, and one that only one side has
+   (the menu button, where an app lists the sections itself) fades. */
+html[data-nav^='app']::view-transition-group(tv-home),
+html[data-nav^='app']::view-transition-group(tv-open),
+html[data-nav^='app']::view-transition-group(theme-toggle),
+html[data-nav^='app']::view-transition-group(music) {
+  animation-duration: var(--vt-big);
+  animation-timing-function: var(--ease-page);
+}
+
+::view-transition-old(col),
+::view-transition-new(col),
+::view-transition-old(col-page),
+::view-transition-new(col-page) {
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(col) {
+  /* Where the old column was scrolled to. */
+  translate: 0 var(--vt-dy, 0px);
+  animation: fade-out var(--vt-out) var(--ease-fade) both;
+}
+
+::view-transition-new(col) {
+  animation: fade-in var(--vt-in) var(--ease-fade) calc(var(--vt-out) * 0.5) both;
+}
+
+/* Into an app: the page steps back and fades as the app grows in to fill the screen. Out of one: the
+   app shrinks away and the page comes up behind it. */
+::view-transition-old(col-page) {
+  --vt-s: 0.985;
+  animation: vt-out var(--vt-out) var(--ease-exit) both;
+}
+
+::view-transition-new(col-page) {
+  --vt-s: 0.985;
+  animation: vt-in var(--vt-big) var(--ease-page) calc(var(--vt-out) * 0.5) both;
+}
+
+html[data-nav='app-in']::view-transition-new(col) {
+  --vt-s: 0.94;
+  animation: vt-in var(--vt-big) var(--ease-page) both;
+}
+
+html[data-nav='app-out']::view-transition-old(col) {
+  --vt-s: 0.95;
+  translate: none;
+  animation: vt-out var(--vt-in) var(--ease-exit) both;
+}
+
+/* Through a channel, the channel and the app are one box that grows or shrinks between them: the
+   picture it is becoming fades up over the one it is leaving, which then fades away too, so nothing
+   of it is left in the channel's rounded corners. */
+html[data-door]::view-transition-group(col) {
+  --box-from: var(--door-from);
+  --box-to: var(--door-to);
+  overflow: clip;
+  transform-origin: 0 0;
+  animation: box-move var(--vt-big) var(--ease-page) both;
+}
+
+html[data-door]::view-transition-old(col),
+html[data-door]::view-transition-new(col) {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  translate: none;
+}
+
+/* The casing slides between where it was and where it is now, and its rounded rim gives way to the
+   app's bare edge (or comes back) as it goes. */
+html[data-nav^='app']::view-transition-group(tv-glass) {
+  --box-from: var(--glass-from);
+  --box-to: var(--glass-to);
+  transform-origin: 0 0;
+  animation: box-move var(--vt-big) var(--ease-page) both;
+}
+
+html[data-nav^='app']::view-transition-old(tv-glass) {
+  display: block;
+  animation: fade-out var(--vt-big) var(--ease-fade) both;
+}
+
+html[data-nav^='app']::view-transition-new(tv-glass) {
+  animation: fade-in var(--vt-big) var(--ease-fade) both;
+}
+
+/* Into and out of an app, a box (the casing, or a channel becoming the app) moves by transform alone,
+   between transforms motion.ts works out, so the compositor plays it however busy the page is. */
+@keyframes box-move {
+  from {
+    transform: var(--box-from);
+  }
+  to {
+    transform: var(--box-to);
+  }
+}
+
+/* Shrinking into the channel, the box rounds its corners to the channel's as it goes, so the app's
+   square ones never show round the channel's. */
+html[data-nav='app-out'][data-door]::view-transition-group(col) {
+  animation:
+    box-move var(--vt-big) var(--ease-page) both,
+    door-round var(--vt-big) var(--ease-page) both;
+}
+
+@keyframes door-round {
+  from {
+    border-radius: 0;
+  }
+  to {
+    border-radius: var(--door-radius, 0);
+  }
+}
+
+html[data-door]::view-transition-old(col) {
+  animation: fade-out calc(var(--vt-big) * 0.5) var(--ease-fade) calc(var(--vt-big) * 0.4) both;
+}
+
+html[data-door]::view-transition-new(col) {
+  animation: fade-in calc(var(--vt-big) * 0.45) ease both;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: scale(var(--vt-s, 1));
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--vt-s, 1));
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Switching between light and dark (src/scripts/theme.ts): the whole screen changes as one, the
+   new lights spreading in a circle from the button. */
+html[data-theming] :is(.col, .tv-glass, .tv-btn, .tv-menu, .theme-toggle, .music) {
+  view-transition-name: none !important;
+}
+
+html[data-theming]::view-transition-old(root) {
+  display: block;
+  animation: none;
+}
+
+html[data-theming='reveal']::view-transition-new(root) {
+  animation: theme-reveal 0.6s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+
+html[data-theming='fade']::view-transition-new(root) {
+  animation: fade-in 0.2s ease both;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--tx, 50%) var(--ty, 50%));
+  }
+  to {
+    clip-path: circle(var(--tr, 150vmax) at var(--tx, 50%) var(--ty, 50%));
+  }
+}
+
+/* The plaza, kept for the whole visit once it has run (Plaza.astro), is out of sight on every other
+   page. */
+html:not([data-home]) [data-plaza] {
+  display: none !important;
+}
+
+/* To and from the plaza, the whole screen fades (motion.ts sets html[data-plaza-move]). Leaving it,
+   the plaza has already faded into its haze as the camera zoomed into the block you pressed
+   (plaza/main.ts), and the page fades in over it. Coming back, the page fades out as the plaza fades
+   in, pulling back out of the block. */
+html[data-plaza-move] :is(.col, .tv-glass, .tv-btn, .tv-menu, .theme-toggle, .music) {
+  view-transition-name: none !important;
+}
+
+html[data-plaza-move]::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+html[data-plaza-move]::view-transition-old(root),
+html[data-plaza-move]::view-transition-new(root) {
+  display: block;
+  mix-blend-mode: normal;
+}
+
+/* A page opened directly, with no page change to come from, fades in (Base.astro). */
+html[data-arrive] body {
+  /* Backwards only: once in, it lets go, so a fade out (leaving the plaza) is never held up. */
+  animation: fade-in var(--vt-big) var(--ease-fade) backwards;
+}
+
+html[data-plaza-move]::view-transition-old(root) {
+  animation: fade-out var(--vt-in) var(--ease-fade) both;
+}
+
+html[data-plaza-move]::view-transition-new(root) {
+  animation: fade-in var(--vt-big) var(--ease-fade) both;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    translate: 0;
+  }
+  20%,
+  60% {
+    translate: -6px 0;
+  }
+  40%,
+  80% {
+    translate: 6px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.15s !important;
+    animation-delay: 0s !important;
+    --vt-s: 1 !important;
+  }
+
+}
+
+/* Since your last visit (src/scripts/updates/): a count or a dot on whatever leads to something new,
+   and a New tag on entries that were new as the visit began. */
+
+.news-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 2px solid #fff;
+  border-radius: 99px;
+  background: linear-gradient(to bottom, #ff9a3d, #f0560f);
+  box-shadow: 0 2px 6px rgb(160 50 0 / 0.4);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+  translate: 30% -30%;
+  animation: news-pop 0.45s var(--ease-spring) both;
+}
+
+.news-badge.is-dot {
+  min-width: 0;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+}
+
+.news-badge[hidden],
+.new-tag[hidden] {
+  display: none;
+}
+
+.new-tag {
+  display: inline-block;
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: linear-gradient(to bottom, #ff9a3d, #f0560f);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  vertical-align: 0.15em;
+}
+
+@keyframes news-pop {
+  from {
+    scale: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-badge {
+    animation: none;
+  }
+}
+
+@media print {
+  .skip-link,
+  .site-foot {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff;
+  }
+
+  .col {
+    width: auto;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  .col-body {
+    padding: 0;
+  }
+}

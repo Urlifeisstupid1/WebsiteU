@@ -1,0 +1,11 @@
+---
+import Page from '../../layouts/Page.astro';
+import Timeline from '../../components/Timeline.astro';
+import { getTimeline } from '../../lib/content';
+
+const items = await getTimeline();
+---
+
+<Page id="timeline" pageType="CollectionPage" layout="menu">
+  <Timeline {items} />
+</Page>

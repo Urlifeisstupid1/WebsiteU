@@ -1,0 +1,85 @@
+// Site-wide identity, navigation, social links, booking and newsletter settings.
+
+export const SITE = {
+  url: 'https://websiteu.pages.dev',
+  title: 'Your Name',
+  description: 'Placeholder: one line about who you are and what you make.',
+  locale: 'en_US',
+  lang: 'en',
+};
+
+export const AUTHOR = {
+  name: 'Your Name',
+  alternateName: ['Urlifeisstupid1'],
+  jobTitle: 'Developer',
+  worksFor: { name: 'Your Company', url: 'https://example.com' },
+  alumniOf: { name: 'Your School' },
+  email: 'you@example.com',
+  location: 'Your City',
+  knowsAbout: ['Linux', 'C', 'Wii U Homebrew'],
+};
+
+/** Your profiles. Rendered on About and Contact, and used as schema.org sameAs. */
+export const SOCIALS = [
+  { platform: 'GitHub', handle: '@Urlifeisstupid1', url: 'https://github.com/Urlifeisstupid1' },
+];
+
+/** Where people can chip in for the work. Rendered on About under Socials, where the footer's Support goes, and in the lobby (`short` under its mark on a phone). */
+export const SUPPORT: { platform: string; short: string; url: string }[] = [];
+
+export const NAV = [
+  { label: 'Blog', href: '/blogs/' },
+  { label: 'Projects', href: '/projects/' },
+  { label: 'Timeline', href: '/timeline/' },
+  { label: 'About', href: '/about/' },
+  { label: 'Apps', href: '/apps/' },
+];
+
+/**
+ * The home page's menu beside your floating Mii, for visitors who would rather not play
+ * (plaza/Lobby.astro). `wide` links show on big screens only; they stay in the page for crawlers.
+ */
+export const LOBBY_NAV: { label: string; href: string; wide?: boolean }[] = [...NAV, { label: 'Games', href: '/games/', wide: true }];
+
+/**
+ * The lobby's other column, on the right on a big screen: things you've built, each opening its own site, with its
+ * icon and, on a phone where it's a caption under the icon, a short name.
+ */
+export const LOBBY_BUILT: { label: string; short: string; href: string; icon: string }[] = [
+  { label: 'Wii U GamePad streamer', short: 'Wupstream', href: '/projects/wii-u-gamepad-streamer/', icon: '/plaza/icons/projects.webp' },
+];
+
+/** The footer at the end of every page. Home is the plaza, settled (see the TV's plaza button). */
+export const FOOTER_NAV = [
+  { label: 'Home', href: '/#0' },
+  { label: 'About', href: '/about/' },
+  { label: 'Blog', href: '/blogs/' },
+  { label: 'Projects', href: '/projects/' },
+  { label: 'Timeline', href: '/timeline/' },
+  { label: 'Apps', href: '/apps/' },
+  { label: 'Support', href: '/about/#support' },
+  { label: 'Privacy', href: '/privacy/' },
+  { label: 'Credits', href: '/credits/' },
+  { label: 'RSS', href: '/blogs/index.xml' },
+];
+
+/**
+ * PostHog analytics (src/scripts/analytics.ts): the EU project's key, the first-party proxy that
+ * carries everything to it, and the app its links open. Empty `key` turns analytics off.
+ */
+export const POSTHOG = { key: '', host: 'https://eu.i.posthog.com', ui: 'https://eu.posthog.com' };
+
+/**
+ * Other repos served under this domain whose names have capitals. GitHub Pages matches addresses
+ * exactly, so the 404 page sends one in the wrong case on to the right spelling: one of these, or
+ * else lowercase, as every page here and every other repo is.
+ */
+export const CASED_SITES: string[] = [];
+
+export const BOOKING_URL = '';
+
+/** Newsletter form target. Set `action` to your provider URL (Buttondown, ConvertKit, Resend...) to enable the form. */
+export const NEWSLETTER = {
+  action: '',
+  emailField: 'email',
+};

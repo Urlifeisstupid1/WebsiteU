@@ -1,0 +1,36 @@
+---
+import Page from '../layouts/Page.astro';
+import MenuButton from '../components/ui/MenuButton.astro';
+import Friends from '../components/Friends.astro';
+import { AUTHOR, BOOKING_URL } from '../site';
+---
+
+<Page id="contact" pageType="ContactPage">
+  <aside class="mii-note greet">
+    <img src="/mii/me-happy.webp" alt="" width="112" height="112" decoding="async" />
+    <div class="bubble">
+      <strong>My inbox is always open!</strong> Questions, ideas or a collab, I read every note myself.
+    </div>
+  </aside>
+
+  <div class="mail">
+    <MenuButton href={`mailto:${AUTHOR.email}`} label="Write a letter" />
+    {BOOKING_URL && <MenuButton href={BOOKING_URL} label="Book a call" />}
+  </div>
+
+  <h2 class="panel-head">Friends</h2>
+  <Friends />
+</Page>
+
+<style>
+  .greet {
+    margin-top: 1.75rem;
+  }
+
+  .mail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 1.5rem 0 2.5rem;
+  }
+</style>

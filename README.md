@@ -31,11 +31,17 @@ pnpm build    # static site in dist/
 2. Framework preset: **Astro**. Build command: `pnpm build`. Build output directory: `dist`.
 3. Save and deploy. Every push to `main` deploys again.
 
-The site lives at `https://coburnstaniland.com`: in the Pages project, **Custom domains**, add `coburnstaniland.com`. If the address ever changes, change `SITE.url` in `src/site.ts` and `site` in `astro.config.mjs` to match.
+The site lives at `https://www.coburnstaniland.com` (the Pages project's custom domain). If the address ever changes, change `SITE.url` in `src/site.ts` and `site` in `astro.config.mjs` to match.
 
-### Matrix
+### The bare domain and Matrix
 
-Matrix runs on `matrix.coburnstaniland.com` (Synapse), with addresses like `@you:coburnstaniland.com`. That works because this site serves two small files that point Matrix apps there: `public/.well-known/matrix/server` and `public/.well-known/matrix/client`. Keep them, or Matrix stops finding the server. `public/_headers` serves them as JSON that other sites can read. GitHub Actions (`.github/workflows/check.yml`) checks and builds every push, but doesn't deploy.
+`coburnstaniland.com` itself still points at the home server, which serves Matrix's delegation files (`/.well-known/matrix/server` and `client`, pointing at `matrix.coburnstaniland.com`). A Cloudflare Redirect Rule sends everything else on the bare domain to `https://www.coburnstaniland.com`, keeping the path:
+
+```
+(http.host eq "coburnstaniland.com" and not starts_with(http.request.uri.path, "/.well-known/") and not starts_with(http.request.uri.path, "/_matrix/"))
+```
+
+The site carries copies of the same delegation files in `public/.well-known/matrix/` (served as JSON with CORS by `public/_headers`), so Matrix keeps working if the bare domain is ever moved onto this site. GitHub Actions (`.github/workflows/check.yml`) checks and builds every push, but doesn't deploy.
 
 ---
 

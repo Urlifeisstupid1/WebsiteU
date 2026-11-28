@@ -155,6 +155,8 @@ export const JUST_OPENED: Record<string, string[]> = {
     'Contact is open now. You can finally send Coburn a note.',
     'The envelope block works! Drop Coburn a line.',
     'Found Coburn on YouTube through the Contact page.',
+    'Write a letter copies the email address too. No mail app needed.',
+    "Coburn's Discord name copies with one tap on the Contact page.",
   ],
 };
 
@@ -177,6 +179,12 @@ export const WIP_TALK: string[] = [
   "I've been waiting here since the page loaded.",
   'Where did the music go? Coming soon, apparently.',
   "I asked the cone when it'll be done. No answer.",
+  // The new faces in the middle.
+  'Is that Jensen Huang in the middle? In a leather jacket, obviously.',
+  'Jensen keeps asking if the plaza runs on a GPU. It does.',
+  'Ava and Jensen got the best spots, right next to Coburn.',
+  'I wanted to stand in the middle too. Ava got there first.',
+  'Jensen Huang walked in and the frame rate went up. Coincidence?',
 ];
 
 export const WELCOME: (string | { text: string; href: string })[] = [

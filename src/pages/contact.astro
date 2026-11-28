@@ -14,9 +14,8 @@ import { AUTHOR, BOOKING_URL } from '../site';
   </aside>
 
   <div class="mail">
-    <MenuButton href={`mailto:${AUTHOR.email}`} label="Write a letter" />
-    {/* For when there's no mail app to open: the address, copied when pressed. */}
-    <MenuButton label={AUTHOR.email} copy={AUTHOR.email} icon="mail" />
+    {/* Opens the mail app where there is one, and copies the address either way, for where there isn't. */}
+    <MenuButton href={`mailto:${AUTHOR.email}`} label="Write a letter" copy={AUTHOR.email} copied="Address copied" />
     {BOOKING_URL && <MenuButton href={BOOKING_URL} label="Book a call" />}
   </div>
 

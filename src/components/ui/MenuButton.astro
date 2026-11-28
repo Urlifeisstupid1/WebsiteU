@@ -20,13 +20,15 @@ interface Props {
   download?: string;
   id?: string;
   class?: string;
-  /** Text the button copies when pressed. */
+  /** Text the button (or link, as well as following it) copies when pressed. */
   copy?: string;
+  /** What the label says for a moment once it has copied. */
+  copied?: string;
   /** A site whose platform mark is the badge, for a button with no link (e.g. `discord.com`). */
   host?: string;
 }
 
-const { href, label, icon, tile, rel, download, id, class: className, copy, host } = Astro.props;
+const { href, label, icon, tile, rel, download, id, class: className, copy, copied, host } = Astro.props;
 const link = resolveLink(href, label, { download, glyph: icon, tile });
 if (!href && host) link.badge = resolveLink(`https://${host}`, label).badge;
 const external = link.kind === 'external';
@@ -44,6 +46,7 @@ const Tag = href ? 'a' : 'button';
   rel={rels.length ? [...new Set(rels)].join(' ') : undefined}
   {download}
   data-copy={copy}
+  data-copied={copied}
   data-sfx
 >
   <LinkBadge badge={link.badge} />

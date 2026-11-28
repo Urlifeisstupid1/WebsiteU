@@ -167,19 +167,12 @@ export const WIP_WELCOME: string[] = [
  * and the earlier ones come out (AGENTS.md, Opening a section).
  */
 export const JUST_OPENED: Record<string, string[]> = {
-  '/about/': [
-    "The About page is open! Now we know who's behind all the cones.",
-    'Coburn has an About page now. Go and say hi!',
-    'Did you know Coburn mods consoles? It says so on the About page.',
-    'The About page says Coburn runs modded Minecraft servers!',
-    "Read the About page yet? Coburn's from Leeds, apparently.",
-  ],
-  '/contact/': [
-    'Contact is open now. You can finally send Coburn a note.',
-    'The envelope block works! Drop Coburn a line.',
-    'Found Coburn on YouTube through the Contact page.',
-    "Coburn's socials are all on the Contact page now.",
-    'Someone finally fixed the envelope block. Come and say hello.',
+  '/cv/': [
+    "Coburn's CV is up! You can download it as a PDF too.",
+    'The CV block is open now. Front of house at Nando\'s, apparently.',
+    'Hiring? Coburn\'s CV is right there on the CV block.',
+    'I read the CV. Self-hosting AND Minecraft servers? Impressive.',
+    'Someone took the cones off the CV block!',
   ],
 };
 
@@ -187,7 +180,6 @@ export const WIP_TALK: string[] = [
   'Is anything behind these blocks yet?',
   'I tapped one of the blocks. Just cones.',
   'Who keeps putting caution tape on everything?',
-  'I heard the CV is coming soon.',
   'Do you think the pages will be done this week?',
   "Pretty sure it's traffic cones all the way down.",
   'Under construction. Again.',

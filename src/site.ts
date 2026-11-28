@@ -16,7 +16,7 @@ export const WIP = { href: '/wip/', art: '/plaza/icons/wip.webp', lobby: '/art/l
  * everything under them), and their plaza block, lobby link and menu tile get their own art back.
  * Add a section's path here when it's ready. The Worker reads this list too, from /open.json.
  */
-export const OPEN: string[] = ['/about/', '/contact/'];
+export const OPEN: string[] = ['/about/', '/contact/', '/cv/'];
 
 /** Whether a page is open: always, once the site is; while it's under construction, if its section is in OPEN. */
 export const isOpen = (href: string) => !UNDER_CONSTRUCTION || OPEN.some((path) => href === path || href.startsWith(path));

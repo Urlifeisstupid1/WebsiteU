@@ -34,9 +34,10 @@ function openList(env, url) {
   return opened;
 }
 
-/** A page under an open section, or that page's Markdown copy (/about.md is /about/'s). */
+/** A page under an open section, or that page's own file (/about.md is /about/'s, /cv.pdf /cv/'s). */
 const isOpen = (path, open) => {
-  const page = path.endsWith('.md') ? `${path.slice(0, -3)}/` : path;
+  const own = path.match(/^(\/[\w-]+)\.(md|pdf)$/);
+  const page = own ? `${own[1]}/` : path.endsWith('.md') ? `${path.slice(0, -3)}/` : path;
   return open.some((p) => page === p || page.startsWith(p));
 };
 
@@ -54,6 +55,9 @@ export default {
     // on to it (both as the files answer them); only a real page gets the work in progress page.
     const page = await env.ASSETS.fetch(request);
     if (page.status === 404 || (page.status >= 300 && page.status < 400)) return page;
+    // An old address that only sends visitors on (astro.config.mjs redirects) goes on as usual:
+    // where it leads is open or shut by itself.
+    if (/http-equiv="refresh"/i.test((await page.clone().text()).slice(0, 2000))) return page;
     // Every other page: the work in progress page, at the address that was asked for.
     const wip = await env.ASSETS.fetch(new Request(new URL('/wip/', url), request));
     const res = new Response(wip.body, wip);

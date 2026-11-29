@@ -96,7 +96,7 @@ export const LOBBY_NAV: { label: string; href: string; wide?: boolean }[] = [...
  * icon and, on a phone where it's a caption under the icon, a short name.
  */
 export const LOBBY_BUILT: { label: string; short: string; href: string; icon: string }[] = [
-  { label: 'Wii U GamePad streamer', short: 'Wupstream', href: '/projects/wii-u-gamepad-streamer/', icon: '/plaza/icons/projects.webp' },
+  { label: 'My home server', short: 'Server', href: '/projects/home-server/', icon: '/plaza/icons/projects.webp' },
 ];
 
 /** The footer at the end of every page. Home is the plaza, settled (see the TV's plaza button). */

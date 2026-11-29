@@ -326,7 +326,7 @@ export const WIP_TALK: string[] = [
   'Under construction. Again.',
   'I came for the blog and found a cone.',
   'At least the plaza works!',
-  "Someone said there's a Wii U project in here somewhere.",
+  "Someone said there's a home server project in here somewhere.",
   "Don't touch the tape. It's load-bearing.",
   "Coburn says it'll be worth the wait.",
   "I'm just here for the floor. It's a nice floor.",

@@ -1,6 +1,6 @@
 ---
 title: "Projects"
-description: "Placeholder: the kinds of things you build."
+description: "Things I've built, run and tinkered with."
 ---
 
 A shelf of things I've built.

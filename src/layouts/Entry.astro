@@ -11,7 +11,7 @@ import Thumb from '../components/ui/Thumb.astro';
 import BackButton from '../components/ui/BackButton.astro';
 import CautionTape from '../components/ui/CautionTape.astro';
 import { NEW_TAB, extAttrs } from '../lib/external';
-import { AUTHOR } from '../site';
+import { AUTHOR, isOpen } from '../site';
 import { SECTION_PATH, absUrl, formatDate, getPage, getReadMore, isoDate, pagePath, readingMinutes, type Entry } from '../lib/content';
 import { inline } from '../lib/inline';
 import { OG_HEIGHT, OG_WIDTH, ogPathForEntry } from '../lib/og';
@@ -177,9 +177,13 @@ const schemaNodes = [
       <img src="/mii/me-happy.webp" alt="" width="112" height="112" loading="lazy" decoding="async" />
       <div class="bubble">
         <p>
-          <strong>Thanks for reading!</strong> Got thoughts, questions, or a weird bug to trade? Subscribe via{' '}
-          <a href="/blogs/index.xml">RSS</a>, or{' '}
-          <a href="/contact/">send a note</a>.
+          <strong>Thanks for reading!</strong> Got thoughts or questions?{' '}
+          {isOpen('/blogs/') && (
+            <>
+              Subscribe via <a href="/blogs/index.xml">RSS</a>, or{' '}
+            </>
+          )}
+          <a href="/contact/">Send me an email or a message</a>.
         </p>
       </div>
     </aside>

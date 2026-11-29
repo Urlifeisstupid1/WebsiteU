@@ -5,6 +5,8 @@ date: 2025-02-01
 tags: ["self-hosting", "server", "docker", "minecraft"]
 status: active
 featured: true
+cover: ./cover.webp
+coverAlt: "A small HP mini PC, wired to the services it runs: Matrix chat, photo backups, films and TV, smart home, security cameras, Minecraft, a wiki, uptime monitoring, a dashboard and file sharing."
 stack: ["Docker", "Komodo", "Caddy", "Cloudflare", "VirtualBox", "Windows"]
 ---
 **A small HP mini PC that runs most of my digital life: chat, photos, films, my smart home and game servers, all on my own hardware.**

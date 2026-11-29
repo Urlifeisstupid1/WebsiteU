@@ -1,6 +1,6 @@
 // Content helpers shared by pages, feeds, the sitemap and llms.txt.
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
-import { SITE } from '../site';
+import { SITE, isOpen } from '../site';
 
 export type Section = 'blog' | 'projects' | 'timeline';
 export type Entry = CollectionEntry<Section>;
@@ -89,7 +89,9 @@ function seedHash(input: string): number {
  * 3) deterministic pseudo-random picks across the site so every page gets a balanced, varied set.
  */
 export async function getReadMore(entry: Entry, minCount = 4): Promise<Entry[]> {
-  const all = await getAllEntries();
+  // Only what's open: while the site is under construction, a link to a shut section would only
+  // reach the work in progress page.
+  const all = (await getAllEntries()).filter((e) => isOpen(urlOf(e)));
   const selfKey = `${entry.collection}/${entry.id}`;
   const byUrl = new Map(all.map((e) => [urlOf(e).replace(/\/$/, ''), e]));
 

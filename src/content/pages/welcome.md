@@ -18,7 +18,7 @@ Hi, I'm Coburn from Leeds. This is my corner of the internet: a place to share w
 
 This site is styled after the **Nintendo Wii U**, a games console from 2012. Its controller, the **GamePad**, had a screen of its own, so you could play on it as well as on the TV.
 
-Honestly, I think the GamePad was one of Nintendo's best ideas, and one of its most underused. Having a second screen in your hands opened up so much: playing without the TV, maps and menus at your fingertips, and games where you saw something different from everyone watching the TV. A handful of games got it right, but most barely touched it, and the Wii U didn't sell well enough for the idea to get a proper chance. It's a shame, because a lot of what made it special lives on in the Switch, and the GamePad deserved more. It's part of why I like tinkering with mine: I even built a [program that streams a PC to it](https://github.com/Urlifeisstupid1/t), so it can be useful again.
+Honestly, I think the GamePad was one of Nintendo's best ideas, and one of its most underused. Having a second screen in your hands opened up so much: playing without the TV, maps and menus at your fingertips, and games where you saw something different from everyone watching the TV. A handful of games got it right, but most barely touched it, and the Wii U didn't sell well enough for the idea to get a proper chance. It's a shame, because a lot of what made it special lives on in the Switch, and the GamePad deserved more. It's part of why I still like tinkering with mine.
 
 The Wii U had its share of problems, though, and most people who owned one will remember them:
 

@@ -282,12 +282,15 @@ export const CHATTER: string[] = [
  * and the earlier ones come out (AGENTS.md, Opening a section).
  */
 export const JUST_OPENED: Record<string, string[]> = {
-  '/cv/': [
-    "Coburn's CV is up! You can download it as a PDF too.",
-    'The CV block is open now. Front of house at Nando\'s, apparently.',
-    'Hiring? Coburn\'s CV is right there on the CV block.',
-    'I read the CV. Self-hosting AND Minecraft servers? Impressive.',
-    'Someone took the cones off the CV block!',
+  '/apps/': [
+    'The Mii Studio is open! You can spin any of us around in 3D.',
+    "Someone put me in the Mii Studio. I've never seen my back before.",
+    'Got a Mii QR code? Point your camera at it in the Mii Studio.',
+    "The cones are off the Apps block! Only one app so far, but it's a good one.",
+    'I scanned myself into the Mii Studio. Still just as handsome.',
+    'You can hit Random Plaza Mii and find any of us in the Mii Studio. Even me.',
+    'The Mii Studio reads 3DS and Wii U QR codes. Dig out that old 3DS!',
+    'Apps are open! Well, app. Singular. For now.',
   ],
 };
 

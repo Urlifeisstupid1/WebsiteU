@@ -3,20 +3,13 @@ import Page from '../../layouts/Page.astro';
 import ChannelMenu from '../../components/ChannelMenu.astro';
 import Panel from '../../components/ui/Panel.astro';
 import { getEntries } from '../../lib/content';
+import { PROJECT_FILTERS } from '../../data/project-filters';
 
 const projects = await getEntries('projects');
 const featured = projects.filter((p) => p.data.featured);
 const rest = projects.filter((p) => !p.data.featured);
 
-const FILTERS = [
-  { id: 'all', label: 'All', dot: '#2fb2e6' },
-  { id: 'ai', label: 'AI & Agents', dot: '#6a3fd6' },
-  { id: 'games', label: '3DS & Games', dot: '#ee4a4f' },
-  { id: 'web3', label: 'Web3 & AO', dot: '#1c6fd0' },
-  { id: 'hardware', label: 'Hardware', dot: '#1f9457' },
-  { id: 'tools', label: 'Tools & Web', dot: '#f29a12' },
-  { id: 'archived', label: 'Archived', dot: '#7a8891' },
-];
+const FILTERS = [{ id: 'all', label: 'All', dot: '#2fb2e6' }, ...PROJECT_FILTERS];
 ---
 
 <Page id="projects" pageType="CollectionPage" layout="menu">

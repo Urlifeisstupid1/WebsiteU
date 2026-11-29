@@ -3,6 +3,7 @@
 // across the column or more as it widens, newest first.
 import Thumb from './ui/Thumb.astro';
 import { urlOf, type Entry } from '../lib/content';
+import { PROJECT_FILTERS } from '../data/project-filters';
 
 interface Props {
   items: Entry[];
@@ -26,13 +27,14 @@ const KIND_LABEL: Record<Entry['collection'], string> = {
 
 function categoriesFor(entry: Entry): string[] {
   const tags = new Set(entry.data.tags);
+  // Projects: the filters in src/data/project-filters.ts, by tag.
+  if (entry.collection === 'projects') return PROJECT_FILTERS.filter((f) => f.tags.some((t) => tags.has(t))).map((f) => f.id);
   const cats = new Set<string>();
   if (tags.has('ai-agents') || tags.has('machine-learning') || tags.has('construct')) cats.add('ai');
   if (tags.has('game-dev') || tags.has('handheld') || tags.has('pokemon') || tags.has('tcg') || tags.has('doom')) cats.add('games');
   if (tags.has('web3') || tags.has('arweave') || tags.has('ao') || tags.has('solana')) cats.add('web3');
   if (tags.has('hardware')) cats.add('hardware');
   if (tags.has('developer-tools') || tags.has('web') || tags.has('cloudflare') || tags.has('productivity')) cats.add('tools');
-  if (entry.collection === 'projects' && entry.data.status === 'archived') cats.add('archived');
   if (cats.size === 0) cats.add('tools');
   return [...cats];
 }

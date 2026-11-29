@@ -2,7 +2,7 @@
 title: "Generic Wupstream Program for Linux"
 description: "Streams a Linux desktop and sound to a Wii U GamePad over Wi-Fi, and turns the GamePad into a virtual Xbox 360 controller."
 date: 2026-11-01
-tags: ["linux", "wii-u", "homebrew"]
+tags: ["linux", "wii-u", "homebrew", "software"]
 status: active
 featured: true
 stack: ["C", "x264", "X11", "PulseAudio", "uinput"]

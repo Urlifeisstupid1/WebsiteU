@@ -40,7 +40,7 @@ export const WIDE_SWAPS: [string, string][] = [
 export const ME = 'Coburn.png';
 
 /** Up to nine friends who stand around you and applaud. With fewer than seven, the crowd fills in. */
-export const HERO: string[] = ['Ava.png', 'Jensen Huang.ffsd'];
+export const HERO: string[] = ['Ava.png', 'Jensen Huang.ffsd', 'Michael Jackson.png', 'Heisenberg.png'];
 
 /**
  * The DJ: stands under the Music block with a boombox on their shoulder, bobbing while music

@@ -35,10 +35,6 @@ When you turned a Wii U on, you landed in the **WaraWara Plaza**: a big open spa
 
 **The plaza.** On the Wii U, each tile was a game, and the Miis around it were people playing it. On my site, each glass block is a part of the site: the envelope is Contact, the clipboard is my CV, and my face is the About page. Blocks with traffic cones are still being built. The Miis talk in speech bubbles here too. Some are just for fun, and some point to parts of the site: tap a bubble to go where it's talking about.
 
-![Side by side: on the left, the Wii U Menu on the GamePad, with a Mii in the corner over a grid of game tiles; on the right, this site's start screen, with my Mii beside a menu of the site's pages](./welcome-pics/compare-menu.webp)
-
-**The menu.** The Wii U Menu showed your Mii in the corner above a grid of your games. My site's start screen does the same: my Mii, with a menu of the site's pages beside it, for anyone who'd rather skip the plaza and go straight to a page.
-
 **The music** is the real Wii U Menu music. It changes to a calmer version when you switch to another tab, just like the console did when you weren't using it.
 
 ## Getting around the plaza

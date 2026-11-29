@@ -4,8 +4,7 @@ My personal website, live at **[www.coburnstaniland.com](https://www.coburnstani
 
 It's still under construction. **Open:** About, Contact, CV, Privacy and Credits. **Coming soon:** Blog, Projects, Timeline, Apps and Games.
 
-Built with [Astro](https://astro.build), [three.js](https://threejs.org) and Tailwind, hosted on Cloudflare. Based on Ankush Singh's [personal site](https://github.com/ankushKun/ankushKun.github.io).
-
+Built with [Astro](https://astro.build), [three.js](https://threejs.org) and Tailwind, hosted on Cloudflare.
 ## Running it
 
 ```sh

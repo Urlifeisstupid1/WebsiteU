@@ -18,7 +18,7 @@ const FILES = [
   /^\/media\//,
   /^\/music\/covers\//,
   /^\/ui\//,
-  /^\/art\/(lobby|icon|tile)\//,
+  /^\/art\/(lobby|icon|tile|channel)\//,
   /^\/og\/pages\/[\w-]+\.jpg$/,
   /^\/\.well-known\//,
   /^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml|open\.json|search\.json|site\.webmanifest|icon-(192|512)\.png)$/,

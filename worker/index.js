@@ -21,8 +21,6 @@ const FILES = [
   /^\/art\/(lobby|icon|tile)\//,
   /^\/og\/pages\/[\w-]+\.jpg$/,
   /^\/\.well-known\//,
-  // Google Search Console's verification file.
-  /^\/google[0-9a-f]+\.html$/,
   /^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml|open\.json)$/,
 ];
 
@@ -48,14 +46,8 @@ const isPage = (path) => path.endsWith('/') || path.endsWith('.html') || !/\.[a-
 
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
-    // Google Search Console's verification file, at exactly its name: Cloudflare would otherwise send
-    // a .html address on to the same without it, and Google wants the file itself.
-    if (/^\/google[0-9a-f]+\.html$/.test(url.pathname)) {
-      const file = await env.ASSETS.fetch(new Request(new URL(url.pathname.slice(0, -5), url), request));
-      if (file.ok) return new Response(await file.text(), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-    }
     if (env.WIP !== 'true') return env.ASSETS.fetch(request);
+    const url = new URL(request.url);
     const path = decodeURIComponent(url.pathname);
     if (PAGES.has(path) || FILES.some((re) => re.test(path)) || isOpen(path, await openList(env, url))) return env.ASSETS.fetch(request);
     if (!isPage(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

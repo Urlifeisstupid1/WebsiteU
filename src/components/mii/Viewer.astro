@@ -329,6 +329,22 @@ const crowd = [...(await folderMiis())].map(([file, code]) => ({
     margin-top: 4px;
   }
 
+  /* On a phone the code sits above its text, everything centred. */
+  @media (max-width: 640px) {
+    .mii-qr {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .mii-qr-text {
+      flex: none;
+    }
+
+    .mii-qr-actions {
+      justify-content: center;
+    }
+  }
+
   /* What the Mii's data says about it, in two columns of label and value. */
   .mii-info {
     display: grid;

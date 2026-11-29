@@ -48,6 +48,48 @@ export async function miiFromQr(payload: Uint8Array): Promise<Uint8Array> {
   return mii;
 }
 
+/**
+ * The bytes of a Mii QR code for `mii`, the reverse of `miiFromQr`: AES-CCM with Nintendo's key, as a
+ * 3DS, Wii U or Miitomo makes them, so any of them can scan it. The Mii's own bytes 12 to 19 are the
+ * nonce, and the rest is encrypted and sealed with a 16-byte tag.
+ */
+export async function miiToQr(mii: Uint8Array): Promise<Uint8Array> {
+  if (!checksumOk(mii)) throw new Error('Not a Mii that can be made into a QR code');
+  const nonce = mii.slice(12, 12 + QR_NONCE);
+  const plain = new Uint8Array(QR_CIPHER);
+  plain.set(mii.subarray(0, 12), 0);
+  plain.set(mii.subarray(20), 12);
+  // CCM with an 8-byte nonce padded to 12 (L = 3), as decryption reads it: block A_i is
+  // [L-1 = 2][nonce + 4 zero bytes][counter i, 3 bytes].
+  const block = (flags: number, tail: number) => {
+    const b = new Uint8Array(16);
+    b[0] = flags;
+    b.set(nonce, 1);
+    b[13] = (tail >> 16) & 0xff;
+    b[14] = (tail >> 8) & 0xff;
+    b[15] = tail & 0xff;
+    return b;
+  };
+  const key = await crypto.subtle.importKey('raw', QR_KEY, 'AES-CBC', false, ['encrypt']);
+  const ctrKey = await crypto.subtle.importKey('raw', QR_KEY, 'AES-CTR', false, ['encrypt']);
+  // The tag: a CBC-MAC over B0 (flags: no associated data, a 16-byte tag, L = 3; then the length)
+  // and the message, then encrypted with counter block A0. Nintendo's tag covers the message with 8
+  // zero bytes after it (where the nonce was taken out), 96 bytes, though only 88 are stored.
+  const sealedLength = QR_CIPHER + QR_NONCE;
+  const padded = new Uint8Array(16 + Math.ceil(sealedLength / 16) * 16);
+  padded.set(block(0x08 * ((QR_TAG - 2) / 2) + 2, sealedLength), 0);
+  padded.set(plain, 16);
+  const chained = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv: new Uint8Array(16) }, key, padded));
+  const mac = chained.slice(padded.length - 16, padded.length);
+  const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CTR', counter: block(2, 0), length: 24 }, ctrKey, mac));
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CTR', counter: block(2, 1), length: 24 }, ctrKey, plain));
+  const out = new Uint8Array(QR_NONCE + QR_CIPHER + QR_TAG);
+  out.set(nonce, 0);
+  out.set(cipher, QR_NONCE);
+  out.set(sealed, QR_NONCE + QR_CIPHER);
+  return out;
+}
+
 /** CRC-16/XMODEM over the first 94 bytes, stored big endian in the last two. */
 function crc16(data: Uint8Array) {
   let crc = 0;
@@ -81,6 +123,44 @@ export function miiInfo(mii: Uint8Array): MiiInfo {
     favoriteColor: Math.min(11, (flags >> 10) & 0xf),
     height: mii[0x2e] & 0x7f,
     build: mii[0x2f] & 0x7f,
+  };
+}
+
+/** The Wii U and 3DS favourite colour names, in FAVORITE_COLORS order. */
+export const FAVORITE_COLOR_NAMES = ['Red', 'Orange', 'Yellow', 'Light green', 'Green', 'Blue', 'Light blue', 'Pink', 'Purple', 'Brown', 'White', 'Black'];
+
+/** What a Mii's bytes say about it beyond its looks: the Mii Studio's info card. */
+export interface MiiDetails extends MiiInfo {
+  /** Month and day, or null when none was set. */
+  birthday: { month: number; day: number } | null;
+  /** Where it was made: Wii, DS, 3DS or Wii U. */
+  device: string | null;
+  /** When it was made (the date in its Mii ID), or null when the ID carries none. */
+  made: Date | null;
+  /** Whether others may copy and edit it. */
+  copyable: boolean;
+  /** A special Mii (gold pants), handed out by Nintendo rather than made in Mii Maker. */
+  special: boolean;
+}
+
+/**
+ * Reads the rest of a Mii's details (3DS / Wii U layout): the birthday and favourite colour sit
+ * beside the gender at 0x18, copying in byte 1, the console it was made on in byte 3, and the Mii ID
+ * at 0x0C (big endian) holds whether it's special and when it was made, in 2 second steps from 2010.
+ */
+export function miiDetails(mii: Uint8Array): MiiDetails {
+  const flags = mii[0x18] | (mii[0x19] << 8);
+  const month = (flags >> 1) & 0xf;
+  const day = (flags >> 5) & 0x1f;
+  const id = ((mii[0x0c] << 24) | (mii[0x0d] << 16) | (mii[0x0e] << 8) | mii[0x0f]) >>> 0;
+  const ticks = id & 0x0fffffff;
+  return {
+    ...miiInfo(mii),
+    birthday: month >= 1 && month <= 12 && day >= 1 ? { month, day } : null,
+    device: (['', 'Wii', 'DS', '3DS', 'Wii U'] as const)[(mii[3] >> 4) & 7] || null,
+    made: ticks ? new Date(Date.UTC(2010, 0, 1) + ticks * 2000) : null,
+    copyable: (mii[1] & 1) === 1,
+    special: (id & 0x80000000) === 0,
   };
 }
 

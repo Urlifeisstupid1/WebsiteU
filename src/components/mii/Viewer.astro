@@ -1,6 +1,6 @@
 ---
 // Loads a Mii from a QR code image, a Mii code, or shuffles through the Plaza's crowd of Miis.
-import { Camera01Icon, Cancel01Icon, Copy01Icon, QrCode01Icon, ShuffleIcon } from '@hugeicons/core-free-icons';
+import { Camera01Icon, Cancel01Icon, Copy01Icon, Download04Icon, QrCode01Icon, QrCodeIcon, ShuffleIcon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../ui/HugeIcon.astro';
 import { LOOKS, ME } from '../../data/plaza';
 import { folderMiis, resolveMii } from '../../lib/miis';
@@ -47,11 +47,30 @@ const crowd = [...(await folderMiis())].map(([file, code]) => ({
       <HugeIcon icon={Copy01Icon} size={18} strokeWidth={2.1} />
       Copy code
     </button>
+    <button type="button" class="mii-pill" data-make-qr data-sfx>
+      <HugeIcon icon={QrCodeIcon} size={18} strokeWidth={2.1} />
+      Make QR code
+    </button>
+  </div>
+  <div class="mii-qr" data-qr-panel hidden>
+    <canvas data-qr width="320" height="320" role="img" aria-label="Mii QR code"></canvas>
+    <div class="mii-qr-text">
+      <p class="mii-qr-title" data-qr-title></p>
+      <p>Scan it in <strong>Mii Maker</strong> on a 3DS or Wii U (or in Miitomo) to take this Mii home.</p>
+      <div class="mii-qr-actions">
+        <button type="button" class="mii-pill primary" data-qr-save data-sfx>
+          <HugeIcon icon={Download04Icon} size={18} strokeWidth={2.1} />
+          Save picture
+        </button>
+        <button type="button" class="mii-pill" data-qr-close data-sfx="back">Close</button>
+      </div>
+    </div>
   </div>
   <div class="mii-code-row">
     <input data-code aria-label="Mii code" spellcheck="false" autocomplete="off" placeholder="Paste a base64 Mii code..." />
   </div>
   <p class="mii-status" data-status role="status"></p>
+  <dl class="mii-info" data-info hidden></dl>
   <noscript>This page needs JavaScript.</noscript>
 </div>
 
@@ -257,6 +276,100 @@ const crowd = [...(await folderMiis())].map(([file, code]) => ({
 
   .mii-pill:active {
     scale: 0.96;
+  }
+
+  /* A made QR code, under the buttons: the code on white, what to do with it beside it. */
+  .mii-qr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    padding: 16px;
+    border-radius: 20px;
+    background: var(--color-raise);
+    box-shadow: var(--rim);
+  }
+
+  .mii-qr[hidden] {
+    display: none;
+  }
+
+  /* The QR library sizes the canvas inline; this keeps it within a phone's width. */
+  .mii-qr canvas {
+    width: min(220px, 100%) !important;
+    height: auto !important;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    background: #fff;
+    image-rendering: pixelated;
+  }
+
+  .mii-qr-text {
+    flex: 1 1 220px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .mii-qr-text p {
+    margin: 0;
+    color: var(--color-ink-soft);
+    font-size: 0.9375rem;
+  }
+
+  .mii-qr-text .mii-qr-title {
+    color: var(--color-ink-strong);
+    font-weight: 800;
+    font-size: 1.0625rem;
+  }
+
+  .mii-qr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  /* What the Mii's data says about it, in two columns of label and value. */
+  .mii-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 10px;
+    margin: 0;
+  }
+
+  .mii-info[hidden] {
+    display: none;
+  }
+
+  .mii-info div {
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--color-raise);
+    box-shadow: var(--rim);
+  }
+
+  .mii-info dt {
+    color: var(--color-ink-soft);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .mii-info dd {
+    margin: 2px 0 0;
+    color: var(--color-ink-strong);
+    font-weight: 700;
+  }
+
+  .mii-info .swatch {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 6px;
+    border-radius: 4px;
+    vertical-align: -0.05em;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
   }
 
   .mii-code-row input[data-code] {

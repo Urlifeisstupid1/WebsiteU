@@ -1,6 +1,6 @@
 // The /mii/ page: load a Mii from a QR code image or a code, see it in 3D, copy its code.
 import * as THREE from 'three';
-import { decodeMii, encodeMii, miiInfo } from './data';
+import { FAVORITE_COLORS, FAVORITE_COLOR_NAMES, MII_SIZE, decodeMii, encodeMii, miiDetails, miiInfo, miiToQr } from './data';
 import { loadMiiKit } from './kit';
 import { miiFromQrImage, scanForMii } from './qr';
 import { MiiSet, restPose, withLook } from './rig';
@@ -25,6 +25,16 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   const scanView = root.querySelector<HTMLElement>('[data-scan-view]');
   const scanClose = root.querySelector<HTMLButtonElement>('[data-scan-close]');
   const video = scanView?.querySelector('video') ?? null;
+  const info = root.querySelector<HTMLElement>('[data-info]');
+  const makeQr = root.querySelector<HTMLButtonElement>('[data-make-qr]');
+  const qrPanel = root.querySelector<HTMLElement>('[data-qr-panel]');
+  const qrCanvas = root.querySelector<HTMLCanvasElement>('[data-qr]');
+  const qrTitle = root.querySelector<HTMLElement>('[data-qr-title]');
+  const qrSave = root.querySelector<HTMLButtonElement>('[data-qr-save]');
+  const qrClose = root.querySelector<HTMLButtonElement>('[data-qr-close]');
+  /** The Mii on the stage, and what it's called. */
+  let current: Uint8Array | null = null;
+  let currentName = '';
   const crowd: ({ name: string; code: string } & Pick<MiiLook, 'parts' | 'leftEye'>)[] = crowdEl?.textContent ? JSON.parse(crowdEl.textContent) : [];
   let lastPick = -1;
 
@@ -52,8 +62,13 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     set = new MiiSet(kit, renderer, [drawn], { resolution: 512, happy: true, shadows: true });
     set.build();
     scene.add(set.group);
-    const info = miiInfo(mii);
-    name.textContent = labelOverride || (info.creator ? `${info.name} by ${info.creator}` : info.name);
+    const about = miiInfo(mii);
+    name.textContent = labelOverride || (about.creator ? `${about.name} by ${about.creator}` : about.name);
+    current = mii;
+    currentName = labelOverride || about.name || 'Mii';
+    describe(mii);
+    if (qrPanel) qrPanel.hidden = true;
+    if (makeQr) makeQr.hidden = mii.length !== MII_SIZE;
     code.value = encodeMii(mii);
     yaw = 0;
     shown = performance.now();
@@ -62,6 +77,91 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     camera.lookAt(0, top * 0.52, 0);
     say('');
   }
+
+  /**
+   * Fills the info card from the Mii's data. Birthdays show only for Miis a visitor brings, never the
+   * plaza's own (real people's, and Coburn's).
+   */
+  function describe(mii: Uint8Array) {
+    if (!info) return;
+    if (mii.length !== MII_SIZE) {
+      info.hidden = true;
+      return;
+    }
+    const d = miiDetails(mii);
+    const plaza = crowd.some((c) => c.code === encodeMii(mii));
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const rows: [string, string | HTMLElement][] = [];
+    if (d.creator) rows.push(['Made by', d.creator]);
+    if (d.device) rows.push(['Made on', d.made ? `${d.device}, ${months[d.made.getUTCMonth()]} ${d.made.getUTCFullYear()}` : d.device]);
+    if (d.birthday && !plaza) rows.push(['Birthday', `${d.birthday.day} ${months[d.birthday.month - 1]}`]);
+    const swatch = document.createElement('span');
+    const sw = document.createElement('span');
+    sw.className = 'swatch';
+    sw.style.background = `#${FAVORITE_COLORS[d.favoriteColor].toString(16).padStart(6, '0')}`;
+    swatch.append(sw, FAVORITE_COLOR_NAMES[d.favoriteColor]);
+    rows.push(['Favourite colour', swatch]);
+    const scale = (v: number, low: string, high: string) => (v < 43 ? low : v > 84 ? high : 'Average');
+    rows.push(['Height', scale(d.height, 'Short', 'Tall')]);
+    rows.push(['Build', scale(d.build, 'Slim', 'Heavy')]);
+    rows.push(['Copying', d.copyable ? 'Allowed' : 'Not allowed']);
+    if (d.special) rows.push(['Special Mii', 'Gold pants']);
+    info.replaceChildren(
+      ...rows.map(([label, value]) => {
+        const row = document.createElement('div');
+        const dt = document.createElement('dt');
+        const dd = document.createElement('dd');
+        dt.textContent = label;
+        dd.append(value);
+        row.append(dt, dd);
+        return row;
+      }),
+    );
+    info.hidden = false;
+  }
+
+  // Make QR code: the Mii as a real Mii QR code (miiToQr), which a 3DS, Wii U or Miitomo can scan.
+  makeQr?.addEventListener('click', async () => {
+    if (!current || !qrCanvas || !qrPanel) return;
+    try {
+      const [{ default: QRCode }, payload] = await Promise.all([import('qrcode'), miiToQr(current)]);
+      await QRCode.toCanvas(qrCanvas, [{ data: payload, mode: 'byte' }], { errorCorrectionLevel: 'M', margin: 2, width: 320 });
+      if (qrTitle) qrTitle.textContent = `${currentName}'s QR code`;
+      qrPanel.hidden = false;
+      qrPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      say('');
+    } catch (err) {
+      say(err instanceof Error ? err.message : String(err), true);
+    }
+  });
+  qrClose?.addEventListener('click', () => {
+    if (qrPanel) qrPanel.hidden = true;
+  });
+  // Saves the QR code with the Mii's name above it, as the consoles show them.
+  qrSave?.addEventListener('click', () => {
+    if (!qrCanvas) return;
+    const pad = 24;
+    const out = document.createElement('canvas');
+    out.width = qrCanvas.width + pad * 2;
+    out.height = qrCanvas.height + pad * 2 + 44;
+    const ctx = out.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.fillStyle = '#222';
+    ctx.font = '700 26px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(currentName, out.width / 2, pad + 26, out.width - pad * 2);
+    ctx.drawImage(qrCanvas, pad, pad + 44);
+    out.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentName.replace(/[^\w -]+/g, '').trim() || 'mii'} QR code.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, 'image/png');
+  });
 
   async function fromImage(image: Blob) {
     try {

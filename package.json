@@ -31,6 +31,7 @@
     "astro": "7.4.8",
     "jsqr": "1.4.0",
     "posthog-js": "1.448.0",
+    "qrcode": "1.5.4",
     "satori": "^0.63.2",
     "sharp": "^0.35.5",
     "simple-icons": "16.37.0",
@@ -40,6 +41,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/node": "^26.6.6",
+    "@types/qrcode": "1.5.5",
     "@types/three": "0.187.0",
     "typescript": "^6.0.3"
   },

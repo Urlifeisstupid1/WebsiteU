@@ -37,4 +37,7 @@ coverAlt: "Me putting the fan back into an opened Xbox 360 Slim, its case parts,
 ## What changed along the way
 
 - **The controllers:** I bought rechargeable reproduction controllers, but a few months into testing them they died, because they use nickel batteries that don't hold up. I sent them back and bought modern rechargeable batteries from IKEA for the original controller instead.
+
+![Testing one of the reproduction controllers on its rechargeable battery pack, the charging light glowing red.](./controller-test.webp)
+
 - **A better exploit:** a newer one called **Peer Pressure** came out partway through. Unlike ABadAvatar, it stays installed and runs before the console shows anything at all, so there's no waiting for the exploit each time. It's a much smoother experience for him, and it means the real 2005 boot animation now plays at power on, in real time, instead of both. The catch was scaling back some of the interface customisation I'd done.

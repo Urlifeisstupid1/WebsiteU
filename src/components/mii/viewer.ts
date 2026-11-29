@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { decodeMii, encodeMii, miiInfo } from './data';
 import { loadMiiKit } from './kit';
-import { miiFromQrImage } from './qr';
+import { miiFromQrImage, scanForMii } from './qr';
 import { MiiSet, restPose, withLook } from './rig';
 import type { MiiLook } from '../plaza/types';
 
@@ -21,6 +21,10 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   const crowdEl = root.querySelector<HTMLScriptElement>('[data-crowd]');
   const name = need(root.querySelector<HTMLElement>('[data-name]'));
   const status = need(root.querySelector<HTMLElement>('[data-status]'));
+  const scanButton = root.querySelector<HTMLButtonElement>('[data-scan]');
+  const scanView = root.querySelector<HTMLElement>('[data-scan-view]');
+  const scanClose = root.querySelector<HTMLButtonElement>('[data-scan-close]');
+  const video = scanView?.querySelector('video') ?? null;
   const crowd: ({ name: string; code: string } & Pick<MiiLook, 'parts' | 'leftEye'>)[] = crowdEl?.textContent ? JSON.parse(crowdEl.textContent) : [];
   let lastPick = -1;
 
@@ -66,6 +70,81 @@ export async function mount(root: HTMLElement): Promise<() => void> {
       say(err instanceof Error ? err.message : String(err), true);
     }
   }
+
+  // Scan with camera: a live view over the stage, read in the browser until it finds a Mii.
+  let scanning: { stream: MediaStream; stop: AbortController } | null = null;
+  function stopScan() {
+    if (!scanning) return;
+    scanning.stop.abort();
+    for (const track of scanning.stream.getTracks()) track.stop();
+    scanning = null;
+    if (video) video.srcObject = null;
+    if (scanView) scanView.hidden = true;
+    scanButton?.focus({ preventScroll: true });
+  }
+  async function startScan() {
+    if (scanning || !video || !scanView) return;
+    say('Asking to use your camera...');
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false,
+      });
+    } catch (err) {
+      const kind = err instanceof DOMException ? err.name : '';
+      say(
+        kind === 'NotAllowedError'
+          ? 'The camera was turned down. You can load a picture of the QR code instead.'
+          : kind === 'NotFoundError' || kind === 'OverconstrainedError'
+            ? 'No camera found. You can load a picture of the QR code instead.'
+            : 'The camera could not start. You can load a picture of the QR code instead.',
+        true,
+      );
+      return;
+    }
+    const stop = new AbortController();
+    scanning = { stream, stop };
+    video.srcObject = stream;
+    scanView.hidden = false;
+    await video.play().catch(() => {});
+    say('Looking for a Mii QR code...');
+    let warned = false;
+    try {
+      const mii = await scanForMii(video, stop.signal, () => {
+        if (!warned) say("That QR code isn't a Mii. Try a Mii's QR code.", true);
+        warned = true;
+      });
+      stopScan();
+      show(mii);
+      say('Scanned!');
+    } catch {
+      // Stopped: cancelled, or the page was left.
+    }
+  }
+  if (scanButton && 'mediaDevices' in navigator) {
+    scanButton.hidden = false;
+    scanButton.addEventListener('click', () => void startScan());
+  }
+  scanClose?.addEventListener('click', () => {
+    stopScan();
+    say('');
+  });
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && scanning) {
+      stopScan();
+      say('');
+    }
+  };
+  addEventListener('keydown', onKey);
+  // The camera goes off as soon as the tab is hidden, not left running in the background.
+  const onHide = () => {
+    if (document.hidden && scanning) {
+      stopScan();
+      say('');
+    }
+  };
+  document.addEventListener('visibilitychange', onHide);
 
   const initial = decodeMii(root.dataset.initial ?? '');
   if (initial) show(initial);
@@ -173,7 +252,10 @@ export async function mount(root: HTMLElement): Promise<() => void> {
 
   return () => {
     cancelAnimationFrame(raf);
+    stopScan();
     removeEventListener('paste', onPaste);
+    removeEventListener('keydown', onKey);
+    document.removeEventListener('visibilitychange', onHide);
     set?.dispose();
     renderer.dispose();
     renderer.forceContextLoss();

@@ -1,6 +1,6 @@
 ---
 // Loads a Mii from a QR code image, a Mii code, or shuffles through the Plaza's crowd of Miis.
-import { Copy01Icon, QrCode01Icon, ShuffleIcon } from '@hugeicons/core-free-icons';
+import { Camera01Icon, Cancel01Icon, Copy01Icon, QrCode01Icon, ShuffleIcon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../ui/HugeIcon.astro';
 import { LOOKS, ME } from '../../data/plaza';
 import { folderMiis, resolveMii } from '../../lib/miis';
@@ -20,6 +20,14 @@ const crowd = [...(await folderMiis())].map(([file, code]) => ({
     <canvas role="img" aria-label="Mii preview"></canvas>
     <p class="mii-name" data-name></p>
     <p class="mii-hint">Drag to spin · Drop or paste a QR code</p>
+    <div class="mii-scan" data-scan-view hidden>
+      <video playsinline muted aria-label="Camera view"></video>
+      <span class="mii-scan-frame" aria-hidden="true"></span>
+      <p class="mii-scan-tip">Hold a Mii QR code inside the box</p>
+      <button type="button" class="mii-scan-close" data-scan-close aria-label="Stop scanning" data-sfx="back">
+        <HugeIcon icon={Cancel01Icon} size={20} strokeWidth={2.2} />
+      </button>
+    </div>
   </div>
   <div class="mii-actions">
     <label class="mii-pill primary" data-sfx>
@@ -27,6 +35,10 @@ const crowd = [...(await folderMiis())].map(([file, code]) => ({
       Load QR code
       <input type="file" accept="image/*" class="sr-only" data-file />
     </label>
+    <button type="button" class="mii-pill" data-scan hidden data-sfx>
+      <HugeIcon icon={Camera01Icon} size={18} strokeWidth={2.1} />
+      Scan with camera
+    </button>
     <button type="button" class="mii-pill" data-shuffle data-sfx>
       <HugeIcon icon={ShuffleIcon} size={18} strokeWidth={2.1} />
       Random Plaza Mii
@@ -127,6 +139,73 @@ const crowd = [...(await folderMiis())].map(([file, code]) => ({
     font-size: 0.75rem;
     font-weight: 600;
     pointer-events: none;
+  }
+
+  /* The live camera, over the stage while scanning: the picture fills it, with a box to aim with. */
+  .mii-scan {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #000;
+  }
+
+  .mii-scan[hidden] {
+    display: none;
+  }
+
+  .mii-scan video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .mii-scan-frame {
+    position: relative;
+    height: 72%;
+    aspect-ratio: 1;
+    translate: 0 -4%;
+    border-radius: 22px;
+    box-shadow:
+      0 0 0 3px rgb(255 255 255 / 0.9),
+      0 0 0 100vmax rgb(0 0 0 / 0.38);
+  }
+
+  .mii-scan-tip {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    margin: 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgb(20 26 30 / 0.7);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+    translate: -50% 0;
+  }
+
+  .mii-scan-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(20 26 30 / 0.72);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .mii-scan-close:hover,
+  .mii-scan-close:focus-visible {
+    background: rgb(47 178 230 / 0.9);
   }
 
   .mii-actions {

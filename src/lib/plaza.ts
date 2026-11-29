@@ -1,7 +1,7 @@
 // Build-time data for the home page plaza: cubes from the site nav, speech bubbles from every entry.
 import type { PlazaCube, PlazaData, PlazaMii, PlazaPost } from '../components/plaza/types';
 import { getImage } from 'astro:assets';
-import { BACKUP, BOOMBOX, CROWD, CUBES, DJ, FEATURED, HERO, CHATTER, JUST_OPENED, LOOKS, ME, POLKA, TETORIS, WELCOME, WIDE_SWAPS, WIP_TALK, WIP_WELCOME } from '../data/plaza';
+import { BACKUP, BOOMBOX, CROWD, CUBES, DJ, FEATURED, HERO, CHATTER, JUST_OPENED, PICTURES, LOOKS, ME, POLKA, TETORIS, WELCOME, WIDE_SWAPS, WIP_TALK, WIP_WELCOME } from '../data/plaza';
 import { existsSync } from 'node:fs';
 import { GAMES } from '../data/games';
 import { gameArt } from './games';
@@ -96,6 +96,12 @@ export async function getPlazaData(): Promise<PlazaData> {
       const cube = blocks[(n * 7) % blocks.length];
       const href = cubes[cube].href;
       posts.push({ cube, tag: cubes[cube].label, text, href: isOpen(href) ? href : WIP.href, kind: 'chatter' });
+    });
+    // And pictures, shown on their own, likewise under any block.
+    PICTURES.forEach(({ src, alt, href: to }, n) => {
+      const cube = blocks[(n * 5 + 3) % blocks.length];
+      const href = to ?? cubes[cube].href;
+      posts.push({ cube, tag: cubes[cube].label, text: alt, href: isOpen(href) ? href : WIP.href, kind: 'picture', drawing: { src, ink: false, photo: true } });
     });
   }
   if (UNDER_CONSTRUCTION) {

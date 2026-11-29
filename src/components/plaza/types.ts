@@ -59,9 +59,10 @@ export interface PlazaPost {
   kind?: string;
   /**
    * A drawing shown large in place of `text`: a chat drawing's black ink on no paper of its own
-   * (`ink`, Miiverse's 320 by 120), or a Paint day on its white paper (16:10, the canvas's shape).
+   * (`ink`, Miiverse's 320 by 120), a Paint day on its white paper (16:10, the canvas's shape), or
+   * a picture from PICTURES in data/plaza.ts (`photo`, cropped to fill the same 16:10).
    */
-  drawing?: { src: string; ink: boolean };
+  drawing?: { src: string; ink: boolean; photo?: boolean };
 }
 
 /** What a stage dancer twirls in their right hand during the polka (plaza/leek.ts). */

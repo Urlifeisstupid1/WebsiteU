@@ -287,7 +287,7 @@ export class Bubbles {
     if (post.drawing) {
       // Sized by the page's styles before it loads, so the bubble is measured at its full size.
       const img = document.createElement('img');
-      img.className = `plaza-bubble-drawing${post.drawing.ink ? ' is-ink' : ''}`;
+      img.className = `plaza-bubble-drawing${post.drawing.ink ? ' is-ink' : ''}${post.drawing.photo ? ' is-photo' : ''}`;
       img.src = post.drawing.src;
       img.alt = post.text;
       img.decoding = 'async';

@@ -290,11 +290,11 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   // A different greeting on every visit, or the launch you're announcing (scripts/launch.ts), or your one-time
   // announcement (scripts/announcement.ts), or for a returning visitor, what's new since (scripts/updates/).
   const news = launchGreeting(data.welcome[0]) ?? announcementGreeting(data.welcome[0]);
-  // The generic lines (the everyday chatter and the under-construction talk) say every line of their
+  // The generic lines (the everyday chatter, the under-construction talk and the pictures) say every line of their
   // kind before any comes round again, across reloads in the same tab too: what was said is kept for
   // the tab (sessionStorage) and held back until the rest have had their turn, then the kind starts over.
   const SAID = 'plaza-said';
-  const GENERIC = ['chatter', 'wip'];
+  const GENERIC = ['chatter', 'wip', 'picture'];
   const total = (kind: string) => data.posts.filter((p) => p.kind === kind).length;
   let said: Record<string, string[]> = {};
   try {

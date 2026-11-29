@@ -536,6 +536,13 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
     background: #fff;
   }
 
+  /* A picture (PICTURES in data/plaza.ts), cropped to fill the same shape, its corners rounded. */
+  .plaza-bubble img.plaza-bubble-drawing.is-photo {
+    object-fit: cover;
+    background: rgb(0 0 0 / 0.06);
+    border-radius: calc(var(--b) * 1.2);
+  }
+
   /* A chat drawing is black ink with no paper of its own: on the glass by day, and at night turned
      white, the black left behind blended away, as the chat shows them. */
   .plaza-bubble img.plaza-bubble-drawing.is-ink {

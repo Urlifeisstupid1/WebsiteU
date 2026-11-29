@@ -16,6 +16,8 @@ const RARE: ReadonlySet<string> = new Set(['wip']);
  * most of the plaza's say. Everything else (entries from open sections) gets a full turn.
  */
 const chance = (kind: string) => (kind === 'chatter' || kind === 'wip' ? 0.9 : kind === 'opened' || kind.startsWith('talk:') ? 0.33 : 1);
+/** Seconds a block may go without a bubble before the next chatter line is its (well under two minutes, to land in time). */
+const BLOCK_DUE = 100;
 /** Lines in a row that may wait to keep bubbles apart (see `update`) before one goes anyway. */
 const SPREAD_TRIES = 6;
 /** Seconds a Mii keeps quiet after speaking, unless nobody else is free to. */
@@ -32,9 +34,9 @@ import type { PlazaPost } from './types';
 import { clamp } from './util';
 
 const LIFE = 8.5;
-const EVERY = 3.4;
+const EVERY = 4.2;
 /** Most bubbles up at once: one on a phone, six on a desktop, where they come quicker to fill them. */
-const MOST = { phone: 1, desktop: 6 };
+const MOST = { phone: 1, desktop: 3 };
 /** Narrower than this is a phone. */
 const DESKTOP = 720;
 const MARGIN = 12;
@@ -86,6 +88,8 @@ export class Bubbles {
   /** The block the last bubble came from, and how many lines in a row have waited to keep away from it. */
   private lastCube = -1;
   private waited = 0;
+  /** When each block last had a bubble, by its index. */
+  private talked = new Map<number, number>();
   private unit = 0;
   private viewW = 0;
   private viewH = 0;
@@ -193,11 +197,27 @@ export class Bubbles {
 
     if (this.alone && this.active.includes(this.alone)) return;
     const most = w < DESKTOP ? MOST.phone : MOST.desktop;
-    const every = Math.min(EVERY, LIFE / most);
+    // At least EVERY between bubbles, and spaced to the screen's room (one at a time on a phone).
+    const every = Math.max(EVERY, LIFE / most);
     const queued = !this.first && !this.soon.length;
     const due = this.pictured ? time - this.pictureAt >= PICTURE_EVERY : this.generic >= PICTURE_WITHIN - 1;
     if (queued && due && time >= this.pictureRetry) {
       this.queue.bring('picture');
+    }
+    // Every block speaks at least once a minute: one going quiet too long gets the next chatter
+    // line, wherever the last bubble was (the feature slots aside, whose picks keep changing).
+    // Their clocks start staggered, so they don't all come due at once and queue past the minute.
+    if (!this.talked.size) {
+      const order = this.blocks.map((_, c) => c).sort(() => Math.random() - 0.5);
+      order.forEach((c, n) => this.talked.set(c, time - (n / order.length) * BLOCK_DUE * 0.6));
+    }
+    let owed = -1;
+    if (queued && !(this.pictured === false && due)) {
+      for (const [c, at] of this.talked) {
+        if (this.blocks[c]?.feature || time - at < BLOCK_DUE) continue;
+        if (owed < 0 || at < this.talked.get(owed)!) owed = c;
+      }
+      if (owed >= 0 && this.queue.peek()?.kind !== 'picture' && !this.queue.peek()?.roam && this.queue.peek()?.cube !== owed) this.queue.bring('chatter');
     }
     const post = this.first ?? this.soon[0] ?? this.queue.peek();
     if (this.active.some((a) => a.until === Infinity)) return;
@@ -211,7 +231,9 @@ export class Bubbles {
     // next to it, while another block's line goes first (this one keeps its place, at the back of
     // its deck). After a few tries in a row it goes anyway, so the plaza never falls quiet.
     // Pictures may go anywhere, so they never wait.
+    const forced = owed >= 0 && (post.roam || post.cube === owed);
     const crowded =
+      !forced &&
       !post.roam &&
       (this.active.some((a) => a.post.cube === post.cube) ||
         (this.lastCube >= 0 && (post.cube === this.lastCube || crowd.nextTo(this.lastCube, post.cube))));
@@ -231,7 +253,9 @@ export class Bubbles {
     let candidates = own >= 0 ? (crowd.free(own) ? [own] : []) : crowd.speakers(post.cube).slice(0, 16);
     // A roaming line goes to whoever has room under a block that isn't talking, didn't just speak and
     // isn't next to the one that did; any block at all if none of those can.
-    if (post.roam && own < 0) {
+    if (post.roam && own < 0 && forced) {
+      candidates = crowd.speakers(owed).slice(0, 16);
+    } else if (post.roam && own < 0) {
       const blocks = this.blocks.flatMap((b, c) => (b.feature ? [] : [c]));
       const quiet = (c: number) => !this.active.some((a) => a.post.cube === c) && c !== this.lastCube && !crowd.nextTo(this.lastCube, c);
       const pick = (cs: number[]) => cs.flatMap((c) => crowd.speakers(c).slice(0, 6)).sort(() => Math.random() - 0.5);
@@ -258,7 +282,8 @@ export class Bubbles {
         if (!at.fits || this.active.some((a) => overlap(a.box, at.box))) continue;
         const cover = avoid.reduce((s, b) => s + area(b, at.box), 0) / (bw * bh);
         // The DJ stands under the Music block, so what they say goes over it.
-        if (post.by === undefined && cover > 0.18) continue;
+        // A block owed its turn may cover a little more, so one tucked away still gets a say.
+        if (post.by === undefined && cover > (forced ? 0.4 : 0.18)) continue;
         // Covering a block costs most; being far from the others counts for a little.
         const score = cover * 4 - Math.min(apart(at.box), 0.5);
         if (best && score >= best.score) continue;
@@ -287,6 +312,7 @@ export class Bubbles {
       crowd.say(speaker, time, life, post.text);
       this.spoke.set(speaker, time);
       this.lastCube = shown.cube;
+      this.talked.set(shown.cube, time);
       this.waited = 0;
       this.active.push(a);
       if (post.kind === 'picture') {

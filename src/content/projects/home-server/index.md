@@ -1,5 +1,5 @@
 ---
-title: "My home server"
+title: "My home server: 15+ self-hosted services on one mini PC"
 description: "A mini PC running 15+ self-hosted services, from my own Matrix chat server to photo backups, media, smart home and game servers."
 date: 2025-02-01
 tags: ["self-hosting", "server", "docker", "minecraft"]

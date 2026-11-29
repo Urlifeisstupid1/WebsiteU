@@ -12,10 +12,14 @@ const RARE: ReadonlySet<string> = new Set(['wip']);
 /**
  * How much of a turn each kind gets in a round, by chance. A block's own lines (an open section's,
  * `talk:<path>`, and the newest opening's) are all said under that one block, so a full turn each
- * would have those blocks talking all the time: they get a third of one, and the generic lines
- * most of the plaza's say. Everything else (entries from open sections) gets a full turn.
+ * would have those blocks talking all the time: they get a third of one, as do an open section's
+ * posts (one project would otherwise come up every round), and the generic lines most of the
+ * plaza's say. Anything else gets a full turn.
  */
-const chance = (kind: string) => (kind === 'chatter' || kind === 'wip' ? 0.9 : kind === 'opened' || kind.startsWith('talk:') ? 0.33 : 1);
+const chance = (kind: string) =>
+  kind === 'chatter' || kind === 'wip' ? 0.9 : kind === 'opened' || kind.startsWith('talk:') || SECTIONS.has(kind) ? 0.33 : 1;
+/** Kinds that are an open section's posts (each one a line under its block): a third of a turn too. */
+const SECTIONS: ReadonlySet<string> = new Set(['blog', 'projects', 'timeline']);
 /** Seconds a block may go without a bubble before the next chatter line is its (well under two minutes, to land in time). */
 const BLOCK_DUE = 100;
 /** Lines in a row that may wait to keep bubbles apart (see `update`) before one goes anyway. */

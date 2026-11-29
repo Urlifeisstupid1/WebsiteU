@@ -305,6 +305,12 @@ export const SECTION_TALK: Record<string, string[]> = {
 };
 
 export const JUST_OPENED: Record<string, string[]> = {
+  // Waiting for Projects to open (said only once it's in OPEN): then the Apps lines below go.
+  '/projects/': [
+    "The cones are off the Projects block! Go see what Coburn's built.",
+    "I read about Coburn's home server. It runs more than I do.",
+    'Fifteen services on one tiny PC? I can barely run one plaza.',
+  ],
   '/apps/': [
     'The Mii Studio is open! You can spin any of us around in 3D.',
     "Someone put me in the Mii Studio. I've never seen my back before.",

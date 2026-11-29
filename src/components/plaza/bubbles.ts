@@ -6,6 +6,9 @@
 import * as THREE from 'three';
 import type { Crowd } from './crowd';
 import { Rotation } from './rotation';
+
+/** Kinds said half as often as the rest: the under-construction talk (WIP_TALK in data/plaza.ts). */
+const RARE: ReadonlySet<string> = new Set(['wip']);
 import type { PlazaPost } from './types';
 import { clamp } from './util';
 
@@ -77,7 +80,7 @@ export class Bubbles {
   ) {
     this.first = this.welcome = greeting;
     // After the greeting, a new order on every visit, never two of one kind running.
-    this.queue = new Rotation(kindOf, posts, had);
+    this.queue = new Rotation(kindOf, posts, had, RARE);
   }
 
   /** Mixes in `more` as everything of `kind`, in place of any mixed in before, and says `first` ahead of them all, in order. */

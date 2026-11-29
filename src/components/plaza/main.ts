@@ -290,22 +290,23 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   // A different greeting on every visit, or the launch you're announcing (scripts/launch.ts), or your one-time
   // announcement (scripts/announcement.ts), or for a returning visitor, what's new since (scripts/updates/).
   const news = launchGreeting(data.welcome[0]) ?? announcementGreeting(data.welcome[0]);
-  // The everyday chatter says every line before any line comes round again, across reloads in the
-  // same tab too: what was said is kept for the tab (sessionStorage) and held back until the rest
-  // have had their turn, then the lot starts over.
-  const SAID = 'plaza-chatter-said';
-  const chatter = data.posts.filter((p) => p.kind === 'chatter').length;
-  let said: string[] = [];
+  // The generic lines (the everyday chatter and the under-construction talk) say every line of their
+  // kind before any comes round again, across reloads in the same tab too: what was said is kept for
+  // the tab (sessionStorage) and held back until the rest have had their turn, then the kind starts over.
+  const SAID = 'plaza-said';
+  const GENERIC = ['chatter', 'wip'];
+  const total = (kind: string) => data.posts.filter((p) => p.kind === kind).length;
+  let said: Record<string, string[]> = {};
   try {
-    said = JSON.parse(sessionStorage.getItem(SAID) ?? '[]');
+    said = JSON.parse(sessionStorage.getItem(SAID) ?? '{}') ?? {};
   } catch {}
-  if (said.length >= chatter) said = [];
+  for (const kind of GENERIC) if (!Array.isArray(said[kind]) || said[kind].length >= total(kind)) said[kind] = [];
   const bubbles = new Bubbles(
     bubbleLayer,
     data.posts,
     icons.map((icon) => thumb(icon, 128)),
     news ?? data.welcome[Math.floor(Math.random() * data.welcome.length)] ?? null,
-    (p) => p.kind === 'chatter' && said.includes(p.text),
+    (p) => !!p.kind && GENERIC.includes(p.kind) && said[p.kind].includes(p.text),
   );
   if (!news) {
     void updatesGreeting(data.welcome[0]).then((post) => post && bubbles.regreet(post));
@@ -313,10 +314,11 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
 
   bubbles.onSay = (post) => {
     announcementSaid(post);
-    if (post.kind === 'chatter' && !said.includes(post.text)) {
-      said.push(post.text);
-      // All said: the next round starts, in memory and here alike.
-      if (said.length >= chatter) said = [];
+    const kind = post.kind;
+    if (kind && GENERIC.includes(kind) && !said[kind].includes(post.text)) {
+      said[kind].push(post.text);
+      // All of a kind said: its next round starts, in memory and here alike.
+      if (said[kind].length >= total(kind)) said[kind] = [];
       try {
         sessionStorage.setItem(SAID, JSON.stringify(said));
       } catch {}

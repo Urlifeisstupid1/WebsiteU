@@ -14,6 +14,7 @@ export class Rotation<T> {
   /** The kinds still to come this round. */
   private round: string[] = [];
   private lastKind = '';
+  private rounds = 0;
   private current: T | null = null;
   /** Taken before any kind's turn, in order. */
   private ahead: T[] = [];
@@ -23,6 +24,8 @@ export class Rotation<T> {
     items: T[] = [],
     /** Items already had (an earlier visit in this tab): left out of the first deal, back in from the next. */
     had: (item: T) => boolean = () => false,
+    /** Kinds that come up less often: in every other round rather than every one. */
+    private rare: ReadonlySet<string> = new Set(),
   ) {
     for (const item of items) this.add(item);
     for (const g of this.groups.values()) g.left = g.left.filter((item) => !had(item));
@@ -60,7 +63,10 @@ export class Rotation<T> {
   private draw(): T | null {
     this.round = this.round.filter((k) => this.groups.has(k));
     if (!this.round.length) {
-      this.round = shuffle([...this.groups.keys()]);
+      const kinds = [...this.groups.keys()];
+      const common = kinds.filter((k) => !this.rare.has(k));
+      // Rare kinds sit out every other round, unless there's nothing else to say.
+      this.round = shuffle(this.rounds++ % 2 && common.length ? common : kinds);
       if (this.round[0] === this.lastKind && this.round.length > 1) this.round.push(this.round.shift()!);
     }
     const kind = this.round.shift();

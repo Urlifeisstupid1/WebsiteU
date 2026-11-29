@@ -15,6 +15,8 @@ export class Rotation<T> {
   private round: string[] = [];
   private lastKind = '';
   private rounds = 0;
+  /** Kinds kept out of the rounds, coming only when brought (`bring`). */
+  private held = new Set<string>();
   private current: T | null = null;
   /** Taken before any kind's turn, in order. */
   private ahead: T[] = [];
@@ -60,6 +62,11 @@ export class Rotation<T> {
     this.current = null;
   }
 
+  /** Keeps `kind` out of the rounds: it comes only when brought. */
+  hold(kind: string) {
+    this.held.add(kind);
+  }
+
   /** Makes what comes next one of `kind`, if there is one, putting back whatever was next. */
   bring(kind: string) {
     const g = this.groups.get(kind);
@@ -70,9 +77,9 @@ export class Rotation<T> {
   }
 
   private draw(): T | null {
-    this.round = this.round.filter((k) => this.groups.has(k));
+    this.round = this.round.filter((k) => this.groups.has(k) && !this.held.has(k));
     if (!this.round.length) {
-      const kinds = [...this.groups.keys()];
+      const kinds = [...this.groups.keys()].filter((k) => !this.held.has(k));
       const common = kinds.filter((k) => !this.rare.has(k));
       // Rare kinds sit out every other round, unless there's nothing else to say.
       this.round = shuffle(this.rounds++ % 2 && common.length ? common : kinds);

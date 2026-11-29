@@ -11,11 +11,10 @@ import { Rotation } from './rotation';
 const RARE: ReadonlySet<string> = new Set(['wip']);
 /** The generic kinds (main.ts says each line of them once before any again). */
 const GENERIC: ReadonlySet<string> = new Set(['chatter', 'wip', 'picture']);
-/** Pictures (PICTURES in data/plaza.ts) come within the first this many generic bubbles... */
-const PICTURE_WITHIN = 10;
+/** Pictures (PICTURES in data/plaza.ts) come only when due: as this many-th generic bubble... */
+const PICTURE_WITHIN = 5;
 /** ...and then at least this often, in seconds: brought forward a little before, to find room in time. */
 const PICTURE_EVERY = 60;
-const PICTURE_EARLY = 8;
 /** A picture with no room to show waits this long, in seconds, letting the others go, then tries again. */
 const PICTURE_RETRY = 2.5;
 import type { PlazaPost } from './types';
@@ -66,7 +65,7 @@ export class Bubbles {
   /** Told about each post as its bubble goes up. */
   onSay: ((post: PlazaPost) => void) | null = null;
   private last = -Infinity;
-  /** When a picture was last shown (or the plaza first opened), and generic bubbles shown since loading. */
+  /** When a picture was last shown, whether one has been yet, and the generic bubbles shown since loading. */
   private pictureAt = -Infinity;
   private generic = 0;
   private pictured = false;
@@ -95,6 +94,7 @@ export class Bubbles {
     this.first = this.welcome = greeting;
     // After the greeting, a new order on every visit, never two of one kind running.
     this.queue = new Rotation(kindOf, posts, had, RARE);
+    this.queue.hold('picture');
   }
 
   /** Mixes in `more` as everything of `kind`, in place of any mixed in before, and says `first` ahead of them all, in order. */
@@ -177,8 +177,8 @@ export class Bubbles {
     const most = w < DESKTOP ? MOST.phone : MOST.desktop;
     const every = Math.min(EVERY, LIFE / most);
     const queued = !this.first && !this.soon.length;
-    if (this.pictureAt === -Infinity) this.pictureAt = time;
-    if (queued && time >= this.pictureRetry && (time - this.pictureAt >= PICTURE_EVERY - PICTURE_EARLY || (!this.pictured && this.generic >= PICTURE_WITHIN - 1))) {
+    const due = this.pictured ? time - this.pictureAt >= PICTURE_EVERY : this.generic >= PICTURE_WITHIN - 1;
+    if (queued && due && time >= this.pictureRetry) {
       this.queue.bring('picture');
     }
     const post = this.first ?? this.soon[0] ?? this.queue.peek();
@@ -196,7 +196,12 @@ export class Bubbles {
     const bw = el.offsetWidth;
     const bh = el.offsetHeight;
     const own = post.by ?? (post.me ? 0 : -1);
-    const candidates = own >= 0 ? (crowd.free(own) ? [own] : []) : crowd.speakers(post.cube).slice(0, 16);
+    let candidates = own >= 0 ? (crowd.free(own) ? [own] : []) : crowd.speakers(post.cube).slice(0, 16);
+    // A picture is wide: if its own block's crowd has no room (a block at the edge), anyone else's may.
+    if (post.kind === 'picture') {
+      const others = this.thumbs.flatMap((_, c) => (c === post.cube ? [] : crowd.speakers(c)));
+      candidates = [...candidates, ...others.sort(() => Math.random() - 0.5).slice(0, 24)];
+    }
     // The speaker whose bubble covers least of the section blocks: ideally none, at most a corner.
     let best: { speaker: number; at: ReturnType<Bubbles['place']>; cover: number } | null = null;
     for (const speaker of candidates) {

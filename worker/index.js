@@ -50,6 +50,13 @@ const isOpen = (path, { open, shut }) => {
  * repo); without both, there is no way in. The cookie can't be read by the page's scripts.
  */
 const PREVIEW_COOKIE = 'wip_preview';
+/**
+ * The preview lasts until the next full page load: moving around inside the site (the client
+ * router fetches pages in the background) keeps it, but a reload or an address typed in ends it.
+ * The one full load it lets through is the reload that unlocking does itself, marked by this
+ * short-lived cookie.
+ */
+const FRESH_COOKIE = 'wip_fresh';
 const UNLOCK = '/_unlock';
 let previewToken = null;
 async function tokenFor(env) {
@@ -62,11 +69,22 @@ async function tokenFor(env) {
   })();
   return previewToken;
 }
+const cookies = (request) => (request.headers.get('Cookie') ?? '').split(/;\s*/);
+const cookieLine = (request, name, value, maxAge) =>
+  `${name}=${value}; Path=/; HttpOnly; SameSite=Lax${maxAge === undefined ? '' : `; Max-Age=${maxAge}`}${new URL(request.url).protocol === 'https:' ? '; Secure' : ''}`;
+/** A full page load (a reload, an address typed in, a link opened afresh), not a fetch by the router. */
+const fullLoad = (request) => (request.headers.get('Sec-Fetch-Mode') ?? 'navigate') === 'navigate' && request.method === 'GET';
+
+/**
+ * Whether this request is let in behind the tape, and the cookies to send back with it: on a full
+ * load, the preview ends (unless it's the reload unlocking asked for, which uses up that pass).
+ */
 async function previewing(request, env) {
   const token = await tokenFor(env);
-  if (!token) return false;
-  const cookie = request.headers.get('Cookie') ?? '';
-  return cookie.split(/;\s*/).some((c) => c === `${PREVIEW_COOKIE}=${token}`);
+  if (!token || !cookies(request).includes(`${PREVIEW_COOKIE}=${token}`)) return { ok: false, set: [] };
+  if (!fullLoad(request)) return { ok: true, set: [] };
+  if (cookies(request).includes(`${FRESH_COOKIE}=1`)) return { ok: true, set: [cookieLine(request, FRESH_COOKIE, '', 0)] };
+  return { ok: false, set: [cookieLine(request, PREVIEW_COOKIE, '', 0)] };
 }
 async function unlock(request, env) {
   const token = await tokenFor(env);
@@ -77,10 +95,11 @@ async function unlock(request, env) {
   return new Response(null, {
     status: 200,
     // Secure on the real site (HTTPS); left off only for a local test over plain HTTP.
-    headers: {
-      'Cache-Control': 'no-store',
-      'Set-Cookie': `${PREVIEW_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax${new URL(request.url).protocol === 'https:' ? '; Secure' : ''}`,
-    },
+    headers: [
+      ['Cache-Control', 'no-store'],
+      ['Set-Cookie', cookieLine(request, PREVIEW_COOKIE, token)],
+      ['Set-Cookie', cookieLine(request, FRESH_COOKIE, '1', 30)],
+    ],
   });
 }
 
@@ -94,27 +113,41 @@ export default {
     const path = decodeURIComponent(url.pathname);
     if (path === UNLOCK) return unlock(request, env);
     // The owner, let in behind the tape: everything as if the site were open, kept out of caches.
-    if (await previewing(request, env)) {
+    const preview = await previewing(request, env);
+    if (preview.ok) {
       const res = await env.ASSETS.fetch(request);
       const out = new Response(res.body, res);
       out.headers.set('Cache-Control', 'private, no-store');
       out.headers.set('X-Robots-Tag', 'noindex');
+      for (const line of preview.set) out.headers.append('Set-Cookie', line);
       return out;
     }
-    if (PAGES.has(path) || FILES.some((re) => re.test(path)) || isOpen(path, await openList(env, url))) return env.ASSETS.fetch(request);
-    if (!isPage(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-    // An address that isn't a page at all gets the 404 page, and one that needs its slash is sent
-    // on to it (both as the files answer them); only a real page gets the work in progress page.
-    const page = await env.ASSETS.fetch(request);
-    if (page.status === 404 || (page.status >= 300 && page.status < 400)) return page;
-    // An old address that only sends visitors on (astro.config.mjs redirects) goes on as usual:
-    // where it leads is open or shut by itself.
-    if (/http-equiv="refresh"/i.test((await page.clone().text()).slice(0, 2000))) return page;
-    // Every other page: the work in progress page, at the address that was asked for.
-    const wip = await env.ASSETS.fetch(new Request(new URL('/wip/', url), request));
-    const res = new Response(wip.body, wip);
-    res.headers.set('X-Robots-Tag', 'noindex');
-    res.headers.set('Cache-Control', 'no-store');
-    return res;
+    // A reload ended the preview: clear its cookie along with whatever this request gets.
+    if (preview.set.length) {
+      const res = await serve(request, env, url, path);
+      const out = new Response(res.body, res);
+      for (const line of preview.set) out.headers.append('Set-Cookie', line);
+      return out;
+    }
+    return serve(request, env, url, path);
   },
 };
+
+/** What everyone else gets while the site is under construction. */
+async function serve(request, env, url, path) {
+  if (PAGES.has(path) || FILES.some((re) => re.test(path)) || isOpen(path, await openList(env, url))) return env.ASSETS.fetch(request);
+  if (!isPage(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  // An address that isn't a page at all gets the 404 page, and one that needs its slash is sent
+  // on to it (both as the files answer them); only a real page gets the work in progress page.
+  const page = await env.ASSETS.fetch(request);
+  if (page.status === 404 || (page.status >= 300 && page.status < 400)) return page;
+  // An old address that only sends visitors on (astro.config.mjs redirects) goes on as usual:
+  // where it leads is open or shut by itself.
+  if (/http-equiv="refresh"/i.test((await page.clone().text()).slice(0, 2000))) return page;
+  // Every other page: the work in progress page, at the address that was asked for.
+  const wip = await env.ASSETS.fetch(new Request(new URL('/wip/', url), request));
+  const res = new Response(wip.body, wip);
+  res.headers.set('X-Robots-Tag', 'noindex');
+  res.headers.set('Cache-Control', 'no-store');
+  return res;
+}

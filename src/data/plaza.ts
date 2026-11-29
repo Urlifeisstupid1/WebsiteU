@@ -171,7 +171,7 @@ export const WIP_WELCOME: string[] = [
  * sharp, and turned white at night.
  */
 export const PICTURES: { src: string; alt: string; href?: string; ink?: boolean }[] = [
-  { src: '/plaza/pictures/nandos.png', alt: "A Nando's logo, drawn like a Miiverse post", href: '/cv/', ink: true },
+  { src: '/plaza/pictures/nandos.png', alt: "A Nando's logo, drawn like a Miiverse post", ink: true },
 ];
 
 /**

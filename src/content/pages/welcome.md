@@ -3,7 +3,7 @@ title: "Welcome"
 description: "What this site is, why it looks like a Wii U, and how to get around the Mii plaza."
 ---
 
-Hi, I'm Coburn from Leeds. This is my corner of the internet: a place to share what I'm working on, what I'm into, and how to get in touch. It's built to look and feel like the Wii U's WaraWara Plaza, because I've always loved how Nintendo made menus fun.
+Hi, I'm Coburn from Leeds. This is my corner of the internet: a place to share what I'm working on, what I'm into, and how to get in touch. It's built to look and feel like the [Wii U](https://www.nintendo.com/en-gb/Wii-U/Hardware-Features/Hardware-Features-660145.html)'s WaraWara Plaza, because I've always loved how Nintendo made menus fun.
 
 ## What you'll find here
 

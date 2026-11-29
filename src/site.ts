@@ -16,7 +16,7 @@ export const WIP = { href: '/wip/', art: '/plaza/icons/wip.webp', lobby: '/art/l
  * everything under them), and their plaza block, lobby link and menu tile get their own art back.
  * Add a section's path here when it's ready. The Worker reads this list too, from /open.json.
  */
-export const OPEN: string[] = ['/about/', '/contact/', '/cv/', '/privacy/', '/credits/', '/welcome/', '/apps/', '/mii/'];
+export const OPEN: string[] = ['/about/', '/contact/', '/cv/', '/privacy/', '/credits/', '/welcome/', '/apps/', '/mii/', '/projects/'];
 
 /** Pages under an open section that stay shut while the site is under construction: the hidden apps (`hidden` in data/apps.ts). The Worker reads this too. */
 export const SHUT: string[] = ['/apps/music/', '/apps/terminal/'];

@@ -305,21 +305,10 @@ export const SECTION_TALK: Record<string, string[]> = {
 };
 
 export const JUST_OPENED: Record<string, string[]> = {
-  // Waiting for Projects to open (said only once it's in OPEN): then the Apps lines below go.
   '/projects/': [
     "The cones are off the Projects block! Go see what Coburn's built.",
     "I read about Coburn's home server. It runs more than I do.",
     'Fifteen services on one tiny PC? I can barely run one plaza.',
-  ],
-  '/apps/': [
-    'The Mii Studio is open! You can spin any of us around in 3D.',
-    "Someone put me in the Mii Studio. I've never seen my back before.",
-    'Got a Mii QR code? Point your camera at it in the Mii Studio.',
-    "The cones are off the Apps block! Only one app so far, but it's a good one.",
-    'I scanned myself into the Mii Studio. Still just as handsome.',
-    'You can hit Random Plaza Mii and find any of us in the Mii Studio. Even me.',
-    'The Mii Studio reads 3DS and Wii U QR codes. Dig out that old 3DS!',
-    'Apps are open! Well, app. Singular. For now.',
   ],
 };
 
@@ -332,7 +321,6 @@ export const WIP_TALK: string[] = [
   'Under construction. Again.',
   'I came for the blog and found a cone.',
   'At least the plaza works!',
-  "Someone said there's a home server project in here somewhere.",
   "Don't touch the tape. It's load-bearing.",
   "Coburn says it'll be worth the wait.",
   "I'm just here for the floor. It's a nice floor.",

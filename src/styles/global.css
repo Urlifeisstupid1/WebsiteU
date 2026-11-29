@@ -919,6 +919,28 @@ html:has(.col-app) .tv-menu {
   box-shadow: var(--rim);
 }
 
+/* A tall photo (a phone's, upright) stays within the screen rather than filling the column. */
+.prose :where(img) {
+  width: auto;
+  max-width: 100%;
+  max-height: min(75vh, 720px);
+}
+
+/* Pictures written side by side in the Markdown (on one line, or lines with no gap) sit in a row,
+   stacking on a narrow screen. */
+.prose :where(p:has(> img + img)) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.prose :where(p:has(> img + img) > img) {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+
 .prose :where(figure) {
   display: flex;
   flex-direction: column;

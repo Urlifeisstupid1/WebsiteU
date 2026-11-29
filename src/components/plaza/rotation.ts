@@ -57,6 +57,12 @@ export class Rotation<T> {
     return this.current;
   }
 
+  /** Moves on from what `peek` gave without using it up: it goes to the back of its kind's deck. */
+  later() {
+    if (this.current) this.groups.get(this.kindOf(this.current))?.left.push(this.current);
+    this.current = null;
+  }
+
   /** Moves on from what `peek` gave. */
   skip() {
     this.current = null;

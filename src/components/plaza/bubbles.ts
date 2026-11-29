@@ -239,7 +239,7 @@ export class Bubbles {
       this.onSay?.(post);
       return;
     }
-    // Nobody suitable in view: try again soon, with the next post unless this one goes first. One
+    // Nobody suitable in view: try again soon, with the next post; this one goes to the back of its deck, still to be said. One
     // going ahead of the rest gets a few tries, then takes its turn in the queue.
     el.remove();
     if (post.kind === 'picture') this.pictureRetry = time + PICTURE_RETRY;
@@ -248,7 +248,7 @@ export class Bubbles {
         this.soon.shift();
         this.soonTries = 0;
       }
-    } else if (queued) this.queue.skip();
+    } else if (queued) this.queue.later();
     this.last = time - every * 0.75;
   }
 

@@ -9,11 +9,13 @@ import { Rotation } from './rotation';
 
 /** Kinds said half as often as the rest: the under-construction talk (WIP_TALK in data/plaza.ts). */
 const RARE: ReadonlySet<string> = new Set(['wip']);
-/** The generic kinds come up 10% less often than the rest: each sits out one round in ten, by chance. */
-const CHANCE: ReadonlyMap<string, number> = new Map([
-  ['chatter', 0.9],
-  ['wip', 0.9],
-]);
+/**
+ * How much of a turn each kind gets in a round, by chance. A block's own lines (an open section's,
+ * `talk:<path>`, and the newest opening's) are all said under that one block, so a full turn each
+ * would have those blocks talking all the time: they get a third of one, and the generic lines
+ * most of the plaza's say. Everything else (entries from open sections) gets a full turn.
+ */
+const chance = (kind: string) => (kind === 'chatter' || kind === 'wip' ? 0.9 : kind === 'opened' || kind.startsWith('talk:') ? 0.33 : 1);
 /** Seconds a Mii keeps quiet after speaking, unless nobody else is free to. */
 const REST = 15;
 /** The generic kinds (main.ts says each line of them once before any again). */
@@ -102,7 +104,7 @@ export class Bubbles {
   ) {
     this.first = this.welcome = greeting;
     // After the greeting, a new order on every visit, never two of one kind running.
-    this.queue = new Rotation(kindOf, posts, had, RARE, CHANCE);
+    this.queue = new Rotation(kindOf, posts, had, RARE, chance);
     this.queue.hold('picture');
   }
 

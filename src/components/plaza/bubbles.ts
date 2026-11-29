@@ -6,9 +6,6 @@
 import * as THREE from 'three';
 import type { Crowd } from './crowd';
 import { Rotation } from './rotation';
-
-/** Kinds said once each per visit, never again (the everyday chatter, CHATTER in data/plaza.ts). */
-const ONCE: ReadonlySet<string> = new Set(['chatter']);
 import type { PlazaPost } from './types';
 import { clamp } from './util';
 
@@ -75,10 +72,12 @@ export class Bubbles {
     /** Icon image URL for each cube, for posts without a thumbnail of their own. */
     private thumbs: string[],
     greeting: PlazaPost | null = null,
+    /** Posts already said earlier in this tab, kept back until the rest of their kind have had a turn. */
+    had: (post: PlazaPost) => boolean = () => false,
   ) {
     this.first = this.welcome = greeting;
     // After the greeting, a new order on every visit, never two of one kind running.
-    this.queue = new Rotation(kindOf, posts, ONCE);
+    this.queue = new Rotation(kindOf, posts, had);
   }
 
   /** Mixes in `more` as everything of `kind`, in place of any mixed in before, and says `first` ahead of them all, in order. */

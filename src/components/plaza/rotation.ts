@@ -21,10 +21,11 @@ export class Rotation<T> {
   constructor(
     private kindOf: (item: T) => string,
     items: T[] = [],
-    /** Kinds whose items each come once and are then gone, rather than dealt again. */
-    private once: ReadonlySet<string> = new Set(),
+    /** Items already had (an earlier visit in this tab): left out of the first deal, back in from the next. */
+    had: (item: T) => boolean = () => false,
   ) {
     for (const item of items) this.add(item);
+    for (const g of this.groups.values()) g.left = g.left.filter((item) => !had(item));
   }
 
   /** Puts `item` in with the others of its kind, or `first`, next of all. */
@@ -65,11 +66,6 @@ export class Rotation<T> {
     const kind = this.round.shift();
     if (kind === undefined) return null;
     const g = this.groups.get(kind)!;
-    // A kind said once through is done: it drops out and the next kind takes its turn.
-    if (!g.left.length && this.once.has(kind)) {
-      this.groups.delete(kind);
-      return this.draw();
-    }
     this.lastKind = kind;
     if (!g.left.length) {
       g.left = shuffle([...g.all]);

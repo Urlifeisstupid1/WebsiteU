@@ -290,18 +290,22 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   // A different greeting on every visit, or the launch you're announcing (scripts/launch.ts), or your one-time
   // announcement (scripts/announcement.ts), or for a returning visitor, what's new since (scripts/updates/).
   const news = launchGreeting(data.welcome[0]) ?? announcementGreeting(data.welcome[0]);
-  // The everyday chatter says each line once while the tab is open, across reloads too: what was
-  // said is kept for the tab (sessionStorage) and left out next time.
+  // The everyday chatter says every line before any line comes round again, across reloads in the
+  // same tab too: what was said is kept for the tab (sessionStorage) and held back until the rest
+  // have had their turn, then the lot starts over.
   const SAID = 'plaza-chatter-said';
+  const chatter = data.posts.filter((p) => p.kind === 'chatter').length;
   let said: string[] = [];
   try {
     said = JSON.parse(sessionStorage.getItem(SAID) ?? '[]');
   } catch {}
+  if (said.length >= chatter) said = [];
   const bubbles = new Bubbles(
     bubbleLayer,
-    data.posts.filter((p) => p.kind !== 'chatter' || !said.includes(p.text)),
+    data.posts,
     icons.map((icon) => thumb(icon, 128)),
     news ?? data.welcome[Math.floor(Math.random() * data.welcome.length)] ?? null,
+    (p) => p.kind === 'chatter' && said.includes(p.text),
   );
   if (!news) {
     void updatesGreeting(data.welcome[0]).then((post) => post && bubbles.regreet(post));
@@ -311,6 +315,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     announcementSaid(post);
     if (post.kind === 'chatter' && !said.includes(post.text)) {
       said.push(post.text);
+      // All said: the next round starts, in memory and here alike.
+      if (said.length >= chatter) said = [];
       try {
         sessionStorage.setItem(SAID, JSON.stringify(said));
       } catch {}

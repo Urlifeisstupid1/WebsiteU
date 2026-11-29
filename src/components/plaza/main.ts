@@ -8,6 +8,7 @@ import { sectionOf } from '../../lib/nav';
 import { track } from '../../scripts/analytics';
 import { previousPath } from '../../scripts/motion';
 import * as radio from '../../scripts/music/engine';
+import { storedVolume } from '../../scripts/volume';
 import { closeOver, followPlayer, openOver, playerOpen, showOver, type Spot } from '../../scripts/music/widget';
 import { loadMiiKit } from '../mii/kit';
 import { SCORE, soundtrack } from './audio';
@@ -263,13 +264,24 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   }
   /**
    * How loud the voices and Mii SFX are: a little under the theme, the radio and the UI
-   * sounds, following the radio's volume (scaled down below 33, capped at `VOICES`), a little under
+   * sounds, following the radio's volume (scaled down below 33) and the volume slider (between
+   * `VOICES.low` and `VOICES.high`), a little under
    * that while a track plays, and silent when muted, diving out or away from the plaza.
    */
-  const VOICES = 0.4;
+  const VOICES = { low: 0.2, high: 0.4 };
+  // The volume slider (VolumeSlider.astro) sets them between their old level (all the way down) and
+  // their full level (all the way up), never quieter or louder; the bubble pop the same way.
+  let slider = storedVolume();
+  const voiceLevel = () => VOICES.low + (VOICES.high - VOICES.low) * slider * slider;
+  voice?.setBubbles(slider * slider);
+  addEventListener('plaza-loop-volume', (e) => {
+    slider = Math.min(1, Math.max(0, Number((e as CustomEvent<number>).detail) || 0));
+    voice?.setBubbles(slider * slider);
+    hearVoices(0.08);
+  });
   function hearVoices(seconds = 0.4) {
     const s = radio.snapshot();
-    voice?.setLevel(active && !root.dataset.leaving && !s.muted ? VOICES * Math.min(1, s.volume / 33) * (heard ? 0.8 : 1) : 0, seconds);
+    voice?.setLevel(active && !root.dataset.leaving && !s.muted ? voiceLevel() * Math.min(1, s.volume / 33) * (heard ? 0.8 : 1) : 0, seconds);
   }
   sizeBehind();
   // Heads small on screen are drawn as flat pictures, all in one draw call.

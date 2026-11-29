@@ -177,6 +177,8 @@ export class Voices {
   /** When each active voice finishes, in context time. */
   private ends: number[] = [];
   /** When each Mii last spoke or last landed, in context time. */
+  /** How loud the bubble pop is, 0 (its old, quieter level) to 1 (its full level), from the volume slider. */
+  private bubbles = 1;
   private readonly said = new Map<number, number>();
   private readonly landed = new Map<number, number>();
   /** When each clapping Mii or stepping Mii stops. */
@@ -219,6 +221,16 @@ export class Voices {
       }
     }
     return 0;
+  }
+
+  /** The bubble pop's place between its old level (0) and its full level (1). */
+  setBubbles(t: number) {
+    this.bubbles = clamp(t, 0, 1);
+  }
+
+  /** A bubble pop's mix: from `low`, its old level, up to `high` as setBubbles allows. */
+  private pop(low: number, high: number) {
+    return low + (high - low) * this.bubbles;
   }
 
   /** Overall gain for all plaza voices and SFX, 0 for silent, eased over `seconds`. */
@@ -267,7 +279,7 @@ export class Voices {
     // Speech bubbles pop open with Nintendo's balloon sound just ahead of the Mii's voice.
     let speakAt = at;
     if (cue.bubble) {
-      this.playSfx('balloon', where, at, 0.72, [0.68, 1], -1200, 80);
+      this.playSfx('balloon', where, at, this.pop(0.48, 0.72), [0.68, 1], -1200, 80);
       speakAt = at + 0.045;
     } else if (kind === 'ambient' || kind === 'cheer') {
       speakAt = at + Math.random() * 0.045;
@@ -317,7 +329,7 @@ export class Voices {
       case 'select':
         return this.playSfx('select', here, at, 0.6, [0.85, 1], 0, 90);
       case 'balloon':
-        return this.playSfx('balloon', here, at, 0.8, [0.85, 1], -1200, 80);
+        return this.playSfx('balloon', here, at, this.pop(0.55, 0.8), [0.85, 1], -1200, 80);
       default:
         return this.playVoice(sound, who, here, at, 1);
     }

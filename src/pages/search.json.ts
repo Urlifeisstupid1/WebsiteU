@@ -7,6 +7,7 @@ import { APPS } from '../data/apps';
 import { getAllEntries, getPage, urlOf, type Section } from '../lib/content';
 import type { SearchItem, SearchKind } from '../lib/search';
 import { artPath, tileFor } from '../lib/tiles';
+import { isOpen } from '../site';
 
 const KIND: Record<Section, SearchKind> = { blog: 'Blog', projects: 'Project', timeline: 'Timeline' };
 
@@ -16,8 +17,9 @@ const tile = (href: string) => tileFor(href)?.src ?? '';
 export async function GET() {
   const items: SearchItem[] = [];
   const seen = new Set<string>();
+  // While the site is under construction, only the plaza and the sections already open (OPEN in site.ts).
   const add = (item: SearchItem) => {
-    if (seen.has(item.href)) return;
+    if (seen.has(item.href) || (item.href !== '/#0' && !isOpen(item.href))) return;
     seen.add(item.href);
     items.push(item);
   };
@@ -33,6 +35,7 @@ export async function GET() {
     ['timeline', '/timeline/'],
     ['apps', '/apps/'],
     ['about', '/about/'],
+    ['welcome', '/welcome/'],
     ['cv', '/cv/'],
     ['contact', '/contact/'],
     ['credits', '/credits/'],

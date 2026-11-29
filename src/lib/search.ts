@@ -1,6 +1,6 @@
 // What the quick search knows of each page: built into /search.json (pages/search.json.ts) and
 // read by the search in the browser (components/search/search.ts).
-export type SearchKind = 'Page' | 'App' | 'Game' | 'Blog' | 'Project' | 'Timeline';
+export type SearchKind = 'Page' | 'App' | 'Blog' | 'Project' | 'Timeline';
 
 export interface SearchItem {
   title: string;

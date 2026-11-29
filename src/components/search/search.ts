@@ -13,7 +13,7 @@ interface Item extends SearchItem {
 }
 
 /** Among equally good matches, what people most likely came for goes first. */
-const KIND_ORDER: Record<SearchKind, number> = { App: 6, Game: 5, Page: 4, Project: 3, Blog: 2, Timeline: 1 };
+const KIND_ORDER: Record<SearchKind, number> = { App: 5, Page: 4, Project: 3, Blog: 2, Timeline: 1 };
 const LIMIT = 40;
 
 const plain = (s: string) =>

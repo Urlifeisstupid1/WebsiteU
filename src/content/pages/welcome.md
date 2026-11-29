@@ -14,7 +14,7 @@ Hi, I'm Coburn from Leeds. This is my corner of the internet: a place to share w
 
 ## Why does it look like this?
 
-![A white Wii U console lying flat, with its GamePad controller standing in front: a tablet-like controller with a screen in the middle and buttons either side](./welcome-pics/wii-u-console.webp)
+![A black Wii U console lying flat, with its GamePad controller standing in front: a tablet-like controller with a screen in the middle showing the Wii U logo, and buttons either side](./welcome-pics/wii-u-console.webp)
 
 This site is styled after the **Nintendo Wii U**, a games console from 2012. Its controller, the **GamePad**, had a screen of its own, so you could play on it as well as on the TV.
 
@@ -43,6 +43,6 @@ When you turned a Wii U on, you landed in the **WaraWara Plaza**: a big open spa
 
 ## A few things to know
 
-- The Miis, their voices and the music are from Nintendo's Wii U, used here as a fan tribute. The Wii U photo is by Takimata ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)). The Wii U screenshots are my own.
+- The Miis, their voices and the music are from Nintendo's Wii U, used here as a fan tribute. The Wii U product photo is Nintendo's. The Wii U screenshots are my own.
 - Nothing you do here is tracked, and your settings only stay in your own browser. See [Privacy](/privacy/) for more.
 - Tip: try the Konami code on the plaza.

@@ -16,10 +16,14 @@ export const WIP = { href: '/wip/', art: '/plaza/icons/wip.webp', lobby: '/art/l
  * everything under them), and their plaza block, lobby link and menu tile get their own art back.
  * Add a section's path here when it's ready. The Worker reads this list too, from /open.json.
  */
-export const OPEN: string[] = ['/about/', '/contact/', '/cv/', '/privacy/', '/credits/', '/welcome/'];
+export const OPEN: string[] = ['/about/', '/contact/', '/cv/', '/privacy/', '/credits/', '/welcome/', '/apps/', '/mii/'];
 
-/** Whether a page is open: always, once the site is; while it's under construction, if its section is in OPEN. */
-export const isOpen = (href: string) => !UNDER_CONSTRUCTION || OPEN.some((path) => href === path || href.startsWith(path));
+/** Pages under an open section that stay shut while the site is under construction: the hidden apps (`hidden` in data/apps.ts). The Worker reads this too. */
+export const SHUT: string[] = ['/apps/music/', '/apps/terminal/'];
+
+/** Whether a page is open: always, once the site is; while it's under construction, if its section is in OPEN and it isn't in SHUT. */
+const under = (href: string, path: string) => href === path || href.startsWith(path);
+export const isOpen = (href: string) => !UNDER_CONSTRUCTION || (OPEN.some((path) => under(href, path)) && !SHUT.some((path) => under(href, path)));
 
 /**
  * What the start screen's speech bubble says over your floating Mii (plaza/Lobby.astro): what the

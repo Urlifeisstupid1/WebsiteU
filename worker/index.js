@@ -24,21 +24,22 @@ const FILES = [
   /^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml|open\.json|search\.json|site\.webmanifest|icon-(192|512)\.png)$/,
 ];
 
-/** The sections already open (OPEN in src/site.ts), read once from /open.json. */
+/** The sections already open (OPEN in src/site.ts) and the pages under them kept shut (SHUT), read once from /open.json. */
 let opened = null;
 function openList(env, url) {
   opened ??= env.ASSETS.fetch(new Request(new URL('/open.json', url)))
     .then((res) => (res.ok ? res.json() : { open: [] }))
-    .then((data) => data.open ?? [])
-    .catch(() => []);
+    .then((data) => ({ open: data.open ?? [], shut: data.shut ?? [] }))
+    .catch(() => ({ open: [], shut: [] }));
   return opened;
 }
 
 /** A page under an open section, or that page's own file (/about.md is /about/'s, /cv.pdf /cv/'s). */
-const isOpen = (path, open) => {
+const isOpen = (path, { open, shut }) => {
   const own = path.match(/^(\/[\w-]+)\.(md|pdf)$/);
   const page = own ? `${own[1]}/` : path.endsWith('.md') ? `${path.slice(0, -3)}/` : path;
-  return open.some((p) => page === p || page.startsWith(p));
+  const under = (p) => page === p || page.startsWith(p);
+  return open.some(under) && !shut.some(under);
 };
 
 /** A page rather than a file: no extension, or .html. */

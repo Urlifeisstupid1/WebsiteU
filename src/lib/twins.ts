@@ -95,7 +95,7 @@ async function homeTwin() {
       linkTo('Projects', '/projects/', 'things they have built'),
       linkTo('Timeline', '/timeline/', 'wins, launches, projects and milestones by date'),
       linkTo('CV', '/cv/', 'experience, education and skills'),
-      linkTo('Apps', '/apps/', 'a live chat, Paint, a Guestbook, a Terminal with a real Linux, and more'),
+      linkTo('Apps', '/apps/', 'small interactive channels, like the Mii Studio'),
       linkTo('Contact', '/contact/', 'how to reach them'),
     ])}`,
     `## Latest posts\n\n${await latest('blog', 5)}`,

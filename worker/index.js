@@ -42,6 +42,48 @@ const isOpen = (path, { open, shut }) => {
   return open.some(under) && !shut.some(under);
 };
 
+/**
+ * A private look behind the tape, for the site's owner: typing the word on a work in progress page
+ * sends what was typed here (pages/wip.astro), and if it ends with the word, this browser gets a
+ * cookie that opens every page until the browser closes. The word and the key that signs the
+ * cookie are secrets on the Worker (PREVIEW_WORD and PREVIEW_KEY, set in Cloudflare, never in this
+ * repo); without both, there is no way in. The cookie can't be read by the page's scripts.
+ */
+const PREVIEW_COOKIE = 'wip_preview';
+const UNLOCK = '/_unlock';
+let previewToken = null;
+async function tokenFor(env) {
+  if (!env.PREVIEW_WORD || !env.PREVIEW_KEY) return null;
+  previewToken ??= (async () => {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey('raw', enc.encode(env.PREVIEW_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(`preview:${env.PREVIEW_WORD}`)));
+    return [...sig].map((b) => b.toString(16).padStart(2, '0')).join('');
+  })();
+  return previewToken;
+}
+async function previewing(request, env) {
+  const token = await tokenFor(env);
+  if (!token) return false;
+  const cookie = request.headers.get('Cookie') ?? '';
+  return cookie.split(/;\s*/).some((c) => c === `${PREVIEW_COOKIE}=${token}`);
+}
+async function unlock(request, env) {
+  const token = await tokenFor(env);
+  const typed = request.method === 'POST' ? (await request.text()).slice(-64).trim().toLowerCase() : '';
+  const word = (env.PREVIEW_WORD ?? '').trim().toLowerCase();
+  // Anything else gets the same empty answer, so there's nothing to tell a wrong guess by.
+  if (!token || !word || !typed.endsWith(word)) return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+  return new Response(null, {
+    status: 200,
+    // Secure on the real site (HTTPS); left off only for a local test over plain HTTP.
+    headers: {
+      'Cache-Control': 'no-store',
+      'Set-Cookie': `${PREVIEW_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax${new URL(request.url).protocol === 'https:' ? '; Secure' : ''}`,
+    },
+  });
+}
+
 /** A page rather than a file: no extension, or .html. */
 const isPage = (path) => path.endsWith('/') || path.endsWith('.html') || !/\.[a-z0-9]+$/i.test(path.split('/').pop() ?? '');
 
@@ -50,6 +92,15 @@ export default {
     if (env.WIP !== 'true') return env.ASSETS.fetch(request);
     const url = new URL(request.url);
     const path = decodeURIComponent(url.pathname);
+    if (path === UNLOCK) return unlock(request, env);
+    // The owner, let in behind the tape: everything as if the site were open, kept out of caches.
+    if (await previewing(request, env)) {
+      const res = await env.ASSETS.fetch(request);
+      const out = new Response(res.body, res);
+      out.headers.set('Cache-Control', 'private, no-store');
+      out.headers.set('X-Robots-Tag', 'noindex');
+      return out;
+    }
     if (PAGES.has(path) || FILES.some((re) => re.test(path)) || isOpen(path, await openList(env, url))) return env.ASSETS.fetch(request);
     if (!isPage(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     // An address that isn't a page at all gets the 404 page, and one that needs its slash is sent

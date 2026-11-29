@@ -43,3 +43,11 @@ While the site is under construction (`UNDER_CONSTRUCTION` in `src/site.ts`), se
 4. Remove the previous opening's lines from `JUST_OPENED`, so only the newest section's are there.
 
 Then run `pnpm check && pnpm build`, and check the plaza's bubbles in a browser.
+
+## Opening the whole site
+
+When the site is done and `UNDER_CONSTRUCTION` (src/site.ts) and `WIP` (wrangler.jsonc) are set to false, remove the owner's private preview completely. It only exists for the construction period, and the owner has asked for it to go:
+
+1. In `worker/index.js`, delete `PREVIEW_COOKIE`, `UNLOCK`, `tokenFor`, `previewing` and `unlock`, and the two places `fetch` uses them (the `/_unlock` route and the `previewing` block).
+2. In `src/pages/wip.astro`, delete the `<script>` that listens for the word, the hidden `data-wip-keys` input and the `data-wip-mii` attribute.
+3. Tell the owner to delete the `PREVIEW_WORD` and `PREVIEW_KEY` secrets from the Worker in Cloudflare (Workers & Pages, the worker, Settings, Variables and Secrets).

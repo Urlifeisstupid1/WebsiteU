@@ -14,12 +14,65 @@ import CautionTape from '../components/ui/CautionTape.astro';
       <p>Check back soon.</p>
     </div>
     <div class="site">
-      <img src="/mii/me-wip.webp" alt="" width="219" height="475" class="mii" />
+      <img src="/mii/me-wip.webp" alt="" width="219" height="475" class="mii" data-wip-mii />
       <CautionTape labels={['Work in progress', 'Under construction']} note="Work in progress, under construction" />
     </div>
     <BackButton href="/" label="Plaza" />
+    <input class="sr-only" data-wip-keys type="text" autocomplete="off" autocapitalize="off" spellcheck="false" tabindex="-1" aria-hidden="true" />
   </div>
 </Base>
+
+<script>
+  // What's typed on this page goes to the Worker (worker/index.js, `unlock`) after a short pause,
+  // which says whether it opens the pages behind the tape for this browser; if so, the real page
+  // loads in its place. Nothing here knows the word. On a touch screen, holding your Mii for two
+  // seconds and letting go brings up a keyboard to type on (phones only open one from a touch).
+  let typed = '';
+  let timer = 0;
+  const here = () => document.querySelector('.wip') !== null;
+  const send = async () => {
+    if (typed.length < 4 || !here()) return;
+    const res = await fetch('/_unlock', { method: 'POST', body: typed.slice(-24), cache: 'no-store' }).catch(() => null);
+    if (res?.status === 200) location.reload();
+  };
+  const key = (ch: string) => {
+    typed = (typed + ch).slice(-24);
+    clearTimeout(timer);
+    timer = window.setTimeout(send, 450);
+  };
+  // Heard before the site's own keys (capture), so that partway through a word, B (which goes back,
+  // as on the console: scripts/motion.ts) is just a letter. On its own, B still goes back.
+  let lastKey = -Infinity;
+  addEventListener(
+    'keydown',
+    (e) => {
+      // Typing in a box (the hidden one included, which hears it through `input`) doesn't count here.
+      if (!here() || e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
+      const now = performance.now();
+      if (e.key.toLowerCase() === 'b' && now - lastKey < 1000) e.stopImmediatePropagation();
+      lastKey = now;
+      key(e.key);
+    },
+    { capture: true },
+  );
+  document.addEventListener('astro:page-load', () => {
+    const mii = document.querySelector<HTMLElement>('[data-wip-mii]');
+    const box = document.querySelector<HTMLInputElement>('[data-wip-keys]');
+    if (!mii || !box) return;
+    let down = -1;
+    mii.addEventListener('pointerdown', () => (down = performance.now()));
+    mii.addEventListener('pointerup', () => {
+      if (down >= 0 && performance.now() - down >= 2000) box.focus();
+      down = -1;
+    });
+    for (const end of ['pointerleave', 'pointercancel']) mii.addEventListener(end, () => (down = -1));
+    mii.addEventListener('contextmenu', (e) => e.preventDefault());
+    box.addEventListener('input', () => {
+      for (const ch of box.value) key(ch);
+      box.value = '';
+    });
+  });
+</script>
 
 <style>
   .wip {

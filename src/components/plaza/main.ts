@@ -290,9 +290,16 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   // A different greeting on every visit, or the launch you're announcing (scripts/launch.ts), or your one-time
   // announcement (scripts/announcement.ts), or for a returning visitor, what's new since (scripts/updates/).
   const news = launchGreeting(data.welcome[0]) ?? announcementGreeting(data.welcome[0]);
+  // The everyday chatter says each line once while the tab is open, across reloads too: what was
+  // said is kept for the tab (sessionStorage) and left out next time.
+  const SAID = 'plaza-chatter-said';
+  let said: string[] = [];
+  try {
+    said = JSON.parse(sessionStorage.getItem(SAID) ?? '[]');
+  } catch {}
   const bubbles = new Bubbles(
     bubbleLayer,
-    data.posts,
+    data.posts.filter((p) => p.kind !== 'chatter' || !said.includes(p.text)),
     icons.map((icon) => thumb(icon, 128)),
     news ?? data.welcome[Math.floor(Math.random() * data.welcome.length)] ?? null,
   );
@@ -300,7 +307,15 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     void updatesGreeting(data.welcome[0]).then((post) => post && bubbles.regreet(post));
   }
 
-  bubbles.onSay = (post) => announcementSaid(post);
+  bubbles.onSay = (post) => {
+    announcementSaid(post);
+    if (post.kind === 'chatter' && !said.includes(post.text)) {
+      said.push(post.text);
+      try {
+        sessionStorage.setItem(SAID, JSON.stringify(said));
+      } catch {}
+    }
+  };
 
   // Camera ---------------------------------------------------------------------------------------
 

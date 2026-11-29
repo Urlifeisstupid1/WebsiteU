@@ -543,8 +543,8 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
     border-radius: calc(var(--b) * 1.2);
   }
 
-  /* A chat drawing is black ink with no paper of its own: on the glass by day, and at night turned
-     white, the black left behind blended away, as the chat shows them. */
+  /* A drawing in black ink on transparent paper (PICTURES' `ink`): on the glass by day, and at night
+     turned white. No blend mode: one would break the bubble's frosted glass behind it. */
   .plaza-bubble img.plaza-bubble-drawing.is-ink {
     width: calc(var(--b) * 56);
     aspect-ratio: 320 / 120;
@@ -552,18 +552,15 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
     background: none;
     box-shadow: none;
     image-rendering: pixelated;
-    mix-blend-mode: multiply;
   }
 
   :root[data-theme='dark'] .plaza-bubble img.plaza-bubble-drawing.is-ink {
     filter: invert(1);
-    mix-blend-mode: screen;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) .plaza-bubble img.plaza-bubble-drawing.is-ink {
       filter: invert(1);
-      mix-blend-mode: screen;
     }
   }
 

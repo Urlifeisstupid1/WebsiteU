@@ -16,6 +16,8 @@ const PICTURE_WITHIN = 10;
 /** ...and then at least this often, in seconds: brought forward a little before, to find room in time. */
 const PICTURE_EVERY = 60;
 const PICTURE_EARLY = 8;
+/** A picture with no room to show waits this long, in seconds, letting the others go, then tries again. */
+const PICTURE_RETRY = 2.5;
 import type { PlazaPost } from './types';
 import { clamp } from './util';
 
@@ -68,6 +70,7 @@ export class Bubbles {
   private pictureAt = -Infinity;
   private generic = 0;
   private pictured = false;
+  private pictureRetry = -Infinity;
   private unit = 0;
   private viewW = 0;
   private viewH = 0;
@@ -175,7 +178,7 @@ export class Bubbles {
     const every = Math.min(EVERY, LIFE / most);
     const queued = !this.first && !this.soon.length;
     if (this.pictureAt === -Infinity) this.pictureAt = time;
-    if (queued && (time - this.pictureAt >= PICTURE_EVERY - PICTURE_EARLY || (!this.pictured && this.generic >= PICTURE_WITHIN - 1))) {
+    if (queued && time >= this.pictureRetry && (time - this.pictureAt >= PICTURE_EVERY - PICTURE_EARLY || (!this.pictured && this.generic >= PICTURE_WITHIN - 1))) {
       this.queue.bring('picture');
     }
     const post = this.first ?? this.soon[0] ?? this.queue.peek();
@@ -234,6 +237,7 @@ export class Bubbles {
     // Nobody suitable in view: try again soon, with the next post unless this one goes first. One
     // going ahead of the rest gets a few tries, then takes its turn in the queue.
     el.remove();
+    if (post.kind === 'picture') this.pictureRetry = time + PICTURE_RETRY;
     if (post === this.soon[0]) {
       if (++this.soonTries >= HURRY_TRIES) {
         this.soon.shift();

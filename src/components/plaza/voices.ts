@@ -267,7 +267,7 @@ export class Voices {
     // Speech bubbles pop open with Nintendo's balloon sound just ahead of the Mii's voice.
     let speakAt = at;
     if (cue.bubble) {
-      this.playSfx('balloon', where, at, 0.48, [0.68, 1], -1200, 80);
+      this.playSfx('balloon', where, at, 0.72, [0.68, 1], -1200, 80);
       speakAt = at + 0.045;
     } else if (kind === 'ambient' || kind === 'cheer') {
       speakAt = at + Math.random() * 0.045;
@@ -317,7 +317,7 @@ export class Voices {
       case 'select':
         return this.playSfx('select', here, at, 0.6, [0.85, 1], 0, 90);
       case 'balloon':
-        return this.playSfx('balloon', here, at, 0.55, [0.85, 1], -1200, 80);
+        return this.playSfx('balloon', here, at, 0.8, [0.85, 1], -1200, 80);
       default:
         return this.playVoice(sound, who, here, at, 1);
     }

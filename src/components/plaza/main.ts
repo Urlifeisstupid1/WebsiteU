@@ -262,11 +262,11 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     };
   }
   /**
-   * How loud the voices and Mii SFX are: about half as loud as the theme, the radio and the UI
+   * How loud the voices and Mii SFX are: a little under the theme, the radio and the UI
    * sounds, following the radio's volume (scaled down below 33, capped at `VOICES`), a little under
    * that while a track plays, and silent when muted, diving out or away from the plaza.
    */
-  const VOICES = 0.2;
+  const VOICES = 0.4;
   function hearVoices(seconds = 0.4) {
     const s = radio.snapshot();
     voice?.setLevel(active && !root.dataset.leaving && !s.muted ? VOICES * Math.min(1, s.volume / 33) * (heard ? 0.8 : 1) : 0, seconds);

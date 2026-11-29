@@ -4,7 +4,6 @@ import type { CubeStyle } from '../components/plaza/types';
 
 export const TILES: Record<string, CubeStyle> = {
   '/contact/': { icon: 'envelope', colors: ['#62c4ff', '#2380dc'] },
-  '/newsletter/': { icon: 'envelope', colors: ['#ffb35c', '#ea6a2a'] },
   '/privacy/': { icon: 'doc', colors: ['#9fb0c8', '#526984'] },
   '/credits/': { icon: 'smile', colors: ['#5fd16f', '#1f9457'] },
   '/welcome/': { icon: 'smile', colors: ['#7fd2ff', '#2a8fd6'] },

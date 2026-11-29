@@ -35,7 +35,6 @@ export async function GET() {
     ['about', '/about/'],
     ['cv', '/cv/'],
     ['contact', '/contact/'],
-    ['newsletter', '/newsletter/'],
     ['credits', '/credits/'],
     ['privacy', '/privacy/'],
   ];

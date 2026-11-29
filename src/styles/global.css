@@ -705,7 +705,7 @@
     font-weight: 600;
   }
 
-  /* A friendly Mii speech bubble note (used on Contact, Newsletter, Apps, and Entry sign-offs). */
+  /* A friendly Mii speech bubble note (used on Contact, Apps, and Entry sign-offs). */
   .mii-note {
     display: flex;
     align-items: center;

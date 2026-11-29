@@ -10,7 +10,6 @@ export async function GET() {
       ['about', '/about/'],
       ['cv', '/cv/'],
       ['contact', '/contact/'],
-      ['newsletter', '/newsletter/'],
     ].map(async ([id, path]) => {
       const p = await getPage(id);
       return line(p.data.title, absUrl(path), p.data.description);

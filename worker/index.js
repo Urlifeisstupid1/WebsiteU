@@ -5,8 +5,8 @@
 // already live. An address that was never a page still gets the 404 page. What the plaza and the
 // WIP page need to run still loads.
 
-/** Pages that stay open. */
-const PAGES = new Set(['/', '/wip/']);
+/** Pages that stay open: the plaza, the WIP page, and the share link's live plaza that X plays in a post (/x/ itself goes on to the plaza). */
+const PAGES = new Set(['/', '/wip/', '/player/']);
 
 /** What the plaza and the WIP page are built from: scripts, styles, fonts, Miis, art, sound. */
 const FILES = [

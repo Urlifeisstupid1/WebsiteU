@@ -135,7 +135,6 @@ export async function twins(): Promise<Map<string, () => Promise<string>>> {
     ['/cv/', resumeTwin],
     ['/privacy/', () => pageTwin('privacy')],
     ['/credits/', () => pageTwin('credits')],
-    ['/newsletter/', () => pageTwin('newsletter')],
     ['/apps/', appsTwin],
   ]);
   for (const s of Object.keys(SECTION_PATH) as Section[]) map.set(SECTION_PATH[s], () => sectionTwin(s));

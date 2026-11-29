@@ -1,4 +1,4 @@
-// Site-wide identity, navigation, social links, booking and newsletter settings.
+// Site-wide identity, navigation, social links and booking settings.
 
 /**
  * While true, the site is under construction: the plaza and its lobby stay up, but every block and
@@ -123,8 +123,3 @@ export const CASED_SITES: string[] = [];
 
 export const BOOKING_URL = '';
 
-/** Newsletter form target. Set `action` to your provider URL (Buttondown, ConvertKit, Resend...) to enable the form. */
-export const NEWSLETTER = {
-  action: '',
-  emailField: 'email',
-};

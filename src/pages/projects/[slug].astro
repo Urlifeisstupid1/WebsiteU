@@ -1,10 +1,10 @@
 ---
 import Entry from '../../layouts/Entry.astro';
 import MenuButton from '../../components/ui/MenuButton.astro';
-import { getEntries } from '../../lib/content';
+import { getEntryPages } from '../../lib/content';
 
 export async function getStaticPaths() {
-  return (await getEntries('projects')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  return (await getEntryPages('projects')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;

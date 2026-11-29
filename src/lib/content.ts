@@ -25,6 +25,21 @@ export async function getEntries<S extends Section>(section: S): Promise<Collect
   return entries.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
+/**
+ * Every entry that gets a page of its own: those listed, and those hidden until a day still to come
+ * (`hiddenUntil`), whose page is built but listed nowhere, and kept shut by the Worker until then
+ * except to the owner's preview. Only for building the pages themselves; lists use `getEntries`.
+ */
+export async function getEntryPages<S extends Section>(section: S): Promise<CollectionEntry<S>[]> {
+  const entries = await getCollection(section, ({ data }) => import.meta.env.DEV || !data.draft);
+  return entries.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+/** The day an entry is hidden until (YYYY-MM-DD), while that's still to come; otherwise undefined. */
+export function hiddenDay(entry: Entry): string | undefined {
+  return hiddenNow(entry.data.hiddenUntil) ? entry.data.hiddenUntil!.toISOString().slice(0, 10) : undefined;
+}
+
 export async function getAllEntries(): Promise<Entry[]> {
   const sections = Object.keys(SECTION_PATH) as Section[];
   return (await Promise.all(sections.map((s) => getEntries(s)))).flat();

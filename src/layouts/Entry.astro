@@ -12,7 +12,7 @@ import BackButton from '../components/ui/BackButton.astro';
 import CautionTape from '../components/ui/CautionTape.astro';
 import { NEW_TAB, extAttrs } from '../lib/external';
 import { AUTHOR, isOpen } from '../site';
-import { SECTION_PATH, absUrl, formatDate, getPage, getReadMore, isoDate, pagePath, readingMinutes, type Entry } from '../lib/content';
+import { SECTION_PATH, absUrl, formatDate, getPage, getReadMore, hiddenDay, isoDate, pagePath, readingMinutes, type Entry } from '../lib/content';
 import { inline } from '../lib/inline';
 import { OG_HEIGHT, OG_WIDTH, ogPathForEntry } from '../lib/og';
 import { breadcrumbs, entryNode, faqPage } from '../lib/schema';
@@ -86,6 +86,8 @@ const schemaNodes = [
   published={data.date}
   modified={data.updated}
   schema={schemaNodes}
+  noindex={!!hiddenDay(entry)}
+  hiddenUntil={hiddenDay(entry)}
 >
   <article>
     {archived && <CautionTape corner />}

@@ -1,11 +1,11 @@
 ---
 import Entry from '../../layouts/Entry.astro';
 import MenuButton from '../../components/ui/MenuButton.astro';
-import { getEntries } from '../../lib/content';
+import { getEntryPages } from '../../lib/content';
 import { timelineKindMeta } from '../../lib/timeline';
 
 export async function getStaticPaths() {
-  return (await getEntries('timeline')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  return (await getEntryPages('timeline')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;

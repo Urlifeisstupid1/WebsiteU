@@ -54,6 +54,8 @@ interface Props {
   modified?: Date;
   schema?: Record<string, unknown>[];
   noindex?: boolean;
+  /** An entry hidden until this day (YYYY-MM-DD): the Worker keeps the page shut until then, but for the owner's preview. */
+  hiddenUntil?: string;
   /** The home page: the plaza is the page, with no TV around it. */
   fullscreen?: boolean;
   /** An app: it fills the TV's whole screen instead of the reading column, with no footer. */
@@ -81,6 +83,7 @@ const {
   modified,
   schema = [],
   noindex = false,
+  hiddenUntil,
   fullscreen: fullscreenProp = false,
   app = false,
   embed = false,
@@ -134,6 +137,7 @@ const updates = embed || UNDER_CONSTRUCTION ? undefined : (await getUpdates()).h
     {twin && <link rel="alternate" type="text/markdown" href={twin} title="Markdown" />}
     {/* Indexed pages may show a large preview picture in results (max-image-preview). */}
     <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large'} />
+    {hiddenUntil && <meta name="hidden-until" content={hiddenUntil} />}
     {redirect && <meta http-equiv="refresh" content={`0; url=${redirect}`} />}
     <meta name="generator" content={Astro.generator} />
     {embed && <base target="_blank" />}

@@ -108,11 +108,12 @@ const isPage = (path) => path.endsWith('/') || path.endsWith('.html') || !/\.[a-
 
 export default {
   async fetch(request, env) {
-    if (env.WIP !== 'true') return env.ASSETS.fetch(request);
     const url = new URL(request.url);
     const path = decodeURIComponent(url.pathname);
+    if (env.WIP !== 'true') return keepHidden(request, env, url, await env.ASSETS.fetch(request));
     if (path === UNLOCK) return unlock(request, env);
-    // The owner, let in behind the tape: everything as if the site were open, kept out of caches.
+    // The owner, let in behind the tape: everything as if the site were open (hidden entries too),
+    // kept out of caches.
     const preview = await previewing(request, env);
     if (preview.ok) {
       const res = await env.ASSETS.fetch(request);
@@ -124,14 +125,31 @@ export default {
     }
     // A reload ended the preview: clear its cookie along with whatever this request gets.
     if (preview.set.length) {
-      const res = await serve(request, env, url, path);
+      const res = await keepHidden(request, env, url, await serve(request, env, url, path));
       const out = new Response(res.body, res);
       for (const line of preview.set) out.headers.append('Set-Cookie', line);
       return out;
     }
-    return serve(request, env, url, path);
+    return keepHidden(request, env, url, await serve(request, env, url, path));
   },
 };
+
+/**
+ * An entry hidden until a day still to come (`hiddenUntil`, src/content.config.ts) has its page built
+ * but listed nowhere, marked <meta name="hidden-until" content="YYYY-MM-DD">. Until that day in London
+ * it shows the work in progress page, to everyone but the owner's preview; from the day itself it's
+ * open, even before the rebuild that lists it.
+ */
+async function keepHidden(request, env, url, res) {
+  if (res.status !== 200 || !(res.headers.get('Content-Type') ?? '').includes('text/html')) return res;
+  const day = /<meta name="hidden-until" content="(\d{4}-\d{2}-\d{2})"/.exec((await res.clone().text()).slice(0, 6000))?.[1];
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+  if (!day || day <= today) return res;
+  // The work in progress page, where the owner can type the word to see it (worker `unlock`),
+  // answered as not found so nothing treats it as a page.
+  const wip = await env.ASSETS.fetch(new Request(new URL('/wip/', url), request));
+  return new Response(wip.body, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+}
 
 /** What everyone else gets while the site is under construction. */
 async function serve(request, env, url, path) {

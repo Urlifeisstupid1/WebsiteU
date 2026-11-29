@@ -20,6 +20,15 @@ This site is styled after the **Nintendo Wii U**, a games console from 2012. Its
 
 Honestly, I think the GamePad was one of Nintendo's best ideas, and one of its most underused. Having a second screen in your hands opened up so much: playing without the TV, maps and menus at your fingertips, and games where you saw something different from everyone watching the TV. A handful of games got it right, but most barely touched it, and the Wii U didn't sell well enough for the idea to get a proper chance. It's a shame, because a lot of what made it special lives on in the Switch, and the GamePad deserved more. It's part of why I like tinkering with mine: I even built a [program that streams a PC to it](https://github.com/Urlifeisstupid1/t), so it can be useful again.
 
+The Wii U had its share of problems, though, and most people who owned one will remember them:
+
+- **The name.** Lots of people thought it was an add-on for the original Wii rather than a whole new console, so they never knew there was something new to buy.
+- **The GamePad's battery.** It only lasted around three to five hours, so it spent a lot of its life plugged in.
+- **The range.** The GamePad had to stay fairly close to the console, so you couldn't wander far with it.
+- **One GamePad per console.** Most games only worked with a single GamePad, so everyone else made do with Wii Remotes.
+- **Slow menus at launch.** Early on, opening apps and switching between them took ages, until updates sped things up.
+- **Not many games.** Few developers outside Nintendo made games for it, so the library stayed small.
+
 When you turned a Wii U on, you landed in the **WaraWara Plaza**: a big open space full of **Miis**, the little cartoon characters people made of themselves on Nintendo consoles. Miis from all over the world gathered around a tile for each game and chatted about it in speech bubbles. It made a menu feel like a lively place, and that's the feeling I wanted for my website.
 
 ![Side by side: on the left, the Wii U's WaraWara Plaza with game tiles, a crowd of Miis and speech bubbles; on the right, this site's plaza with glass blocks, a crowd of Miis and a speech bubble](./welcome-pics/compare-plaza.webp)

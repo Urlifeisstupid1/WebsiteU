@@ -8,7 +8,6 @@
 import { APPS } from '../data/apps';
 import { resume } from '../data/resume';
 import { HEADLINE } from '../data/profile';
-import { getGames } from './games';
 import { SECTION_PATH, absUrl, getAllEntries, getEntries, getPage, getTimeline, isoDate, urlOf, type Entry, type Section } from './content';
 import { AUTHOR, BOOKING_URL, SITE, SOCIALS } from '../site';
 
@@ -89,7 +88,7 @@ async function homeTwin() {
   return page(
     AUTHOR.name,
     home.data.description,
-    `${AUTHOR.name} (also known as ${AUTHOR.alternateName.join(', ')}) ${AUTHOR.worksFor.name ? `is ${AUTHOR.jobTitle} at [${AUTHOR.worksFor.name}](${AUTHOR.worksFor.url})` : `is from ${AUTHOR.location}`}. This is ${SITE.title}, their personal site: a Wii U style plaza of Miis on the home page, with their writing, projects, a timeline of their work, and small apps and games.`,
+    `${AUTHOR.name} (also known as ${AUTHOR.alternateName.join(', ')}) ${AUTHOR.worksFor.name ? `is ${AUTHOR.jobTitle} at [${AUTHOR.worksFor.name}](${AUTHOR.worksFor.url})` : `is from ${AUTHOR.location}`}. This is ${SITE.title}, their personal site: a Wii U style plaza of Miis on the home page, with their writing, projects, a timeline of their work, and small apps.`,
     `## Sections\n\n${list([
       linkTo('About', '/about/', 'who they are and what they have worked on'),
       linkTo('Blog', '/blogs/', 'posts on AI agents, developer tools and Nintendo 3DS homebrew'),
@@ -97,7 +96,6 @@ async function homeTwin() {
       linkTo('Timeline', '/timeline/', 'wins, launches, projects and milestones by date'),
       linkTo('CV', '/cv/', 'experience, education and skills'),
       linkTo('Apps', '/apps/', 'a live chat, Paint, a Guestbook, a Terminal with a real Linux, and more'),
-      linkTo('Games', '/games/', 'classic games that play in the browser'),
       linkTo('Contact', '/contact/', 'how to reach them'),
     ])}`,
     `## Latest posts\n\n${await latest('blog', 5)}`,
@@ -116,11 +114,6 @@ async function resumeTwin() {
 
 async function appsTwin() {
   return pageTwin('apps', `## Apps\n\n${list(APPS.filter((a) => a.href && !a.soon).map((a) => linkTo(a.label, a.href!, a.description)))}`);
-}
-
-async function gamesTwin() {
-  const games = await getGames();
-  return pageTwin('games', `## Games\n\n${list(games.map((g) => linkTo(g.label ?? g.id, `/games/${g.id}/`, g.description)))}`);
 }
 
 /** Every twin, by the path of the page it's a twin of, as a function that writes it. */
@@ -144,7 +137,6 @@ export async function twins(): Promise<Map<string, () => Promise<string>>> {
     ['/credits/', () => pageTwin('credits')],
     ['/newsletter/', () => pageTwin('newsletter')],
     ['/apps/', appsTwin],
-    ['/games/', gamesTwin],
   ]);
   for (const s of Object.keys(SECTION_PATH) as Section[]) map.set(SECTION_PATH[s], () => sectionTwin(s));
   for (const e of await getAllEntries()) map.set(urlOf(e), async () => entryTwin(e));

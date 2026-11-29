@@ -34,7 +34,7 @@ export interface PlazaCube extends CubeStyle {
   art?: string;
   /** A slot that turns through random picks from `PlazaData.featured`, a new one every few seconds. */
   feature?: boolean;
-  /** What kind of pick it is (a section, games, apps, paint): every kind gets an equal share of turns (rotation.ts). */
+  /** What kind of pick it is (a section, apps): every kind gets an equal share of turns (rotation.ts). */
   kind?: string;
 }
 
@@ -118,6 +118,6 @@ export interface PlazaData {
   tetoris: Record<string, [number, number][]>;
   boombox: 'model' | 'drawn';
   crowd: { desktop: number; mobile: number };
-  /** Entries with cover art, other people's games and apps that aren't blocks: what the feature slots turn through. */
+  /** Entries with cover art and apps that aren't blocks: what the feature slots turn through. */
   featured: PlazaCube[];
 }

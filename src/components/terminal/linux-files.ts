@@ -36,7 +36,6 @@ Things to do in here:
 It can reach the rest of the site too:
 
   open site/about.md show a page on the TV
-  play doom          start a game
   music next         the radio (play, pause, next, prev, np)
   theme night        lights off
   upload             bring files in from your computer (or drop them here)
@@ -145,7 +144,7 @@ echo "           / \\\\"
 `,
 
     'bin/open': `#!/bin/sh
-# open: shows a page of the site on the TV (open site/blog/some-post.md, open /games/),
+# open: shows a page of the site on the TV (open site/blog/some-post.md, open /about/),
 # or a link in a new tab.
 if [ -z "$1" ]; then
   echo "open what? Try: open site/about.md"

@@ -85,7 +85,7 @@ export const NAV = [
  * The home page's menu beside your floating Mii, for visitors who would rather not play
  * (plaza/Lobby.astro). `wide` links show on big screens only; they stay in the page for crawlers.
  */
-export const LOBBY_NAV: { label: string; href: string; wide?: boolean }[] = [...NAV, { label: 'Games', href: '/games/', wide: true }];
+export const LOBBY_NAV: { label: string; href: string; wide?: boolean }[] = [...NAV];
 
 /**
  * The lobby's other column, on the right on a big screen: things you've built, each opening its own site, with its

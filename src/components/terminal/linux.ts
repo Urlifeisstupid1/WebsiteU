@@ -303,16 +303,6 @@ async function putHome(emulator: V86, nick: string, fs: Fs | null) {
   const files = homeFiles(nick);
   // The site's pages, to read with less or grep through.
   for (const f of fs?.files ?? []) if (f.body !== undefined) files[`site/${f.path}`] = `# ${f.title}\n\n${f.body}\n`;
-  const games = (fs?.files ?? []).filter((f) => f.path.startsWith('games/')).map((f) => f.path.slice(6));
-  files['bin/play'] = `#!/bin/sh
-# play: starts one of the site's games on the TV.
-if [ -z "$1" ]; then
-  echo "${games.join('  ')}"
-  echo "play <name> to start one."
-  exit 0
-fi
-printf '\\033]7777;play;%s\\007' "$1"
-`;
   files['music/playlist.m3u'] = ['#EXTM3U', ...MUSIC.tracks.flatMap((t) => [`#EXTINF:${t.durationSec},${t.artist} - ${t.title}`, `https://youtu.be/${t.videoId}`])].join('\n') + '\n';
   for (const [path, text] of Object.entries(files)) await putFile(emulator, `/home/${path}`, enc.encode(text));
   await putFile(emulator, '/uploads/.keep', new Uint8Array());

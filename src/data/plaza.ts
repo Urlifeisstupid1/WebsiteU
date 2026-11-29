@@ -12,7 +12,8 @@ import type { CubeStyle, MiiLook } from '../components/plaza/types';
 export const FEATURED = 1;
 
 export const CUBES: Record<string, CubeStyle> = {
-  '/games/': { label: 'Games', icon: 'gamepad', colors: ['#ff6464', '#cf2238'] },
+  // The big block beside Music, free for something new: it wears the cones until then.
+  '/soon/': { label: 'Coming soon', icon: 'blocks', colors: ['#ff6464', '#cf2238'] },
   '/contact/': { label: 'Contact', icon: 'envelope', colors: ['#62c4ff', '#2380dc'] },
   '/apps/music/': { label: 'Music', icon: 'music', colors: ['#ff8fc4', '#dd3f85'] },
   '/timeline/': { icon: 'flag', colors: ['#5fd16f', '#1f9457'] },
@@ -25,7 +26,7 @@ export const CUBES: Record<string, CubeStyle> = {
 
 /** Blocks that trade places on a wide screen, by href. A phone keeps the order of CUBES. */
 export const WIDE_SWAPS: [string, string][] = [
-  ['/games/', '/apps/music/'],
+  ['/soon/', '/apps/music/'],
   ['/blogs/', '/cv/'],
 ];
 

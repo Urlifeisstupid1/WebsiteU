@@ -2,7 +2,6 @@
 // site and fetched when the Terminal opens (src/components/terminal/fs.ts makes the tree).
 import type { APIRoute } from 'astro';
 import { APPS } from '../../../data/apps';
-import { GAMES } from '../../../data/games';
 import { SECTION_PATH, getEntries, getPage, isoDate, urlOf, type Section } from '../../../lib/content';
 import { AUTHOR } from '../../../site';
 
@@ -57,7 +56,6 @@ export const GET: APIRoute = async () => {
     if (!a.href) continue;
     files.push({ path: `apps/${a.label.replace(/\s+/g, '')}.app`, title: a.label, url: a.href, description: a.description, run: true });
   }
-  for (const g of GAMES) files.push({ path: `games/${g.id}`, title: g.label ?? g.id, url: `/games/${g.id}/`, run: true });
 
   const fs: Fs = { files, me: { name: AUTHOR.name, job: AUTHOR.jobTitle, at: AUTHOR.worksFor.name } };
   return new Response(JSON.stringify(fs), { headers: { 'Content-Type': 'application/json' } });

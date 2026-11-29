@@ -4,9 +4,8 @@
 // again (/updates.json).
 import { APPS, appPath } from '../data/apps';
 import { getEntries, urlOf, type Section } from './content';
-import { getGames } from './games';
 
-export type UpdateSection = Section | 'games' | 'apps';
+export type UpdateSection = Section | 'apps';
 
 export interface Updates {
   hash: string;
@@ -28,14 +27,12 @@ let cached: Promise<Updates> | null = null;
 
 export function getUpdates(): Promise<Updates> {
   cached ??= (async () => {
-    const [blog, projects, timeline, games] = await Promise.all([getEntries('blog'), getEntries('projects'), getEntries('timeline'), getGames()]);
+    const [blog, projects, timeline] = await Promise.all([getEntries('blog'), getEntries('projects'), getEntries('timeline')]);
     const twins: Record<string, string> = {};
-    for (const g of games) if (g.project) twins[g.href] = `/projects/${g.project}/`;
     const sections: Record<UpdateSection, string[]> = {
       blog: blog.map(urlOf),
       projects: projects.map(urlOf),
       timeline: timeline.map(urlOf),
-      games: games.map((g) => g.href),
       apps: APPS.filter((a) => a.href && !a.soon).map(appPath),
     };
     const hash = hashOf(Object.values(sections).flat().sort().join('\n'));

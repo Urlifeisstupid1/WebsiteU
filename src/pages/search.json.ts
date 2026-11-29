@@ -4,9 +4,7 @@
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { APPS } from '../data/apps';
-import { GAMES } from '../data/games';
-import { getAllEntries, getEntries, getPage, urlOf, type Section } from '../lib/content';
-import { gameArt } from '../lib/games';
+import { getAllEntries, getPage, urlOf, type Section } from '../lib/content';
 import type { SearchItem, SearchKind } from '../lib/search';
 import { artPath, tileFor } from '../lib/tiles';
 
@@ -29,25 +27,11 @@ export async function GET() {
     add({ title: app.label, href: app.href, kind: app.href.startsWith('/apps/') || app.href === '/mii/' ? 'App' : 'Page', icon: tile(app.href), words: app.description });
   }
 
-  const projects = await getEntries('projects');
-  for (const game of GAMES) {
-    const entry = game.project ? projects.find((p) => p.id === game.project) : undefined;
-    const image = entry?.data.cover ?? gameArt(game.id);
-    add({
-      title: game.label ?? entry?.data.title ?? game.id,
-      href: `/games/${game.id}/`,
-      kind: 'Game',
-      icon: image ? await thumb(image) : entry ? artPath(entry) : tile('/games/'),
-      words: [game.description ?? entry?.data.description ?? '', game.by ?? '', ...(entry?.data.tags ?? [])].join(' '),
-    });
-  }
-
   const pages: [string, string][] = [
     ['blog', '/blogs/'],
     ['projects', '/projects/'],
     ['timeline', '/timeline/'],
     ['apps', '/apps/'],
-    ['games', '/games/'],
     ['about', '/about/'],
     ['cv', '/cv/'],
     ['contact', '/contact/'],

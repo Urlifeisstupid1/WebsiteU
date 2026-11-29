@@ -1,7 +1,7 @@
 // Serves the site's built files (dist/, the ASSETS binding). While the site is under construction
 // (`WIP` in wrangler.jsonc, with UNDER_CONSTRUCTION in src/site.ts), only the plaza is open: every
 // other page answers with the /wip/ page, and the site's other files (Markdown copies, feeds, search
-// data, PDFs, games) are not found. Sections listed in OPEN (src/site.ts, served as /open.json) are
+// data, PDFs) are not found. Sections listed in OPEN (src/site.ts, served as /open.json) are
 // already live. An address that was never a page still gets the 404 page. What the plaza and the
 // WIP page need to run still loads.
 

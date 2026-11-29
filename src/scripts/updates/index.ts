@@ -20,7 +20,7 @@ function value(href: string): number | boolean {
   if (href === '/apps/') return u.apps.length > 0 || paintNew() || guestbookNew();
   const section = sectionAt(href);
   if (section) return u[section].length > 0;
-  // A channel on /apps/ or /games/ keeps its dot for the visit, as a list keeps its New tag.
+  // A channel on /apps/ keeps its dot for the visit, as a list keeps its New tag.
   return isFresh(href) || Object.values(u).some((keys) => keys.includes(href));
 }
 
@@ -72,7 +72,6 @@ const NOUNS: Record<UpdateSection, [string, string]> = {
   blog: ['a new post', 'new posts'],
   projects: ['a new project', 'new projects'],
   timeline: ['something to my timeline', 'things to my timeline'],
-  games: ['a new game', 'new games'],
   apps: ['a new app', 'new apps'],
 };
 

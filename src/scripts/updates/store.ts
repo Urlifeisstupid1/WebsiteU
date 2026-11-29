@@ -28,7 +28,6 @@ export const INDEX: Record<UpdateSection, string> = {
   blog: '/blogs/',
   projects: '/projects/',
   timeline: '/timeline/',
-  games: '/games/',
   apps: '/apps/',
 };
 
@@ -119,11 +118,9 @@ export const ready: Promise<State | null> = (async () => {
   return state;
 })();
 
-/** Unseen pages per section, the same thing counted once when it's both a game and a project. */
+/** Unseen pages per section. */
 export function unseen(): Record<UpdateSection, string[]> | null {
-  if (!state) return null;
-  const projects = new Set(state.unseen.projects);
-  return { ...state.unseen, games: state.unseen.games.filter((g) => !projects.has(state!.twins[g])) };
+  return state ? state.unseen : null;
 }
 
 export const isFresh = (href: string) => fresh.has(href);

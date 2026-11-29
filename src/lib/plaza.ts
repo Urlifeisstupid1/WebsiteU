@@ -3,8 +3,6 @@ import type { PlazaCube, PlazaData, PlazaMii, PlazaPost } from '../components/pl
 import { getImage } from 'astro:assets';
 import { BACKUP, BOOMBOX, CROWD, CUBES, DJ, FEATURED, HERO, CHATTER, JUST_OPENED, PICTURES, LOOKS, ME, POLKA, TETORIS, WELCOME, WIDE_SWAPS, WIP_TALK, WIP_WELCOME } from '../data/plaza';
 import { existsSync } from 'node:fs';
-import { GAMES } from '../data/games';
-import { gameArt } from './games';
 import { APPS } from '../data/apps';
 import { AUTHOR, FOOTER_NAV, NAV, UNDER_CONSTRUCTION, WIP, isOpen } from '../site';
 import { SECTION_PATH, getEntries, isoDate, urlOf, type Section } from './content';
@@ -23,7 +21,7 @@ export async function getPlazaData(): Promise<PlazaData> {
   });
 
   // What the feature slots turn through: the site's real things, as the bubbles are. Entries with
-  // cover art, square-cropped; other people's games (yours are projects already); apps with block
+  // cover art, square-cropped; apps with block
   // art that aren't blocks already. Pages that only explain the site are left out.
   const square = async (src: ImageMetadata | string) => (await getImage({ src, width: 512, height: 512, fit: 'cover', format: 'webp', quality: 80 })).src;
   const featured: PlazaCube[] = [];
@@ -33,10 +31,6 @@ export async function getPlazaData(): Promise<PlazaData> {
       if (!e.data.cover) continue;
       featured.push({ ...style, label: e.data.title, href: urlOf(e), art: await square(e.data.cover), feature: true, kind: section });
     }
-  }
-  for (const game of GAMES) {
-    const art = !game.project && gameArt(game.id);
-    if (art) featured.push({ ...CUBES['/games/'], label: game.label ?? game.id, href: `/games/${game.id}/`, art: await square(art), feature: true, kind: 'games' });
   }
   for (const app of APPS) {
     if (!app.href || sections.some((c) => c.href === app.href)) continue;

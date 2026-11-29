@@ -269,24 +269,6 @@ export function createShell(screen: Screen, root: Dir, me: Fs['me']) {
         if (!hits) say(span('Nothing by that name.', 't-dim'));
       },
     },
-    play: {
-      help: 'start a game',
-      run([arg]) {
-        const games = lookup(root, ['games']) as Dir | null;
-        if (!games) return;
-        if (!arg) {
-          const row = document.createElement('div');
-          row.className = 't-row';
-          for (const g of games.children.values()) row.append(entry(g, ['games', g.name]));
-          say(row);
-          return void say(span('play <name> to start one.', 't-dim'));
-        }
-        const g = games.children.get(arg.toLowerCase());
-        if (!g || g.kind !== 'file') return err(`play: no game called ${arg}. Type play to see them.`);
-        say(span(`Loading ${g.title}...`, 't-dim'));
-        screen.go(g.url);
-      },
-    },
     music: {
       help: 'play, pause, next, prev, np',
       run([what, n]) {
@@ -358,7 +340,6 @@ export function createShell(screen: Screen, root: Dir, me: Fs['me']) {
           ['blog', `${count('blog')} posts`],
           ['projects', `${count('projects')} projects`],
           ['timeline', `${count('timeline')} entries`],
-          ['games', `${count('games')} to play`],
           ...(t ? ([['playing', `${t.title}, ${t.artist}`]] as [string, string][]) : []),
           ['up', uptime()],
         ];
@@ -449,10 +430,6 @@ export function createShell(screen: Screen, root: Dir, me: Fs['me']) {
     const word = words.at(-1) ?? '';
     if (words.length <= 1) return Object.keys(commands).filter((c) => c.startsWith(word) && (!HIDDEN.has(c) || word.length > 1)).sort();
     const cmd = words[0];
-    if (cmd === 'play') {
-      const games = lookup(root, ['games']) as Dir | null;
-      return games ? [...games.children.keys()].filter((g) => g.startsWith(word)) : [];
-    }
     if (cmd === 'music') return ['play', 'pause', 'next', 'prev', 'np', 'vol', 'shuffle'].filter((w) => w.startsWith(word));
     if (cmd === 'theme') return ['day', 'night'].filter((w) => w.startsWith(word));
     const slash = word.lastIndexOf('/');

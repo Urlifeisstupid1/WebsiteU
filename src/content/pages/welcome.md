@@ -10,7 +10,7 @@ Hi, I'm Coburn from Leeds. This is my corner of the internet: a place to share w
 - **[About](/about/):** who I am and what I get up to: self-hosting, modding and collecting consoles, and running modded Minecraft servers.
 - **[CV](/cv/):** my experience, skills and education, with a PDF to download.
 - **[Contact](/contact/):** my email and where to find me online.
-- **Coming soon:** a blog, my projects, a timeline, apps and games. Anything with traffic cones on it is still being built.
+- **Coming soon:** a blog, my projects, a timeline and apps. Anything with traffic cones on it is still being built.
 
 ## Why does it look like this?
 

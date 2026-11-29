@@ -297,7 +297,7 @@ export function mount(root: HTMLElement): () => void {
     return t ? `${st.playing ? '>>' : '||'} ${t.title}, ${t.artist}  ${clock(radio.playhead())} / ${clock(st.duration || t.durationSec)}\n` : 'Nothing playing. Try: music play\n';
   };
 
-  /** The site's side of the Linux's open, play, theme and music. */
+  /** The site's side of the Linux's open, theme and music. */
   function answer(name: string, arg: string) {
     track('terminal_bridged', { command: name });
     if (name === 'open') {
@@ -312,11 +312,6 @@ export function mount(root: HTMLElement): () => void {
         return;
       }
       if (arg.startsWith('/') && !/^\/(home|mnt|root|etc|bin|usr|proc|sys|tmp|var|dev)\b/.test(arg)) screen.go(arg.endsWith('/') || arg.includes('.') ? arg : `${arg}/`);
-      return;
-    }
-    if (name === 'play') {
-      const game = fs?.files.find((f) => f.path === `games/${arg.toLowerCase()}`);
-      if (game) screen.go(game.url);
       return;
     }
     if (name === 'theme') {

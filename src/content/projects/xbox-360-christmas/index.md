@@ -17,10 +17,13 @@ coverAlt: "Me putting the fan back into an opened Xbox 360 Slim, its case parts,
 - A full teardown and clean, inside and out, then fresh thermal paste on the processors before putting it all back together.
 - Bought an original Kinect bundle box for it, cleaned it up, and worked out how everything fits inside, Kinect included.
 - New thumbsticks to replace the worn rubber on the controller.
-- A 250 GB hard drive, plus *Midnight Club* and *Call of Duty 4: Modern Warfare* on disc.
+- A 250 GB hard drive.
+- The games we got him: *Midnight Club: Los Angeles*, *Call of Duty: Black Ops II* and *Sonic Generations*.
 
 ![The box I bought for it: an original Xbox 360 Slim Kinect bundle box, with Kinect Adventures! on the front.](./box.webp)
 ![Working out the layout inside the box: the Kinect at the back, with a game steelbook in front.](./layout.webp)
+
+![The finished set: the Kinect bundle box with Midnight Club: Los Angeles, Call of Duty: Black Ops II and Sonic Generations.](./final-box.webp)
 
 ![Reassembling the Xbox 360 Slim after cleaning it, its case and parts laid out on the table.](./reassembly.webp)
 ![The Xbox 360 Slim's motherboard and fan, back in the metal frame after the clean.](./inside.webp)

@@ -93,7 +93,7 @@ const pages = defineCollection({
  * One-time announcements (src/lib/announcement.ts): the newest one live is shown once to each visitor, as a card or
  * your Mii's greeting on the plaza, and served at /announcement.json for New Tab Mii Plaza. The folder name is its id,
  * so a new folder is a new announcement and editing one never shows it twice. `url` is a path on this site or an
- * https address. It shows from `date` until `until`, 30 days after `date` when left out. README.md, Announcements.
+ * https address. It shows from `date` until `until`, 30 days after `date` when left out. docs/how-it-works.md, Announcements.
  */
 const announcements = defineCollection({
   loader: bundle('announcements'),

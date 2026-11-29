@@ -1,5 +1,5 @@
 ---
-# A template to copy, never shown: it's a draft and its dates are long gone. README.md, Announcements.
+# A template to copy, never shown: it's a draft and its dates are long gone. docs/how-it-works.md, Announcements.
 # The folder name is the id. A new folder is a new announcement, shown once more to everyone.
 text: My new project is out, come and have a look!
 # A path on this site, or an https:// address, which opens in a new tab.

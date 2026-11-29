@@ -23,7 +23,7 @@ Consult these guides before working on related tasks:
 
 ## This project
 
-Read `README.md` first. Conventions to keep:
+Read `README.md` first, then `docs/how-it-works.md` for how things work in detail (written for the original site, so check it against the code). Conventions to keep:
 
 - Content lives in `src/content/<collection>/<slug>/index.md` with images beside it. Routes come from `SECTION_PATH` in `src/lib/content.ts`; change a route there and in `src/pages` together.
 - Query entries with `getEntries()` from `src/lib/content.ts`, never `getCollection()` directly, so drafts and sort order stay consistent.

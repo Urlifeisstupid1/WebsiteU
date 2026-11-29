@@ -32,6 +32,12 @@ const entry = ({ image }: SchemaContext) =>
     faq: z.array(faqItem).default([]),
     related: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    /**
+     * Left out of the site (lists, plaza, search, its own page) until this day, in London time, like a
+     * draft until then. The site only rebuilds when something is pushed, so a push on the day (or any
+     * time after) is what publishes it.
+     */
+    hiddenUntil: z.coerce.date().optional(),
   });
 
 const blog = defineCollection({

@@ -13,8 +13,15 @@ export const SECTION_PATH: Record<Section, string> = {
 };
 
 /** Entries of a section, newest first. Drafts show in dev and are left out of builds. */
+/** Whether an entry's `hiddenUntil` day is still to come (London time, where the site's owner is). */
+function hiddenNow(until: Date | undefined) {
+  if (!until) return false;
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+  return until.toISOString().slice(0, 10) > today;
+}
+
 export async function getEntries<S extends Section>(section: S): Promise<CollectionEntry<S>[]> {
-  const entries = await getCollection(section, ({ data }) => import.meta.env.DEV || !data.draft);
+  const entries = await getCollection(section, ({ data }) => import.meta.env.DEV || (!data.draft && !hiddenNow(data.hiddenUntil)));
   return entries.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 

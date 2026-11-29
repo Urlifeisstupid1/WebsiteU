@@ -28,6 +28,8 @@ export class Rotation<T> {
     had: (item: T) => boolean = () => false,
     /** Kinds that come up less often: in every other round rather than every one. */
     private rare: ReadonlySet<string> = new Set(),
+    /** Kinds that sit out some rounds by chance: the chance each has of being in a round (0 to 1). */
+    private chance: ReadonlyMap<string, number> = new Map(),
   ) {
     for (const item of items) this.add(item);
     for (const g of this.groups.values()) g.left = g.left.filter((item) => !had(item));
@@ -85,7 +87,10 @@ export class Rotation<T> {
   private draw(): T | null {
     this.round = this.round.filter((k) => this.groups.has(k) && !this.held.has(k));
     if (!this.round.length) {
-      const kinds = [...this.groups.keys()].filter((k) => !this.held.has(k));
+      const all = [...this.groups.keys()].filter((k) => !this.held.has(k));
+      // Some sit this round out by chance (`chance`), unless that would leave nothing to say.
+      const lucky = all.filter((k) => Math.random() < (this.chance.get(k) ?? 1));
+      const kinds = lucky.length ? lucky : all;
       const common = kinds.filter((k) => !this.rare.has(k));
       // Rare kinds sit out every other round, unless there's nothing else to say.
       this.round = shuffle(this.rounds++ % 2 && common.length ? common : kinds);

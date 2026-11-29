@@ -487,7 +487,7 @@ export class MiiSet {
         head: null,
         expr: -1,
         full: !!opts.happy,
-        hidden: true,
+        hidden: false, // hidden for real straight after (the constructor hides every slot)
         card: false,
         tracks: [],
         sleeves: !!opts.sleeves?.(i),
@@ -553,13 +553,17 @@ export class MiiSet {
     return this.built === this.slots.length;
   }
 
-  /** Builds at least one head, then more until `deadline` (performance.now() ms). True once all exist. */
-  build(deadline = Infinity) {
-    while (this.built < this.slots.length) {
+  /**
+   * Builds at least one head, then more until `deadline` (performance.now() ms), in slot order and no
+   * further than the first `upTo`. True once those all exist.
+   */
+  build(deadline = Infinity, upTo = this.slots.length) {
+    const end = Math.min(upTo, this.slots.length);
+    while (this.built < end) {
       this.buildHead(this.slots[this.built++]);
       if (performance.now() > deadline) break;
     }
-    return this.ready;
+    return this.built >= end;
   }
 
   private buildHead(s: Slot) {
@@ -726,11 +730,37 @@ export class MiiSet {
 
   hide(i: number) {
     const s = this.slots[i];
+    // Already out of sight: nothing to clear again (Miis waiting or gone are hidden every frame).
+    if (s.hidden) return;
     s.hidden = true;
     if (s.head) s.head.visible = false;
     const b = this.batches[s.gender];
     if (b) (b.bones.image.data as Float32Array).fill(0, s.row * BONES * 16, (s.row + 1) * BONES * 16);
     if (this.shadow) this.shadow.setMatrixAt(i, _m.makeScale(0, 0, 0));
+  }
+
+  /**
+   * Draws only the first `count` Miis' bodies and shadows, so ones not needed yet (a reserve at the
+   * end of the list) cost nothing on the graphics card. Rows are handed out in slot order within each
+   * gender, so the first `count` slots are the lowest rows of each.
+   */
+  drawOnly(count: number) {
+    const shown = this.slots.slice(0, count);
+    for (const g of [0, 1]) {
+      const n = shown.filter((s) => s.gender === g).length;
+      for (const mesh of this.batches[g]?.meshes ?? []) (mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = n;
+    }
+    if (this.shadow) this.shadow.count = Math.min(count, this.slots.length);
+  }
+
+  /** Hides Mii `i` for good and frees its head (the model and its face textures), to lighten the scene. */
+  unload(i: number) {
+    const s = this.slots[i];
+    this.hide(i);
+    if (s.head) s.head.removeFromParent();
+    s.model?.dispose();
+    s.model = null;
+    s.head = null;
   }
 
   setPose(i: number, p: Pose) {

@@ -225,7 +225,10 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     renderer,
     hero: data.hero,
     pool: data.pool,
-    count: small || weak ? data.crowd.mobile : data.crowd.desktop,
+    // A phone (or a slow device) starts with the smaller crowd, the rest waiting in reserve to join
+    // if it shows it has room (`thin` below); a computer starts with all of them.
+    count: data.crowd.desktop,
+    start: small || weak ? data.crowd.mobile : data.crowd.desktop,
     cubes: data.cubes.length,
     // No DJ while under construction: the radio is off, and pressing them would open its player.
     djCube: data.wip ? -1 : musicCube,
@@ -1267,10 +1270,11 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
    * for a moment it drops the resolution a step, easing back up later if there is room. Steps are
    * spaced out, so it settles rather than hunting.
    *
-   * Slow means slower than the display's own pace, learnt from the quickest frames lately, not
-   * slower than 60 a second: a phone in Low Power Mode, or a browser holding a page to 30, shows
+   * Slow means under SHARP_FPS, and slower than the display's own pace too, learnt from the
+   * quickest frames lately: a phone in Low Power Mode, or a browser holding a page to 30, shows
    * every frame at 30 however light it is, and dropping the resolution then only blurs the plaza.
    */
+  const SHARP_FPS = 45;
   let slowFor = 0;
   let fastFor = 0;
   let lastChange = 0;
@@ -1281,9 +1285,9 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (recent.length > 90) recent.shift();
     if (recent.length < 45) return;
     const pace = clamp([...recent].sort((a, b) => a - b)[Math.floor(recent.length * 0.2)], 1 / 144, 1 / 24);
-    if (realDt > pace * 1.4) slowFor += realDt;
+    if (realDt > 1 / SHARP_FPS && realDt > pace * 1.15) slowFor += realDt;
     else slowFor = Math.max(0, slowFor - realDt * 0.5);
-    if (realDt < pace * 1.12) fastFor += realDt;
+    if (realDt < pace * 1.12 && realDt < 1 / SHARP_FPS) fastFor += realDt;
     else fastFor = 0;
     const now = performance.now();
     if (now - lastChange < 2500) return;
@@ -1298,6 +1302,60 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     renderer.setSize(w, h, false);
     floor.resize(renderer);
     sizeBehind();
+  }
+
+  /**
+   * Sizes the crowd to what the device can manage, once the plaza is in, judged on the frame rate
+   * over each SIZE_WINDOW seconds.
+   * - Under THIN_FPS for THIN_AFTER seconds (two windows running): a few Miis run off into the haze
+   *   and are unloaded, then it waits as long again before the next few, never under CROWD.min.
+   * - A crowd that started small (a phone) grows instead after a window over GROW_FPS: a few more
+   *   come in from the reserve (made ready a batch ahead), up to CROWD.desktop. Once it has ever
+   *   had to thin, it grows no more that visit, so it never see-saws.
+   * Nothing counts while the plaza isn't in front of you (another tab or window, or the device
+   * pausing): background tabs run slowly by design.
+   */
+  const SIZE_WINDOW = 10;
+  const THIN_FPS = 30;
+  const THIN_AFTER = 20;
+  const GROW_FPS = 50;
+  const GROW_AFTER = 10;
+  const CROWD_STEP = 10;
+  let sizeFrames = 0;
+  let sizeFrom = 0;
+  let slowSecs = 0;
+  let fastSecs = 0;
+  let thinned = false;
+  const away = () => document.hidden || !document.hasFocus();
+  addEventListener('blur', () => (slowSecs = fastSecs = 0));
+  function sizeCrowd(t: number) {
+    if (since() < SCORE.settled || !built || away()) {
+      sizeFrom = t;
+      sizeFrames = 0;
+      return;
+    }
+    // A gap of seconds is the tab or the device pausing, not running slow: that window starts over.
+    if (t - last > 3000) {
+      sizeFrom = t;
+      sizeFrames = 0;
+      return;
+    }
+    sizeFrames++;
+    if (t - sizeFrom < SIZE_WINDOW * 1000) return;
+    const span = t - sizeFrom;
+    const fps = (sizeFrames * 1000) / span;
+    sizeFrom = t;
+    sizeFrames = 0;
+    slowSecs = fps < THIN_FPS ? slowSecs + span / 1000 : 0;
+    fastSecs = fps > GROW_FPS ? fastSecs + span / 1000 : 0;
+    if (slowSecs >= THIN_AFTER) {
+      slowSecs = 0;
+      if (crowd.shed(CROWD_STEP, data.crowd.min, time)) thinned = true;
+    } else if (fastSecs >= GROW_AFTER && !thinned && crowd.reserved()) {
+      fastSecs = 0;
+      // Those called come in, and the next batch starts being made ready.
+      if (crowd.grow(CROWD_STEP, time)) built = false;
+    }
   }
 
   /**
@@ -1339,6 +1397,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
       }
     }
     govern(real);
+    sizeCrowd(t);
     last = t;
     // Crowd heads are made a few per frame, so the opening never stalls on them.
     if (!built) built = crowd.build(performance.now() + 5);
@@ -1451,7 +1510,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
           raf = 0;
           draw(tick(0).target);
         },
-        crowd: () => crowd.stats(),
+        crowd: () => ({ ...crowd.stats(), present: crowd.present(), reserved: crowd.reserved() }),
         /** Mii `i` says `sound` now, whatever else is going on, for checking it by ear. */
         voice: (sound: Sound, i = 0) => voice?.test(sound, crowd.speaker(i)),
         /** Holds the camera up close on Mii `i` (`near` is how much of the distance is left), or lets it go with no `i`. */

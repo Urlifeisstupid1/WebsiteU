@@ -1,7 +1,7 @@
 // Build-time data for the home page plaza: cubes from the site nav, speech bubbles from every entry.
 import type { PlazaCube, PlazaData, PlazaMii, PlazaPost } from '../components/plaza/types';
 import { getImage } from 'astro:assets';
-import { BACKUP, BOOMBOX, CROWD, CUBES, DJ, FEATURED, HERO, CHATTER, JUST_OPENED, PICTURES, LOOKS, ME, POLKA, TETORIS, WELCOME, WIDE_SWAPS, WIP_TALK, WIP_WELCOME } from '../data/plaza';
+import { BACKUP, BOOMBOX, CROWD, CUBES, DJ, FEATURED, HERO, CHATTER, JUST_OPENED, PICTURES, SECTION_TALK, LOOKS, ME, POLKA, TETORIS, WELCOME, WIDE_SWAPS, WIP_TALK, WIP_WELCOME } from '../data/plaza';
 import { existsSync } from 'node:fs';
 import { APPS } from '../data/apps';
 import { AUTHOR, FOOTER_NAV, NAV, UNDER_CONSTRUCTION, WIP, isOpen } from '../site';
@@ -98,6 +98,12 @@ export async function getPlazaData(): Promise<PlazaData> {
       const href = to ?? cubes[cube].href;
       posts.push({ cube, tag: cubes[cube].label, text: alt, href: isOpen(href) ? href : WIP.href, kind: 'picture', drawing: { src, ink, photo: !ink } });
     });
+  }
+  // Each open section's own lines, under its block.
+  for (const [href, lines] of Object.entries(SECTION_TALK)) {
+    const cube = cubeOf(href);
+    if (cube < 0 || !isOpen(href)) continue;
+    for (const text of lines) posts.push({ cube, tag: cubes[cube].label, text, href, kind: `talk:${href}` });
   }
   if (UNDER_CONSTRUCTION) {
     // The crowd talks about the cones, but only under blocks still shut.

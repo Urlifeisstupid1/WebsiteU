@@ -218,7 +218,7 @@ const ANNOYED: [motion.Clip, number][] = [
   [motion.tantrum, 2.4],
 ];
 
-type Act = 'away' | 'stand' | 'stroll' | 'dash' | 'speak' | 'fall' | 'show' | 'hover' | 'held' | 'flung' | 'down' | 'stunned' | 'flee' | 'fan';
+type Act = 'away' | 'leave' | 'stand' | 'stroll' | 'dash' | 'speak' | 'fall' | 'show' | 'hover' | 'held' | 'flung' | 'down' | 'stunned' | 'flee' | 'fan';
 /** Acts where you have hold of a Mii, or it is getting over it. Nothing else may interrupt them. */
 const HANDLED: ReadonlySet<Act> = new Set(['held', 'flung', 'down', 'stunned', 'flee']);
 
@@ -296,6 +296,10 @@ interface Mii {
   detour: number;
   /** Who it is, for Miis from a QR image and yours. */
   who: PlazaMii | null;
+  /** Left the plaza for good (`shed`): out of sight, its head unloaded. */
+  gone: boolean;
+  /** Waiting out of sight to join later (`grow`); never seen until then. */
+  reserve: boolean;
   /** For the middle group: where it stands in the group and which way it faces there. */
   homeX: number;
   homeZ: number;
@@ -465,7 +469,12 @@ export class Crowd {
       hero: PlazaMii[];
       /** Miis from QR images, used before random Miis. */
       pool: PlazaMii[];
+      /** Every crowd Mii made, the most there can ever be. */
       count: number;
+      /** How many of them come in at the start; the rest wait out of sight until `grow` calls them. */
+      start?: number;
+      /** How many reserve Miis are made ready ahead of being called, a batch at a time. */
+      ahead?: number;
       cubes: number;
       /** The Music block's index, which the DJ stands under, or -1 for no DJ. */
       djCube: number;
@@ -558,6 +567,8 @@ export class Crowd {
         exprAt: -1,
         spinning: 0,
         blink: 1 + r() * 4,
+        gone: false,
+        reserve: false,
         friend,
         lead: friend && slot === 0,
         dj: false,
@@ -616,6 +627,15 @@ export class Crowd {
       this.micOut = stage.map(() => ({ show: 0, at: 0 }));
     }
     others.forEach((c, i) => add(crowdSet, i, false, c.who));
+    // Those past `start` wait in reserve, out of sight, until the device shows it has room (`grow`).
+    const start = opts.start ?? opts.count;
+    for (const m of this.miis.slice(this.miis.length - Math.max(0, opts.count - start))) m.reserve = true;
+    // Reserve heads are made only a batch ahead of being needed (see `grow`), not all at the start.
+    this.ahead = opts.ahead ?? 10;
+    this.prepTo = Math.min(opts.count, start + this.ahead);
+    // And the reserve isn't drawn at all until called.
+    this.drawn = start;
+    crowdSet.drawOnly(start);
   }
 
   /**
@@ -683,13 +703,28 @@ export class Crowd {
 
   /** How many places to stand there are, and how many Miis have one. */
   stats() {
-    return { spots: this.spots.length, placed: this.miis.filter((m) => m.spot).length, crowd: this.miis.filter((m) => !m.friend).length };
+    return {
+      spots: this.spots.length,
+      placed: this.miis.filter((m) => m.spot).length,
+      crowd: this.miis.filter((m) => !m.friend).length,
+      heads: this.miis.filter((m) => m.set.hasHead(m.slot)).length,
+    };
   }
 
-  /** Builds crowd heads until `deadline` (performance.now() ms). True once every head exists. */
+  /** How many reserve heads are made ahead of being called, and how far into the crowd heads are made. */
+  private ahead = 10;
+  private prepTo = 0;
+  /** How many of the crowd's Miis are drawn: everyone but the reserve still waiting. */
+  private drawn = 0;
+
+  /**
+   * Builds heads until `deadline` (performance.now() ms): the middle group's, then the crowd's as far
+   * as is needed now (those in the plaza and the next batch from the reserve). True once those exist.
+   */
   build(deadline: number) {
-    const set = this.sets.find((s) => !s.ready);
-    return set ? set.build(deadline) && this.sets.every((s) => s.ready) : true;
+    const [middle, crowd] = this.sets;
+    if (!middle.ready && !middle.build(deadline)) return false;
+    return crowd.build(deadline, this.prepTo);
   }
 
   /** Stands the middle group in its circle and gives everyone else a spot under their cube. */
@@ -736,7 +771,7 @@ export class Crowd {
     }
     this.lay();
     for (const m of this.miis) {
-      if (m.friend) continue;
+      if (m.friend || m.gone || m.act === 'leave') continue;
       const keep = moved && m.act !== 'away';
       if (m.stage) {
         m.tx = this.djAt.x + m.stage.x;
@@ -841,6 +876,7 @@ export class Crowd {
     this.applause.to = -Infinity;
     this.gazing.to = -Infinity;
     for (const m of this.miis) {
+      if (m.gone || m.reserve) continue;
       m.lift = 0;
       if (m.friend) {
         this.rest(m, time, 2 + this.r() * 5);
@@ -941,7 +977,7 @@ export class Crowd {
   arrive(time: number, span: number) {
     const { far } = this.layout;
     for (const m of this.miis) {
-      if (m.friend) continue;
+      if (m.friend || m.gone || m.reserve) continue;
       m.x = m.tx * 0.6 + (this.r() - 0.5) * far.halfWidth * 0.9;
       m.z = far.z - 3 - this.r() * 10;
       m.yaw = Math.atan2(m.tx - m.x, m.tz - m.z);
@@ -952,6 +988,69 @@ export class Crowd {
       const trip = Math.hypot(m.tx - m.x, m.tz - m.z) / (RUN * m.pace);
       m.at = time + Math.max(0.1, Math.min(wave, span - trip));
     }
+  }
+
+  /** How many Miis are in the crowd now: not the middle group or the stage, not gone or leaving. */
+  present() {
+    return this.miis.filter((m) => !m.friend && !m.stage && !m.gone && !m.reserve && m.act !== 'leave').length;
+  }
+
+  /** How many Miis wait in reserve to join (`grow`). */
+  reserved() {
+    return this.miis.filter((m) => m.reserve).length;
+  }
+
+  /**
+   * Calls up to `n` Miis from the reserve into the plaza: they come running in out of the haze at
+   * the back, a moment apart, to the spots they hold, as the crowd did at the start. Returns how many.
+   */
+  grow(n: number, time: number) {
+    // In list order, stopping at the first not ready yet: those drawn are always the first in the list.
+    const come: Mii[] = [];
+    for (const m of this.miis) {
+      if (!m.reserve) continue;
+      if (come.length >= n || !m.set.hasHead(m.slot)) break;
+      come.push(m);
+    }
+    // The batch after these gets made ready now, a few heads a frame, and these start being drawn.
+    this.prepTo = Math.min(this.sets[1].count, this.prepTo + come.length);
+    this.drawn += come.length;
+    this.sets[1].drawOnly(this.drawn);
+    const { far } = this.layout;
+    come.forEach((m, j) => {
+      m.reserve = false;
+      m.x = m.tx * 0.6 + (this.r() - 0.5) * far.halfWidth * 0.9;
+      m.z = far.z - 3 - this.r() * 10;
+      m.yaw = Math.atan2(m.tx - m.x, m.tz - m.z);
+      m.act = 'away';
+      m.at = time + j * 0.4 + this.r() * 0.3;
+    });
+    return come.length;
+  }
+
+  /**
+   * Sends up to `n` Miis off the plaza for good, never leaving fewer than `keep`: they run off into
+   * the haze at the back, and once out of sight their heads are unloaded. Random Miis go first, then
+   * the named ones; nobody being held, the middle group or the stage. Returns how many set off.
+   */
+  shed(n: number, keep: number, time: number) {
+    const free = (m: Mii) => !m.friend && !m.stage && !m.gone && m.act !== 'leave' && m.act !== 'away' && !HANDLED.has(m.act) && m.act !== 'speak';
+    const pick = this.miis.filter(free).sort((a, b) => Number(a.who !== null) - Number(b.who !== null) || this.r() - 0.5);
+    const go = pick.slice(0, Math.max(0, Math.min(n, this.present() - keep)));
+    const { far } = this.layout;
+    for (const m of go) {
+      if (m.spot) m.spot.owner = null;
+      m.spot = null;
+      m.tx = m.x * 0.5 + (this.r() - 0.5) * far.halfWidth * 0.9;
+      m.tz = far.z - 12 - this.r() * 6;
+      m.detour = 0;
+      m.act = 'leave';
+      m.at = time;
+      m.vel = m.gaitSpeed = RUN * m.pace;
+      m.yaw = Math.atan2(m.tx - m.x, m.tz - m.z);
+      this.play(m, motion.run, time, false, 0.2);
+    }
+    return go.length;
   }
 
   /** Miis under `cube` who are free to speak, shuffled: only those standing still in one place, never one on its way. */
@@ -1250,6 +1349,15 @@ export class Crowd {
           m.gaitSpeed = RUN * m.pace;
           this.play(m, motion.run, time);
           m.faded = -1;
+        }
+        return;
+      case 'leave':
+        // Off into the haze; once there, gone for good.
+        if (this.step(m, RUN * m.pace, 1.75, dt)) {
+          m.gone = true;
+          m.act = 'away';
+          m.at = Infinity;
+          m.set.unload(m.slot);
         }
         return;
       case 'dash':

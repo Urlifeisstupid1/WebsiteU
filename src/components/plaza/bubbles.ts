@@ -9,6 +9,13 @@ import { Rotation } from './rotation';
 
 /** Kinds said half as often as the rest: the under-construction talk (WIP_TALK in data/plaza.ts). */
 const RARE: ReadonlySet<string> = new Set(['wip']);
+/** The generic kinds come up 10% less often than the rest: each sits out one round in ten, by chance. */
+const CHANCE: ReadonlyMap<string, number> = new Map([
+  ['chatter', 0.9],
+  ['wip', 0.9],
+]);
+/** Seconds a Mii keeps quiet after speaking, unless nobody else is free to. */
+const REST = 15;
 /** The generic kinds (main.ts says each line of them once before any again). */
 const GENERIC: ReadonlySet<string> = new Set(['chatter', 'wip', 'picture']);
 /** Pictures (PICTURES in data/plaza.ts) come only when due: as this many-th generic bubble... */
@@ -70,6 +77,8 @@ export class Bubbles {
   private generic = 0;
   private pictured = false;
   private pictureRetry = -Infinity;
+  /** When each Mii last spoke, by its index in the crowd. */
+  private spoke = new Map<number, number>();
   private unit = 0;
   private viewW = 0;
   private viewH = 0;
@@ -93,7 +102,7 @@ export class Bubbles {
   ) {
     this.first = this.welcome = greeting;
     // After the greeting, a new order on every visit, never two of one kind running.
-    this.queue = new Rotation(kindOf, posts, had, RARE);
+    this.queue = new Rotation(kindOf, posts, had, RARE, CHANCE);
     this.queue.hold('picture');
   }
 
@@ -189,6 +198,13 @@ export class Bubbles {
       if (queued) this.queue.skip();
       return;
     }
+    // Spread out: a block already talking waits, and another block's line goes first (this one
+    // keeps its place, at the back of its deck). Pictures may go anywhere, so they never wait.
+    if (queued && post.kind !== 'picture' && this.active.some((a) => a.post.cube === post.cube)) {
+      this.queue.later();
+      this.last = time - every * 0.75;
+      return;
+    }
     this.last = time;
 
     const { el, shadow } = this.build(post);
@@ -202,16 +218,28 @@ export class Bubbles {
       const others = this.thumbs.flatMap((_, c) => (c === post.cube ? [] : crowd.speakers(c)));
       candidates = [...candidates, ...others.sort(() => Math.random() - 0.5).slice(0, 24)];
     }
-    // The speaker whose bubble covers least of the section blocks: ideally none, at most a corner.
-    let best: { speaker: number; at: ReturnType<Bubbles['place']>; cover: number } | null = null;
-    for (const speaker of candidates) {
-      const at = this.place(crowd, speaker, camera, w, h, bw, bh);
-      if (!at.fits || this.active.some((a) => overlap(a.box, at.box))) continue;
-      const cover = avoid.reduce((s, b) => s + area(b, at.box), 0) / (bw * bh);
-      // The DJ stands under the Music block, so what they say goes over it.
-      if ((post.by === undefined && cover > 0.18) || (best && cover >= best.cover)) continue;
-      best = { speaker, at, cover };
-      if (cover === 0) break;
+    // The speaker whose bubble covers least of the section blocks (ideally none, at most a corner)
+    // and sits furthest from the bubbles already up, so they spread across the screen.
+    // Those who spoke in the last REST seconds wait their turn, unless nobody else can say it.
+    // A line that's someone's own (your Mii's, the DJ's) is theirs whenever.
+    let best: { speaker: number; at: ReturnType<Bubbles['place']>; cover: number; score: number } | null = null;
+    const rested = (i: number) => own >= 0 || time - (this.spoke.get(i) ?? -Infinity) >= REST;
+    const diagonal = Math.hypot(w, h);
+    const apart = (box: Box) =>
+      this.active.reduce((near, a) => Math.min(near, Math.hypot(a.box.x + a.box.w / 2 - box.x - box.w / 2, a.box.y + a.box.h / 2 - box.y - box.h / 2) / diagonal), 1);
+    for (const pass of [candidates.filter(rested), candidates.filter((i) => !rested(i))]) {
+      for (const speaker of pass) {
+        const at = this.place(crowd, speaker, camera, w, h, bw, bh);
+        if (!at.fits || this.active.some((a) => overlap(a.box, at.box))) continue;
+        const cover = avoid.reduce((s, b) => s + area(b, at.box), 0) / (bw * bh);
+        // The DJ stands under the Music block, so what they say goes over it.
+        if (post.by === undefined && cover > 0.18) continue;
+        // Covering a block costs most; being far from the others counts for a little.
+        const score = cover * 4 - Math.min(apart(at.box), 0.5);
+        if (best && score >= best.score) continue;
+        best = { speaker, at, cover, score };
+      }
+      if (best) break;
     }
     if (best) {
       const { speaker, at } = best;
@@ -220,6 +248,7 @@ export class Bubbles {
       this.move(a, at);
       el.classList.add('is-in');
       crowd.say(speaker, time, life, post.text);
+      this.spoke.set(speaker, time);
       this.active.push(a);
       if (post.kind === 'picture') {
         this.pictureAt = time;

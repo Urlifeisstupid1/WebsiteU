@@ -117,7 +117,7 @@ export interface PlazaData {
   /** Video ids of the tracks the stage dances the Tetoris spin to, each with where in it the stage stops. */
   tetoris: Record<string, [number, number][]>;
   boombox: 'model' | 'drawn';
-  crowd: { desktop: number; mobile: number };
+  crowd: { desktop: number; mobile: number; min: number };
   /** Entries with cover art and apps that aren't blocks: what the feature slots turn through. */
   featured: PlazaCube[];
 }

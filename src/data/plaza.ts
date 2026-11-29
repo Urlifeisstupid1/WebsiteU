@@ -139,8 +139,11 @@ export const PLAZA_MUSIC: { focused: PlazaTrack | null; away: PlazaTrack | null 
   away: { src: '/media/wiiu-menu-not-in-use.mp3', loop: [0.5, 81.332333] },
 };
 
-/** Crowd size, not counting the group in the middle. */
-export const CROWD = { desktop: 110, mobile: 70 };
+/**
+ * Crowd size, not counting the group in the middle (or the DJ's stage). It starts at `desktop` or
+ * `mobile`; if a device then runs slow for long (plaza/main.ts), Miis leave a few at a time, down to `min`.
+ */
+export const CROWD = { desktop: 110, mobile: 70, min: 60 };
 
 /**
  * What your Mii says first on every visit, one picked at random, before anyone else in the plaza
@@ -281,6 +284,26 @@ export const CHATTER: string[] = [
  * linking to it. Only the newest opening's lines stay: when another section opens, its lines go here
  * and the earlier ones come out (AGENTS.md, Opening a section).
  */
+/**
+ * What the crowd says about an open section, under its block and linking to it, for as long as it's
+ * open: lines of its own, beside its posts and pages. Keyed by the section's path.
+ */
+export const SECTION_TALK: Record<string, string[]> = {
+  '/cv/': [
+    "Coburn's CV comes as a PDF too. Very professional for someone surrounded by Miis.",
+    "Front of house at Nando's! I hope my order's on its way.",
+    'A Distinction and a Merit in Computing? I can barely count to ten.',
+    "The CV says Coburn fixes consoles. Can they fix my legs? They don't bend.",
+    "Coburn runs a server at home. I live in a browser, so we're even.",
+    "Hiring? The CV block's right there. References available on request!",
+    "Modded Minecraft servers on a CV. Now that's a real skill.",
+    'Cooking and baking are on the CV. Bring snacks to the plaza next time.',
+    "Spear, college, Nando's... Coburn's been busy. I've been standing here.",
+    "Great reviews from customers on the CV! I'd give five stars too.",
+    "I read the whole CV. Twice. There's not much to do in a plaza.",
+  ],
+};
+
 export const JUST_OPENED: Record<string, string[]> = {
   '/apps/': [
     'The Mii Studio is open! You can spin any of us around in 3D.',
@@ -320,6 +343,29 @@ export const WELCOME: (string | { text: string; href: string })[] = [
   'Hey, thanks for stopping by. Make yourself at home.',
   'Oh, a visitor! Pick a block, any block.',
   'Welcome in. Everyone here is a real Mii, a few of them famous.',
+  "Hi, I'm Coburn! Welcome to my little corner of the internet.",
+  // About Coburn.
+  'Welcome to the finest Mii plaza in Leeds. Possibly the only one.',
+  "Welcome in! Table for one? Sorry, Nando's habit.",
+  "Hot, extra hot or lemon and herb? Oh, you're here for the website. Welcome!",
+  'Welcome! I fix old consoles for fun. This plaza is the Wii U that never breaks.',
+  'Hey! My Wii U GamePad still works. I made sure of it.',
+  'Welcome! I self-host half my life, but this plaza lives in the cloud.',
+  "Hey! If you're here for modded Minecraft, you're in the right plaza.",
+  "Ask me about Minecraft mods. Actually, don't. We'll be here all day.",
+  'Creeper? Aw man. Oh, hi! Welcome!',
+  "Hey! I make YouTube videos now and then, when I'm not building plazas.",
+  // The Wii U.
+  'Welcome! No need to sync a Wii Remote. Just tap.',
+  "Hi! Pretend you're holding a GamePad. Feels right, doesn't it?",
+  "Welcome to the plaza! Miiverse may be gone, but we're still here.",
+  'Hey! The Wii U Menu took this long to load too. Welcome!',
+  "Welcome! Please don't drop the GamePad. It's the only one.",
+  'Welcome back to 2012. Mind the charging cable.',
+  "Fun fact: the Wii U only took one GamePad at a time. I'm still upset.",
+  "Hi! You're my favourite visitor. Don't tell the Wii Remote.",
+  "Welcome! I'd post about this on Miiverse, if it still existed.",
+  'Hey! Turn the volume up. The Wii U Menu music is the best part.',
   // Puns and nonsense.
   'Welcome! Mii casa es su casa.',
   'You look nice today. Yes, you, behind the screen.',
@@ -329,30 +375,16 @@ export const WELCOME: (string | { text: string; href: string })[] = [
   'No ads here. Just Miis. So many Miis.',
   'Please keep your Miis inside the plaza at all times.',
   'Go ahead, pick someone up. They love it. They told me.',
-  // Unhinged.
   'I have been standing here since the page loaded. Please send snacks.',
-  "The crowd is friendly. Mostly. Don't look at the one in the back.",
   'Throw someone across the plaza. They respawn. Probably.',
-  'Every Mii here knows what you did. Welcome anyway!',
   'I fell out of the sky for you. The least you can do is click something.',
   // Easter eggs and references.
   'Up, up, down, down, left, right, left, right, B, A. Go on, try it.',
-  'The cake is a lie. The projects are real, though.',
-  'Rise and shine, visitor. Rise and... shine.',
-  'In my restless dreams, I see this plaza.',
-  "It's dangerous to go alone! Take a block.",
   'Kept you waiting, huh?',
   'A wild visitor appeared!',
-  'Thank you, visitor! But your project is in another block.',
   'Hey! Listen!',
-  'Would you kindly tap a block?',
-  'Stay a while and listen.',
-  'Praise the sun! Then come check out the blog.',
-  'You feel like you are going to have a good time.',
-  'All your base are belong to us. Welcome!',
-  "It's-a me!",
   'StreetPass! You met a new Mii: me.',
   'Achievement unlocked: found the website.',
-  'This is a safe room. The typewriter is broken, sorry.',
+  'You feel like you are going to have a good time.',
   'The Mii Channel music is playing in your head now. You are welcome.',
 ];

@@ -1053,6 +1053,24 @@ export class Crowd {
     return go.length;
   }
 
+  /** The block Mii `i` stands under (-1 for the middle group). */
+  homeOf(i: number) {
+    return this.miis[i]?.home ?? -1;
+  }
+
+  /**
+   * Whether blocks `a` and `b` stand next to each other in the plaza: `b` is about as close to `a`
+   * as `a`'s nearest block is (within a third more), measured on the floor.
+   */
+  nextTo(a: number, b: number) {
+    const all = this.layout.anchors;
+    if (a < 0 || b < 0 || a === b || !all[a] || !all[b]) return false;
+    const far = (i: number) => Math.hypot(all[i].x - all[a].x, all[i].z - all[a].z);
+    let nearest = Infinity;
+    for (let i = 0; i < all.length; i++) if (i !== a) nearest = Math.min(nearest, far(i));
+    return far(b) <= nearest * 1.35;
+  }
+
   /** Miis under `cube` who are free to speak, shuffled: only those standing still in one place, never one on its way. */
   speakers(cube: number) {
     const out: number[] = [];

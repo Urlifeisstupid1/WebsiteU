@@ -39,6 +39,11 @@ export interface PlazaCube extends CubeStyle {
 }
 
 export interface PlazaPost {
+  /**
+   * Said by whoever has room under any block (the everyday chatter), rather than only under `cube`:
+   * it takes on the block of whoever says it, its tag and its link with it.
+   */
+  roam?: boolean;
   /** Index of the cube the post belongs to. Its crowd speaks it. */
   cube: number;
   /** Name on the bubble's tag. */

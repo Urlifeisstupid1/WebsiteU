@@ -310,6 +310,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     icons.map((icon) => thumb(icon, 128)),
     news ?? data.welcome[Math.floor(Math.random() * data.welcome.length)] ?? null,
     (p) => !!p.kind && GENERIC.includes(p.kind) && said[p.kind].includes(p.text),
+    // Each block's name and where a line said under it leads: the block, or the work in progress page while it's shut.
+    data.cubes.map((c) => ({ label: c.label, href: data.wip && c.art?.endsWith('/wip.webp') ? '/wip/' : c.href, feature: !!c.feature })),
   );
   if (!news) {
     void updatesGreeting(data.welcome[0]).then((post) => post && bubbles.regreet(post));

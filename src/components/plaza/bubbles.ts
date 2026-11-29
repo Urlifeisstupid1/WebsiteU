@@ -16,6 +16,8 @@ const RARE: ReadonlySet<string> = new Set(['wip']);
  * most of the plaza's say. Everything else (entries from open sections) gets a full turn.
  */
 const chance = (kind: string) => (kind === 'chatter' || kind === 'wip' ? 0.9 : kind === 'opened' || kind.startsWith('talk:') ? 0.33 : 1);
+/** Lines in a row that may wait to keep bubbles apart (see `update`) before one goes anyway. */
+const SPREAD_TRIES = 6;
 /** Seconds a Mii keeps quiet after speaking, unless nobody else is free to. */
 const REST = 15;
 /** The generic kinds (main.ts says each line of them once before any again). */
@@ -81,6 +83,9 @@ export class Bubbles {
   private pictureRetry = -Infinity;
   /** When each Mii last spoke, by its index in the crowd. */
   private spoke = new Map<number, number>();
+  /** The block the last bubble came from, and how many lines in a row have waited to keep away from it. */
+  private lastCube = -1;
+  private waited = 0;
   private unit = 0;
   private viewW = 0;
   private viewH = 0;
@@ -101,6 +106,8 @@ export class Bubbles {
     greeting: PlazaPost | null = null,
     /** Posts already said earlier in this tab, kept back until the rest of their kind have had a turn. */
     had: (post: PlazaPost) => boolean = () => false,
+    /** Each block's name and link, for a roaming line said under it (`roam`). */
+    private blocks: { label: string; href: string; feature: boolean }[] = [],
   ) {
     this.first = this.welcome = greeting;
     // After the greeting, a new order on every visit, never two of one kind running.
@@ -196,13 +203,20 @@ export class Bubbles {
     if (this.active.some((a) => a.until === Infinity)) return;
     if (!open || !post || this.active.length >= most || time - this.last < every) return;
     // Already up (a new message, hurried, coming round in the queue too): the next one instead.
-    if (this.active.some((a) => a.post === post)) {
+    if (this.active.some((a) => a.post === post || a.post.text === post.text)) {
       if (queued) this.queue.skip();
       return;
     }
-    // Spread out: a block already talking waits, and another block's line goes first (this one
-    // keeps its place, at the back of its deck). Pictures may go anywhere, so they never wait.
-    if (queued && post.kind !== 'picture' && this.active.some((a) => a.post.cube === post.cube)) {
+    // Spread out: a block already talking waits, and so does the block that spoke last and those
+    // next to it, while another block's line goes first (this one keeps its place, at the back of
+    // its deck). After a few tries in a row it goes anyway, so the plaza never falls quiet.
+    // Pictures may go anywhere, so they never wait.
+    const crowded =
+      !post.roam &&
+      (this.active.some((a) => a.post.cube === post.cube) ||
+        (this.lastCube >= 0 && (post.cube === this.lastCube || crowd.nextTo(this.lastCube, post.cube))));
+    if (queued && post.kind !== 'picture' && crowded && this.waited < SPREAD_TRIES) {
+      this.waited++;
       this.queue.later();
       this.last = time - every * 0.75;
       return;
@@ -215,6 +229,15 @@ export class Bubbles {
     const bh = el.offsetHeight;
     const own = post.by ?? (post.me ? 0 : -1);
     let candidates = own >= 0 ? (crowd.free(own) ? [own] : []) : crowd.speakers(post.cube).slice(0, 16);
+    // A roaming line goes to whoever has room under a block that isn't talking, didn't just speak and
+    // isn't next to the one that did; any block at all if none of those can.
+    if (post.roam && own < 0) {
+      const blocks = this.blocks.flatMap((b, c) => (b.feature ? [] : [c]));
+      const quiet = (c: number) => !this.active.some((a) => a.post.cube === c) && c !== this.lastCube && !crowd.nextTo(this.lastCube, c);
+      const pick = (cs: number[]) => cs.flatMap((c) => crowd.speakers(c).slice(0, 6)).sort(() => Math.random() - 0.5);
+      candidates = pick(blocks.filter(quiet));
+      if (!candidates.length) candidates = pick(blocks);
+    }
     // A picture is wide: if its own block's crowd has no room (a block at the edge), anyone else's may.
     if (post.kind === 'picture') {
       const others = this.thumbs.flatMap((_, c) => (c === post.cube ? [] : crowd.speakers(c)));
@@ -245,12 +268,26 @@ export class Bubbles {
     }
     if (best) {
       const { speaker, at } = best;
+      let shown = post;
+      // A roaming line takes on the block of whoever says it.
+      const home = crowd.homeOf(speaker);
+      if (post.roam && home >= 0 && home !== post.cube && this.blocks[home]) {
+        const b = this.blocks[home];
+        el.href = b.href;
+        const tagEl = el.querySelector('.plaza-bubble-tag');
+        if (tagEl) tagEl.textContent = b.label;
+        const iconEl = el.querySelector<HTMLImageElement>(':scope > img');
+        if (iconEl && !post.thumb) iconEl.src = this.thumbs[home] ?? iconEl.src;
+        shown = { ...post, cube: home, tag: b.label, href: b.href };
+      }
       const life = post === this.first ? this.firstLife : LIFE;
-      const a: Active = { post, el, shadow, speaker, until: time + life, box: at.box, shapeKey: '' };
+      const a: Active = { post: shown, el, shadow, speaker, until: time + life, box: at.box, shapeKey: '' };
       this.move(a, at);
       el.classList.add('is-in');
       crowd.say(speaker, time, life, post.text);
       this.spoke.set(speaker, time);
+      this.lastCube = shown.cube;
+      this.waited = 0;
       this.active.push(a);
       if (post.kind === 'picture') {
         this.pictureAt = time;

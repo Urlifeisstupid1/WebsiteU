@@ -89,7 +89,7 @@ export async function getPlazaData(): Promise<PlazaData> {
     CHATTER.forEach((text, n) => {
       const cube = blocks[(n * 7) % blocks.length];
       const href = cubes[cube].href;
-      posts.push({ cube, tag: cubes[cube].label, text, href: isOpen(href) ? href : WIP.href, kind: 'chatter' });
+      posts.push({ cube, tag: cubes[cube].label, text, href: isOpen(href) ? href : WIP.href, kind: 'chatter', roam: true });
     });
     // And pictures, shown on their own, likewise under any block.
     PICTURES.forEach(({ src, alt, href: to, ink = false }, n) => {

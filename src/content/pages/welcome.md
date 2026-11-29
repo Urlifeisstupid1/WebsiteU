@@ -26,7 +26,7 @@ The Wii U had its share of problems, though, and most people who owned one will 
 - **The GamePad's battery.** It only lasted around three to five hours, so it spent a lot of its life plugged in.
 - **The range.** The GamePad had to stay fairly close to the console, so you couldn't wander far with it.
 - **One GamePad per console.** Most games only worked with a single GamePad, so everyone else made do with Wii Remotes.
-- **Slow menus at launch.** Early on, opening apps and switching between them took ages, until updates sped things up.
+- **Slow menus.** Almost everything meant a loading screen: opening a game, going back to the menu, switching apps. Updates helped a little, but it never felt quick.
 - **Not many games.** Few developers outside Nintendo made games for it, so the library stayed small.
 
 When you turned a Wii U on, you landed in the **WaraWara Plaza**: a big open space full of **Miis**, the little cartoon characters people made of themselves on Nintendo consoles. Miis from all over the world gathered around a tile for each game and chatted about it in speech bubbles. It made a menu feel like a lively place, and that's the feeling I wanted for my website.

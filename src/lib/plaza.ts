@@ -98,10 +98,11 @@ export async function getPlazaData(): Promise<PlazaData> {
       posts.push({ cube, tag: cubes[cube].label, text, href: isOpen(href) ? href : WIP.href, kind: 'chatter' });
     });
     // And pictures, shown on their own, likewise under any block.
-    PICTURES.forEach(({ src, alt, href: to }, n) => {
-      const cube = blocks[(n * 5 + 3) % blocks.length];
+    PICTURES.forEach(({ src, alt, href: to, ink = false }, n) => {
+      const own = to ? cubeOf(to) : -1;
+      const cube = own >= 0 ? own : blocks[(n * 5 + 3) % blocks.length];
       const href = to ?? cubes[cube].href;
-      posts.push({ cube, tag: cubes[cube].label, text: alt, href: isOpen(href) ? href : WIP.href, kind: 'picture', drawing: { src, ink: false, photo: true } });
+      posts.push({ cube, tag: cubes[cube].label, text: alt, href: isOpen(href) ? href : WIP.href, kind: 'picture', drawing: { src, ink, photo: !ink } });
     });
   }
   if (UNDER_CONSTRUCTION) {

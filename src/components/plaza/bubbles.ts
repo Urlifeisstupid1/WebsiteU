@@ -9,6 +9,13 @@ import { Rotation } from './rotation';
 
 /** Kinds said half as often as the rest: the under-construction talk (WIP_TALK in data/plaza.ts). */
 const RARE: ReadonlySet<string> = new Set(['wip']);
+/** The generic kinds (main.ts says each line of them once before any again). */
+const GENERIC: ReadonlySet<string> = new Set(['chatter', 'wip', 'picture']);
+/** Pictures (PICTURES in data/plaza.ts) come within the first this many generic bubbles... */
+const PICTURE_WITHIN = 10;
+/** ...and then at least this often, in seconds: brought forward a little before, to find room in time. */
+const PICTURE_EVERY = 60;
+const PICTURE_EARLY = 8;
 import type { PlazaPost } from './types';
 import { clamp } from './util';
 
@@ -57,6 +64,10 @@ export class Bubbles {
   /** Told about each post as its bubble goes up. */
   onSay: ((post: PlazaPost) => void) | null = null;
   private last = -Infinity;
+  /** When a picture was last shown (or the plaza first opened), and generic bubbles shown since loading. */
+  private pictureAt = -Infinity;
+  private generic = 0;
+  private pictured = false;
   private unit = 0;
   private viewW = 0;
   private viewH = 0;
@@ -163,6 +174,10 @@ export class Bubbles {
     const most = w < DESKTOP ? MOST.phone : MOST.desktop;
     const every = Math.min(EVERY, LIFE / most);
     const queued = !this.first && !this.soon.length;
+    if (this.pictureAt === -Infinity) this.pictureAt = time;
+    if (queued && (time - this.pictureAt >= PICTURE_EVERY - PICTURE_EARLY || (!this.pictured && this.generic >= PICTURE_WITHIN - 1))) {
+      this.queue.bring('picture');
+    }
     const post = this.first ?? this.soon[0] ?? this.queue.peek();
     if (this.active.some((a) => a.until === Infinity)) return;
     if (!open || !post || this.active.length >= most || time - this.last < every) return;
@@ -198,6 +213,11 @@ export class Bubbles {
       el.classList.add('is-in');
       crowd.say(speaker, time, life, post.text);
       this.active.push(a);
+      if (post.kind === 'picture') {
+        this.pictureAt = time;
+        this.pictured = true;
+      }
+      if (post.kind && GENERIC.has(post.kind)) this.generic++;
       if (post === this.first) {
         // Alone until it ends; the others follow a beat after.
         this.first = null;

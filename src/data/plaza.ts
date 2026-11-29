@@ -165,10 +165,14 @@ export const WIP_WELCOME: string[] = [
  * Pictures the crowd shows instead of saying something: a bubble with just the picture in it, under
  * any block, as CHATTER. Put the files in public/plaza/pictures/. Each shows cropped to 16:10 (as
  * 1600 by 1000, say), so a wide shot suits it best; `alt` describes it for anyone who can't see it.
- * `href` is where a tap goes: one of the site's pages, or by default the block it's said under (the
- * work in progress page while that's shut).
+ * `href` is where a tap goes: one of the site's pages, said under that page's block if it has one,
+ * or by default the block it's said under (the work in progress page while that's shut).
+ * `ink` is a Miiverse-style drawing instead: 320 by 120, black on transparent, shown whole and pixel
+ * sharp, and turned white at night.
  */
-export const PICTURES: { src: string; alt: string; href?: string }[] = [];
+export const PICTURES: { src: string; alt: string; href?: string; ink?: boolean }[] = [
+  { src: '/plaza/pictures/nandos.png', alt: "A Nando's logo, drawn like a Miiverse post", href: '/cv/', ink: true },
+];
 
 /**
  * What the crowd chats about the rest of the time, whatever's open: plaza life, being a Mii, games

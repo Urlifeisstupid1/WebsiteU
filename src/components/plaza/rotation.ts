@@ -60,6 +60,15 @@ export class Rotation<T> {
     this.current = null;
   }
 
+  /** Makes what comes next one of `kind`, if there is one, putting back whatever was next. */
+  bring(kind: string) {
+    const g = this.groups.get(kind);
+    if (!g || (this.current && this.kindOf(this.current) === kind)) return;
+    if (this.current) this.groups.get(this.kindOf(this.current))?.left.unshift(this.current);
+    this.round = this.round.filter((k) => k !== kind);
+    this.current = this.deal(kind, g);
+  }
+
   private draw(): T | null {
     this.round = this.round.filter((k) => this.groups.has(k));
     if (!this.round.length) {
@@ -71,7 +80,11 @@ export class Rotation<T> {
     }
     const kind = this.round.shift();
     if (kind === undefined) return null;
-    const g = this.groups.get(kind)!;
+    return this.deal(kind, this.groups.get(kind)!);
+  }
+
+  /** The next of `kind`, from its deck, shuffled anew when it runs out. */
+  private deal(kind: string, g: Group<T>): T {
     this.lastKind = kind;
     if (!g.left.length) {
       g.left = shuffle([...g.all]);

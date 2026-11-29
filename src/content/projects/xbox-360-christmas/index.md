@@ -1,7 +1,7 @@
 ---
 title: "Restoring and modding an Xbox 360 Slim for my brother's Christmas"
 description: "A secondhand Xbox 360 Slim, cleaned, repasted, softmodded and set up to feel like 2008 again: my brother's Christmas present."
-date: 2026-12-25
+date: 2026-08-23
 hiddenUntil: 2026-12-25
 tags: ["hardware", "repair", "modding", "homebrew"]
 status: active

@@ -1,6 +1,48 @@
 ---
 title: "Welcome"
-description: "What this site is, what's on it, and how to get around the Mii plaza."
+description: "What this site is, why it looks like a Wii U, and how to get around the Mii plaza."
 ---
 
-**Placeholder.** This page will explain the site in more detail: what it's for, what you'll find in each section, and how to get around the plaza. Write it in `src/content/pages/welcome.md`, then add `'/welcome/'` to `OPEN` in `src/site.ts`.
+Hi, I'm Coburn from Leeds. This is my corner of the internet: a place to share what I'm working on, what I'm into, and how to get in touch. It's built to look and feel like the Wii U's WaraWara Plaza, because I've always loved how Nintendo made menus fun.
+
+## What you'll find here
+
+- **[About](/about/):** who I am and what I get up to: self-hosting, modding and collecting consoles, and running modded Minecraft servers.
+- **[CV](/cv/):** my experience, skills and education, with a PDF to download.
+- **[Contact](/contact/):** my email and where to find me online.
+- **Coming soon:** a blog, my projects, a timeline, apps and games. Anything with traffic cones on it is still being built.
+
+## Why does it look like this?
+
+![A white Wii U console lying flat, with its GamePad controller standing in front: a tablet-like controller with a screen in the middle and buttons either side](./welcome-pics/wii-u-console.webp)
+
+This site is styled after the **Nintendo Wii U**, a games console from 2012. Its controller, the **GamePad**, had a screen of its own, so you could play on it as well as on the TV.
+
+When you turned a Wii U on, you landed in the **WaraWara Plaza**: a big open space full of **Miis**, the little cartoon characters people made of themselves on Nintendo consoles. Miis from all over the world gathered around a tile for each game and chatted about it in speech bubbles. It made a menu feel like a lively place, and that's the feeling I wanted for my website.
+
+![Side by side: on the left, the Wii U's WaraWara Plaza with game tiles, a crowd of Miis and speech bubbles; on the right, this site's plaza with glass blocks, a crowd of Miis and a speech bubble](./welcome-pics/compare-plaza.webp)
+
+**The plaza.** On the Wii U, each tile was a game, and the Miis around it were people playing it. On my site, each glass block is a part of the site: the envelope is Contact, the clipboard is my CV, and my face is the About page. Blocks with traffic cones are still being built. The Miis talk in speech bubbles here too. Some are just for fun, and some point to parts of the site: tap a bubble to go where it's talking about.
+
+![Side by side: on the left, the Wii U Menu on the GamePad, with a Mii in the corner over a grid of game tiles; on the right, this site's start screen, with my Mii beside a menu of the site's pages](./welcome-pics/compare-menu.webp)
+
+**The menu.** The Wii U Menu showed your Mii in the corner above a grid of your games. My site's start screen does the same: my Mii, with a menu of the site's pages beside it, for anyone who'd rather skip the plaza and go straight to a page.
+
+**The music** is the real Wii U Menu music. It changes to a calmer version when you switch to another tab, just like the console did when you weren't using it.
+
+## Getting around the plaza
+
+- **Tap or click anywhere** to start, and watch my Mii drop in.
+- **Tap a glass block** to open that part of the site.
+- **Pick up a Mii** by pressing and dragging. Let go to put them down, or flick to throw them.
+- **Tap a speech bubble** to go where it's talking about.
+- **Zoom** with the scroll wheel, or by pinching on a phone.
+- **The list button** (top right) takes you back to the start screen.
+- **The volume slider** (top right) sets the music. The **M** key mutes everything.
+- **The moon or sun** switches between light and dark.
+
+## A few things to know
+
+- The Miis, their voices and the music are from Nintendo's Wii U, used here as a fan tribute. The Wii U photo is by Takimata ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)). The Wii U screenshots are my own.
+- Nothing you do here is tracked, and your settings only stay in your own browser. See [Privacy](/privacy/) for more.
+- Tip: try the Konami code on the plaza.

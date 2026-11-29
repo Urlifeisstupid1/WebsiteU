@@ -1,7 +1,7 @@
 // Build-time data for the home page plaza: cubes from the site nav, speech bubbles from every entry.
 import type { PlazaCube, PlazaData, PlazaMii, PlazaPost } from '../components/plaza/types';
 import { getImage } from 'astro:assets';
-import { BACKUP, BOOMBOX, CROWD, CUBES, DJ, FEATURED, HERO, JUST_OPENED, LOOKS, ME, POLKA, TETORIS, WELCOME, WIDE_SWAPS, WIP_TALK, WIP_WELCOME } from '../data/plaza';
+import { BACKUP, BOOMBOX, CROWD, CUBES, DJ, FEATURED, HERO, CHATTER, JUST_OPENED, LOOKS, ME, POLKA, TETORIS, WELCOME, WIDE_SWAPS, WIP_TALK, WIP_WELCOME } from '../data/plaza';
 import { existsSync } from 'node:fs';
 import { GAMES } from '../data/games';
 import { gameArt } from './games';
@@ -89,6 +89,15 @@ export async function getPlazaData(): Promise<PlazaData> {
     ...(UNDER_CONSTRUCTION ? WIP_WELCOME.map((text) => ({ text, href: isOpen('/about/') ? '/about/' : WIP.href })) : []),
   ];
   const welcome: PlazaPost[] = aboutCube < 0 ? [] : greetings.map(({ text, href }) => ({ cube: aboutCube, tag: me, text, href, me: true }));
+  // Chatter under any block, linking to it (or the work in progress page while it's shut).
+  {
+    const blocks = cubes.flatMap((c, i) => (c.feature ? [] : [i]));
+    CHATTER.forEach((text, n) => {
+      const cube = blocks[(n * 7) % blocks.length];
+      const href = cubes[cube].href;
+      posts.push({ cube, tag: cubes[cube].label, text, href: isOpen(href) ? href : WIP.href, kind: 'chatter' });
+    });
+  }
   if (UNDER_CONSTRUCTION) {
     // The crowd talks about the cones, but only under blocks still shut.
     const shut = cubes.flatMap((c, i) => (c.feature || isOpen(c.href) ? [] : [i]));

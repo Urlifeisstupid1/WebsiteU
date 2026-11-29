@@ -132,7 +132,8 @@ const updates = embed || UNDER_CONSTRUCTION ? undefined : (await getUpdates()).h
     <meta name="author" content={AUTHOR.name} />
     <link rel="canonical" href={canonical} />
     {twin && <link rel="alternate" type="text/markdown" href={twin} title="Markdown" />}
-    {noindex && <meta name="robots" content="noindex" />}
+    {/* Indexed pages may show a large preview picture in results (max-image-preview). */}
+    <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large'} />
     {redirect && <meta http-equiv="refresh" content={`0; url=${redirect}`} />}
     <meta name="generator" content={Astro.generator} />
     {embed && <base target="_blank" />}
@@ -141,6 +142,7 @@ const updates = embed || UNDER_CONSTRUCTION ? undefined : (await getUpdates()).h
     <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
     <link rel="icon" href="/favicon-32.png?v=2" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.title} blog`} href="/blogs/index.xml" />
     <link rel="sitemap" href="/sitemap.xml" />
     <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />

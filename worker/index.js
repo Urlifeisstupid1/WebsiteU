@@ -21,7 +21,7 @@ const FILES = [
   /^\/art\/(lobby|icon|tile)\//,
   /^\/og\/pages\/[\w-]+\.jpg$/,
   /^\/\.well-known\//,
-  /^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml|open\.json)$/,
+  /^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml|open\.json|site\.webmanifest|icon-(192|512)\.png)$/,
 ];
 
 /** The sections already open (OPEN in src/site.ts), read once from /open.json. */

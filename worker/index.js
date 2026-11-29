@@ -21,7 +21,7 @@ const FILES = [
   /^\/art\/(lobby|icon|tile|channel)\//,
   /^\/og\/pages\/[\w-]+\.jpg$/,
   /^\/\.well-known\//,
-  /^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml|open\.json|search\.json|site\.webmanifest|icon-(192|512)\.png)$/,
+  /^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml|open\.json|search\.json|llms\.txt|site\.webmanifest|icon-(192|512)\.png)$/,
 ];
 
 /** The sections already open (OPEN in src/site.ts) and the pages under them kept shut (SHUT), read once from /open.json. */

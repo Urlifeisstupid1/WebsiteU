@@ -1,4 +1,4 @@
 ---
 title: "CV"
-description: "Placeholder: your CV, with experience, projects, skills and education."
+description: "Coburn Staniland's CV: work experience, education, skills and references, with a PDF to download."
 ---

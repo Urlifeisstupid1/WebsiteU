@@ -156,6 +156,8 @@ function scatter(n: number) {
   return placed.slice(1);
 }
 const PERSONAL = 0.7;
+/** How hard everyone is thrown (`scatter`), out of `cap`: a quick throw is `tap`. */
+export const THROW = { tap: 50, cap: 100 };
 /** Your own fall: from high in the sky, where the page opens on you floating, under real gravity. */
 export const SKYFALL = { height: 6.5, time: Math.sqrt((2 * 6.5) / motion.GRAVITY) };
 /** Seconds every change of animation blends over. */
@@ -1263,16 +1265,29 @@ export class Crowd {
    * the middle, as if knocked or picked up and flung, a little differently each, and lands, tumbles,
    * gets up and runs back as a thrown Mii does. Your Mii and the DJ's stage stay put. Returns how many.
    */
-  scatter(time: number) {
+  scatter(time: number, power = THROW.tap, aim: { x: number; z: number } | null = null) {
     const { hero } = this.layout;
+    // Power runs up to 100: at THROW.tap they fly as hard as a quick throw always has, at 100
+    // twice as far. Height grows slower than reach, so they stay in the picture.
+    const reach = Math.min(THROW.cap, power) / THROW.tap;
+    const lift = Math.sqrt(reach);
     let n = 0;
     for (const m of this.miis) {
       if (m.lead || m.stage || m.gone || m.reserve || m.act === 'away' || m.act === 'leave' || m.act === 'hover' || m.act === 'fall' || m.act === 'held') continue;
       if (m.set.isHidden(m.slot)) continue;
       toss.stand(m.body, m.x, m.lift, m.z, m.yaw, m.tipX, m.tipZ, m.set.headTop(m.slot) * SIZE);
-      const away = Math.atan2(m.x - hero.x, m.z - hero.z) + (this.r() - 0.5) * 1.4;
-      const speed = 14 + this.r() * 12;
-      m.body.vel.set(Math.sin(away) * speed, 15 + this.r() * 8, Math.cos(away) * speed * 0.6);
+      // Away from you, or, aimed, mostly the way the phone was flung with a little of each Mii's
+      // own way out from you mixed in.
+      let dx = m.x - hero.x;
+      let dz = m.z - hero.z;
+      if (aim) {
+        const d = Math.hypot(dx, dz) || 1;
+        dx = aim.x * 3 + dx / d;
+        dz = aim.z * 3 + dz / d;
+      }
+      const away = Math.atan2(dx, dz) + (this.r() - 0.5) * (aim ? 0.8 : 1.4);
+      const speed = (14 + this.r() * 12) * reach;
+      m.body.vel.set(Math.sin(away) * speed, (15 + this.r() * 8) * lift, Math.cos(away) * speed * 0.6);
       m.body.omega.set((this.r() - 0.5) * 28, (this.r() - 0.5) * 16, (this.r() - 0.5) * 28);
       m.body.touched = 0;
       m.body.hit = 0;

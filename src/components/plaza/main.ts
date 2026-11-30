@@ -15,7 +15,7 @@ import { SCORE, soundtrack } from './audio';
 import { Boombox, type BoomboxKind } from './boombox';
 import { Bubbles } from './bubbles';
 import { HeadGear } from './headgear';
-import { Crowd, SKYFALL } from './crowd';
+import { Crowd, SKYFALL, THROW } from './crowd';
 import { GRAVITY, type SoloName } from './motion';
 import { Cubes } from './cubes';
 import { captureLobbyDock } from './dock';
@@ -692,31 +692,77 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     else if (e.key === 'Escape') skip();
   });
   // X, or a shake of a phone: everyone goes flying, as if the whole plaza had been picked up and
-  // thrown. Once a second at most, so holding X down doesn't keep them in the air.
+  // thrown. Once a second at most. The power runs up to 100 (THROW in crowd.ts).
   let scattered = -Infinity;
-  const throwAll = (how: 'key' | 'shake') => {
+  const throwAll = (how: 'key' | 'shake', power: number, aim: { x: number; z: number } | null = null) => {
     if (!active || waiting || document.hidden || time - scattered < 1) return;
     scattered = time;
     endOpening();
-    if (crowd.scatter(time)) track('plaza_scattered', { how });
+    if (crowd.scatter(time, power, aim)) track('plaza_scattered', { how });
   };
+  // On a keyboard, the longer X is held the harder they go: a tap is THROW.tap, and holding it
+  // CHARGE seconds reaches the full 100. They fly as it is let go.
+  const CHARGE = 1.5;
+  let charging: number | null = null;
+  const xKey = (e: KeyboardEvent) => e.key.toLowerCase() === 'x' && !e.metaKey && !e.ctrlKey && !e.altKey;
   addEventListener('keydown', (e) => {
-    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() !== 'x') return;
+    if (e.repeat || !xKey(e)) return;
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], [data-music-widget], [data-lobby]')) return;
-    throwAll('key');
+    charging = performance.now();
   });
+  addEventListener('keyup', (e) => {
+    if (charging === null || e.key.toLowerCase() !== 'x') return;
+    const held = Math.min(1, (performance.now() - charging) / 1000 / CHARGE);
+    charging = null;
+    throwAll('key', THROW.tap + (THROW.cap - THROW.tap) * held);
+  });
+  addEventListener('blur', () => (charging = null));
   // A shake is two really hard jolts (the phone's own movement, gravity aside, at well over twice
   // the pull of gravity) within half a second, so walking about, putting it down or a gentle wiggle
-  // doesn't count. The readings stay on the phone.
+  // doesn't count. The harder the hardest jolt, the harder the throw, up to the same 100, and the
+  // first jolt (the way the phone was pushed) is the way they go, as the screen faces. The
+  // readings stay on the phone.
+  const SHAKE = { least: 25, most: 60 };
   let jolt = -Infinity;
+  let peak = 0;
+  let push: { x: number; y: number } | null = null;
   addEventListener('devicemotion', (e) => {
     const a = e.acceleration;
     const g = e.accelerationIncludingGravity;
-    const force = a && a.x !== null ? Math.hypot(a.x ?? 0, a.y ?? 0, a.z ?? 0) : g ? Math.abs(Math.hypot(g.x ?? 0, g.y ?? 0, g.z ?? 0) - 9.81) : 0;
-    if (force < 25) return;
+    const own = !!a && a.x !== null;
+    const force = own ? Math.hypot(a.x ?? 0, a.y ?? 0, a.z ?? 0) : g ? Math.abs(Math.hypot(g.x ?? 0, g.y ?? 0, g.z ?? 0) - 9.81) : 0;
+    if (force < SHAKE.least) return;
     const now = performance.now();
-    if (now - jolt > 120 && now - jolt < 600) throwAll('shake');
-    if (now - jolt > 120) jolt = now;
+    if (now - jolt > 600) {
+      // A fresh shake. Across the screen is the phone's x; into the scene is up the screen, or
+      // pushing the phone away from you (its z points out at you), turned to how the screen sits.
+      jolt = now;
+      peak = force;
+      push = null;
+      if (own) {
+        const turn = ((screen.orientation?.angle ?? 0) * Math.PI) / 180;
+        const [x, y] = [a.x ?? 0, a.y ?? 0];
+        const up = x * Math.sin(turn) + y * Math.cos(turn);
+        push = { x: x * Math.cos(turn) - y * Math.sin(turn), y: (up - (a.z ?? 0)) / Math.SQRT2 };
+      }
+      return;
+    }
+    peak = Math.max(peak, force);
+    if (now - jolt < 120) return;
+    const hard = Math.min(1, (peak - SHAKE.least) / (SHAKE.most - SHAKE.least));
+    let aim: { x: number; z: number } | null = null;
+    if (push && Math.hypot(push.x, push.y) > 1) {
+      // The screen's across and into the scene, as directions on the floor.
+      camera.updateMatrixWorld();
+      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize();
+      const ahead = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 2).negate().setY(0).normalize();
+      const x = right.x * push.x + ahead.x * push.y;
+      const z = right.z * push.x + ahead.z * push.y;
+      const d = Math.hypot(x, z) || 1;
+      aim = { x: x / d, z: z / d };
+    }
+    throwAll('shake', THROW.tap + (THROW.cap - THROW.tap) * hard, aim);
+    jolt = -Infinity;
   });
   // iPhones only send motion once the visitor allows it, and only ask from a tap: the first tap
   // into the plaza asks, once.

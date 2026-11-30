@@ -1302,9 +1302,9 @@ export class Crowd {
       m.body.omega.set((this.r() - 0.5) * spin, (this.r() - 0.5) * spin * 0.6, (this.r() - 0.5) * spin);
       m.body.touched = 0;
       m.body.hit = 0;
-      // Their faces get every expression a few at a time over the next frames, not all at once:
-      // rebuilding eighty heads in one go froze the plaza.
-      if (!m.set.isFull(m.slot)) this.toLiven.push(m);
+      // Only the middle group get every expression and a sharper face, a few a frame so it never
+      // stalls; the crowd keep their light faces, too small on screen to miss the rest.
+      if (m.friend && !m.set.isFull(m.slot)) this.toLiven.push(m);
       if (m.spot) m.spot.owner = null;
       m.spot = null;
       m.vel = 0;
@@ -1321,7 +1321,7 @@ export class Crowd {
 
   update(dt: number, time: number, camera: THREE.Vector3, calm: boolean) {
     this.now = time;
-    for (const m of this.toLiven.splice(0, 2)) if (!m.gone) m.set.liven(m.slot);
+    for (const m of this.toLiven.splice(0, 2)) if (!m.gone && !m.set.isHidden(m.slot)) m.set.liven(m.slot);
     this.recruit(time, calm);
     this.program(time, calm);
     this.spotlight(time, calm);
@@ -1955,7 +1955,8 @@ export class Crowd {
             o.z += o.body.com.z - _c.z;
             continue;
           }
-          o.set.liven(o.slot);
+          // Knocked flying: a full face for the middle group only, as for a throw (`scatter`).
+          if (o.friend && !o.set.isHidden(o.slot)) o.set.liven(o.slot);
           if (o.spot) o.spot.owner = null;
           o.spot = null;
           o.vel = 0;

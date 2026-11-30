@@ -426,8 +426,8 @@ export class Bubbles {
     // A line not already up if there is one.
     const up = new Set(this.active.map((a) => a.post.text));
     const [text] = deck.splice(Math.max(0, deck.findIndex((t) => !up.has(t))), 1);
-    const blocks = this.blocks.flatMap((b, c) => (b.feature ? [] : [c]));
-    const speakers = blocks.flatMap((c) => crowd.speakers(c).slice(0, 10)).sort(() => Math.random() - 0.5).slice(0, 16);
+    // Everyone joins in, the feature blocks' crowds too.
+    const speakers = this.blocks.flatMap((_, c) => crowd.speakers(c).slice(0, 10)).sort(() => Math.random() - 0.5).slice(0, 16);
     const first = speakers.find((i) => this.blocks[crowd.homeOf(i)]);
     if (first === undefined) return;
     const block = this.blocks[crowd.homeOf(first)];

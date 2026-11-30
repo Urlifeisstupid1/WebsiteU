@@ -707,19 +707,22 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   const GRACE = 0.25;
   const CHARGE = 3;
   let charging: number | null = null;
+  /** How far through the charge X is, 0 to 1, without the slow start. */
+  const charged = () => (charging === null ? 0 : Math.min(1, Math.max(0, (performance.now() - charging) / 1000 - GRACE) / CHARGE));
   const xKey = (e: KeyboardEvent) => e.key.toLowerCase() === 'x' && !e.metaKey && !e.ctrlKey && !e.altKey;
   addEventListener('keydown', (e) => {
     if (e.repeat || !xKey(e)) return;
+    if (!active || waiting) return;
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], [data-music-widget], [data-lobby]')) return;
     charging = performance.now();
   });
   addEventListener('keyup', (e) => {
     if (charging === null || e.key.toLowerCase() !== 'x') return;
-    const held = Math.min(1, Math.max(0, (performance.now() - charging) / 1000 - GRACE) / CHARGE) ** 2;
+    const through = charged();
     charging = null;
-    if (throwAll('key', THROW.cap * held)) {
+    if (throwAll('key', THROW.cap * through ** 2)) {
       shakeAt = time;
-      shakePower = 0.25 + 0.75 * held;
+      shakePower = Math.max(0.25, through);
     }
   });
   addEventListener('blur', () => (charging = null));
@@ -1258,9 +1261,9 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   }
 
   /**
-   * A short judder of the view as a charged throw is let go, bigger the harder the throw:
-   * `amount` of the picture's height at full power, dying away over `seconds`. The whole view
-   * moves together, the camera and the point it looks at, and only for drawing.
+   * The view judders while X is held, growing as it charges to `amount` of the picture's height
+   * at full power, and as it is let go dies away over `seconds`. The whole view moves together,
+   * the camera and the point it looks at, and only for drawing.
    */
   const SHAKE_VIEW = { amount: 0.012, seconds: 0.35, rate: 38 };
   let shakeAt = -Infinity;
@@ -1269,11 +1272,13 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   const shakenTarget = new THREE.Vector3();
   function shake(target: THREE.Vector3) {
     const t = time - shakeAt;
-    if (calm || t < 0 || t > SHAKE_VIEW.seconds) return null;
-    const fade = (1 - t / SHAKE_VIEW.seconds) ** 2;
+    const holding = charged();
+    const fade = t >= 0 && t < SHAKE_VIEW.seconds ? shakePower * (1 - t / SHAKE_VIEW.seconds) ** 2 : 0;
+    const power = Math.min(1, Math.max(holding, fade));
+    if (calm || power <= 0) return null;
     const tall = 2 * camera.position.distanceTo(target) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const size = tall * SHAKE_VIEW.amount * shakePower * fade;
-    const a = t * SHAKE_VIEW.rate;
+    const size = tall * SHAKE_VIEW.amount * power;
+    const a = time * SHAKE_VIEW.rate;
     camera.updateMatrixWorld();
     shaken
       .setFromMatrixColumn(camera.matrixWorld, 0)

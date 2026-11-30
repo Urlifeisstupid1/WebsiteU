@@ -102,6 +102,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   // Frames a second, counted over each half second, always shown in the corner.
   const fps = root.querySelector<HTMLElement>('.plaza-fps');
   const fpsVal = fps?.querySelector<HTMLElement>('[data-fps-val]') ?? fps;
+  /** Frames a second right now, smoothed over the last few frames (the shaking bubbles back off by it). */
+  let nowFps = 60;
   const counted = { frames: 0, from: 0 };
   const djButton = need(root.querySelector<HTMLButtonElement>('.plaza-dj'));
   const links = [...root.querySelectorAll<HTMLAnchorElement>('a[data-cube]')];
@@ -1331,7 +1333,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     turnFeatures();
     // Past a quick tap, holding X shakes the plaza, and the crowd only talks about that.
     const charge = charged();
-    bubbles.shaking(charge > 0 ? SHAKING : null, charge);
+    bubbles.shaking(charge > 0 ? SHAKING : null, charge, nowFps);
     const talk = bubbles.greeting ? INTRO.greet : INTRO.talk;
     bubbles.update(time, crowd, camera, w, h, !opening && !close && !stepping && !diving && (calm || since() > talk), blocks);
     if (waiting) pointAt();
@@ -1525,6 +1527,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     }
     if (resized) applyResize();
     const real = Math.max(0, (t - last) / 1000);
+    if (real > 0 && real < 1) nowFps += (1 / real - nowFps) * 0.15;
     if (fps && fpsVal) {
       if (!counted.from) counted.from = t;
       counted.frames++;

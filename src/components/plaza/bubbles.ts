@@ -56,6 +56,11 @@ const HURRY_TRIES = 6;
  * each up for `life`, as many at once as find room (`most` only keeps the page from drowning).
  */
 const SHAKE_TALK = { every: [0.7, 0.05], life: 2.4, most: 40 };
+/**
+ * Under `slow` frames a second while the plaza shakes, no new bubbles go up and the oldest go,
+ * one every `clear` seconds, until it is back over `fine`.
+ */
+const SHAKE_STRAIN = { slow: 40, fine: 46, clear: 0.12 };
 /** Lines for the shaking, from the calm start to the end of the charge. */
 export interface ShakeLines {
   mild: string[];
@@ -124,6 +129,8 @@ export class Bubbles {
   private shakeLevel = 0;
   private shakeDecks: Record<keyof ShakeLines, string[]> = { mild: [], strong: [], wild: [] };
   private shakeLast = -Infinity;
+  private shakeFps = 60;
+  private strained = false;
 
   constructor(
     private layer: HTMLElement,
@@ -178,8 +185,9 @@ export class Bubbles {
    * only says `lines`, whoever has room, more often and more panicked as `level` goes from 0 to 1;
    * null goes back to the usual bubbles.
    */
-  shaking(lines: ShakeLines | null, level = 0) {
+  shaking(lines: ShakeLines | null, level = 0, fps = 60) {
     this.shakeLevel = Math.min(1, Math.max(0, level));
+    this.shakeFps = fps;
     if (lines && !this.shake) {
       this.dismiss();
       this.alone = null;
@@ -399,6 +407,15 @@ export class Bubbles {
 
   /** One line about the shaking, from someone with room under any block, if it is time. */
   private shakeTalk(time: number, crowd: Crowd, camera: THREE.Camera, w: number, h: number, avoid: Box[]) {
+    // Struggling to keep up: clear bubbles, oldest first, until the frames come quickly again.
+    this.strained = this.shakeFps < SHAKE_STRAIN.slow || (this.strained && this.shakeFps < SHAKE_STRAIN.fine);
+    if (this.strained) {
+      if (this.active.length && time - this.shakeLast >= SHAKE_STRAIN.clear) {
+        this.shakeLast = time;
+        this.close(this.active.shift()!);
+      }
+      return;
+    }
     const [slow, fast] = SHAKE_TALK.every;
     // Quicker and quicker: each step of the charge shortens the wait by the same share.
     if (!this.shake || this.active.length >= SHAKE_TALK.most || time - this.shakeLast < slow * (fast / slow) ** this.shakeLevel) return;

@@ -65,6 +65,23 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     code.setAttribute('aria-invalid', String(error));
   };
 
+  /**
+   * Shows `mii` after a beat, with the stage's outline shining meanwhile (data-busy): making a Mii
+   * holds the page for a moment, so the outline is drawn first, and the Mii takes its place on the
+   * first frame it is drawn in (`frame`).
+   */
+  let unbusy = false;
+  function load(mii: Uint8Array, labelOverride?: string, then?: () => void) {
+    stage.dataset.busy = '';
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        show(mii, labelOverride);
+        then?.();
+        unbusy = true;
+      }),
+    );
+  }
+
   /** Shows `mii`, in the look the code can't carry when it is one of the plaza's (LOOKS in src/data/plaza.ts). */
   function show(mii: Uint8Array, labelOverride?: string) {
     set?.dispose();
@@ -175,7 +192,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
 
   async function fromImage(image: Blob) {
     try {
-      show(await miiFromQrImage(image));
+      load(await miiFromQrImage(image));
     } catch (err) {
       say(err instanceof Error ? err.message : String(err), true);
     }
@@ -226,8 +243,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
         warned = true;
       });
       stopScan();
-      show(mii);
-      say('Scanned!');
+      load(mii, undefined, () => say('Scanned!'));
     } catch {
       // Stopped: cancelled, or the page was left.
     }
@@ -277,8 +293,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   make?.addEventListener('click', () => {
     const mii = newMii(kit);
     if (!mii) return say('That one came out wrong. Try again!', true);
-    show(mii, 'New Mii');
-    say('A brand new Mii, made just now. Make a QR code to keep it!');
+    load(mii, 'New Mii', () => say('A brand new Mii, made just now. Make a QR code to keep it!'));
   });
 
   // The picker: every plaza Mii as a face and a name, in groups, searchable. The faces are drawn
@@ -340,8 +355,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
           const look = crowd.find((c) => c.name === n);
           const mii = look && decodeMii(look.code);
           if (!mii) return;
-          show(mii, n);
-          say(`${n}, from the plaza.`);
+          load(mii, n, () => say(`${n}, from the plaza.`));
           setPicker(false);
           stage.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
         });
@@ -454,6 +468,10 @@ export async function mount(root: HTMLElement): Promise<() => void> {
       set.commit();
     }
     renderer.render(scene, camera);
+    if (unbusy) {
+      unbusy = false;
+      delete stage.dataset.busy;
+    }
     drawFaces();
     raf = requestAnimationFrame(frame);
   }

@@ -14,6 +14,7 @@
     "transitions": "node scripts/transitions.mjs",
     "favicons": "node scripts/favicons.mjs",
     "og:capture": "node scripts/og-capture.mjs",
+    "mii:outline": "node scripts/mii-outline.mjs",
     "music": "node scripts/music.mjs",
     "bpm": "node scripts/bpm.mjs"
   },

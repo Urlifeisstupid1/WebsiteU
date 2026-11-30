@@ -25,7 +25,8 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
   <script type="application/json" data-groups set:html={JSON.stringify(groups)} />
   <div class="mii-stage" data-stage>
     <canvas role="img" aria-label="Mii preview"></canvas>
-    <p class="mii-loading" aria-live="polite">Getting the Miis ready...</p>
+    <span class="mii-outline mii-sk" aria-hidden="true"></span>
+    <p class="mii-loading" aria-live="polite"><span class="sr-only">Getting the Miis ready</span></p>
     <p class="mii-name" data-name></p>
     <p class="mii-hint">Drag to spin · Drop or paste a QR code</p>
     <div class="mii-scan" data-scan-view hidden>
@@ -93,24 +94,70 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     <input data-code aria-label="Mii code" spellcheck="false" autocomplete="off" placeholder="Paste a base64 Mii code..." />
   </div>
   <p class="mii-status" data-status role="status"></p>
-  <dl class="mii-info" data-info hidden></dl>
+  <dl class="mii-info" data-info>
+    {
+      Array.from({ length: 6 }, () => (
+        <div class="mii-info-sk" aria-hidden="true">
+          <dt class="mii-sk" />
+          <dd class="mii-sk" />
+        </div>
+      ))
+    }
+  </dl>
   <noscript>This page needs JavaScript.</noscript>
 </div>
 
 <script>
   // Pages change in place, so the viewer starts on each visit and stops when you leave.
   let stopping: Promise<() => void> | null = null;
+
+  /**
+   * Sizes the stage to the screen: as big as leaves the buttons, the code box, the status line and
+   * the info cards all in view below it, keeping its 16:10 shape (which the loading outline is drawn to), never
+   * smaller than MIN_H tall or wider than the page.
+   */
+  const MIN_H = 220;
+  function fit(root: HTMLElement) {
+    const stage = root.querySelector<HTMLElement>('[data-stage]');
+    if (!stage) return;
+    const gap = parseFloat(getComputedStyle(root).rowGap) || 0;
+    const below = ['.mii-actions', '.mii-code-row', '[data-status]', '[data-info]']
+      .map((q) => root.querySelector<HTMLElement>(q))
+      .filter((el): el is HTMLElement => !!el && !el.hidden)
+      .reduce((sum, el) => sum + el.offsetHeight + gap, 0);
+    const top = stage.getBoundingClientRect().top + scrollY;
+    // Clear of the TV frame's curved bottom edge, too.
+    const room = document.documentElement.clientHeight - top - below - 44;
+    stage.style.width = `${Math.min(root.clientWidth, Math.max(MIN_H, room) * 1.6)}px`;
+  }
+  let onResize: (() => void) | null = null;
+  let watching: ResizeObserver | null = null;
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-mii]');
     if (!root || root.dataset.live !== undefined) return;
     root.dataset.live = '';
+    fit(root);
+    onResize = () => fit(root);
+    addEventListener('resize', onResize);
+    // And again whenever what is under it changes size: fonts arriving, the buttons wrapping, the
+    // info cards filling in. Only the stage's width changes, so this never feeds back on itself.
+    watching = new ResizeObserver(onResize);
+    for (const q of ['.mii-actions', '.mii-code-row', '[data-info]']) {
+      const el = root.querySelector(q);
+      if (el) watching.observe(el);
+    }
     stopping = import('./viewer').then(({ mount }) => mount(root));
     stopping.catch(() => {
       const note = root.querySelector('.mii-loading');
       if (note) note.textContent = "The Mii viewer couldn't load here. Try another browser?";
+      root.dataset.failed = '';
     });
   });
   document.addEventListener('astro:before-swap', () => {
+    if (onResize) removeEventListener('resize', onResize);
+    onResize = null;
+    watching?.disconnect();
+    watching = null;
     stopping?.then((stop) => stop());
     stopping = null;
   });
@@ -123,40 +170,146 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
   }
 
   /* The picker: every plaza Mii, a face and a name each, in groups, with a search over them all. */
-  /* Until the Mii engine has loaded: a word on the stage, and the buttons, there but not yet ready. */
-  .mii-loading {
-    position: absolute;
-    inset: 0;
-    display: none;
-    place-items: center;
-    margin: 0;
-    color: var(--color-ink-mid);
-    font-weight: 600;
-    animation: mii-loading 1.4s ease-in-out infinite alternate;
+  /*
+   * Loading: until the Mii engine is ready (data-loading on .mii), everything is in its place as
+   * grey shapes with a shine sweeping over them: the buttons too, there but not yet pressable.
+   * The stage shows the outline of the Mii that loads first (yours, public/mii/outline.webp,
+   * framed as the stage frames it), and shows it again while each new Mii is made (data-busy).
+   */
+  .mii-sk {
+    background-color: light-dark(#cfdee5, #2d383d);
+    background-image: linear-gradient(100deg, transparent 35%, light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.1)) 50%, transparent 65%);
+    background-size: 250% 100%;
+    background-repeat: no-repeat;
+    animation: mii-shine 1.5s linear infinite;
   }
 
-  .mii[data-loading] .mii-loading {
-    display: grid;
-  }
-
-  .mii[data-loading] :is(.mii-actions, .mii-code-row) {
-    opacity: 0.55;
-    pointer-events: none;
-  }
-
-  @keyframes mii-loading {
+  @keyframes mii-shine {
     from {
-      opacity: 0.45;
+      background-position: 130% 0;
     }
     to {
-      opacity: 1;
+      background-position: -30% 0;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .mii-loading {
+    .mii-sk,
+    .mii[data-loading] .mii-name:empty,
+    .mii[data-loading] .mii-code-row::after,
+    .mii[data-loading] .mii-pill::after {
       animation: none;
     }
+  }
+
+  .mii-outline {
+    position: absolute;
+    inset: 0;
+    display: none;
+    mask: url('/mii/outline.webp') center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+
+  .mii[data-loading] .mii-outline,
+  .mii-stage[data-busy] .mii-outline {
+    display: block;
+  }
+
+  .mii[data-loading] canvas,
+  .mii-stage[data-busy] canvas {
+    visibility: hidden;
+  }
+
+  .mii-loading {
+    display: none;
+  }
+
+  /* The engine couldn't load: say so over the outline. */
+  .mii[data-failed] .mii-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 0 24px;
+    color: var(--color-ink-strong);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* The name tag's place, as a grey pill. */
+  .mii[data-loading] .mii-name:empty {
+    display: block;
+    width: 150px;
+    height: 27px;
+    padding: 0;
+    background-color: light-dark(#cfdee5, #2d383d);
+    background-image: linear-gradient(100deg, transparent 35%, light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.1)) 50%, transparent 65%);
+    background-size: 250% 100%;
+    background-repeat: no-repeat;
+    box-shadow: none;
+    animation: mii-shine 1.5s linear infinite;
+  }
+
+  /* The buttons: there, dimmed, and shining. */
+  .mii[data-loading] .mii-actions {
+    pointer-events: none;
+  }
+
+  .mii[data-loading] .mii-pill {
+    position: relative;
+    overflow: hidden;
+    opacity: 0.6;
+  }
+
+  .mii[data-loading] .mii-pill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 35%, light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.14)) 50%, transparent 65%) no-repeat;
+    background-size: 250% 100%;
+    animation: mii-shine 1.5s linear infinite;
+  }
+
+  /* The code box: a grey bar where the code will be. */
+  .mii[data-loading] .mii-code-row {
+    position: relative;
+    pointer-events: none;
+  }
+
+  .mii[data-loading] .mii-code-row input::placeholder {
+    color: transparent;
+  }
+
+  .mii[data-loading] .mii-code-row::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    width: 62%;
+    height: 12px;
+    border-radius: 6px;
+    translate: 0 -50%;
+    background-color: light-dark(#cfdee5, #2d383d);
+    background-image: linear-gradient(100deg, transparent 35%, light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.1)) 50%, transparent 65%);
+    background-size: 250% 100%;
+    background-repeat: no-repeat;
+    animation: mii-shine 1.5s linear infinite;
+  }
+
+  /* The info cards' places, each a short line over a longer one. */
+  .mii-info .mii-info-sk dt {
+    width: 45%;
+    height: 10px;
+    margin-top: 3px;
+    border-radius: 5px;
+  }
+
+  .mii-info .mii-info-sk dd {
+    width: 72%;
+    height: 15px;
+    margin-top: 9px;
+    border-radius: 6px;
   }
 
   .mii-pick {
@@ -285,6 +438,10 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
       var(--rim),
       inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / 0.08));
     aspect-ratio: 16 / 10;
+    /* A first guess at the size fit() gives it, so it doesn't jump as the page starts. */
+    width: min(100%, max(320px, calc((100svh - 560px) * 1.6)));
+    max-width: 100%;
+    margin-inline: auto;
     transition: box-shadow 0.15s ease;
   }
 
@@ -403,9 +560,16 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     background: rgb(47 178 230 / 0.9);
   }
 
+  @media (max-width: 720px) {
+    .mii-stage {
+      width: min(100%, max(320px, calc((100svh - 840px) * 1.6)));
+    }
+  }
+
   .mii-actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 10px;
   }
 

@@ -3,7 +3,7 @@
  * missing from every group still shows, under "Everyone else", so a new one is never lost.
  */
 export const MII_GROUPS: { label: string; names: string[] }[] = [
-  { label: 'Me and the middle group', names: ['Coburn', 'Ava', 'Jensen Huang', 'Michael Jackson', 'Heisenberg'] },
+  { label: 'Me and Ava', names: ['Coburn', 'Ava'] },
   {
     label: 'Game characters',
     names: [
@@ -41,10 +41,11 @@ export const MII_GROUPS: { label: string; names: string[] }[] = [
       'Alexey Pajitnov',
     ],
   },
-  { label: 'Tech', names: ['Steve Jobs', 'Bill Gates', 'Linus Torvalds', 'Elon Musk', 'Mark Zuckerberg'] },
+  { label: 'Tech', names: ['Jensen Huang', 'Steve Jobs', 'Bill Gates', 'Linus Torvalds', 'Elon Musk', 'Mark Zuckerberg'] },
   {
     label: 'Music',
     names: [
+      'Michael Jackson',
       'Hatsune Miku',
       'Rin Kagamine',
       'Len Kagamine',
@@ -67,6 +68,7 @@ export const MII_GROUPS: { label: string; names: string[] }[] = [
   {
     label: 'Film and TV',
     names: [
+      'Heisenberg',
       'Saul Goodman',
       'Jesse Pinkman',
       'Gus Fring',

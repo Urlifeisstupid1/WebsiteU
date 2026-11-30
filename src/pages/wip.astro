@@ -18,7 +18,7 @@ import CautionTape from '../components/ui/CautionTape.astro';
       <CautionTape labels={['Work in progress', 'Under construction']} note="Work in progress, under construction" />
     </div>
     <BackButton href="/" label="Plaza" />
-    <input class="sr-only" data-wip-keys type="text" autocomplete="off" autocapitalize="off" spellcheck="false" tabindex="-1" aria-hidden="true" />
+    <input class="sr-only" data-wip-keys type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" tabindex="-1" aria-hidden="true" />
   </div>
 </Base>
 
@@ -67,9 +67,20 @@ import CautionTape from '../components/ui/CautionTape.astro';
     });
     for (const end of ['pointerleave', 'pointercancel']) mii.addEventListener(end, () => (down = -1));
     mii.addEventListener('contextmenu', (e) => e.preventDefault());
-    box.addEventListener('input', () => {
-      for (const ch of box.value) key(ch);
-      box.value = '';
+    // A phone keyboard builds each word up as you type (predicting, correcting), so the box is
+    // read whole each time rather than a letter at a time, and left alone: emptying it under the
+    // keyboard mid-word muddles what it sends next.
+    const read = () => {
+      typed = box.value.replace(/\s+/g, '').slice(-24);
+      clearTimeout(timer);
+      timer = window.setTimeout(send, 450);
+    };
+    box.addEventListener('input', read);
+    box.addEventListener('compositionend', read);
+    box.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      read();
     });
   });
 </script>

@@ -51,11 +51,11 @@ const OUT = 420;
 /** How many times a post going ahead of the rest looks for someone in view to say it, before it waits its turn. */
 const HURRY_TRIES = 6;
 /**
- * While the plaza shakes (`shaking`), the crowd talks more the longer it goes on: from a line
- * every `every[0]` seconds with `most[0]` up at once, to `every[1]` and `most[1]` at full charge.
- * Each is up for `life`.
+ * While the plaza shakes (`shaking`), the usual limits are off and the crowd talks more and more
+ * the longer it goes on: from a line every `every[0]` seconds to every `every[1]` at full charge,
+ * each up for `life`, as many at once as find room (`most` only keeps the page from drowning).
  */
-const SHAKE_TALK = { every: [0.9, 0.18], life: 2.4, most: { phone: [1, 3], desktop: [2, 8] } };
+const SHAKE_TALK = { every: [0.7, 0.05], life: 2.4, most: 40 };
 /** Lines for the shaking, from the calm start to the end of the charge. */
 export interface ShakeLines {
   mild: string[];
@@ -233,8 +233,9 @@ export class Bubbles {
       return false;
     });
     for (const a of this.active) this.move(a, this.place(crowd, a.speaker, camera, w, h, a.box.w, a.box.h));
-    // Speakers shift a little as they talk; if two bubbles drift into each other, the newer goes.
-    for (let i = 1; i < this.active.length; i++) {
+    // Speakers shift a little as they talk; if two bubbles drift into each other, the newer goes
+    // (not while the plaza shakes, when they pile up).
+    for (let i = 1; i < this.active.length && !this.shake; i++) {
       if (this.active.slice(0, i).some((o) => touches(o.box, this.active[i].box))) {
         this.close(this.active[i]);
         this.active.splice(i--, 1);
@@ -243,8 +244,7 @@ export class Bubbles {
 
     const most = w < DESKTOP ? MOST.phone : MOST.desktop;
     if (this.shake) {
-      const [few, many] = w < DESKTOP ? SHAKE_TALK.most.phone : SHAKE_TALK.most.desktop;
-      if (open) this.shakeTalk(time, crowd, camera, w, h, Math.round(few + (many - few) * this.shakeLevel), avoid);
+      if (open) this.shakeTalk(time, crowd, camera, w, h, avoid);
       return;
     }
     if (this.alone && this.active.includes(this.alone)) return;
@@ -398,41 +398,57 @@ export class Bubbles {
   }
 
   /** One line about the shaking, from someone with room under any block, if it is time. */
-  private shakeTalk(time: number, crowd: Crowd, camera: THREE.Camera, w: number, h: number, most: number, avoid: Box[]) {
+  private shakeTalk(time: number, crowd: Crowd, camera: THREE.Camera, w: number, h: number, avoid: Box[]) {
     const [slow, fast] = SHAKE_TALK.every;
-    if (!this.shake || this.active.length >= most || time - this.shakeLast < slow + (fast - slow) * this.shakeLevel) return;
+    // Quicker and quicker: each step of the charge shortens the wait by the same share.
+    if (!this.shake || this.active.length >= SHAKE_TALK.most || time - this.shakeLast < slow * (fast / slow) ** this.shakeLevel) return;
+    this.shakeLast = time;
     const stage: keyof ShakeLines = this.shakeLevel < 1 / 3 ? 'mild' : this.shakeLevel < 2 / 3 ? 'strong' : 'wild';
     const deck = this.shakeDecks[stage];
     if (!deck.length) deck.push(...[...this.shake[stage]].sort(() => Math.random() - 0.5));
-    // Not a line already up.
+    // A line not already up if there is one.
     const up = new Set(this.active.map((a) => a.post.text));
-    const at = deck.findIndex((t) => !up.has(t));
-    if (at < 0) return;
-    this.shakeLast = time;
-    const [text] = deck.splice(at, 1);
+    const [text] = deck.splice(Math.max(0, deck.findIndex((t) => !up.has(t))), 1);
     const blocks = this.blocks.flatMap((b, c) => (b.feature ? [] : [c]));
-    const speakers = blocks.flatMap((c) => crowd.speakers(c).slice(0, 6)).sort(() => Math.random() - 0.5);
-    for (const speaker of speakers.slice(0, 12)) {
-      const home = crowd.homeOf(speaker);
-      const block = this.blocks[home];
-      if (!block) continue;
-      const post: PlazaPost = { cube: home, tag: block.label, href: block.href, text, kind: 'shaking' };
-      const { el, shadow } = this.build(post);
-      this.layer.append(el);
-      const at = this.place(crowd, speaker, camera, w, h, el.offsetWidth, el.offsetHeight);
-      const cover = avoid.reduce((s, b) => s + area(b, at.box), 0) / (el.offsetWidth * el.offsetHeight);
-      if (!at.fits || cover > 0.18 || this.active.some((a) => overlap(a.box, at.box))) {
-        el.remove();
-        continue;
+    const speakers = blocks.flatMap((c) => crowd.speakers(c).slice(0, 10)).sort(() => Math.random() - 0.5).slice(0, 16);
+    const first = speakers.find((i) => this.blocks[crowd.homeOf(i)]);
+    if (first === undefined) return;
+    const block = this.blocks[crowd.homeOf(first)];
+    const post: PlazaPost = { cube: crowd.homeOf(first), tag: block.label, href: block.href, text, kind: 'shaking' };
+    const { el, shadow } = this.build(post);
+    this.layer.append(el);
+    const bw = el.offsetWidth;
+    const bh = el.offsetHeight;
+    // Somewhere clear of the other bubbles and the blocks if there is, anywhere on screen if not.
+    let pick: { speaker: number; at: ReturnType<Bubbles['place']> } | null = null;
+    for (const speaker of speakers) {
+      if (!this.blocks[crowd.homeOf(speaker)]) continue;
+      const at = this.place(crowd, speaker, camera, w, h, bw, bh);
+      if (!at.fits) continue;
+      const clear = avoid.reduce((s, b) => s + area(b, at.box), 0) / (bw * bh) <= 0.18 && !this.active.some((a) => overlap(a.box, at.box));
+      if (clear) {
+        pick = { speaker, at };
+        break;
       }
-      const a: Active = { post, el, shadow, speaker, until: time + SHAKE_TALK.life, box: at.box, shapeKey: '' };
-      this.move(a, at);
-      el.classList.add('is-in');
-      crowd.say(speaker, time, SHAKE_TALK.life, text);
-      this.active.push(a);
+      pick ??= { speaker, at };
+    }
+    if (!pick) {
+      el.remove();
+      deck.push(text);
       return;
     }
-    deck.push(text);
+    const home = crowd.homeOf(pick.speaker);
+    const b = this.blocks[home];
+    el.href = b.href;
+    const tagEl = el.querySelector('.plaza-bubble-tag');
+    if (tagEl) tagEl.textContent = b.label;
+    const iconEl = el.querySelector<HTMLImageElement>(':scope > img');
+    if (iconEl) iconEl.src = this.thumbs[home] ?? iconEl.src;
+    const a: Active = { post: { ...post, cube: home, tag: b.label, href: b.href }, el, shadow, speaker: pick.speaker, until: time + SHAKE_TALK.life, box: pick.at.box, shapeKey: '' };
+    this.move(a, pick.at);
+    el.classList.add('is-in');
+    crowd.say(pick.speaker, time, SHAKE_TALK.life, text);
+    this.active.push(a);
   }
 
   private close(a: Active) {

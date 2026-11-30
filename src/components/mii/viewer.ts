@@ -171,17 +171,16 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     if (!ctx) return;
     const W = qrCanvas.width;
     const gap = Math.round(W * QR_GAP);
-    const wide = gap * 1.5;
     ctx.fillStyle = '#fff';
-    ctx.fillRect((W - wide) / 2, (W - gap) / 2, wide, gap);
+    ctx.fillRect((W - gap) / 2, (W - gap) / 2, gap, gap);
     ctx.fillStyle = '#111';
-    ctx.font = `900 ${Math.round(gap * 0.7)}px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.font = `900 ${Math.round(gap * 0.46)}px ${getComputedStyle(document.body).fontFamily}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Mii', W / 2, W / 2 + gap * 0.04, wide * 0.92);
+    ctx.fillText('Mii', W / 2, W / 2 + gap * 0.03, gap * 0.86);
   }
-  /** The gap in the code's middle, as a share of its width (it is a little wider than tall): well inside what the error correction covers. */
-  const QR_GAP = 0.18;
+  /** The square gap in the code's middle, as a share of its width: well inside what the error correction covers. */
+  const QR_GAP = 0.22;
   /** The Mii's favourite colour, as #rrggbb. */
   const favourite = (mii: Uint8Array) => `#${FAVORITE_COLORS[miiDetails(mii).favoriteColor].toString(16).padStart(6, '0')}`;
   makeQr?.addEventListener('click', async () => {

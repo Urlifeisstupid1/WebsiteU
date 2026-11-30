@@ -265,6 +265,8 @@ export class Voices {
     // During the opening recording, let greeting/applause through and skip random background chatter.
     const kind: Kind = cue.you ? 'you' : cue.bubble ? 'bubble' : motion.cheering(cue.clip) ? 'cheer' : 'ambient';
     if (where.intro && kind === 'ambient') return;
+    // Miis chatting among themselves talk without a voice: talking is only heard with a bubble.
+    if (kind === 'ambient' && (cue.clip === motion.talk || cue.clip === motion.listen)) return;
     if (kind !== 'you' && (!where.seen || Math.random() > chance)) return;
 
     // Tactile Nintendo pop when the visitor pokes or grabs a Mii.

@@ -1265,7 +1265,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
    * at full power, and as it is let go dies away over `seconds`. The whole view moves together,
    * the camera and the point it looks at, and only for drawing.
    */
-  const SHAKE_VIEW = { amount: 0.012, seconds: 0.35, rate: 38 };
+  const SHAKE_VIEW = { amount: 0.006, seconds: 0.35, rate: 38 };
   let shakeAt = -Infinity;
   let shakePower = 0;
   const shaken = new THREE.Vector3();

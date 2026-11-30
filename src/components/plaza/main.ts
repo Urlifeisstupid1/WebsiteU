@@ -691,17 +691,43 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     else if (waiting && (e.key === 'Enter' || e.key === ' ')) go();
     else if (e.key === 'Escape') skip();
   });
-  // X: everyone goes flying, as if the whole plaza had been picked up and thrown. Once every few
-  // seconds at most, so holding it down doesn't keep them in the air.
+  // X, or a shake of a phone: everyone goes flying, as if the whole plaza had been picked up and
+  // thrown. Once every few seconds at most, so holding X down doesn't keep them in the air.
   let scattered = -Infinity;
-  addEventListener('keydown', (e) => {
-    if (!active || waiting || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() !== 'x') return;
-    if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], [data-music-widget], [data-lobby]')) return;
-    if (time - scattered < 4) return;
+  const throwAll = (how: 'key' | 'shake') => {
+    if (!active || waiting || document.hidden || time - scattered < 4) return;
     scattered = time;
     endOpening();
-    if (crowd.scatter(time)) track('plaza_scattered');
+    if (crowd.scatter(time)) track('plaza_scattered', { how });
+  };
+  addEventListener('keydown', (e) => {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() !== 'x') return;
+    if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], [data-music-widget], [data-lobby]')) return;
+    throwAll('key');
   });
+  // A shake is two hard jolts (the phone's own movement, gravity aside) within half a second, so
+  // walking about or putting it down doesn't count. The readings stay on the phone.
+  let jolt = -Infinity;
+  addEventListener('devicemotion', (e) => {
+    const a = e.acceleration;
+    const g = e.accelerationIncludingGravity;
+    const force = a && a.x !== null ? Math.hypot(a.x ?? 0, a.y ?? 0, a.z ?? 0) : g ? Math.abs(Math.hypot(g.x ?? 0, g.y ?? 0, g.z ?? 0) - 9.81) : 0;
+    if (force < 14) return;
+    const now = performance.now();
+    if (now - jolt > 120 && now - jolt < 600) throwAll('shake');
+    if (now - jolt > 120) jolt = now;
+  });
+  // iPhones only send motion once the visitor allows it, and only ask from a tap: the first tap
+  // into the plaza asks, once.
+  let askedMotion = false;
+  const askMotion = () => {
+    if (askedMotion) return;
+    askedMotion = true;
+    const ask = (globalThis.DeviceMotionEvent as unknown as { requestPermission?: () => Promise<string> } | undefined)?.requestPermission;
+    if (typeof ask === 'function') void ask.call(DeviceMotionEvent).catch(() => {});
+  };
+  // Asked as the finger lifts: Safari only lets a page ask from the end of a tap.
+  root.addEventListener('touchend', askMotion, { passive: true });
 
   // The Konami code: everyone dances, and you get your extra lives.
   const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];

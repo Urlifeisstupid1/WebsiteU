@@ -1271,12 +1271,14 @@ export class Crowd {
       if (m.set.isHidden(m.slot)) continue;
       toss.stand(m.body, m.x, m.lift, m.z, m.yaw, m.tipX, m.tipZ, m.set.headTop(m.slot) * SIZE);
       const away = Math.atan2(m.x - hero.x, m.z - hero.z) + (this.r() - 0.5) * 1.4;
-      const speed = 2.5 + this.r() * 3.5;
-      m.body.vel.set(Math.sin(away) * speed, 4 + this.r() * 3.5, Math.cos(away) * speed * 0.6);
-      m.body.omega.set((this.r() - 0.5) * 10, (this.r() - 0.5) * 6, (this.r() - 0.5) * 10);
+      const speed = 6 + this.r() * 6;
+      m.body.vel.set(Math.sin(away) * speed, 8 + this.r() * 5, Math.cos(away) * speed * 0.6);
+      m.body.omega.set((this.r() - 0.5) * 18, (this.r() - 0.5) * 10, (this.r() - 0.5) * 18);
       m.body.touched = 0;
       m.body.hit = 0;
-      m.set.liven(m.slot);
+      // Their faces get every expression a few at a time over the next frames, not all at once:
+      // rebuilding eighty heads in one go froze the plaza.
+      if (!m.set.isFull(m.slot)) this.toLiven.push(m);
       if (m.spot) m.spot.owner = null;
       m.spot = null;
       m.vel = 0;
@@ -1288,8 +1290,12 @@ export class Crowd {
     return n;
   }
 
+  /** Miis waiting for their full set of faces after being thrown together (`scatter`), a few a frame. */
+  private toLiven: Mii[] = [];
+
   update(dt: number, time: number, camera: THREE.Vector3, calm: boolean) {
     this.now = time;
+    for (const m of this.toLiven.splice(0, 2)) if (!m.gone) m.set.liven(m.slot);
     this.recruit(time, calm);
     this.program(time, calm);
     this.spotlight(time, calm);

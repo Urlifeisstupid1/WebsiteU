@@ -20,6 +20,10 @@ The site keeps a few settings in your browser's storage so it remembers them nex
 
 The **Mii Studio** can scan a Mii QR code with your camera, but only after you press **Scan with camera** and your browser asks you. The picture is read on your device, in your browser: nothing is recorded, saved or sent anywhere, and the camera turns off as soon as a Mii is found, you stop scanning, or you leave the page.
 
+## Motion
+
+On a phone, shaking it throws the plaza's Miis. To notice the shake, the plaza reads the phone's motion sensor while it's open. The readings stay on your phone and are never stored or sent anywhere. iPhones ask your permission first; if you say no, everything else works as normal.
+
 ## Hosting
 
 The site is hosted on [Cloudflare](https://www.cloudflare.com/privacypolicy/), which handles every visit. Like any web host, Cloudflare processes your IP address and request details to deliver the site and protect it from attacks.

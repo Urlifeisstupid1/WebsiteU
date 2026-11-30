@@ -1258,6 +1258,36 @@ export class Crowd {
     this.play(m, Math.hypot(b.vel.x, b.vel.z) > 2.2 ? motion.fall : motion.dangle, time);
   }
 
+  /**
+   * Everyone goes flying at once (X on the plaza): each Mii in the plaza is thrown up and away from
+   * the middle, as if knocked or picked up and flung, a little differently each, and lands, tumbles,
+   * gets up and runs back as a thrown Mii does. Your Mii and the DJ's stage stay put. Returns how many.
+   */
+  scatter(time: number) {
+    const { hero } = this.layout;
+    let n = 0;
+    for (const m of this.miis) {
+      if (m.lead || m.stage || m.gone || m.reserve || m.act === 'away' || m.act === 'leave' || m.act === 'hover' || m.act === 'fall' || m.act === 'held') continue;
+      if (m.set.isHidden(m.slot)) continue;
+      toss.stand(m.body, m.x, m.lift, m.z, m.yaw, m.tipX, m.tipZ, m.set.headTop(m.slot) * SIZE);
+      const away = Math.atan2(m.x - hero.x, m.z - hero.z) + (this.r() - 0.5) * 1.4;
+      const speed = 2.5 + this.r() * 3.5;
+      m.body.vel.set(Math.sin(away) * speed, 4 + this.r() * 3.5, Math.cos(away) * speed * 0.6);
+      m.body.omega.set((this.r() - 0.5) * 10, (this.r() - 0.5) * 6, (this.r() - 0.5) * 10);
+      m.body.touched = 0;
+      m.body.hit = 0;
+      m.set.liven(m.slot);
+      if (m.spot) m.spot.owner = null;
+      m.spot = null;
+      m.vel = 0;
+      m.act = 'flung';
+      m.at = time;
+      this.play(m, motion.fall, time, true, 0.1);
+      n++;
+    }
+    return n;
+  }
+
   update(dt: number, time: number, camera: THREE.Vector3, calm: boolean) {
     this.now = time;
     this.recruit(time, calm);

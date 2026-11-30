@@ -691,6 +691,18 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     else if (waiting && (e.key === 'Enter' || e.key === ' ')) go();
     else if (e.key === 'Escape') skip();
   });
+  // X: everyone goes flying, as if the whole plaza had been picked up and thrown. Once every few
+  // seconds at most, so holding it down doesn't keep them in the air.
+  let scattered = -Infinity;
+  addEventListener('keydown', (e) => {
+    if (!active || waiting || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() !== 'x') return;
+    if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], [data-music-widget], [data-lobby]')) return;
+    if (time - scattered < 4) return;
+    scattered = time;
+    endOpening();
+    if (crowd.scatter(time)) track('plaza_scattered');
+  });
+
   // The Konami code: everyone dances, and you get your extra lives.
   const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
   let konami = 0;

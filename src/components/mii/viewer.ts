@@ -45,6 +45,9 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   const crowd: ({ name: string; code: string } & Pick<MiiLook, 'parts' | 'leftEye'>)[] = crowdEl?.textContent ? JSON.parse(crowdEl.textContent) : [];
   const groups: { label: string; names: string[] }[] = groupsEl?.textContent ? JSON.parse(groupsEl.textContent) : [];
 
+  // The camera button shows from the start where there is a camera to ask for, not once the
+  // Mii engine has loaded, so the row of buttons doesn't shift.
+  if (scanButton && 'mediaDevices' in navigator) scanButton.hidden = false;
   const kit = await loadMiiKit();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -230,7 +233,6 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     }
   }
   if (scanButton && 'mediaDevices' in navigator) {
-    scanButton.hidden = false;
     scanButton.addEventListener('click', () => void startScan());
   }
   scanClose?.addEventListener('click', () => {
@@ -255,6 +257,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
 
   const initial = decodeMii(root.dataset.initial ?? '');
   if (initial) show(initial);
+  delete root.dataset.loading;
 
   file.addEventListener('change', () => {
     const f = file.files?.[0];

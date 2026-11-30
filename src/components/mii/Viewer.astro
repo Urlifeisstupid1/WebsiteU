@@ -20,11 +20,12 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
   .filter((g) => g.names.length);
 ---
 
-<div class="mii" data-mii data-initial={initial}>
+<div class="mii" data-mii data-initial={initial} data-loading>
   <script type="application/json" data-crowd set:html={JSON.stringify(crowd)} />
   <script type="application/json" data-groups set:html={JSON.stringify(groups)} />
   <div class="mii-stage" data-stage>
     <canvas role="img" aria-label="Mii preview"></canvas>
+    <p class="mii-loading" aria-live="polite">Getting the Miis ready...</p>
     <p class="mii-name" data-name></p>
     <p class="mii-hint">Drag to spin · Drop or paste a QR code</p>
     <div class="mii-scan" data-scan-view hidden>
@@ -104,6 +105,10 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     if (!root || root.dataset.live !== undefined) return;
     root.dataset.live = '';
     stopping = import('./viewer').then(({ mount }) => mount(root));
+    stopping.catch(() => {
+      const note = root.querySelector('.mii-loading');
+      if (note) note.textContent = "The Mii viewer couldn't load here. Try another browser?";
+    });
   });
   document.addEventListener('astro:before-swap', () => {
     stopping?.then((stop) => stop());
@@ -118,6 +123,42 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
   }
 
   /* The picker: every plaza Mii, a face and a name each, in groups, with a search over them all. */
+  /* Until the Mii engine has loaded: a word on the stage, and the buttons, there but not yet ready. */
+  .mii-loading {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    margin: 0;
+    color: var(--color-ink-mid);
+    font-weight: 600;
+    animation: mii-loading 1.4s ease-in-out infinite alternate;
+  }
+
+  .mii[data-loading] .mii-loading {
+    display: grid;
+  }
+
+  .mii[data-loading] :is(.mii-actions, .mii-code-row) {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  @keyframes mii-loading {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mii-loading {
+      animation: none;
+    }
+  }
+
   .mii-pick {
     display: grid;
     gap: 14px;

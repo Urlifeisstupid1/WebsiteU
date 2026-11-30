@@ -1430,8 +1430,9 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   const recent: number[] = [];
   function govern(realDt: number) {
     if (realDt > 0.25) return; // a stall (tab switch, compile), not a slow device
-    // Holding X and the throw after it are slow on purpose and pass: nothing changes meanwhile.
-    if (throwing()) {
+    // While X is held it may drop as usual (it is put back on letting go, `holdEnd`); for
+    // THROWN_CALM seconds after, while everyone flies, it stays where it was put back.
+    if (heldRatio === null && performance.now() < calmUntil) {
       recent.length = 0;
       slowFor = fastFor = 0;
       return;
@@ -1464,8 +1465,9 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
 
   /**
    * Holding X piles the plaza with bubbles and shakes it, and the throw sends everyone flying,
-   * which is slow on purpose and passes: from pressing X until THROWN_CALM seconds after letting
-   * go, the resolution stays as it was and the crowd isn't thinned.
+   * which is slow on purpose and passes. The resolution may drop while X is held, but letting go
+   * puts back the one from before and keeps it there THROWN_CALM seconds; the crowd isn't thinned
+   * from pressing X until then.
    */
   const THROWN_CALM = 20;
   let heldRatio: number | null = null;

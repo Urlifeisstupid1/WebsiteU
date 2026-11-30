@@ -16,16 +16,17 @@ import HugeIcon from '../ui/HugeIcon.astro';
 import LinkBadge from '../ui/LinkBadge.astro';
 import { extAttrs, isExternal, NEW_TAB } from '../../lib/external';
 import { resolveLink } from '../../lib/links';
+import { existsSync } from 'node:fs';
 import { getImage } from 'astro:assets';
 import { INTRO, LOBBY_BUILT, LOBBY_NAV, SITE, SUPPORT, UNDER_CONSTRUCTION, WIP, isOpen } from '../../site';
 import { getEntries, urlOf } from '../../lib/content';
 
-/** A section's plaza block art, named after its path: /blogs/ is blogs.webp, as a small copy (art/lobby/). */
+/** A section's plaza block art, named after its path: /blogs/ is blogs.webp and /apps/music/ apps-music.webp, as a small copy (art/lobby/). */
 const nav = LOBBY_NAV.map((l) =>
-  isOpen(l.href) ? { ...l, icon: `/art/lobby/${l.href.replace(/\//g, '')}.webp` } : { ...l, href: WIP.href, icon: WIP.lobby },
+  isOpen(l.href) ? { ...l, icon: `/art/lobby/${l.href.replace(/^\/|\/$/g, '').replace(/\//g, '-')}.webp` } : { ...l, href: WIP.href, icon: WIP.lobby },
 );
 /** Icons kept in public/lobby/ have small copies too; the rest (favicons) are small already. */
-/** The featured projects that are open, newest first, each with its cover as a small square icon. */
+/** The featured projects that are open, newest first, each with its icon (public/lobby/<id>.webp), or its cover if it has none. */
 const featured = await Promise.all(
   (await getEntries('projects'))
     .filter((e) => e.data.featured && isOpen(urlOf(e)))
@@ -33,7 +34,10 @@ const featured = await Promise.all(
       label: e.data.lobby?.label ?? e.data.title,
       short: e.data.lobby?.short ?? e.data.title,
       href: urlOf(e),
-      icon: e.data.cover ? (await getImage({ src: e.data.cover, width: 96, height: 96, fit: 'cover', format: 'webp', quality: 80 })).src : '/plaza/icons/projects.webp',
+      icon: existsSync(`public/lobby/${e.id}.webp`)
+        ? `/art/lobby/${e.id}.webp`
+        : e.data.cover
+          ? (await getImage({ src: e.data.cover, width: 96, height: 96, fit: 'cover', format: 'webp', quality: 80 })).src : '/plaza/icons/projects.webp',
     })),
 );
 const built = [...featured, ...LOBBY_BUILT.map((l) =>
@@ -67,6 +71,10 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
           }
         </ul>
       </nav>
+      <button type="button" class="lobby-search" data-search-open data-sfx>
+        <span class="is-key">Press <kbd>F</kbd> to search</span>
+        <span class="is-tap">Tap to search</span>
+      </button>
     </div>
     <div class="lobby-menu is-built">
       <nav aria-label="Things I've built">
@@ -113,6 +121,63 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
 </main>
 
 <style is:global>
+  /* Under the menu: how to search. Press F on a keyboard, or press this; a touch screen just says tap. */
+  .lobby-search {
+    display: inline-flex;
+    align-items: center;
+    margin: 14px 0 0 -12px;
+    padding: 7px 12px;
+    border: 1px solid light-dark(rgb(55 70 78 / 0.14), rgb(255 255 255 / 0.14));
+    border-radius: 999px;
+    background: light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.06));
+    color: var(--color-ink-mid);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: color 0.18s ease;
+  }
+
+  .lobby-search kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    margin: 0 4px;
+    padding: 0 5px;
+    border-radius: 6px;
+    background: light-dark(rgb(55 70 78 / 0.1), rgb(255 255 255 / 0.12));
+    color: var(--color-ink-strong);
+    font: inherit;
+    font-weight: 700;
+  }
+
+  .lobby-search .is-tap {
+    display: none;
+  }
+
+  @media (hover: none) {
+    .lobby-search .is-key {
+      display: none;
+    }
+
+    .lobby-search .is-tap {
+      display: inline;
+    }
+  }
+
+  @media (hover: hover) {
+    .lobby-search:hover {
+      color: var(--color-ink-strong);
+    }
+  }
+
+  .plaza[data-waiting='false'] ~ .lobby .lobby-search {
+    pointer-events: none;
+  }
+
   .lobby {
     position: fixed;
     z-index: 10;

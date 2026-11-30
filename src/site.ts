@@ -87,9 +87,14 @@ export const NAV = [
 
 /**
  * The home page's menu beside your floating Mii, for visitors who would rather not play
- * (plaza/Lobby.astro). `wide` links show on big screens only; they stay in the page for crawlers.
+ * (plaza/Lobby.astro): every block in the plaza with a page behind it. `wide` links show on big screens only; they stay in the page for crawlers.
  */
-export const LOBBY_NAV: { label: string; href: string; wide?: boolean }[] = [...NAV];
+export const LOBBY_NAV: { label: string; href: string; wide?: boolean }[] = [
+  ...NAV,
+  { label: 'CV', href: '/cv/' },
+  { label: 'Contact', href: '/contact/' },
+  { label: 'Music', href: '/apps/music/' },
+];
 
 /**
  * The lobby's other column, on the right on a big screen: things you've built, with an icon and, on a

@@ -146,7 +146,7 @@ function select(i: number, scroll = true) {
   if (scroll) a.scrollIntoView({ block: 'nearest' });
 }
 
-function open(key: 'k' | 'f') {
+function open(key: 'k' | 'f' | 'tap') {
   const d = dialog();
   if (!d) return;
   if (d.open && !d.hasAttribute('data-closing')) {
@@ -187,6 +187,21 @@ function go(i: number) {
   if (to.pathname === location.pathname && to.hash === location.hash) return;
   void navigate(to.pathname + to.search + to.hash);
 }
+
+// On the plaza, F by itself opens it too (as the lobby's prompt says), unless typing somewhere,
+// and so does pressing the prompt.
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.key.toLowerCase() !== 'f') return;
+  const html = document.documentElement;
+  if (!html.hasAttribute('data-home') || html.hasAttribute('data-embed') || !dialog() || dialog()!.open) return;
+  if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
+  e.preventDefault();
+  open('f');
+});
+document.addEventListener('click', (e) => {
+  if (!(e.target instanceof Element) || !e.target.closest('[data-search-open]')) return;
+  open('tap');
+});
 
 // Ctrl or Cmd K anywhere; F as well on the plaza, where there is no page text for the browser to
 // find. In the Terminal a bare Ctrl K is the shell's (cut to the end of the line), so only Cmd K

@@ -165,22 +165,29 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     // The highest error correction, so the code still reads with the Mii's face over its middle,
     // as on the codes Mii Maker makes.
     await QRCode.toCanvas(qrCanvas, [{ data: payload, mode: 'byte' }], { errorCorrectionLevel: 'H', margin: 1, width: 640 });
-    // A white gap in the code's middle with Mii in bold black, as on the codes Mii Maker makes:
-    // the highest error correction above reads through it.
+    // A white square in the code's middle with Mii in it, traced from a code Mii Maker made
+    // (public/mii/qr-mii.svg), as big as on theirs: the highest error correction above reads
+    // through it.
     const ctx = qrCanvas.getContext('2d');
     if (!ctx) return;
     const W = qrCanvas.width;
     const gap = Math.round(W * QR_GAP);
     ctx.fillStyle = '#fff';
     ctx.fillRect((W - gap) / 2, (W - gap) / 2, gap, gap);
-    ctx.fillStyle = '#111';
-    ctx.font = `900 ${Math.round(gap * 0.46)}px ${getComputedStyle(document.body).fontFamily}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Mii', W / 2, W / 2 + gap * 0.03, gap * 0.86);
+    const word = await qrWord;
+    const wide = gap * 0.86;
+    const tall = (wide * word.height) / word.width;
+    ctx.drawImage(word, (W - wide) / 2, (W - tall) / 2, wide, tall);
   }
-  /** The square gap in the code's middle, as a share of its width: well inside what the error correction covers. */
-  const QR_GAP = 0.22;
+  /** The traced Mii lettering, loaded once. */
+  const qrWord = new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = '/mii/qr-mii.svg';
+  });
+  /** The square gap in the code's middle, as a share of its width: as on Mii Maker's own codes, within what the error correction covers. */
+  const QR_GAP = 0.33;
   /** The Mii's favourite colour, as #rrggbb. */
   const favourite = (mii: Uint8Array) => `#${FAVORITE_COLORS[miiDetails(mii).favoriteColor].toString(16).padStart(6, '0')}`;
   makeQr?.addEventListener('click', async () => {

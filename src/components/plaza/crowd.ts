@@ -156,8 +156,8 @@ function scatter(n: number) {
   return placed.slice(1);
 }
 const PERSONAL = 0.7;
-/** How hard everyone is thrown (`scatter`), out of `cap`: a quick throw is `tap`. */
-export const THROW = { tap: 50, cap: 100 };
+/** How hard everyone is thrown (`scatter`): 0 is a quick throw, `launch` sends them flying and `cap` is ten times that. */
+export const THROW = { launch: 100, cap: 1000 };
 /** Your own fall: from high in the sky, where the page opens on you floating, under real gravity. */
 export const SKYFALL = { height: 6.5, time: Math.sqrt((2 * 6.5) / motion.GRAVITY) };
 /** Seconds every change of animation blends over. */
@@ -1265,17 +1265,23 @@ export class Crowd {
    * the middle, as if knocked or picked up and flung, a little differently each, and lands, tumbles,
    * gets up and runs back as a thrown Mii does. Your Mii and the DJ's stage stay put. Returns how many.
    */
-  scatter(time: number, power = THROW.tap, aim: { x: number; z: number } | null = null) {
+  scatter(time: number, power = 0, aim: { x: number; z: number } | null = null) {
     const { hero } = this.layout;
-    // Power runs up to 100: at THROW.tap they fly as hard as a quick throw always has, at 100
-    // twice as far. Height grows slower than reach, so they stay in the picture.
-    const reach = Math.min(THROW.cap, power) / THROW.tap;
-    const lift = Math.sqrt(reach);
+    // Power runs from 0, a quick throw as it always was, to THROW.launch, where they are launched
+    // every which way, and on up to THROW.cap, ten times as hard sideways. How high they go stops
+    // growing at launch, so nobody is gone for long.
+    const level = Math.min(THROW.cap, Math.max(0, power)) / THROW.launch;
+    const p = Math.min(1, level);
+    const more = Math.max(1, level);
+    const mix = (low: number, high: number) => low + (high - low) * p;
     let n = 0;
     for (const m of this.miis) {
       if (m.lead || m.stage || m.gone || m.reserve || m.act === 'away' || m.act === 'leave' || m.act === 'hover' || m.act === 'fall' || m.act === 'held') continue;
       if (m.set.isHidden(m.slot)) continue;
-      toss.stand(m.body, m.x, m.lift, m.z, m.yaw, m.tipX, m.tipZ, m.set.headTop(m.slot) * SIZE);
+      // Anyone still in the air from the last throw keeps flying as they were and is only knocked
+      // sideways; only those on the floor are thrown upwards.
+      const flying = m.act === 'flung' && m.lift > 0.05;
+      if (!flying) toss.stand(m.body, m.x, m.lift, m.z, m.yaw, m.tipX, m.tipZ, m.set.headTop(m.slot) * SIZE);
       // Away from you, or, aimed, mostly the way the phone was flung with a little of each Mii's
       // own way out from you mixed in.
       let dx = m.x - hero.x;
@@ -1285,10 +1291,15 @@ export class Crowd {
         dx = aim.x * 3 + dx / d;
         dz = aim.z * 3 + dz / d;
       }
-      const away = Math.atan2(dx, dz) + (this.r() - 0.5) * (aim ? 0.8 : 1.4);
-      const speed = (14 + this.r() * 12) * reach;
-      m.body.vel.set(Math.sin(away) * speed, (15 + this.r() * 8) * lift, Math.cos(away) * speed * 0.6);
-      m.body.omega.set((this.r() - 0.5) * 28, (this.r() - 0.5) * 16, (this.r() - 0.5) * 28);
+      // Launched, every one its own way: a wide spread of directions and speeds, and now and
+      // then one sent much harder than the rest.
+      const away = Math.atan2(dx, dz) + (this.r() - 0.5) * (aim ? mix(0.8, 1.8) : mix(1.4, 2.8));
+      const wild = this.r() < 0.15 * p ? 1.6 : 1;
+      const speed = mix(14, 40) * (1 + this.r() * mix(0.85, 1.5)) * wild * more;
+      const up = flying ? m.body.vel.y : mix(15, 30) * (1 + this.r() * mix(0.5, 0.8)) * Math.sqrt(wild);
+      m.body.vel.set(Math.sin(away) * speed, up, Math.cos(away) * speed * 0.6);
+      const spin = mix(28, 50) * Math.sqrt(more);
+      m.body.omega.set((this.r() - 0.5) * spin, (this.r() - 0.5) * spin * 0.6, (this.r() - 0.5) * spin);
       m.body.touched = 0;
       m.body.hit = 0;
       // Their faces get every expression a few at a time over the next frames, not all at once:

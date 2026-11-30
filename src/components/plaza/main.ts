@@ -692,17 +692,18 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     else if (e.key === 'Escape') skip();
   });
   // X, or a shake of a phone: everyone goes flying, as if the whole plaza had been picked up and
-  // thrown. Once a second at most. The power runs up to 100 (THROW in crowd.ts).
+  // thrown. Once a second at most. The power runs from 0 up to 1000 (THROW in crowd.ts).
   let scattered = -Infinity;
   const throwAll = (how: 'key' | 'shake', power: number, aim: { x: number; z: number } | null = null) => {
-    if (!active || waiting || document.hidden || time - scattered < 1) return;
+    if (!active || waiting || document.hidden || time - scattered < 1) return false;
     scattered = time;
     endOpening();
     if (crowd.scatter(time, power, aim)) track('plaza_scattered', { how });
+    return true;
   };
-  // On a keyboard, the longer X is held the harder they go: a tap is THROW.tap, and holding it
-  // CHARGE seconds reaches the full 100. They fly as it is let go.
-  const CHARGE = 1.5;
+  // On a keyboard, the longer X is held the harder they go: a tap is 0, and holding it CHARGE
+  // seconds reaches the full 1000 (THROW.cap). They fly as it is let go.
+  const CHARGE = 3;
   let charging: number | null = null;
   const xKey = (e: KeyboardEvent) => e.key.toLowerCase() === 'x' && !e.metaKey && !e.ctrlKey && !e.altKey;
   addEventListener('keydown', (e) => {
@@ -714,12 +715,15 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (charging === null || e.key.toLowerCase() !== 'x') return;
     const held = Math.min(1, (performance.now() - charging) / 1000 / CHARGE);
     charging = null;
-    throwAll('key', THROW.tap + (THROW.cap - THROW.tap) * held);
+    if (throwAll('key', THROW.cap * held)) {
+      shakeAt = time;
+      shakePower = 0.25 + 0.75 * held;
+    }
   });
   addEventListener('blur', () => (charging = null));
   // A shake is two really hard jolts (the phone's own movement, gravity aside, at well over twice
   // the pull of gravity) within half a second, so walking about, putting it down or a gentle wiggle
-  // doesn't count. The harder the hardest jolt, the harder the throw, up to the same 100, and the
+  // doesn't count. The harder the hardest jolt, the harder the throw, from 0 up to 1000, and the
   // first jolt (the way the phone was pushed) is the way they go, as the screen faces. The
   // readings stay on the phone.
   const SHAKE = { least: 25, most: 60 };
@@ -761,7 +765,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
       const d = Math.hypot(x, z) || 1;
       aim = { x: x / d, z: z / d };
     }
-    throwAll('shake', THROW.tap + (THROW.cap - THROW.tap) * hard, aim);
+    throwAll('shake', THROW.cap * hard, aim);
     jolt = -Infinity;
   });
   // iPhones only send motion once the visitor allows it, and only ask from a tap: the first tap
@@ -1251,6 +1255,34 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     return v;
   }
 
+  /**
+   * A short judder of the view as a charged throw is let go, bigger the harder the throw:
+   * `amount` of the picture's height at full power, dying away over `seconds`. The whole view
+   * moves together, the camera and the point it looks at, and only for drawing.
+   */
+  const SHAKE_VIEW = { amount: 0.012, seconds: 0.35, rate: 38 };
+  let shakeAt = -Infinity;
+  let shakePower = 0;
+  const shaken = new THREE.Vector3();
+  const shakenTarget = new THREE.Vector3();
+  function shake(target: THREE.Vector3) {
+    const t = time - shakeAt;
+    if (calm || t < 0 || t > SHAKE_VIEW.seconds) return null;
+    const fade = (1 - t / SHAKE_VIEW.seconds) ** 2;
+    const tall = 2 * camera.position.distanceTo(target) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const size = tall * SHAKE_VIEW.amount * shakePower * fade;
+    const a = t * SHAKE_VIEW.rate;
+    camera.updateMatrixWorld();
+    shaken
+      .setFromMatrixColumn(camera.matrixWorld, 0)
+      .multiplyScalar(Math.sin(a * 6.3) * size)
+      .add(_up.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(Math.sin(a * 4.7 + 1) * size * 0.7));
+    camera.position.add(shaken);
+    camera.updateMatrixWorld();
+    return shakenTarget.copy(target).add(shaken);
+  }
+  const _up = new THREE.Vector3();
+
   /** Sets the canvas's alpha to full everywhere, so only the Music block's glass can leave it clear. */
   function opaque() {
     const gl = renderer.getContext();
@@ -1263,6 +1295,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
 
   function draw(target: THREE.Vector3) {
     renderer.getDrawingBufferSize(size);
+    const shook = shake(target);
+    if (shook) target = shook;
     cards.update(camera, size.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))), true);
     floor.mirror(renderer, scene, camera, target, time);
     renderer.render(scene, camera);
@@ -1275,6 +1309,11 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
       renderer.render(glass, camera);
       renderer.autoClear = true;
     } else film?.release();
+    // Back where it was before anything on the page is lined up with the scene.
+    if (shook) {
+      camera.position.sub(shaken);
+      camera.updateMatrixWorld();
+    }
     placeLinks();
     placeDj();
     if (press && !press.holding && performance.now() - press.at > 350) liftMii();

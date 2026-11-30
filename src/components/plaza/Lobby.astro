@@ -478,12 +478,30 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
       line-height: 30px;
     }
 
+    /* Rows of five, each icon a fifth of the width, a short last row centred under the rest. */
     .lobby ul,
     .lobby .is-built ul {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      justify-items: stretch;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       margin: 0;
+    }
+
+    .lobby ul > li {
+      flex: 0 0 20%;
+    }
+
+    /* Docked in the corner they sit side by side at their own size again. */
+    .plaza[data-waiting='false'] ~ .lobby .is-built ul > li {
+      flex: none;
+    }
+
+    .lobby .lobby-search {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      margin: 10px 0 0;
+      padding: 10px 12px;
     }
 
     .lobby a {

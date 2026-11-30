@@ -1423,7 +1423,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
    * quickest frames lately: a phone in Low Power Mode, or a browser holding a page to 30, shows
    * every frame at 30 however light it is, and dropping the resolution then only blurs the plaza.
    */
-  const SHARP_FPS = 45;
+  const SHARP_FPS = 30;
   let slowFor = 0;
   let fastFor = 0;
   let lastChange = 0;

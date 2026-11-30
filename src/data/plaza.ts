@@ -184,6 +184,11 @@ export const PICTURES: { src: string; alt: string; href?: string; ink?: boolean 
  * characters each, as WELCOME.
  */
 export const CHATTER: string[] = [
+  "Rumour has it holding X does something. I'd rather not find out.",
+  "Whatever you do, please don't shake your phone. Trust me.",
+  "Last time someone held X, I landed on the Music block. Took ages to get down.",
+  'Shaking your phone is not a polite way to say hello.',
+  "I've got my feet planted, just in case someone presses X.",
   "Nice weather in the plaza today. It's always nice weather in the plaza.",
   "Has anyone seen my hat? I've been looking for ages.",
   "I keep walking in circles. I think that's just how the plaza works.",
@@ -304,21 +309,47 @@ export const SECTION_TALK: Record<string, string[]> = {
   ],
 };
 
-/** Said by anyone in the crowd while X is held and the plaza shakes, before everyone is thrown. */
-export const SHAKING = [
-  'Whoa, is that an earthquake?!',
-  'The whole plaza is shaking!',
-  'Hold on to something!',
-  'Is someone shaking the GamePad?',
-  "I don't like where this is going...",
-  'Everybody stay calm!',
-  'My legs are wobbling!',
-  'Did somebody drop the console?',
-  "Uh oh. I think we're about to go flying.",
-  "It's getting stronger!",
-  'Brace yourselves!',
-  'Who keeps holding X?!',
-];
+/**
+ * Said by anyone in the crowd while X is held and the plaza shakes, before everyone is thrown:
+ * `mild` early in the charge, `strong` past a third of it and `wild` near the end.
+ */
+export const SHAKING = {
+  mild: [
+    'Huh? Did the floor just move?',
+    'Is it me, or is everything wobbling?',
+    'Whoa, is that an earthquake?!',
+    'Is someone shaking the GamePad?',
+    'Did somebody drop the console?',
+    'I felt that. Did you feel that?',
+    'Probably just the fan spinning up.',
+    'Everybody stay calm!',
+    'Feels like a Wii Remote rumble.',
+  ],
+  strong: [
+    'The whole plaza is shaking!',
+    'Hold on to something!',
+    "I don't like where this is going...",
+    'My legs are wobbling!',
+    "It's getting stronger!",
+    'Who keeps holding X?!',
+    'Not again!',
+    'Somebody let go of the X button!',
+    "I can't keep my balance!",
+    'This is worse than a system update!',
+  ],
+  wild: [
+    'Brace yourselves!',
+    "Uh oh. I think we're about to go flying.",
+    "We're all going to be launched!",
+    'Please, not the blocks too!',
+    'AAAAAAAH!',
+    "Tell my Miiverse friends I'll miss them!",
+    'Hold on to your hats!',
+    'Here we gooo!',
+    "I'm not ready!",
+    'This is it, everyone!',
+  ],
+};
 
 export const JUST_OPENED: Record<string, string[]> = {
   '/projects/': [

@@ -285,6 +285,8 @@ interface Item {
   twirl: { want: THREE.Vector2; at: THREE.Vector2; speed: THREE.Vector2; held: boolean };
   /** Turning once round to change its picture: when it began, which way, and the picture it shows once edge on (null after). */
   flip: { at: number; dir: number; next: THREE.Texture | null; done: (old: THREE.Texture) => void } | null;
+  /** Knocked spinning as the crowd is thrown (`knock`): when, for how long, and how far (whole turns, signed). */
+  spun: { at: number; time: number; turn: number } | null;
 }
 
 const _spin = new THREE.Quaternion();
@@ -358,6 +360,7 @@ export class Cubes {
         home: new THREE.Vector3(),
         from: new THREE.Vector3(),
         spin: new THREE.Euler(),
+        spun: null,
         delay: 0,
         phase: i * 2.4,
         hover: 0,
@@ -483,13 +486,15 @@ export class Cubes {
    * Knocks every block not held into a spin, each its own way, `strength` 0 to 1: as the crowd is
    * thrown. The spring that brings a block back after a hand spins it (`release`) settles it.
    */
-  knock(strength: number) {
+  knock(strength: number, time: number) {
     for (const item of this.items) {
       const t = item.twirl;
       if (t.held) continue;
-      const kick = (5 + 9 * strength) * (0.6 + Math.random() * 0.4);
-      t.speed.x += kick * (Math.random() < 0.5 ? -1 : 1);
-      t.speed.y += kick * 0.35 * (Math.random() - 0.5) * 2;
+      // Whole turns round, fast at first and slowing to a stop exactly where it began, more and
+      // longer the harder the throw, and a tip over and back that the spring settles.
+      const turns = 1 + Math.round(strength * 2 + Math.random() * 0.6);
+      item.spun = { at: time, time: 1.4 + strength * 1.3 + Math.random() * 0.4, turn: turns * Math.PI * 2 * (Math.random() < 0.5 ? -1 : 1) };
+      t.speed.y += (3 + 6 * strength) * (Math.random() - 0.5) * 2;
     }
   }
 
@@ -583,9 +588,15 @@ export class Cubes {
         tw.at.x += tw.speed.x * h;
         tw.at.y += tw.speed.y * h;
       }
-      if (tw.at.x || tw.at.y) {
+      let around = tw.at.x;
+      if (item.spun) {
+        const f = clamp01((time - item.spun.at) / item.spun.time);
+        around += item.spun.turn * (1 - (1 - f) ** 3);
+        if (f >= 1) item.spun = null;
+      }
+      if (around || tw.at.y) {
         // Turn about the camera's own up and right, so the block rolls the way the hand moves.
-        _q1.setFromAxisAngle(_up.set(0, 1, 0).applyQuaternion(camera.quaternion), tw.at.x);
+        _q1.setFromAxisAngle(_up.set(0, 1, 0).applyQuaternion(camera.quaternion), around);
         _q2.setFromAxisAngle(_right.set(1, 0, 0).applyQuaternion(camera.quaternion), tw.at.y);
         mesh.quaternion.premultiply(_q2).premultiply(_q1);
       }

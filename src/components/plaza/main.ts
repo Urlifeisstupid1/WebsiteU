@@ -701,7 +701,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     endOpening();
     if (crowd.scatter(time, power, aim)) track('plaza_scattered', { how });
     bubbles.thrown(time);
-    if (!calm) cubes.knock(Math.min(1, power / THROW.launch));
+    if (!calm) cubes.knock(Math.min(1, power / THROW.launch), time);
     return true;
   };
   // On a keyboard, the longer X is held the harder they go. Held under GRACE seconds it is a
@@ -1330,7 +1330,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     hover();
     turnFeatures();
     // Past a quick tap, holding X shakes the plaza, and the crowd only talks about that.
-    bubbles.shaking(charged() > 0 ? SHAKING : null);
+    const charge = charged();
+    bubbles.shaking(charge > 0 ? SHAKING : null, charge);
     const talk = bubbles.greeting ? INTRO.greet : INTRO.talk;
     bubbles.update(time, crowd, camera, w, h, !opening && !close && !stepping && !diving && (calm || since() > talk), blocks);
     if (waiting) pointAt();

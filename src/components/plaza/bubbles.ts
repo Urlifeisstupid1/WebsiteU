@@ -50,8 +50,18 @@ const ABOVE = 20;
 const OUT = 420;
 /** How many times a post going ahead of the rest looks for someone in view to say it, before it waits its turn. */
 const HURRY_TRIES = 6;
-/** While the plaza shakes (`shaking`): a line every `every` seconds, each up for `life`, at most `most` up at once. */
-const SHAKE_TALK = { every: 0.45, life: 2.6, most: { phone: 2, desktop: 5 } };
+/**
+ * While the plaza shakes (`shaking`), the crowd talks more the longer it goes on: from a line
+ * every `every[0]` seconds with `most[0]` up at once, to `every[1]` and `most[1]` at full charge.
+ * Each is up for `life`.
+ */
+const SHAKE_TALK = { every: [0.9, 0.18], life: 2.4, most: { phone: [1, 3], desktop: [2, 8] } };
+/** Lines for the shaking, from the calm start to the end of the charge. */
+export interface ShakeLines {
+  mild: string[];
+  strong: string[];
+  wild: string[];
+}
 /** Seconds after everyone is thrown (`thrown`) before the usual bubbles start again. */
 const THROWN_QUIET = 3;
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -109,9 +119,10 @@ export class Bubbles {
   private firstLife = LIFE;
   /** While it is up, nobody else speaks. */
   private alone: Active | null = null;
-  /** While the plaza shakes, only these are said (`shaking`), in a shuffled deck. */
-  private shake: string[] | null = null;
-  private shakeDeck: string[] = [];
+  /** While the plaza shakes, only these are said (`shaking`), each stage from its own shuffled deck. */
+  private shake: ShakeLines | null = null;
+  private shakeLevel = 0;
+  private shakeDecks: Record<keyof ShakeLines, string[]> = { mild: [], strong: [], wild: [] };
   private shakeLast = -Infinity;
 
   constructor(
@@ -164,9 +175,11 @@ export class Bubbles {
 
   /**
    * While `lines` is given (X held, the plaza shaking), everything up fades away and the crowd
-   * only says `lines`, quickly, whoever has room; null goes back to the usual bubbles.
+   * only says `lines`, whoever has room, more often and more panicked as `level` goes from 0 to 1;
+   * null goes back to the usual bubbles.
    */
-  shaking(lines: string[] | null) {
+  shaking(lines: ShakeLines | null, level = 0) {
+    this.shakeLevel = Math.min(1, Math.max(0, level));
     if (lines && !this.shake) {
       this.dismiss();
       this.alone = null;
@@ -230,7 +243,8 @@ export class Bubbles {
 
     const most = w < DESKTOP ? MOST.phone : MOST.desktop;
     if (this.shake) {
-      if (open) this.shakeTalk(time, crowd, camera, w, h, w < DESKTOP ? SHAKE_TALK.most.phone : SHAKE_TALK.most.desktop, avoid);
+      const [few, many] = w < DESKTOP ? SHAKE_TALK.most.phone : SHAKE_TALK.most.desktop;
+      if (open) this.shakeTalk(time, crowd, camera, w, h, Math.round(few + (many - few) * this.shakeLevel), avoid);
       return;
     }
     if (this.alone && this.active.includes(this.alone)) return;
@@ -385,10 +399,17 @@ export class Bubbles {
 
   /** One line about the shaking, from someone with room under any block, if it is time. */
   private shakeTalk(time: number, crowd: Crowd, camera: THREE.Camera, w: number, h: number, most: number, avoid: Box[]) {
-    if (!this.shake?.length || this.active.length >= most || time - this.shakeLast < SHAKE_TALK.every) return;
+    const [slow, fast] = SHAKE_TALK.every;
+    if (!this.shake || this.active.length >= most || time - this.shakeLast < slow + (fast - slow) * this.shakeLevel) return;
+    const stage: keyof ShakeLines = this.shakeLevel < 1 / 3 ? 'mild' : this.shakeLevel < 2 / 3 ? 'strong' : 'wild';
+    const deck = this.shakeDecks[stage];
+    if (!deck.length) deck.push(...[...this.shake[stage]].sort(() => Math.random() - 0.5));
+    // Not a line already up.
+    const up = new Set(this.active.map((a) => a.post.text));
+    const at = deck.findIndex((t) => !up.has(t));
+    if (at < 0) return;
     this.shakeLast = time;
-    if (!this.shakeDeck.length) this.shakeDeck = [...this.shake].sort(() => Math.random() - 0.5);
-    const text = this.shakeDeck.pop()!;
+    const [text] = deck.splice(at, 1);
     const blocks = this.blocks.flatMap((b, c) => (b.feature ? [] : [c]));
     const speakers = blocks.flatMap((c) => crowd.speakers(c).slice(0, 6)).sort(() => Math.random() - 0.5);
     for (const speaker of speakers.slice(0, 12)) {
@@ -411,7 +432,7 @@ export class Bubbles {
       this.active.push(a);
       return;
     }
-    this.shakeDeck.push(text);
+    deck.push(text);
   }
 
   private close(a: Active) {

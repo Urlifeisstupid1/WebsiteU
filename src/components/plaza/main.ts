@@ -1416,7 +1416,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   let last = 0;
   /**
    * Keeps the frame rate up on slow machines. It watches real frame times, and if they stay slow
-   * for a moment it drops the resolution a step, easing back up later if there is room. Steps are
+   * for SLOW_FOR seconds it drops the resolution a step, easing back up later if there is room. Steps are
    * spaced out, so it settles rather than hunting.
    *
    * Slow means under SHARP_FPS, and slower than the display's own pace too, learnt from the
@@ -1424,6 +1424,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
    * every frame at 30 however light it is, and dropping the resolution then only blurs the plaza.
    */
   const SHARP_FPS = 30;
+  /** Seconds of slow frames (under SHARP_FPS) before the resolution drops a step. */
+  const SLOW_FOR = 30;
   let slowFor = 0;
   let fastFor = 0;
   let lastChange = 0;
@@ -1448,7 +1450,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     const now = performance.now();
     if (now - lastChange < 2500) return;
     let next = ratioLevel;
-    if (slowFor > 1.2 && ratioLevel < ratios.length - 1) next++;
+    if (slowFor > SLOW_FOR && ratioLevel < ratios.length - 1) next++;
     else if (fastFor > 12 && ratioLevel > 0) next--;
     if (next === ratioLevel) return;
     setRatio(next);

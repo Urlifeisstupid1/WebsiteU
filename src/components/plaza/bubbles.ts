@@ -50,6 +50,10 @@ const ABOVE = 20;
 const OUT = 420;
 /** How many times a post going ahead of the rest looks for someone in view to say it, before it waits its turn. */
 const HURRY_TRIES = 6;
+/** While the plaza shakes (`shaking`): a line every `every` seconds, each up for `life`, at most `most` up at once. */
+const SHAKE_TALK = { every: 0.45, life: 2.6, most: { phone: 2, desktop: 5 } };
+/** Seconds after everyone is thrown (`thrown`) before the usual bubbles start again. */
+const THROWN_QUIET = 3;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 // Cubic Bezier control-point ratio for a superellipse (n = 4, matching CSS corner-shape: squircle).
 const SQUIRCLE_K = 0.091;
@@ -105,6 +109,10 @@ export class Bubbles {
   private firstLife = LIFE;
   /** While it is up, nobody else speaks. */
   private alone: Active | null = null;
+  /** While the plaza shakes, only these are said (`shaking`), in a shuffled deck. */
+  private shake: string[] | null = null;
+  private shakeDeck: string[] = [];
+  private shakeLast = -Infinity;
 
   constructor(
     private layer: HTMLElement,
@@ -154,6 +162,27 @@ export class Bubbles {
     this.last = -Infinity;
   }
 
+  /**
+   * While `lines` is given (X held, the plaza shaking), everything up fades away and the crowd
+   * only says `lines`, quickly, whoever has room; null goes back to the usual bubbles.
+   */
+  shaking(lines: string[] | null) {
+    if (lines && !this.shake) {
+      this.dismiss();
+      this.alone = null;
+      this.shakeLast = -Infinity;
+    }
+    this.shake = lines;
+  }
+
+  /** Everyone has just been thrown: every bubble fades away, and the usual ones wait a moment. */
+  thrown(time: number) {
+    this.shake = null;
+    this.dismiss();
+    this.alone = null;
+    this.last = time + THROWN_QUIET;
+  }
+
   /** Removes every bubble at once. */
   clear() {
     for (const a of this.active) a.el.remove();
@@ -199,8 +228,12 @@ export class Bubbles {
       }
     }
 
-    if (this.alone && this.active.includes(this.alone)) return;
     const most = w < DESKTOP ? MOST.phone : MOST.desktop;
+    if (this.shake) {
+      if (open) this.shakeTalk(time, crowd, camera, w, h, w < DESKTOP ? SHAKE_TALK.most.phone : SHAKE_TALK.most.desktop, avoid);
+      return;
+    }
+    if (this.alone && this.active.includes(this.alone)) return;
     // At least EVERY between bubbles, and spaced to the screen's room (one at a time on a phone).
     const every = Math.max(EVERY, LIFE / most);
     const queued = !this.first && !this.soon.length;
@@ -348,6 +381,37 @@ export class Bubbles {
       }
     } else if (queued) this.queue.later();
     this.last = time - every * 0.75;
+  }
+
+  /** One line about the shaking, from someone with room under any block, if it is time. */
+  private shakeTalk(time: number, crowd: Crowd, camera: THREE.Camera, w: number, h: number, most: number, avoid: Box[]) {
+    if (!this.shake?.length || this.active.length >= most || time - this.shakeLast < SHAKE_TALK.every) return;
+    this.shakeLast = time;
+    if (!this.shakeDeck.length) this.shakeDeck = [...this.shake].sort(() => Math.random() - 0.5);
+    const text = this.shakeDeck.pop()!;
+    const blocks = this.blocks.flatMap((b, c) => (b.feature ? [] : [c]));
+    const speakers = blocks.flatMap((c) => crowd.speakers(c).slice(0, 6)).sort(() => Math.random() - 0.5);
+    for (const speaker of speakers.slice(0, 12)) {
+      const home = crowd.homeOf(speaker);
+      const block = this.blocks[home];
+      if (!block) continue;
+      const post: PlazaPost = { cube: home, tag: block.label, href: block.href, text, kind: 'shaking' };
+      const { el, shadow } = this.build(post);
+      this.layer.append(el);
+      const at = this.place(crowd, speaker, camera, w, h, el.offsetWidth, el.offsetHeight);
+      const cover = avoid.reduce((s, b) => s + area(b, at.box), 0) / (el.offsetWidth * el.offsetHeight);
+      if (!at.fits || cover > 0.18 || this.active.some((a) => overlap(a.box, at.box))) {
+        el.remove();
+        continue;
+      }
+      const a: Active = { post, el, shadow, speaker, until: time + SHAKE_TALK.life, box: at.box, shapeKey: '' };
+      this.move(a, at);
+      el.classList.add('is-in');
+      crowd.say(speaker, time, SHAKE_TALK.life, text);
+      this.active.push(a);
+      return;
+    }
+    this.shakeDeck.push(text);
   }
 
   private close(a: Active) {

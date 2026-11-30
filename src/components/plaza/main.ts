@@ -12,6 +12,7 @@ import { storedVolume } from '../../scripts/volume';
 import { closeOver, followPlayer, openOver, playerOpen, showOver, type Spot } from '../../scripts/music/widget';
 import { loadMiiKit } from '../mii/kit';
 import { SCORE, soundtrack } from './audio';
+import { SHAKING } from '../../data/plaza';
 import { Boombox, type BoomboxKind } from './boombox';
 import { Bubbles } from './bubbles';
 import { HeadGear } from './headgear';
@@ -699,6 +700,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     scattered = time;
     endOpening();
     if (crowd.scatter(time, power, aim)) track('plaza_scattered', { how });
+    bubbles.thrown(time);
     return true;
   };
   // On a keyboard, the longer X is held the harder they go. Held under GRACE seconds it is a
@@ -1265,7 +1267,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
    * at full power, and as it is let go dies away over `seconds`. The whole view moves together,
    * the camera and the point it looks at, and only for drawing.
    */
-  const SHAKE_VIEW = { amount: 0.006, seconds: 0.35, rate: 38 };
+  const SHAKE_VIEW = { amount: 0.0035, seconds: 0.35, rate: 38 };
   let shakeAt = -Infinity;
   let shakePower = 0;
   const shaken = new THREE.Vector3();
@@ -1326,6 +1328,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (press && !press.holding && performance.now() - press.at > 350) liftMii();
     hover();
     turnFeatures();
+    // Past a quick tap, holding X shakes the plaza, and the crowd only talks about that.
+    bubbles.shaking(charged() > 0 ? SHAKING : null);
     const talk = bubbles.greeting ? INTRO.greet : INTRO.talk;
     bubbles.update(time, crowd, camera, w, h, !opening && !close && !stepping && !diving && (calm || since() > talk), blocks);
     if (waiting) pointAt();

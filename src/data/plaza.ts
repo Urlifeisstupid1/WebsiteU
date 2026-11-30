@@ -304,6 +304,22 @@ export const SECTION_TALK: Record<string, string[]> = {
   ],
 };
 
+/** Said by anyone in the crowd while X is held and the plaza shakes, before everyone is thrown. */
+export const SHAKING = [
+  'Whoa, is that an earthquake?!',
+  'The whole plaza is shaking!',
+  'Hold on to something!',
+  'Is someone shaking the GamePad?',
+  "I don't like where this is going...",
+  'Everybody stay calm!',
+  'My legs are wobbling!',
+  'Did somebody drop the console?',
+  "Uh oh. I think we're about to go flying.",
+  "It's getting stronger!",
+  'Brace yourselves!',
+  'Who keeps holding X?!',
+];
+
 export const JUST_OPENED: Record<string, string[]> = {
   '/projects/': [
     "The cones are off the Projects block! Go see what Coburn's built.",

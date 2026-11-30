@@ -701,6 +701,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     endOpening();
     if (crowd.scatter(time, power, aim)) track('plaza_scattered', { how });
     bubbles.thrown(time);
+    if (!calm) cubes.knock(Math.min(1, power / THROW.launch));
     return true;
   };
   // On a keyboard, the longer X is held the harder they go. Held under GRACE seconds it is a

@@ -479,6 +479,20 @@ export class Cubes {
     if (t?.held) t.want.x += x, (t.want.y += y);
   }
 
+  /**
+   * Knocks every block not held into a spin, each its own way, `strength` 0 to 1: as the crowd is
+   * thrown. The spring that brings a block back after a hand spins it (`release`) settles it.
+   */
+  knock(strength: number) {
+    for (const item of this.items) {
+      const t = item.twirl;
+      if (t.held) continue;
+      const kick = (5 + 9 * strength) * (0.6 + Math.random() * 0.4);
+      t.speed.x += kick * (Math.random() < 0.5 ? -1 : 1);
+      t.speed.y += kick * 0.35 * (Math.random() - 0.5) * 2;
+    }
+  }
+
   /** Lets go: the block springs back to rest, overshooting a little on the way. */
   release(i: number) {
     const t = this.items[i]?.twirl;

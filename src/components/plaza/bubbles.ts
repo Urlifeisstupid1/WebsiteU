@@ -57,10 +57,11 @@ const HURRY_TRIES = 6;
  */
 const SHAKE_TALK = { every: [0.7, 0.05], life: 2.4, most: 40 };
 /**
- * Under `slow` frames a second while the plaza shakes, no new bubbles go up and the oldest go,
- * one every `clear` seconds, until it is back over `fine`.
+ * Under `slow` frames a second while the plaza shakes, no more than `keep` bubbles stay up: the
+ * oldest past that go, one every `clear` seconds, and none are added past it until the frame rate
+ * is back over `fine`. Up to `keep` always go up, however slow it is.
  */
-const SHAKE_STRAIN = { slow: 40, fine: 46, clear: 0.12 };
+const SHAKE_STRAIN = { slow: 40, fine: 46, clear: 0.12, keep: 4 };
 /** Lines for the shaking, from the calm start to the end of the charge. */
 export interface ShakeLines {
   mild: string[];
@@ -190,6 +191,7 @@ export class Bubbles {
     this.shakeFps = fps;
     if (lines && !this.shake) {
       this.dismiss();
+      this.strained = false;
       this.alone = null;
       this.shakeLast = -Infinity;
     }
@@ -409,8 +411,8 @@ export class Bubbles {
   private shakeTalk(time: number, crowd: Crowd, camera: THREE.Camera, w: number, h: number, avoid: Box[]) {
     // Struggling to keep up: clear bubbles, oldest first, until the frames come quickly again.
     this.strained = this.shakeFps < SHAKE_STRAIN.slow || (this.strained && this.shakeFps < SHAKE_STRAIN.fine);
-    if (this.strained) {
-      if (this.active.length && time - this.shakeLast >= SHAKE_STRAIN.clear) {
+    if (this.strained && this.active.length >= SHAKE_STRAIN.keep) {
+      if (this.active.length > SHAKE_STRAIN.keep && time - this.shakeLast >= SHAKE_STRAIN.clear) {
         this.shakeLast = time;
         this.close(this.active.shift()!);
       }

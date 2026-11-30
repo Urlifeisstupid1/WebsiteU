@@ -5,8 +5,13 @@ import HugeIcon from '../ui/HugeIcon.astro';
 import { LOOKS, ME } from '../../data/plaza';
 import { MII_GROUPS } from '../../data/mii-groups';
 import { folderMiis, resolveMii } from '../../lib/miis';
+import { decodeMii, miiInfo } from './data';
 
 const initial = await resolveMii(ME, 'ME');
+/** The first Mii's name tag, written in from the start (as show() in viewer.ts writes it) so the tag is its own size while loading. */
+const firstMii = decodeMii(initial);
+const firstAbout = firstMii && miiInfo(firstMii);
+const firstName = firstAbout ? (firstAbout.creator ? `${firstAbout.name} by ${firstAbout.creator}` : firstAbout.name) : '';
 const crowd = [...(await folderMiis())].map(([file, code]) => ({
   name: file.replace(/\.[^.]+$/, ''),
   code,
@@ -27,7 +32,7 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     <canvas role="img" aria-label="Mii preview"></canvas>
     <span class="mii-outline mii-sk" aria-hidden="true"></span>
     <p class="mii-loading" aria-live="polite"><span class="sr-only">Getting the Miis ready</span></p>
-    <p class="mii-name" data-name></p>
+    <p class="mii-name" data-name>{firstName}</p>
     <p class="mii-hint">Drag to spin · Drop or paste a QR code</p>
     <div class="mii-scan" data-scan-view hidden>
       <video playsinline muted aria-label="Camera view"></video>
@@ -98,8 +103,12 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     {
       Array.from({ length: 6 }, () => (
         <div class="mii-info-sk" aria-hidden="true">
-          <dt class="mii-sk" />
-          <dd class="mii-sk" />
+          <dt>
+            <span class="mii-bar mii-sk" />&nbsp;
+          </dt>
+          <dd>
+            <span class="mii-bar mii-sk" />&nbsp;
+          </dd>
         </div>
       ))
     }
@@ -195,7 +204,7 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
 
   @media (prefers-reduced-motion: reduce) {
     .mii-sk,
-    .mii[data-loading] .mii-name:empty,
+    .mii[data-loading] .mii-name,
     .mii[data-loading] .mii-code-row::after,
     .mii[data-loading] .mii-pill::after {
       animation: none;
@@ -237,12 +246,9 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     text-align: center;
   }
 
-  /* The name tag's place, as a grey pill. */
-  .mii[data-loading] .mii-name:empty {
-    display: block;
-    width: 150px;
-    height: 27px;
-    padding: 0;
+  /* The name tag, its own size (its name is in it from the start), as a grey pill. */
+  .mii[data-loading] .mii-name {
+    color: transparent;
     background-color: light-dark(#cfdee5, #2d383d);
     background-image: linear-gradient(100deg, transparent 35%, light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.1)) 50%, transparent 65%);
     background-size: 250% 100%;
@@ -298,18 +304,17 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
   }
 
   /* The info cards' places, each a short line over a longer one. */
-  .mii-info .mii-info-sk dt {
+  /* Each a bar inside a line of the card's own text size, so the card is the size it will be. */
+  .mii-info-sk .mii-bar {
+    display: inline-block;
     width: 45%;
-    height: 10px;
-    margin-top: 3px;
-    border-radius: 5px;
+    height: 0.8em;
+    border-radius: 0.4em;
+    vertical-align: middle;
   }
 
-  .mii-info .mii-info-sk dd {
+  .mii-info-sk dd .mii-bar {
     width: 72%;
-    height: 15px;
-    margin-top: 9px;
-    border-radius: 6px;
   }
 
   .mii-pick {

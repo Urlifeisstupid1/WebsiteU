@@ -1415,17 +1415,25 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   let raf = 0;
   let last = 0;
   /**
-   * Keeps the frame rate up on slow machines. It watches real frame times, and if they stay slow
-   * for SLOW_FOR seconds it drops the resolution a step, easing back up later if there is room. Steps are
-   * spaced out, so it settles rather than hunting.
+   * Keeps the frame rate up on slow machines. It checks the average frame rate every
+   * GOVERN_WINDOW seconds, and if it stays slow for SLOW_FOR seconds it drops the resolution a
+   * step, easing back up later if there is room, so it settles rather than hunting.
    *
    * Slow means under SHARP_FPS, and slower than the display's own pace too, learnt from the
    * quickest frames lately: a phone in Low Power Mode, or a browser holding a page to 30, shows
    * every frame at 30 however light it is, and dropping the resolution then only blurs the plaza.
    */
   const SHARP_FPS = 30;
-  /** Seconds of slow frames (under SHARP_FPS) before the resolution drops a step. */
+  /**
+   * The frame rate is judged every GOVERN_WINDOW seconds, on that stretch's average: SLOW_FOR
+   * seconds of slow stretches running (under SHARP_FPS) drop the resolution a step, and FAST_FOR
+   * seconds keeping up with the display raise it again.
+   */
+  const GOVERN_WINDOW = 10;
   const SLOW_FOR = 30;
+  const FAST_FOR = 20;
+  let windowFrames = 0;
+  let windowTime = 0;
   let slowFor = 0;
   let fastFor = 0;
   let lastChange = 0;
@@ -1437,21 +1445,28 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (heldRatio === null && performance.now() < calmUntil) {
       recent.length = 0;
       slowFor = fastFor = 0;
+      windowFrames = windowTime = 0;
       return;
     }
     recent.push(realDt);
     if (recent.length > 90) recent.shift();
     if (recent.length < 45) return;
+    // Judged on each GOVERN_WINDOW seconds as a whole, not frame by frame.
+    windowFrames++;
+    windowTime += realDt;
+    if (windowTime < GOVERN_WINDOW) return;
+    const frame = windowTime / windowFrames;
+    windowFrames = windowTime = 0;
     const pace = clamp([...recent].sort((a, b) => a - b)[Math.floor(recent.length * 0.2)], 1 / 144, 1 / 24);
-    if (realDt > 1 / SHARP_FPS && realDt > pace * 1.15) slowFor += realDt;
-    else slowFor = Math.max(0, slowFor - realDt * 0.5);
-    if (realDt < pace * 1.12 && realDt < 1 / SHARP_FPS) fastFor += realDt;
+    // Slow: under SHARP_FPS on average, and slower than the display's own pace.
+    if (frame > 1 / SHARP_FPS && frame > pace * 1.15) slowFor += GOVERN_WINDOW;
+    else slowFor = 0;
+    // Room to spare: keeping up with the display, over SHARP_FPS.
+    if (frame < pace * 1.12 && frame < 1 / SHARP_FPS) fastFor += GOVERN_WINDOW;
     else fastFor = 0;
-    const now = performance.now();
-    if (now - lastChange < 2500) return;
     let next = ratioLevel;
-    if (slowFor > SLOW_FOR && ratioLevel < ratios.length - 1) next++;
-    else if (fastFor > 12 && ratioLevel > 0) next--;
+    if (slowFor >= SLOW_FOR && ratioLevel < ratios.length - 1) next++;
+    else if (fastFor >= FAST_FOR && ratioLevel > 0) next--;
     if (next === ratioLevel) return;
     setRatio(next);
   }

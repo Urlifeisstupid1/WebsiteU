@@ -6,7 +6,7 @@
 // set by main.ts), the left column fades away while the built/support column on the right animates
 // into an icon-only dock in the top left corner (dock.ts). Without JavaScript or WebGL the full
 // lobby stays, with your portrait in the middle. On a big screen a second column on the right
-// mirrors the first: things you've built (LOBBY_BUILT), each opening its own site in a new tab, and
+// mirrors the first: things you've built (the featured projects, then LOBBY_BUILT), each opening its own site in a new tab, and
 // under them, set apart, where people can support you (SUPPORT). Every link has a small icon on the
 // outer edge, so each column's icons line up: a section's plaza block art, a project's own icon, a
 // platform's mark. On a phone they become rows of tabs, each icon over a short caption, in one grid
@@ -16,16 +16,29 @@ import HugeIcon from '../ui/HugeIcon.astro';
 import LinkBadge from '../ui/LinkBadge.astro';
 import { extAttrs, isExternal, NEW_TAB } from '../../lib/external';
 import { resolveLink } from '../../lib/links';
+import { getImage } from 'astro:assets';
 import { INTRO, LOBBY_BUILT, LOBBY_NAV, SITE, SUPPORT, UNDER_CONSTRUCTION, WIP, isOpen } from '../../site';
+import { getEntries, urlOf } from '../../lib/content';
 
 /** A section's plaza block art, named after its path: /blogs/ is blogs.webp, as a small copy (art/lobby/). */
 const nav = LOBBY_NAV.map((l) =>
   isOpen(l.href) ? { ...l, icon: `/art/lobby/${l.href.replace(/\//g, '')}.webp` } : { ...l, href: WIP.href, icon: WIP.lobby },
 );
 /** Icons kept in public/lobby/ have small copies too; the rest (favicons) are small already. */
-const built = LOBBY_BUILT.map((l) =>
-  !isOpen(l.href) ? { ...l, href: WIP.href, icon: WIP.lobby } : { ...l, icon: l.icon.replace(/^\/lobby\/([\w-]+)\.\w+$/, '/art/lobby/$1.webp') },
+/** The featured projects that are open, newest first, each with its cover as a small square icon. */
+const featured = await Promise.all(
+  (await getEntries('projects'))
+    .filter((e) => e.data.featured && isOpen(urlOf(e)))
+    .map(async (e) => ({
+      label: e.data.lobby?.label ?? e.data.title,
+      short: e.data.lobby?.short ?? e.data.title,
+      href: urlOf(e),
+      icon: e.data.cover ? (await getImage({ src: e.data.cover, width: 96, height: 96, fit: 'cover', format: 'webp', quality: 80 })).src : '/plaza/icons/projects.webp',
+    })),
 );
+const built = [...featured, ...LOBBY_BUILT.map((l) =>
+  !isOpen(l.href) ? { ...l, href: WIP.href, icon: WIP.lobby } : { ...l, icon: l.icon.replace(/^\/lobby\/([\w-]+)\.\w+$/, '/art/lobby/$1.webp') },
+)];
 // Under construction, nothing here leaves for a page that isn't open yet.
 const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform).badge }));
 ---
@@ -74,6 +87,7 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
           }
         </ul>
       </nav>
+      {support.length > 0 && (
       <nav aria-label="Support">
         <ul class="lobby-support">
           {
@@ -92,6 +106,7 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
           }
         </ul>
       </nav>
+      )}
     </div>
   </div>
   <slot />

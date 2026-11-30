@@ -5,6 +5,7 @@ date: 2026-11-28
 tags: ["web", "website", "software"]
 status: active
 featured: true
+lobby: { label: "This website", short: "Website" }
 stack: ["Astro", "TypeScript", "three.js", "WebAssembly", "Cloudflare Workers"]
 cover: ./cover.webp
 coverAlt: "The Wii U's plaza of Miis beside this site's plaza: game tiles and speech bubbles on the left, glass blocks, my Mii and speech bubbles on the right."

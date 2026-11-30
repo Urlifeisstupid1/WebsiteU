@@ -5,6 +5,7 @@ date: 2026-07-01
 tags: ["self-hosting", "server", "docker", "matrix"]
 status: active
 featured: true
+lobby: { label: "Matrix server", short: "Matrix" }
 cover: ./cover.webp
 coverAlt: "A dark card reading My own Matrix chat server, with the Matrix logo and Matrix, Synapse and Element Call along the bottom."
 stack: ["Matrix", "Synapse", "PostgreSQL", "Element Call", "LiveKit", "Docker", "Komodo", "Caddy"]

@@ -50,6 +50,8 @@ const projects = defineCollection({
   schema: (ctx) =>
     entry(ctx).extend({
       featured: z.boolean().default(false),
+      /** A featured project's name in the plaza's corner (the lobby): `label` on a big screen, `short` under its icon on a phone. Its title otherwise. */
+      lobby: z.object({ label: z.string(), short: z.string() }).optional(),
       status: z.enum(['active', 'archived']).default('active'),
       stack: z.array(z.string()).default([]),
     }),

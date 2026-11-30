@@ -92,12 +92,12 @@ export const NAV = [
 export const LOBBY_NAV: { label: string; href: string; wide?: boolean }[] = [...NAV];
 
 /**
- * The lobby's other column, on the right on a big screen: things you've built, each opening its own site, with its
- * icon and, on a phone where it's a caption under the icon, a short name.
+ * The lobby's other column, on the right on a big screen: things you've built, with an icon and, on a
+ * phone where it's a caption under the icon, a short name. The featured projects come first on their
+ * own (`featured` and `lobby` in a project's frontmatter); anything else built, such as another site,
+ * goes here.
  */
-export const LOBBY_BUILT: { label: string; short: string; href: string; icon: string }[] = [
-  { label: 'My home server', short: 'Server', href: '/projects/home-server/', icon: '/plaza/icons/projects.webp' },
-];
+export const LOBBY_BUILT: { label: string; short: string; href: string; icon: string }[] = [];
 
 /** The footer at the end of every page. Home is the plaza, settled (see the TV's plaza button). */
 export const FOOTER_NAV = [

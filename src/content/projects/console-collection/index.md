@@ -5,6 +5,7 @@ date: 2024-01-01
 tags: ["hardware", "modding", "homebrew", "3ds", "wii-u"]
 status: active
 featured: true
+lobby: { label: "Console collection", short: "Consoles" }
 stack: ["FreeMcBoot", "Evilnat", "ARK-4", "HENkaku", "ABadAvatar", "Aroma", "hekate", "Luma3DS"]
 ---
 **Twenty-seven consoles and handhelds across PlayStation, Xbox and Nintendo, plus a couple of PC handhelds. I've been collecting since 2024, and most of the older ones are modded to run homebrew.**

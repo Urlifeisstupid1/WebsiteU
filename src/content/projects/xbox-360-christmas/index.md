@@ -6,6 +6,7 @@ hiddenUntil: 2026-12-25
 tags: ["hardware", "repair", "modding", "homebrew"]
 status: active
 featured: true
+lobby: { label: "Xbox 360 gift", short: "Xbox" }
 stack: ["Xbox 360 Slim", "ABadAvatar", "Peer Pressure", "Aurora"]
 cover: ./cover.webp
 coverAlt: "Me putting the fan back into an opened Xbox 360 Slim, its case parts, controller and hard drive laid out on the table."

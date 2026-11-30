@@ -703,6 +703,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     endOpening();
     if (crowd.scatter(time, power, aim)) track('plaza_scattered', { how });
     bubbles.thrown(time);
+    // A phone's throw gets the same calm after it as letting go of X (see `holdEnd`).
+    if (how === 'shake') calmUntil = performance.now() + THROWN_CALM * 1000;
     if (!calm) cubes.knock(Math.min(1, power / THROW.launch), time);
     return true;
   };
@@ -1428,6 +1430,12 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   const recent: number[] = [];
   function govern(realDt: number) {
     if (realDt > 0.25) return; // a stall (tab switch, compile), not a slow device
+    // Holding X and the throw after it are slow on purpose and pass: nothing changes meanwhile.
+    if (throwing()) {
+      recent.length = 0;
+      slowFor = fastFor = 0;
+      return;
+    }
     recent.push(realDt);
     if (recent.length > 90) recent.shift();
     if (recent.length < 45) return;
@@ -1455,10 +1463,14 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   }
 
   /**
-   * Holding X piles the plaza with bubbles and shakes it, which is slow on purpose and passes:
-   * the resolution it had is kept to come back to, and the crowd isn't thinned for it.
+   * Holding X piles the plaza with bubbles and shakes it, and the throw sends everyone flying,
+   * which is slow on purpose and passes: from pressing X until THROWN_CALM seconds after letting
+   * go, the resolution stays as it was and the crowd isn't thinned.
    */
+  const THROWN_CALM = 20;
   let heldRatio: number | null = null;
+  let calmUntil = 0;
+  const throwing = () => heldRatio !== null || performance.now() < calmUntil;
   function holdStart() {
     heldRatio = ratioLevel;
   }
@@ -1466,6 +1478,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   function holdEnd() {
     if (heldRatio !== null && heldRatio !== ratioLevel) setRatio(heldRatio);
     heldRatio = null;
+    calmUntil = performance.now() + THROWN_CALM * 1000;
     recent.length = 0;
     slowFor = fastFor = 0;
     slowSecs = fastSecs = 0;
@@ -1498,7 +1511,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   const away = () => document.hidden || !document.hasFocus();
   addEventListener('blur', () => (slowSecs = fastSecs = 0));
   function sizeCrowd(t: number) {
-    if (since() < SCORE.settled || !built || away() || heldRatio !== null) {
+    if (since() < SCORE.settled || !built || away() || throwing()) {
       sizeFrom = t;
       sizeFrames = 0;
       return;

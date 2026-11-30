@@ -39,8 +39,8 @@ import { clamp } from './util';
 
 const LIFE = 8.5;
 const EVERY = 4.2;
-/** Most bubbles up at once: one on a phone, six on a desktop, where they come quicker to fill them. */
-const MOST = { phone: 1, desktop: 3 };
+/** Most bubbles up at once: one on a phone, four on a desktop. */
+const MOST = { phone: 1, desktop: 4 };
 /** Narrower than this is a phone. */
 const DESKTOP = 720;
 const MARGIN = 12;

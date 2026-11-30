@@ -720,17 +720,23 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (!active || waiting) return;
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], [data-music-widget], [data-lobby]')) return;
     charging = performance.now();
+    holdStart();
   });
   addEventListener('keyup', (e) => {
     if (charging === null || e.key.toLowerCase() !== 'x') return;
     const through = charged();
     charging = null;
+    holdEnd();
     if (throwAll('key', THROW.cap * through ** 2)) {
       shakeAt = time;
       shakePower = Math.max(0.25, through);
     }
   });
-  addEventListener('blur', () => (charging = null));
+  addEventListener('blur', () => {
+    if (charging === null) return;
+    charging = null;
+    holdEnd();
+  });
   // A shake is two really hard jolts (the phone's own movement, gravity aside, at well over twice
   // the pull of gravity) within half a second, so walking about, putting it down or a gentle wiggle
   // doesn't count. The harder the hardest jolt, the harder the throw, from 0 up to 1000, and the
@@ -1436,13 +1442,35 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (slowFor > 1.2 && ratioLevel < ratios.length - 1) next++;
     else if (fastFor > 12 && ratioLevel > 0) next--;
     if (next === ratioLevel) return;
-    ratioLevel = next;
+    setRatio(next);
+  }
+  function setRatio(level: number) {
+    ratioLevel = level;
     slowFor = fastFor = 0;
-    lastChange = now;
+    lastChange = performance.now();
     renderer.setPixelRatio(ratios[ratioLevel]);
     renderer.setSize(w, h, false);
     floor.resize(renderer);
     sizeBehind();
+  }
+
+  /**
+   * Holding X piles the plaza with bubbles and shakes it, which is slow on purpose and passes:
+   * the resolution it had is kept to come back to, and the crowd isn't thinned for it.
+   */
+  let heldRatio: number | null = null;
+  function holdStart() {
+    heldRatio = ratioLevel;
+  }
+  /** Let go: back to the resolution from before, and the slow frames of the hold forgotten. */
+  function holdEnd() {
+    if (heldRatio !== null && heldRatio !== ratioLevel) setRatio(heldRatio);
+    heldRatio = null;
+    recent.length = 0;
+    slowFor = fastFor = 0;
+    slowSecs = fastSecs = 0;
+    sizeFrom = performance.now();
+    sizeFrames = 0;
   }
 
   /**
@@ -1470,7 +1498,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   const away = () => document.hidden || !document.hasFocus();
   addEventListener('blur', () => (slowSecs = fastSecs = 0));
   function sizeCrowd(t: number) {
-    if (since() < SCORE.settled || !built || away()) {
+    if (since() < SCORE.settled || !built || away() || heldRatio !== null) {
       sizeFrom = t;
       sizeFrames = 0;
       return;

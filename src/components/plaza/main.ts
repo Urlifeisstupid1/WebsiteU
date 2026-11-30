@@ -704,7 +704,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   // On a keyboard, the longer X is held the harder they go. Held under GRACE seconds it is a
   // quick throw (0); after that it builds slowly at first, then faster, reaching the full 1000
   // (THROW.cap) CHARGE seconds later (the launch, 100, a second or so in). They fly as it is let go.
-  const GRACE = 0.25;
+  const GRACE = 0.5;
   const CHARGE = 3;
   let charging: number | null = null;
   /** How far through the charge X is, 0 to 1, without the slow start. */

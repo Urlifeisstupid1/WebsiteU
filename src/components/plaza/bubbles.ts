@@ -38,7 +38,7 @@ import type { PlazaPost } from './types';
 import { clamp } from './util';
 
 const LIFE = 8.5;
-const EVERY = 4.2;
+const EVERY = 3.5;
 /** Most bubbles up at once: one on a phone, four on a desktop. */
 const MOST = { phone: 1, desktop: 4 };
 /** Narrower than this is a phone. */

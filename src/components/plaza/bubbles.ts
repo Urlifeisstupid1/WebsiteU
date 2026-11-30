@@ -59,9 +59,10 @@ const SHAKE_TALK = { every: [0.7, 0.05], life: 2.4, most: 40 };
 /**
  * Under `slow` frames a second while the plaza shakes, no more than `keep` bubbles stay up: the
  * oldest past that go, one every `clear` seconds, and none are added past it until the frame rate
- * is back over `fine`. Up to `keep` always go up, however slow it is.
+ * is back over `fine`. Up to `keep` always go up, however slow it is, and none of this starts
+ * until the plaza has been shaking `after` seconds.
  */
-const SHAKE_STRAIN = { slow: 40, fine: 46, clear: 0.12, keep: 4 };
+const SHAKE_STRAIN = { slow: 40, fine: 46, clear: 0.12, keep: 4, after: 2 };
 /** Lines for the shaking, from the calm start to the end of the charge. */
 export interface ShakeLines {
   mild: string[];
@@ -131,6 +132,7 @@ export class Bubbles {
   private shakeDecks: Record<keyof ShakeLines, string[]> = { mild: [], strong: [], wild: [] };
   private shakeLast = -Infinity;
   private shakeFps = 60;
+  private shakeSince = 0;
   private strained = false;
 
   constructor(
@@ -192,6 +194,7 @@ export class Bubbles {
     if (lines && !this.shake) {
       this.dismiss();
       this.strained = false;
+      this.shakeSince = -1;
       this.alone = null;
       this.shakeLast = -Infinity;
     }
@@ -410,7 +413,9 @@ export class Bubbles {
   /** One line about the shaking, from someone with room under any block, if it is time. */
   private shakeTalk(time: number, crowd: Crowd, camera: THREE.Camera, w: number, h: number, avoid: Box[]) {
     // Struggling to keep up: clear bubbles, oldest first, until the frames come quickly again.
-    this.strained = this.shakeFps < SHAKE_STRAIN.slow || (this.strained && this.shakeFps < SHAKE_STRAIN.fine);
+    if (this.shakeSince < 0) this.shakeSince = time;
+    const settled = time - this.shakeSince >= SHAKE_STRAIN.after;
+    this.strained = settled && (this.shakeFps < SHAKE_STRAIN.slow || (this.strained && this.shakeFps < SHAKE_STRAIN.fine));
     if (this.strained && this.active.length >= SHAKE_STRAIN.keep) {
       if (this.active.length > SHAKE_STRAIN.keep && time - this.shakeLast >= SHAKE_STRAIN.clear) {
         this.shakeLast = time;

@@ -162,18 +162,45 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     if (qrCopyRow) qrCopyRow.hidden = copyable;
     const mii = !copyable && qrCopy?.checked ? withCopying(current, true) : current;
     const [{ default: QRCode }, payload] = await Promise.all([import('qrcode'), miiToQr(mii)]);
-    await QRCode.toCanvas(qrCanvas, [{ data: payload, mode: 'byte' }], { errorCorrectionLevel: 'M', margin: 1, width: 320 });
+    // The highest error correction, so the code still reads with the Mii's face over its middle,
+    // as on the codes Mii Maker makes.
+    await QRCode.toCanvas(qrCanvas, [{ data: payload, mode: 'byte' }], { errorCorrectionLevel: 'H', margin: 1, width: 640 });
+    // A white gap in the code's middle with Mii in bold black, as on the codes Mii Maker makes:
+    // the highest error correction above reads through it.
+    const ctx = qrCanvas.getContext('2d');
+    if (!ctx) return;
+    const W = qrCanvas.width;
+    const gap = Math.round(W * QR_GAP);
+    const wide = gap * 1.5;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect((W - wide) / 2, (W - gap) / 2, wide, gap);
+    ctx.fillStyle = '#111';
+    ctx.font = `900 ${Math.round(gap * 0.7)}px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Mii', W / 2, W / 2 + gap * 0.04, wide * 0.92);
   }
+  /** The gap in the code's middle, as a share of its width (it is a little wider than tall): well inside what the error correction covers. */
+  const QR_GAP = 0.18;
+  /** The Mii's favourite colour, as #rrggbb. */
+  const favourite = (mii: Uint8Array) => `#${FAVORITE_COLORS[miiDetails(mii).favoriteColor].toString(16).padStart(6, '0')}`;
   makeQr?.addEventListener('click', async () => {
     if (!current || !qrPanel) return;
     try {
       if (qrCopy) qrCopy.checked = false;
+      const look = crowd.find((c) => c.code === encodeMii(current!));
+      qrFacePicture = miiPortrait(kit, portraits(), withLook(kit, current, look), 160);
       await drawQr();
       if (qrTitle) qrTitle.textContent = `Take ${currentName} home`;
       if (qrName) qrName.textContent = currentName;
-      const look = crowd.find((c) => c.code === encodeMii(current!));
-      qrFacePicture = miiPortrait(kit, portraits(), withLook(kit, current, look), 80);
-      qrFace?.replaceChildren(...(qrFacePicture ? [qrFacePicture] : []));
+      if (qrFacePicture) {
+        const small = document.createElement('canvas');
+        small.width = small.height = 80;
+        small.getContext('2d')?.drawImage(qrFacePicture, 0, 0, 80, 80);
+        qrFace?.replaceChildren(small);
+      } else qrFace?.replaceChildren();
+      // The card's band in the Mii's favourite colour, as Mii Maker colours everything of theirs.
+      qrPanel.style.setProperty('--fav', favourite(current));
       qrPanel.hidden = false;
       if (pickPanel) setPicker(false);
       qrPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -186,49 +213,53 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   qrClose?.addEventListener('click', () => {
     if (qrPanel) qrPanel.hidden = true;
   });
-  // Saves the card as a picture: the face and name in the blue band over the code, the site under it.
+  // Saves the card as a picture, as it shows: the face and name in the band of the Mii's favourite
+  // colour, the code, the site under it.
   qrSave?.addEventListener('click', () => {
     if (!qrCanvas) return;
     const W = 420;
     const band = 84;
-    const pad = 28;
-    const code = W - pad * 2;
+    const side = 30;
+    const frame = W - side * 2;
     const out = document.createElement('canvas');
     out.width = W;
-    out.height = band + pad + code + 48;
+    out.height = band + 22 + frame + 52;
     const ctx = out.getContext('2d');
     if (!ctx) return;
-    const round = (x: number, y: number, w: number, h: number, r: number) => {
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, r);
-    };
-    round(0, 0, out.width, out.height, 28);
+    const font = getComputedStyle(document.body).fontFamily;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, out.width, out.height, 28);
     ctx.save();
     ctx.clip();
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, out.width, out.height);
+    const fav = qrPanel?.style.getPropertyValue('--fav') || '#2aa6e8';
+    // The band's lighter top, 30% of the way to white, as the card's CSS mixes it.
+    const n = parseInt(fav.slice(1), 16);
+    const light = [16, 8, 0].map((shift) => Math.round(((n >> shift) & 255) * 0.7 + 255 * 0.3));
     const g = ctx.createLinearGradient(0, 0, 0, band);
-    g.addColorStop(0, '#5fc7f6');
-    g.addColorStop(1, '#2aa6e8');
+    g.addColorStop(0, `rgb(${light.join(',')})`);
+    g.addColorStop(1, fav);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, band);
     ctx.restore();
     ctx.fillStyle = '#fff';
     ctx.beginPath();
-    ctx.arc(pad + 26, band / 2, 26, 0, Math.PI * 2);
+    ctx.arc(side + 26, band / 2, 26, 0, Math.PI * 2);
     ctx.fill();
-    if (qrFacePicture) ctx.drawImage(qrFacePicture, pad, band / 2 - 26, 52, 52);
+    if (qrFacePicture) ctx.drawImage(qrFacePicture, side, band / 2 - 26, 52, 52);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#fff';
-    ctx.font = '800 24px system-ui, sans-serif';
-    ctx.fillText(currentName, pad + 66, band / 2 + 2, W - pad * 2 - 66);
-    ctx.font = '600 15px system-ui, sans-serif';
-    ctx.fillText('Mii QR Code', pad + 66, band / 2 + 22);
+    ctx.font = `800 24px ${font}`;
+    ctx.fillText(currentName, side + 66, band / 2 + 2, W - side * 2 - 66);
+    ctx.font = `600 15px ${font}`;
+    ctx.fillText('Mii QR Code', side + 66, band / 2 + 22);
+    const top = band + 22;
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(qrCanvas, pad, band + pad, code, code);
+    ctx.drawImage(qrCanvas, side, top, frame, frame);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#7a878d';
-    ctx.font = '700 15px system-ui, sans-serif';
+    ctx.font = `700 15px ${font}`;
     ctx.fillText(root.querySelector('.mii-qr-foot')?.textContent ?? '', W / 2, out.height - 20);
     out.toBlob((blob) => {
       if (!blob) return;

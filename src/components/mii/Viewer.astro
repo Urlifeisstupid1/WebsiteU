@@ -91,7 +91,7 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
           <small>Mii QR Code</small>
         </div>
       </div>
-      <canvas data-qr width="320" height="320" role="img" aria-label="Mii QR code"></canvas>
+      <div class="mii-qr-code"><canvas data-qr width="640" height="640" role="img" aria-label="Mii QR code"></canvas></div>
       <p class="mii-qr-foot">{new URL(SITE.url).host.replace(/^www\./, '')} · Mii Studio</p>
     </div>
     <div class="mii-qr-side">
@@ -696,8 +696,9 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     align-items: center;
     gap: 10px;
     padding: 12px 16px;
-    background: linear-gradient(#5fc7f6, #2aa6e8);
+    background: linear-gradient(color-mix(in srgb, var(--fav, #2aa6e8) 70%, white), var(--fav, #2aa6e8));
     color: #fff;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
   }
 
   .mii-qr-head b {
@@ -725,13 +726,17 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     background: #fff;
   }
 
-  /* The QR library sizes the canvas inline; this keeps it within the card. */
-  .mii-qr-card > canvas {
+  /* The code as Mii Maker draws it, Mii in bold in its middle (viewer.ts). */
+  .mii-qr-code {
+    margin: 16px 22px 4px;
+  }
+
+  /* The QR library sizes the canvas inline; this keeps it within the frame. */
+  .mii-qr-code canvas {
     display: block;
-    width: calc(100% - 44px) !important;
+    width: 100% !important;
     height: auto !important;
     aspect-ratio: 1;
-    margin: 16px auto 4px;
     image-rendering: pixelated;
   }
 

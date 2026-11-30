@@ -1,9 +1,9 @@
 // The /mii/ page: load a Mii from a QR code image or a code, see it in 3D, copy its code.
 import * as THREE from 'three';
-import { FAVORITE_COLORS, FAVORITE_COLOR_NAMES, MII_SIZE, decodeMii, encodeMii, miiDetails, miiInfo, miiToQr } from './data';
+import { FAVORITE_COLORS, FAVORITE_COLOR_NAMES, MII_SIZE, decodeMii, encodeMii, miiDetails, miiInfo, miiToQr, withCopying } from './data';
 import { loadMiiKit } from './kit';
 import { miiFromQrImage, scanForMii } from './qr';
-import { MiiSet, miiPortrait, newMii, restPose, withLook } from './rig';
+import { MiiSet, TALLEST, miiPortrait, newMii, restPose, withLook } from './rig';
 import type { MiiLook } from '../plaza/types';
 
 /** Starts the viewer. Resolves to a function that stops it and frees its GPU memory. */
@@ -39,6 +39,10 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   const qrTitle = root.querySelector<HTMLElement>('[data-qr-title]');
   const qrSave = root.querySelector<HTMLButtonElement>('[data-qr-save]');
   const qrClose = root.querySelector<HTMLButtonElement>('[data-qr-close]');
+  const qrName = root.querySelector<HTMLElement>('[data-qr-name]');
+  const qrFace = root.querySelector<HTMLElement>('[data-qr-face]');
+  const qrCopy = root.querySelector<HTMLInputElement>('[data-qr-copy]');
+  const qrCopyRow = root.querySelector<HTMLElement>('[data-qr-copy-row]');
   /** The Mii on the stage, and what it's called. */
   let current: Uint8Array | null = null;
   let currentName = '';
@@ -99,9 +103,10 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     code.value = encodeMii(mii);
     yaw = 0;
     shown = performance.now();
-    const top = set.headTop(0);
-    camera.position.set(0, top * 0.6, top * 2.75);
-    camera.lookAt(0, top * 0.52, 0);
+    // The same view for every Mii, framed for the tallest there can be, so each shows at its own
+    // height beside the last: a short one small, a tall one tall.
+    camera.position.set(0, TALLEST * 0.6, TALLEST * 2.75);
+    camera.lookAt(0, TALLEST * 0.52, 0);
     say('');
   }
 
@@ -147,39 +152,84 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     info.hidden = false;
   }
 
-  // Make QR code: the Mii as a real Mii QR code (miiToQr), which a 3DS, Wii U or Miitomo can scan.
-  makeQr?.addEventListener('click', async () => {
+  // Make QR code: the Mii as a real Mii QR code (miiToQr), which a 3DS, Wii U or Miitomo can scan,
+  // on a card with its face and name. A Mii its maker locked against copying can be given a code
+  // that allows it (`withCopying`): ticking the box remakes the code.
+  let qrFacePicture: HTMLCanvasElement | null = null;
+  async function drawQr() {
     if (!current || !qrCanvas || !qrPanel) return;
+    const copyable = (current[1] & 1) === 1;
+    if (qrCopyRow) qrCopyRow.hidden = copyable;
+    const mii = !copyable && qrCopy?.checked ? withCopying(current, true) : current;
+    const [{ default: QRCode }, payload] = await Promise.all([import('qrcode'), miiToQr(mii)]);
+    await QRCode.toCanvas(qrCanvas, [{ data: payload, mode: 'byte' }], { errorCorrectionLevel: 'M', margin: 1, width: 320 });
+  }
+  makeQr?.addEventListener('click', async () => {
+    if (!current || !qrPanel) return;
     try {
-      const [{ default: QRCode }, payload] = await Promise.all([import('qrcode'), miiToQr(current)]);
-      await QRCode.toCanvas(qrCanvas, [{ data: payload, mode: 'byte' }], { errorCorrectionLevel: 'M', margin: 2, width: 320 });
-      if (qrTitle) qrTitle.textContent = `${currentName}'s QR code`;
+      if (qrCopy) qrCopy.checked = false;
+      await drawQr();
+      if (qrTitle) qrTitle.textContent = `Take ${currentName} home`;
+      if (qrName) qrName.textContent = currentName;
+      const look = crowd.find((c) => c.code === encodeMii(current!));
+      qrFacePicture = miiPortrait(kit, portraits(), withLook(kit, current, look), 80);
+      qrFace?.replaceChildren(...(qrFacePicture ? [qrFacePicture] : []));
       qrPanel.hidden = false;
+      if (pickPanel) setPicker(false);
       qrPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       say('');
     } catch (err) {
       say(err instanceof Error ? err.message : String(err), true);
     }
   });
+  qrCopy?.addEventListener('change', () => void drawQr().catch((err) => say(err instanceof Error ? err.message : String(err), true)));
   qrClose?.addEventListener('click', () => {
     if (qrPanel) qrPanel.hidden = true;
   });
-  // Saves the QR code with the Mii's name above it, as the consoles show them.
+  // Saves the card as a picture: the face and name in the blue band over the code, the site under it.
   qrSave?.addEventListener('click', () => {
     if (!qrCanvas) return;
-    const pad = 24;
+    const W = 420;
+    const band = 84;
+    const pad = 28;
+    const code = W - pad * 2;
     const out = document.createElement('canvas');
-    out.width = qrCanvas.width + pad * 2;
-    out.height = qrCanvas.height + pad * 2 + 44;
+    out.width = W;
+    out.height = band + pad + code + 48;
     const ctx = out.getContext('2d');
     if (!ctx) return;
+    const round = (x: number, y: number, w: number, h: number, r: number) => {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    };
+    round(0, 0, out.width, out.height, 28);
+    ctx.save();
+    ctx.clip();
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, out.width, out.height);
-    ctx.fillStyle = '#222';
-    ctx.font = '700 26px system-ui, sans-serif';
+    const g = ctx.createLinearGradient(0, 0, 0, band);
+    g.addColorStop(0, '#5fc7f6');
+    g.addColorStop(1, '#2aa6e8');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, band);
+    ctx.restore();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(pad + 26, band / 2, 26, 0, Math.PI * 2);
+    ctx.fill();
+    if (qrFacePicture) ctx.drawImage(qrFacePicture, pad, band / 2 - 26, 52, 52);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#fff';
+    ctx.font = '800 24px system-ui, sans-serif';
+    ctx.fillText(currentName, pad + 66, band / 2 + 2, W - pad * 2 - 66);
+    ctx.font = '600 15px system-ui, sans-serif';
+    ctx.fillText('Mii QR Code', pad + 66, band / 2 + 22);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(qrCanvas, pad, band + pad, code, code);
     ctx.textAlign = 'center';
-    ctx.fillText(currentName, out.width / 2, pad + 26, out.width - pad * 2);
-    ctx.drawImage(qrCanvas, pad, pad + 44);
+    ctx.fillStyle = '#7a878d';
+    ctx.font = '700 15px system-ui, sans-serif';
+    ctx.fillText(root.querySelector('.mii-qr-foot')?.textContent ?? '', W / 2, out.height - 20);
     out.toBlob((blob) => {
       if (!blob) return;
       const a = document.createElement('a');
@@ -300,6 +350,12 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   // here, a few a frame as they scroll into view, by a small renderer kept for pictures, so the
   // one on show never flickers.
   let faces: THREE.WebGLRenderer | null = null;
+  /** The small renderer kept for pictures of faces (the picker's, the QR card's). */
+  function portraits() {
+    faces ??= new THREE.WebGLRenderer({ alpha: true, preserveDrawingBuffer: true });
+    faces.setPixelRatio(1);
+    return faces;
+  }
   const toDraw: { slot: HTMLElement; mii: Uint8Array; look: (typeof crowd)[number] }[] = [];
   const seen = new IntersectionObserver(
     (entries) => {
@@ -317,11 +373,10 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   const FACE = 64;
   function drawFaces() {
     if (!toDraw.length) return;
-    faces ??= new THREE.WebGLRenderer({ alpha: true, preserveDrawingBuffer: true });
-    faces.setPixelRatio(1);
+    const renderer = portraits();
     const size = Math.round(FACE * Math.min(devicePixelRatio, 2));
     for (const { slot, mii, look } of toDraw.splice(0, 2)) {
-      const picture = miiPortrait(kit, faces, withLook(kit, mii, look), size);
+      const picture = miiPortrait(kit, renderer, withLook(kit, mii, look), size);
       if (!picture) continue;
       picture.setAttribute('aria-hidden', 'true');
       slot.replaceWith(picture);

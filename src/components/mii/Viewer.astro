@@ -3,6 +3,7 @@
 import { Camera01Icon, Cancel01Icon, Copy01Icon, Download04Icon, MagicWand01Icon, QrCode01Icon, QrCodeIcon, Search01Icon, UserGroupIcon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../ui/HugeIcon.astro';
 import { LOOKS, ME } from '../../data/plaza';
+import { SITE } from '../../site';
 import { MII_GROUPS } from '../../data/mii-groups';
 import { folderMiis, resolveMii } from '../../lib/miis';
 import { decodeMii, miiInfo } from './data';
@@ -82,10 +83,32 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     <p class="mii-pick-none" data-pick-none hidden>No plaza Mii by that name.</p>
   </section>
   <div class="mii-qr" data-qr-panel hidden>
-    <canvas data-qr width="320" height="320" role="img" aria-label="Mii QR code"></canvas>
-    <div class="mii-qr-text">
+    <div class="mii-qr-card">
+      <div class="mii-qr-head">
+        <span class="mii-qr-face" data-qr-face></span>
+        <div>
+          <b data-qr-name></b>
+          <small>Mii QR Code</small>
+        </div>
+      </div>
+      <canvas data-qr width="320" height="320" role="img" aria-label="Mii QR code"></canvas>
+      <p class="mii-qr-foot">{new URL(SITE.url).host.replace(/^www\./, '')} · Mii Studio</p>
+    </div>
+    <div class="mii-qr-side">
       <p class="mii-qr-title" data-qr-title></p>
-      <p>Scan it in <strong>Mii Maker</strong> on a 3DS or Wii U (or in Miitomo) to take this Mii home.</p>
+      <ol class="mii-qr-steps">
+        <li>Open <strong>Mii Maker</strong> on your 3DS or Wii U</li>
+        <li>Choose <strong>Scan QR Code</strong></li>
+        <li>Point the camera at this code</li>
+      </ol>
+      <label class="mii-qr-copy" data-qr-copy-row>
+        <input type="checkbox" data-qr-copy />
+        <span>
+          <b>Allow copying</b>
+          <small>Lets the console copy and edit this Mii, which its maker turned off.</small>
+          <small class="mii-qr-warn">Use at your own risk: changing this can cause problems with the Mii, or break it.</small>
+        </span>
+      </label>
       <div class="mii-qr-actions">
         <button type="button" class="mii-pill primary" data-qr-save data-sfx>
           <HugeIcon icon={Download04Icon} size={18} strokeWidth={2.1} />
@@ -623,13 +646,16 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     scale: 0.96;
   }
 
-  /* A made QR code, under the buttons: the code on white, what to do with it beside it. */
+  /*
+   * A made QR code: a card like a printed one (the Mii's face and name over the code, the site
+   * under it), and beside it, or under it on a phone, how to scan it. Everything centred.
+   */
   .mii-qr {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 18px;
-    padding: 16px;
+    justify-content: center;
+    gap: 28px;
+    padding: 24px;
     border-radius: 20px;
     background: var(--color-raise);
     box-shadow: var(--rim);
@@ -639,54 +665,177 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     display: none;
   }
 
-  /* The QR library sizes the canvas inline; this keeps it within a phone's width. */
-  .mii-qr canvas {
-    width: min(220px, 100%) !important;
+  .mii-qr-card {
+    flex: none;
+    width: min(280px, 100%);
+    overflow: hidden;
+    border-radius: 22px;
+    background: #fff;
+    color: #2b3337;
+    box-shadow:
+      0 10px 30px -12px rgb(0 0 0 / 0.45),
+      inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  }
+
+  .mii-qr-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: linear-gradient(#5fc7f6, #2aa6e8);
+    color: #fff;
+  }
+
+  .mii-qr-head b {
+    display: block;
+    overflow: hidden;
+    font-size: 1rem;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mii-qr-head small {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+
+  .mii-qr-face,
+  .mii-qr-face canvas {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  /* The QR library sizes the canvas inline; this keeps it within the card. */
+  .mii-qr-card > canvas {
+    display: block;
+    width: calc(100% - 44px) !important;
     height: auto !important;
     aspect-ratio: 1;
-    border-radius: 12px;
-    background: #fff;
+    margin: 16px auto 4px;
     image-rendering: pixelated;
   }
 
-  .mii-qr-text {
-    flex: 1 1 220px;
-    display: grid;
-    gap: 8px;
+  .mii-qr-foot {
+    margin: 0;
+    padding: 0 16px 14px;
+    color: #7a878d;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
   }
 
-  .mii-qr-text p {
+  .mii-qr-side {
+    display: grid;
+    gap: 14px;
+    max-width: 380px;
+  }
+
+  .mii-qr-title {
     margin: 0;
-    color: var(--color-ink-soft);
+    color: var(--color-ink-strong);
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+
+  .mii-qr-steps {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  /* Each step reads as one line of text (bold words and all), its number in a circle before it. */
+  .mii-qr-steps li {
+    position: relative;
+    min-height: 24px;
+    padding: 2px 0 0 34px;
+    color: var(--color-ink-mid);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .mii-qr-steps li::before {
+    content: counter(step);
+    counter-increment: step;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #2aa6e8;
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 800;
+  }
+
+  .mii-qr-copy {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: light-dark(rgb(55 70 78 / 0.06), rgb(255 255 255 / 0.06));
+    cursor: pointer;
+  }
+
+  .mii-qr-copy[hidden] {
+    display: none;
+  }
+
+  .mii-qr-copy input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    accent-color: #2aa6e8;
+  }
+
+  .mii-qr-copy b {
+    display: block;
+    color: var(--color-ink-strong);
     font-size: 0.9375rem;
   }
 
-  .mii-qr-text .mii-qr-title {
-    color: var(--color-ink-strong);
-    font-weight: 800;
-    font-size: 1.0625rem;
+  .mii-qr-copy small {
+    display: block;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+  }
+
+  .mii-qr-copy .mii-qr-warn {
+    margin-top: 4px;
+    color: light-dark(#b45309, #f5b95f);
+    font-weight: 600;
   }
 
   .mii-qr-actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 10px;
-    margin-top: 4px;
   }
 
-  /* On a phone the code sits above its text, everything centred. */
+  /* On a phone the card sits above how to scan it. */
   @media (max-width: 640px) {
     .mii-qr {
       flex-direction: column;
+      gap: 20px;
+      padding: 18px;
+    }
+
+    .mii-qr-title {
       text-align: center;
-    }
-
-    .mii-qr-text {
-      flex: none;
-    }
-
-    .mii-qr-actions {
-      justify-content: center;
     }
   }
 

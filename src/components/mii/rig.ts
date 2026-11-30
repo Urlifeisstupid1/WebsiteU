@@ -94,6 +94,8 @@ const HEAD_SCALE = 0.14;
 const HEAD_LIFT = 0.1;
 /** FFL head height before its model exists (FFL units). */
 const HEAD_HEIGHT = 72;
+/** How high the top of the tallest Mii there can be (height 127) stands, with a little over for big hair and hats: what a stage frames for every Mii to fit, at their real sizes. */
+export const TALLEST = (10.9 * (127 * 0.006015625 + 0.5) + HEAD_LIFT + HEAD_HEIGHT * HEAD_SCALE) * UNIT * 1.06;
 /** Wii U body arms hang a little away from the torso. */
 const ARM_REST = 0.17;
 /**

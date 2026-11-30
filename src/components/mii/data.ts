@@ -100,6 +100,19 @@ function crc16(data: Uint8Array) {
   return crc;
 }
 
+/**
+ * A copy of `mii` with copying allowed or not (the flag a console checks before it lets anyone
+ * copy or edit someone else's Mii), its checksum written afresh to match.
+ */
+export function withCopying(mii: Uint8Array, allow: boolean) {
+  const out = mii.slice();
+  out[1] = allow ? out[1] | 1 : out[1] & ~1;
+  const crc = crc16(out.subarray(0, MII_SIZE - 2));
+  out[94] = crc >> 8;
+  out[95] = crc & 0xff;
+  return out;
+}
+
 export function checksumOk(mii: Uint8Array) {
   return mii.length === MII_SIZE && crc16(mii.subarray(0, MII_SIZE - 2)) === ((mii[94] << 8) | mii[95]);
 }

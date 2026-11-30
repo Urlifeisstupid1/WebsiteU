@@ -62,7 +62,7 @@ const SHAKE_TALK = { every: [0.7, 0.05], life: 2.4, most: 40 };
  * is back over `fine`. Up to `keep` always go up, however slow it is, and none of this starts
  * until the plaza has been shaking `after` seconds.
  */
-const SHAKE_STRAIN = { slow: 40, fine: 46, clear: 0.12, keep: 4, after: 2 };
+const SHAKE_STRAIN = { slow: 24, fine: 30, clear: 0.12, keep: 4, after: 2 };
 /** Lines for the shaking, from the calm start to the end of the charge. */
 export interface ShakeLines {
   mild: string[];

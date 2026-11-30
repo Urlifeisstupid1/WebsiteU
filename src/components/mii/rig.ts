@@ -445,6 +445,23 @@ _down[1].setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
 _downInv[0].copy(_down[0]).invert();
 _downInv[1].copy(_down[1]).invert();
 
+/**
+ * Runs `draw` (FFL drawing a Mii's face textures) without letting it dispose the throwaway
+ * materials it draws with. Disposing them let three.js delete their shader programs as soon as
+ * one face was done, so every face after it compiled them all again: rebuilding a crowd's faces
+ * at once (as everyone is thrown) stalled the plaza for a second. Kept, each is compiled once.
+ * The materials themselves are still let go of and collected as usual.
+ */
+function keepPrograms(draw: () => void) {
+  const dispose = THREE.Material.prototype.dispose;
+  THREE.Material.prototype.dispose = function () {};
+  try {
+    draw();
+  } finally {
+    THREE.Material.prototype.dispose = dispose;
+  }
+}
+
 export class MiiSet {
   readonly group = new THREE.Group();
   readonly shadowGroup = new THREE.Group();
@@ -589,7 +606,7 @@ export class MiiSet {
       );
       const left = leftEyes.get(s.data);
       if (left) model.eyeColors = [left];
-      initCharModelTextures(model, this.renderer, FFLShaderMaterial);
+      keepPrograms(() => initCharModelTextures(model, this.renderer, FFLShaderMaterial));
     } catch (err) {
       console.warn('Skipping a Mii FFL could not build', err);
       return null;

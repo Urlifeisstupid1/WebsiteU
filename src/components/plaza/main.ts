@@ -701,8 +701,10 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (crowd.scatter(time, power, aim)) track('plaza_scattered', { how });
     return true;
   };
-  // On a keyboard, the longer X is held the harder they go: a tap is 0, and holding it CHARGE
-  // seconds reaches the full 1000 (THROW.cap). They fly as it is let go.
+  // On a keyboard, the longer X is held the harder they go. Held under GRACE seconds it is a
+  // quick throw (0); after that it builds slowly at first, then faster, reaching the full 1000
+  // (THROW.cap) CHARGE seconds later (the launch, 100, a second or so in). They fly as it is let go.
+  const GRACE = 0.25;
   const CHARGE = 3;
   let charging: number | null = null;
   const xKey = (e: KeyboardEvent) => e.key.toLowerCase() === 'x' && !e.metaKey && !e.ctrlKey && !e.altKey;
@@ -713,7 +715,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   });
   addEventListener('keyup', (e) => {
     if (charging === null || e.key.toLowerCase() !== 'x') return;
-    const held = Math.min(1, (performance.now() - charging) / 1000 / CHARGE);
+    const held = Math.min(1, Math.max(0, (performance.now() - charging) / 1000 - GRACE) / CHARGE) ** 2;
     charging = null;
     if (throwAll('key', THROW.cap * held)) {
       shakeAt = time;

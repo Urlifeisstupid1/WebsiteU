@@ -18,6 +18,7 @@ import {
   getRandomCharInfo,
   initCharModelTextures,
   makeExpressionFlag,
+  makeIconFromCharModel,
   type CharModel,
 } from './vendor/ffl.js';
 import FFLShaderMaterial from './vendor/FFLShaderMaterial.js';
@@ -192,6 +193,56 @@ export function randomMii(kit: MiiKit, random: () => number = Math.random) {
   info.body.build = spread(52, 34);
   info.personal.favoriteColor = Math.floor(random() * 12);
   return FFLiCharInfo.pack(info);
+}
+
+/**
+ * A brand new Mii, made as the plaza makes the strangers that fill its crowd (`randomMii`), as the
+ * 96 bytes a Mii QR code carries, or null if FFL won't write it out.
+ */
+export function newMii(kit: MiiKit) {
+  // FFL's generator leaves a new Mii nameless, with no ID of its own, and it can't be written out
+  // like that: it gets a name, and a random ID marked as an ordinary Mii's (the top bit set), so
+  // every one made here is its own Mii on a console too.
+  const raw = FFLiCharInfo.unpack(randomMii(kit));
+  raw.personal.name = 'New Mii';
+  const id = Array.from({ length: 10 }, () => Math.floor(Math.random() * 256));
+  id[0] |= 0x80;
+  raw.createID = { data: id };
+  const info = FFLiCharInfo.pack(raw);
+  const m = kit.ffl;
+  const infoPtr = m._malloc(info.length);
+  const storePtr = m._malloc(MII_SIZE);
+  m.HEAPU8.set(info, infoPtr);
+  const ok = m._FFLpGetStoreDataFromCharInfo(storePtr, infoPtr);
+  const store = m.HEAPU8.slice(storePtr, storePtr + MII_SIZE);
+  m._free(infoPtr);
+  m._free(storePtr);
+  return ok ? store : null;
+}
+
+/**
+ * A head-and-shoulders picture of a Mii, `size` pixels square on a clear background, as the Mii
+ * Maker draws its icons. `renderer` should be one kept for pictures, not one on show: it is
+ * resized to draw it.
+ */
+export function miiPortrait(kit: MiiKit, renderer: THREE.WebGLRenderer, data: Uint8Array, size: number) {
+  let model: CharModel | null = null;
+  try {
+    model = createCharModel(
+      data,
+      { resolution: 256, allExpressionFlag: makeExpressionFlag([FFLExpression.NORMAL]), modelFlag: FFLModelFlag.NORMAL, resourceType: FFLResourceType.HIGH },
+      FFLShaderMaterial,
+      kit.ffl,
+      false,
+    );
+    keepPrograms(() => initCharModelTextures(model!, renderer, FFLShaderMaterial));
+    return makeIconFromCharModel(model, renderer, { width: size, height: size });
+  } catch (err) {
+    console.warn('Could not draw a Mii portrait', err);
+    return null;
+  } finally {
+    model?.dispose();
+  }
 }
 
 /** Whether FFL takes a CharInfo as a valid Mii. */

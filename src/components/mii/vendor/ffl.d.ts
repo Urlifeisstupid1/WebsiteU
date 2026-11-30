@@ -9,6 +9,8 @@ export interface FFLModule {
   _FFLiVerifyCharInfoWithReason(info: number, allowInvalidName: number): number;
   /** Reads 96 bytes of FFLStoreData into a CharInfo; false if they aren't a valid Mii. */
   _FFLpGetCharInfoFromStoreData(info: number, storeData: number): boolean;
+  /** Writes a CharInfo out as 96 bytes of FFLStoreData (what a QR code carries); false if it isn't a valid Mii. */
+  _FFLpGetStoreDataFromCharInfo(storeData: number, info: number): boolean;
 }
 
 export interface CharModelDesc {
@@ -67,3 +69,4 @@ export function createCharModel(
 export function initCharModelTextures(charModel: CharModel, renderer: THREE.WebGLRenderer, materialClass?: MaterialClass): void;
 export function getRandomCharInfo(module: FFLModule, gender?: number, age?: number, race?: number): Uint8Array;
 export function makeExpressionFlag(expressions: number[] | number): Uint32Array;
+export function makeIconFromCharModel(charModel: CharModel, renderer: THREE.WebGLRenderer, options?: { width?: number; height?: number; canvas?: HTMLCanvasElement }): HTMLCanvasElement;

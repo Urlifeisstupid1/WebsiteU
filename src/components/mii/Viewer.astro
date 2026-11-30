@@ -1,8 +1,9 @@
 ---
-// Loads a Mii from a QR code image, a Mii code, or shuffles through the Plaza's crowd of Miis.
-import { Camera01Icon, Cancel01Icon, Copy01Icon, Download04Icon, QrCode01Icon, QrCodeIcon, ShuffleIcon } from '@hugeicons/core-free-icons';
+// Loads a Mii from a QR code image, a Mii code, or the plaza's own Miis (the picker), or makes a new one.
+import { Camera01Icon, Cancel01Icon, Copy01Icon, Download04Icon, MagicWand01Icon, QrCode01Icon, QrCodeIcon, Search01Icon, UserGroupIcon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../ui/HugeIcon.astro';
 import { LOOKS, ME } from '../../data/plaza';
+import { MII_GROUPS } from '../../data/mii-groups';
 import { folderMiis, resolveMii } from '../../lib/miis';
 
 const initial = await resolveMii(ME, 'ME');
@@ -12,10 +13,16 @@ const crowd = [...(await folderMiis())].map(([file, code]) => ({
   parts: LOOKS[file]?.parts,
   leftEye: LOOKS[file]?.leftEye,
 }));
+/** The picker's groups, in order, each Mii in the first it's listed in; any left over go last. */
+const grouped = new Set<string>();
+const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) => c.name) }]
+  .map((g) => ({ label: g.label, names: g.names.filter((n) => crowd.some((c) => c.name === n) && !grouped.has(n) && grouped.add(n)) }))
+  .filter((g) => g.names.length);
 ---
 
 <div class="mii" data-mii data-initial={initial}>
   <script type="application/json" data-crowd set:html={JSON.stringify(crowd)} />
+  <script type="application/json" data-groups set:html={JSON.stringify(groups)} />
   <div class="mii-stage" data-stage>
     <canvas role="img" aria-label="Mii preview"></canvas>
     <p class="mii-name" data-name></p>
@@ -39,9 +46,13 @@ const crowd = [...(await folderMiis())].map(([file, code]) => ({
       <HugeIcon icon={Camera01Icon} size={18} strokeWidth={2.1} />
       Scan with camera
     </button>
-    <button type="button" class="mii-pill" data-shuffle data-sfx>
-      <HugeIcon icon={ShuffleIcon} size={18} strokeWidth={2.1} />
-      Random Plaza Mii
+    <button type="button" class="mii-pill" data-pick aria-expanded="false" aria-controls="mii-pick" data-sfx>
+      <HugeIcon icon={UserGroupIcon} size={18} strokeWidth={2.1} />
+      Plaza Miis
+    </button>
+    <button type="button" class="mii-pill" data-make data-sfx>
+      <HugeIcon icon={MagicWand01Icon} size={18} strokeWidth={2.1} />
+      Make a Mii
     </button>
     <button type="button" class="mii-pill" data-copy data-sfx>
       <HugeIcon icon={Copy01Icon} size={18} strokeWidth={2.1} />
@@ -52,6 +63,17 @@ const crowd = [...(await folderMiis())].map(([file, code]) => ({
       Make QR code
     </button>
   </div>
+  <section class="mii-pick" id="mii-pick" data-pick-panel aria-label="The plaza's Miis" hidden>
+    <div class="mii-pick-top">
+      <label class="mii-pick-search">
+        <HugeIcon icon={Search01Icon} size={17} strokeWidth={2.1} />
+        <input type="search" data-pick-search placeholder="Search the plaza's Miis" aria-label="Search the plaza's Miis" autocomplete="off" spellcheck="false" />
+      </label>
+      <button type="button" class="mii-pill" data-pick-close data-sfx="back">Close</button>
+    </div>
+    <div data-pick-groups></div>
+    <p class="mii-pick-none" data-pick-none hidden>No plaza Mii by that name.</p>
+  </section>
   <div class="mii-qr" data-qr-panel hidden>
     <canvas data-qr width="320" height="320" role="img" aria-label="Mii QR code"></canvas>
     <div class="mii-qr-text">
@@ -93,6 +115,119 @@ const crowd = [...(await folderMiis())].map(([file, code]) => ({
   .mii {
     display: grid;
     gap: 14px;
+  }
+
+  /* The picker: every plaza Mii, a face and a name each, in groups, with a search over them all. */
+  .mii-pick {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 20px;
+    background: var(--color-raise);
+    box-shadow: var(--rim);
+  }
+
+  .mii-pick[hidden] {
+    display: none;
+  }
+
+  .mii-pick-top {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .mii-pick-search {
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: light-dark(rgb(55 70 78 / 0.07), rgb(255 255 255 / 0.07));
+    color: var(--color-ink-mid);
+  }
+
+  .mii-pick-search:focus-within {
+    box-shadow: 0 0 0 2px #2fa8e6;
+  }
+
+  .mii-pick-search input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .mii-pick-search input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    border: 0;
+    background: none;
+    color: var(--color-ink-strong);
+    font: inherit;
+    outline: none;
+  }
+
+  .mii-pick h3 {
+    margin: 4px 0 8px;
+    color: var(--color-ink-strong);
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .mii-pick ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 6px;
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mii-pick li[hidden],
+  .mii-pick [data-group][hidden] {
+    display: none;
+  }
+
+  .mii-pick-face {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    width: 100%;
+    padding: 8px 4px;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: var(--color-ink-mid);
+    font: inherit;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .mii-pick-face canvas,
+  .mii-pick-face .mii-pick-blank {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, light-dark(#ffffff, #3a454b), light-dark(#dcecf2, #232b30));
+  }
+
+  .mii-pick-face:hover,
+  .mii-pick-face:focus-visible {
+    background: light-dark(rgb(55 70 78 / 0.07), rgb(255 255 255 / 0.07));
+    color: var(--color-ink-strong);
+  }
+
+  .mii-pick-none {
+    margin: 0;
+    color: var(--color-ink-mid);
+    text-align: center;
   }
 
   .mii-stage {

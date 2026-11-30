@@ -20,7 +20,7 @@ const ALL: App[] = [
   {
     id: 'mii',
     label: 'Mii Studio',
-    description: 'Inspect any Wii U / 3DS Mii in 3D, decode QR codes, or shuffle the plaza crowd.',
+    description: 'Inspect any Wii U / 3DS Mii in 3D, decode QR codes, pick a plaza Mii or make a new one.',
     href: '/mii/',
   },
   // Hidden until they're made mine: the radio needs my own playlist, the terminal my own notes.

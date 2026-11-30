@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { FAVORITE_COLORS, FAVORITE_COLOR_NAMES, MII_SIZE, decodeMii, encodeMii, miiDetails, miiInfo, miiToQr } from './data';
 import { loadMiiKit } from './kit';
 import { miiFromQrImage, scanForMii } from './qr';
-import { MiiSet, restPose, withLook } from './rig';
+import { MiiSet, miiPortrait, newMii, restPose, withLook } from './rig';
 import type { MiiLook } from '../plaza/types';
 
 /** Starts the viewer. Resolves to a function that stops it and frees its GPU memory. */
@@ -17,8 +17,15 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   const file = need(root.querySelector<HTMLInputElement>('[data-file]'));
   const code = need(root.querySelector<HTMLInputElement>('[data-code]'));
   const copy = need(root.querySelector<HTMLButtonElement>('[data-copy]'));
-  const shuffle = root.querySelector<HTMLButtonElement>('[data-shuffle]');
+  const pickButton = root.querySelector<HTMLButtonElement>('[data-pick]');
+  const pickPanel = root.querySelector<HTMLElement>('[data-pick-panel]');
+  const pickGroups = root.querySelector<HTMLElement>('[data-pick-groups]');
+  const pickSearch = root.querySelector<HTMLInputElement>('[data-pick-search]');
+  const pickNone = root.querySelector<HTMLElement>('[data-pick-none]');
+  const pickClose = root.querySelector<HTMLButtonElement>('[data-pick-close]');
+  const make = root.querySelector<HTMLButtonElement>('[data-make]');
   const crowdEl = root.querySelector<HTMLScriptElement>('[data-crowd]');
+  const groupsEl = root.querySelector<HTMLScriptElement>('[data-groups]');
   const name = need(root.querySelector<HTMLElement>('[data-name]'));
   const status = need(root.querySelector<HTMLElement>('[data-status]'));
   const scanButton = root.querySelector<HTMLButtonElement>('[data-scan]');
@@ -36,7 +43,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   let current: Uint8Array | null = null;
   let currentName = '';
   const crowd: ({ name: string; code: string } & Pick<MiiLook, 'parts' | 'leftEye'>)[] = crowdEl?.textContent ? JSON.parse(crowdEl.textContent) : [];
-  let lastPick = -1;
+  const groups: { label: string; names: string[] }[] = groupsEl?.textContent ? JSON.parse(groupsEl.textContent) : [];
 
   const kit = await loadMiiKit();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -263,18 +270,116 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     await navigator.clipboard.writeText(code.value);
     say('Mii code copied to clipboard!');
   });
-  shuffle?.addEventListener('click', () => {
-    if (crowd.length === 0) return;
-    let idx = Math.floor(Math.random() * crowd.length);
-    if (crowd.length > 1 && idx === lastPick) idx = (idx + 1) % crowd.length;
-    lastPick = idx;
-    const pick = crowd[idx];
-    const mii = decodeMii(pick.code);
-    if (mii) {
-      show(mii, pick.name);
-      say(`Pulled ${pick.name} from the plaza crowd!`);
-    }
+  // A brand new Mii, made the way the plaza makes the strangers who fill its crowd.
+  make?.addEventListener('click', () => {
+    const mii = newMii(kit);
+    if (!mii) return say('That one came out wrong. Try again!', true);
+    show(mii, 'New Mii');
+    say('A brand new Mii, made just now. Make a QR code to keep it!');
   });
+
+  // The picker: every plaza Mii as a face and a name, in groups, searchable. The faces are drawn
+  // here, a few a frame as they scroll into view, by a small renderer kept for pictures, so the
+  // one on show never flickers.
+  let faces: THREE.WebGLRenderer | null = null;
+  const toDraw: { slot: HTMLElement; mii: Uint8Array; look: (typeof crowd)[number] }[] = [];
+  const seen = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        seen.unobserve(e.target);
+        const el = e.target as HTMLElement;
+        const look = crowd.find((c) => c.name === el.dataset.name);
+        const mii = look && decodeMii(look.code);
+        if (look && mii) toDraw.push({ slot: el, mii, look });
+      }
+    },
+    { rootMargin: '200px' },
+  );
+  const FACE = 64;
+  function drawFaces() {
+    if (!toDraw.length) return;
+    faces ??= new THREE.WebGLRenderer({ alpha: true, preserveDrawingBuffer: true });
+    faces.setPixelRatio(1);
+    const size = Math.round(FACE * Math.min(devicePixelRatio, 2));
+    for (const { slot, mii, look } of toDraw.splice(0, 2)) {
+      const picture = miiPortrait(kit, faces, withLook(kit, mii, look), size);
+      if (!picture) continue;
+      picture.setAttribute('aria-hidden', 'true');
+      slot.replaceWith(picture);
+    }
+  }
+  const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let built = false;
+  function buildPicker() {
+    if (built || !pickGroups) return;
+    built = true;
+    for (const g of groups) {
+      const block = document.createElement('div');
+      block.dataset.group = '';
+      const title = document.createElement('h3');
+      title.textContent = g.label;
+      const list = document.createElement('ul');
+      for (const n of g.names) {
+        const li = document.createElement('li');
+        li.dataset.key = norm(n);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mii-pick-face';
+        b.dataset.sfx = '';
+        const blank = document.createElement('span');
+        blank.className = 'mii-pick-blank';
+        blank.dataset.name = n;
+        const label = document.createElement('span');
+        label.textContent = n;
+        b.append(blank, label);
+        b.addEventListener('click', () => {
+          const look = crowd.find((c) => c.name === n);
+          const mii = look && decodeMii(look.code);
+          if (!mii) return;
+          show(mii, n);
+          say(`${n}, from the plaza.`);
+          setPicker(false);
+          stage.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+        });
+        li.append(b);
+        list.append(li);
+        seen.observe(blank);
+      }
+      block.append(title, list);
+      pickGroups.append(block);
+    }
+  }
+  function filterPicker() {
+    if (!pickGroups) return;
+    const q = norm(pickSearch?.value.trim() ?? '');
+    let any = false;
+    for (const block of pickGroups.querySelectorAll<HTMLElement>('[data-group]')) {
+      let shown = 0;
+      for (const li of block.querySelectorAll<HTMLElement>('li')) {
+        const hit = !q || (li.dataset.key ?? '').includes(q);
+        li.hidden = !hit;
+        if (hit) shown++;
+      }
+      block.hidden = shown === 0;
+      if (shown) any = true;
+    }
+    if (pickNone) pickNone.hidden = any;
+  }
+  function setPicker(open: boolean) {
+    if (!pickPanel) return;
+    if (open) buildPicker();
+    pickPanel.hidden = !open;
+    pickButton?.setAttribute('aria-expanded', String(open));
+    if (open) {
+      if (qrPanel) qrPanel.hidden = true;
+      pickSearch?.focus({ preventScroll: true });
+      pickPanel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+    }
+  }
+  pickButton?.addEventListener('click', () => setPicker(pickPanel ? pickPanel.hidden === true : false));
+  pickClose?.addEventListener('click', () => setPicker(false));
+  pickSearch?.addEventListener('input', filterPicker);
   const onPaste = (e: ClipboardEvent) => {
     const item = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith('image/'));
     const blob = item?.getAsFile();
@@ -346,6 +451,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
       set.commit();
     }
     renderer.render(scene, camera);
+    drawFaces();
     raf = requestAnimationFrame(frame);
   }
   let raf = requestAnimationFrame(frame);
@@ -357,6 +463,9 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onHide);
     set?.dispose();
+    seen.disconnect();
+    faces?.dispose();
+    faces?.forceContextLoss();
     renderer.dispose();
     renderer.forceContextLoss();
   };

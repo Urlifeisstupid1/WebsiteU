@@ -35,9 +35,14 @@ function openList(env, url) {
 }
 
 /** A page under an open section, or that page's own file (/about.md is /about/'s, /cv.pdf /cv/'s). */
+/** Where each collection's entries live, for their drawn cards (/art/<collection>/<id>.svg) and link previews (/og/...). */
+const ENTRY_PATH = { blog: '/blogs/', projects: '/projects/', timeline: '/timeline/' };
+
 const isOpen = (path, { open, shut }) => {
   const own = path.match(/^(\/[\w-]+)\.(md|pdf)$/);
-  const page = own ? `${own[1]}/` : path.endsWith('.md') ? `${path.slice(0, -3)}/` : path;
+  // An entry's drawn card and link preview open with the entry's own page.
+  const art = path.match(/^\/(?:art|og)\/(blog|projects|timeline)\/([\w-]+)\.(svg|jpg)$/);
+  const page = art ? `${ENTRY_PATH[art[1]]}${art[2]}/` : own ? `${own[1]}/` : path.endsWith('.md') ? `${path.slice(0, -3)}/` : path;
   const under = (p) => page === p || page.startsWith(p);
   return open.some(under) && !shut.some(under);
 };

@@ -1271,9 +1271,9 @@ export class Crowd {
       if (m.set.isHidden(m.slot)) continue;
       toss.stand(m.body, m.x, m.lift, m.z, m.yaw, m.tipX, m.tipZ, m.set.headTop(m.slot) * SIZE);
       const away = Math.atan2(m.x - hero.x, m.z - hero.z) + (this.r() - 0.5) * 1.4;
-      const speed = 6 + this.r() * 6;
-      m.body.vel.set(Math.sin(away) * speed, 8 + this.r() * 5, Math.cos(away) * speed * 0.6);
-      m.body.omega.set((this.r() - 0.5) * 18, (this.r() - 0.5) * 10, (this.r() - 0.5) * 18);
+      const speed = 14 + this.r() * 12;
+      m.body.vel.set(Math.sin(away) * speed, 15 + this.r() * 8, Math.cos(away) * speed * 0.6);
+      m.body.omega.set((this.r() - 0.5) * 28, (this.r() - 0.5) * 16, (this.r() - 0.5) * 28);
       m.body.touched = 0;
       m.body.hit = 0;
       // Their faces get every expression a few at a time over the next frames, not all at once:

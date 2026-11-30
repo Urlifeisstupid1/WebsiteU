@@ -692,10 +692,10 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     else if (e.key === 'Escape') skip();
   });
   // X, or a shake of a phone: everyone goes flying, as if the whole plaza had been picked up and
-  // thrown. Once every few seconds at most, so holding X down doesn't keep them in the air.
+  // thrown. Once a second at most, so holding X down doesn't keep them in the air.
   let scattered = -Infinity;
   const throwAll = (how: 'key' | 'shake') => {
-    if (!active || waiting || document.hidden || time - scattered < 4) return;
+    if (!active || waiting || document.hidden || time - scattered < 1) return;
     scattered = time;
     endOpening();
     if (crowd.scatter(time)) track('plaza_scattered', { how });
@@ -705,14 +705,15 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], [data-music-widget], [data-lobby]')) return;
     throwAll('key');
   });
-  // A shake is two hard jolts (the phone's own movement, gravity aside) within half a second, so
-  // walking about or putting it down doesn't count. The readings stay on the phone.
+  // A shake is two really hard jolts (the phone's own movement, gravity aside, at well over twice
+  // the pull of gravity) within half a second, so walking about, putting it down or a gentle wiggle
+  // doesn't count. The readings stay on the phone.
   let jolt = -Infinity;
   addEventListener('devicemotion', (e) => {
     const a = e.acceleration;
     const g = e.accelerationIncludingGravity;
     const force = a && a.x !== null ? Math.hypot(a.x ?? 0, a.y ?? 0, a.z ?? 0) : g ? Math.abs(Math.hypot(g.x ?? 0, g.y ?? 0, g.z ?? 0) - 9.81) : 0;
-    if (force < 14) return;
+    if (force < 25) return;
     const now = performance.now();
     if (now - jolt > 120 && now - jolt < 600) throwAll('shake');
     if (now - jolt > 120) jolt = now;

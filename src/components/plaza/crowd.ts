@@ -156,6 +156,8 @@ function scatter(n: number) {
   return placed.slice(1);
 }
 const PERSONAL = 0.7;
+/** Full faces after a throw (`toLiven`): one on any frame quicker than `fast` seconds, and one every `most` seconds at least. */
+const LIVEN = { fast: 1 / 50, most: 0.25 };
 /** How hard everyone is thrown (`scatter`): 0 is a quick throw, `launch` sends them flying and `cap` is ten times that. */
 export const THROW = { launch: 100, cap: 1000 };
 /** Your own fall: from high in the sky, where the page opens on you floating, under real gravity. */
@@ -1302,9 +1304,12 @@ export class Crowd {
       m.body.omega.set((this.r() - 0.5) * spin, (this.r() - 0.5) * spin * 0.6, (this.r() - 0.5) * spin);
       m.body.touched = 0;
       m.body.hit = 0;
-      // Only the middle group get every expression and a sharper face, a few a frame so it never
-      // stalls; the crowd keep their light faces, too small on screen to miss the rest.
-      if (m.friend && !m.set.isFull(m.slot)) this.toLiven.push(m);
+      // Everyone gets every expression and a sharper face (their shock as they fly) in time, one at
+      // a time over the frames that follow (`update`), the middle group first.
+      if (!m.set.isFull(m.slot) && !this.toLiven.includes(m)) {
+        if (m.friend) this.toLiven.unshift(m);
+        else this.toLiven.push(m);
+      }
       if (m.spot) m.spot.owner = null;
       m.spot = null;
       m.vel = 0;
@@ -1316,12 +1321,28 @@ export class Crowd {
     return n;
   }
 
-  /** Miis waiting for their full set of faces after being thrown together (`scatter`), a few a frame. */
+  /**
+   * Miis waiting for their full set of faces after being thrown together (`scatter`). One is made
+   * on a frame that came quickly (under LIVEN.fast seconds), so the frame rate holds while they
+   * fly; on a device that never runs that fast, one every LIVEN.most seconds all the same.
+   */
   private toLiven: Mii[] = [];
+  private livenAt = 0;
 
   update(dt: number, time: number, camera: THREE.Vector3, calm: boolean) {
     this.now = time;
-    for (const m of this.toLiven.splice(0, 2)) if (!m.gone && !m.set.isHidden(m.slot)) m.set.liven(m.slot);
+    if (this.toLiven.length && (dt < LIVEN.fast || time - this.livenAt > LIVEN.most)) {
+      // Those out of sight wait their turn at the back, until they're seen.
+      let m = this.toLiven.shift();
+      for (let n = this.toLiven.length; m && (m.gone || m.set.isHidden(m.slot)) && n > 0; n--) {
+        if (!m.gone) this.toLiven.push(m);
+        m = this.toLiven.shift();
+      }
+      if (m && !m.gone && !m.set.isHidden(m.slot)) {
+        m.set.liven(m.slot);
+        this.livenAt = time;
+      } else if (m && !m.gone) this.toLiven.push(m);
+    }
     this.recruit(time, calm);
     this.program(time, calm);
     this.spotlight(time, calm);
@@ -1955,8 +1976,8 @@ export class Crowd {
             o.z += o.body.com.z - _c.z;
             continue;
           }
-          // Knocked flying: a full face for the middle group only, as for a throw (`scatter`).
-          if (o.friend && !o.set.isHidden(o.slot)) o.set.liven(o.slot);
+          // Knocked flying: its full face comes in its turn, as for a throw (`scatter`).
+          if (!o.set.isFull(o.slot) && !this.toLiven.includes(o)) this.toLiven.push(o);
           if (o.spot) o.spot.owner = null;
           o.spot = null;
           o.vel = 0;

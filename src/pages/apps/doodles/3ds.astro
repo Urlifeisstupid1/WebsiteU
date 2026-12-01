@@ -260,6 +260,8 @@
         border-top: 1px solid #b9bdbf;
       }
 
+      /* Cancel and Submit, shaded white to grey as the 3DS's buttons are: the old -webkit- forms
+         first for the 3DS's browser, a plain grey if it reads none of them. */
       #foot a {
         float: left;
         width: 159px;
@@ -269,6 +271,19 @@
         text-align: center;
         text-decoration: none;
         color: #333;
+        background: #eceeee;
+        background: -webkit-gradient(linear, left top, left bottom, from(#ffffff), to(#dadddd));
+        background: -webkit-linear-gradient(#ffffff, #dadddd);
+        background: linear-gradient(#ffffff, #dadddd);
+        text-shadow: 0 1px 0 #fff;
+      }
+
+      /* Pressed: the shading turned over. */
+      #foot a:active {
+        background: #dadddd;
+        background: -webkit-gradient(linear, left top, left bottom, from(#d2d5d5), to(#f2f3f3));
+        background: -webkit-linear-gradient(#d2d5d5, #f2f3f3);
+        background: linear-gradient(#d2d5d5, #f2f3f3);
       }
 
       #foot a.right {

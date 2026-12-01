@@ -26,12 +26,15 @@ const BLOCK_DUE = 100;
 const SPREAD_TRIES = 3;
 /** Seconds a Mii keeps quiet after speaking, unless nobody else is free to. */
 const REST = 15;
-/** The generic kinds (main.ts says each line of them once before any again). */
-const GENERIC: ReadonlySet<string> = new Set(['chatter', 'wip', 'picture']);
-/** Pictures (PICTURES in data/plaza.ts) come only when due: as this many-th generic bubble... */
-const PICTURE_WITHIN = 5;
+/** Pictures (approved Plaza Doodles, and PICTURES in data/plaza.ts) come only when due: the first by this many-th bubble... */
+const PICTURE_WITHIN = 10;
 /** ...and then at least this often, in seconds: brought forward a little before, to find room in time. */
 const PICTURE_EVERY = 60;
+/**
+ * How early a due picture starts looking for room, in bubbles before the first and seconds before
+ * the rest: a picture is wide, and others go past while it waits, so it starts early to be on time.
+ */
+const PICTURE_EARLY = { bubbles: 3, seconds: 8 };
 /** A picture with no room to show waits this long, in seconds, letting the others go, then tries again. */
 const PICTURE_RETRY = 2.5;
 import type { PlazaPost } from './types';
@@ -103,9 +106,9 @@ export class Bubbles {
   /** Told about each post as its bubble goes up. */
   onSay: ((post: PlazaPost) => void) | null = null;
   private last = -Infinity;
-  /** When a picture was last shown, whether one has been yet, and the generic bubbles shown since loading. */
+  /** When a picture was last shown, whether one has been yet, and the bubbles shown since loading. */
   private pictureAt = -Infinity;
-  private generic = 0;
+  private bubbled = 0;
   private pictured = false;
   private pictureRetry = -Infinity;
   /** When each Mii last spoke, by its index in the crowd. */
@@ -264,7 +267,7 @@ export class Bubbles {
     // At least EVERY between bubbles, and spaced to the screen's room (one at a time on a phone).
     const every = Math.max(EVERY, LIFE / most);
     const queued = !this.first && !this.soon.length;
-    const due = this.pictured ? time - this.pictureAt >= PICTURE_EVERY : this.generic >= PICTURE_WITHIN - 1;
+    const due = this.pictured ? time - this.pictureAt >= PICTURE_EVERY - PICTURE_EARLY.seconds : this.bubbled >= PICTURE_WITHIN - 1 - PICTURE_EARLY.bubbles;
     if (queued && due && time >= this.pictureRetry) {
       this.queue.bring('picture');
     }
@@ -383,7 +386,7 @@ export class Bubbles {
         this.pictureAt = time;
         this.pictured = true;
       }
-      if (post.kind && GENERIC.has(post.kind)) this.generic++;
+      this.bubbled++;
       if (post === this.first) {
         // Alone until it ends; the others follow a beat after.
         this.first = null;

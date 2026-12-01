@@ -1,5 +1,5 @@
 ---
-// The Miiverse drawing panel, as on the Wii U GamePad: dark and dotted round a 320 by 120 canvas
+// Plaza Doodles' drawing panel, as Miiverse's on the Wii U GamePad: dark and dotted round a 320 by 120 canvas
 // of black and white pixels, the pens and erasers in a light pill over its top right, undo and
 // clear over its top left. It sits on its own in the middle of the page, with the site's own
 // Submit button under it. Drawing is draw.ts; posting it comes next (docs/planned-features.md).
@@ -14,7 +14,7 @@ const SIZES = [
 ];
 ---
 
-<div class="mv" data-miiverse>
+<div class="mv" data-doodles>
   <div class="mv-panel">
       <div class="mv-top">
         <div class="mv-squares">
@@ -76,7 +76,7 @@ const SIZES = [
 <script>
   let stop: (() => void) | null = null;
   document.addEventListener('astro:page-load', () => {
-    const root = document.querySelector<HTMLElement>('[data-miiverse]');
+    const root = document.querySelector<HTMLElement>('[data-doodles]');
     if (!root || root.dataset.live !== undefined) return;
     root.dataset.live = '';
     void import('./draw').then(({ mount }) => (stop = mount(root)));

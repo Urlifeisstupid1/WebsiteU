@@ -66,9 +66,9 @@ The big plaza block beside Music (`/soon/` in `src/data/plaza.ts`), where Games 
 the cones until it's decided what goes there. Ideas so far: Videos (YouTube), a Gallery of photos and
 drawings, or the Minecraft servers.
 
-## Miiverse Board
+## Plaza Doodles
 
-An app where visitors leave a drawing, as on Miiverse, signed by one of the plaza's Miis. Nothing
+An app (Plaza Doodles) where visitors leave a drawing, as on Miiverse, signed by one of the plaza's Miis. Nothing
 shows until Coburn approves it; approved drawings fill a board and turn up as picture bubbles in
 the plaza.
 
@@ -83,7 +83,7 @@ the plaza.
 
 ### What visitors see
 
-`/apps/miiverse/`, with two parts:
+`/apps/doodles/`, with two parts:
 
 1. **Make a post**, laid out as the Wii U's drawing screen:
    - a dark panel with a fine dot pattern, rounded, holding the canvas: 320 by 120 pixels, 1-bit
@@ -129,7 +129,7 @@ one. The board shows them the same way.
 2. **Storage:** Cloudflare D1 (free tier), one table: id, when, status (pending, approved or
    rejected), the drawing (a PNG of just the black, white made transparent, about 1 to 2 KB), the Mii's name and the feeling.
 3. **Matrix:** a bot account on Coburn's Synapse server, its access token kept as a Worker
-   secret. The Worker posts "New Miiverse post from Mario (Happy)" with a link to the review page
+   secret. The Worker posts "New doodle from Mario (Happy)" with a link to the review page
    into a private room. Possible as long as the server is reachable from the internet, which it
    is for federation.
 4. **Approving:** a private page, `/board/review/`, behind Cloudflare Access (free, sign in with

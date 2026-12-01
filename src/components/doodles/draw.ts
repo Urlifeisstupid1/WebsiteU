@@ -1,4 +1,4 @@
-// The Miiverse drawing screen (Draw.astro): a 320 by 120 drawing of black and white pixels, drawn
+// Plaza Doodles' drawing screen (Draw.astro): a 320 by 120 drawing of black and white pixels, drawn
 // with three pens and three erasers of the same widths, as on the Wii U. Every pixel is black or
 // white, nothing in between, so lines are plotted pixel by pixel and never smoothed.
 

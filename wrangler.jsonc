@@ -24,6 +24,11 @@
   "vars": {
     // Under construction: only the plaza and /wip/ are open (worker/index.js). Set to "false", with
     // UNDER_CONSTRUCTION in src/site.ts, to open the whole site.
-    "WIP": "true"
+    "WIP": "true",
+    // Plaza Doodles review (/apps/doodles/review/): the Cloudflare Access team and the Doodles review
+    // app's audience tag, to check its sign in by. Not secret. OWNER_EMAIL, the one email let in,
+    // is a secret set in the dashboard (Settings, Variables and Secrets), so it stays out of here.
+    "ACCESS_TEAM": "coburn",
+    "ACCESS_AUD": "4828f8623e11a86b4a651da6393d416bb7da567ec693c4d5c31e71008ae3991a"
   }
 }

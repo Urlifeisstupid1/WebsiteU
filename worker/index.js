@@ -4,6 +4,7 @@
 // PDFs) are not found, but the search data lists only what is open. Sections listed in OPEN (src/site.ts, served as /open.json) are
 // already live. An address that was never a page still gets the 404 page. What the plaza and the
 // WIP page need to run still loads.
+import { handle, isDoodles } from './doodles.js';
 
 /** Pages that stay open: the plaza, the WIP page, and the share link's live plaza that X plays in a post (/x/ itself goes on to the plaza). */
 const PAGES = new Set(['/', '/wip/', '/player/']);
@@ -112,9 +113,11 @@ async function unlock(request, env) {
 const isPage = (path) => path.endsWith('/') || path.endsWith('.html') || !/\.[a-z0-9]+$/i.test(path.split('/').pop() ?? '');
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = decodeURIComponent(url.pathname);
+    // Plaza Doodles' posting and review (worker/doodles.js), open or under construction alike.
+    if (isDoodles(path)) return handle(request, env, url, path, ctx);
     if (env.WIP !== 'true') return keepHidden(request, env, url, await env.ASSETS.fetch(request));
     if (path === UNLOCK) return unlock(request, env);
     // The owner, let in behind the tape: everything as if the site were open (hidden entries too),

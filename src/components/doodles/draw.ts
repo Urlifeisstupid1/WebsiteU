@@ -225,6 +225,8 @@ export function mount(root: HTMLElement): () => void {
   let set: import('../mii/rig').MiiSet | null = null;
   let feeling = 0;
   let raf = 0;
+  /** The random Mii saying it, as the 96 bytes a QR code carries: sent with the drawing. */
+  let speaker: Uint8Array | null = null;
   const miiCanvas = face.querySelector<HTMLCanvasElement>('[data-mii-canvas]')!;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** The whole Mii, live, as the Mii Studio shows one: a new one each time, made at random. */
@@ -243,6 +245,7 @@ export function mount(root: HTMLElement): () => void {
     }
     const mii = rig.newMii(kit);
     if (!mii) return;
+    speaker = mii;
     set?.dispose();
     set = new rig.MiiSet(kit, renderer, [mii], { resolution: 256, happy: true, shadows: true });
     set.build();
@@ -285,6 +288,7 @@ export function mount(root: HTMLElement): () => void {
   }
   const closePost = () => {
     post.hidden = true;
+    if (sendButton) sendButton.disabled = false;
     cancelAnimationFrame(raf);
     raf = 0;
     submit.focus();
@@ -308,8 +312,30 @@ export function mount(root: HTMLElement): () => void {
   }
   root.querySelector('[data-reroll]')?.addEventListener('click', () => void newSpeaker());
   root.querySelector('[data-keep-drawing]')?.addEventListener('click', closePost);
-  root.querySelector('[data-send]')?.addEventListener('click', () => {
-    postNote.textContent = 'Sending drawings is coming soon! For now, Save keeps a copy.';
+  // Send: the drawing (its pixels, one bit each), the Mii and the feeling, to the Worker
+  // (worker/doodles.js), which keeps it for Coburn to look at.
+  const sendButton = root.querySelector<HTMLButtonElement>('[data-send]');
+  sendButton?.addEventListener('click', async () => {
+    if (!speaker || !ink.some((v) => v)) return;
+    sendButton.disabled = true;
+    postNote.textContent = 'Sending...';
+    try {
+      const res = await fetch('/api/doodles', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ink: toBase64(packInk(ink)), mii: toBase64(speaker), feeling: FEELINGS[feeling].name.toLowerCase() }),
+      });
+      const answer = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !answer.ok) throw new Error(answer.error ?? 'That didn’t send. Try again in a bit.');
+      postNote.textContent = 'Sent! It’ll show once Coburn has had a look.';
+      // A clean page for the next one, kept until the overlay is closed.
+      remember();
+      ink = new Uint8Array(W * H);
+      render();
+    } catch (err) {
+      postNote.textContent = err instanceof Error ? err.message : 'That didn’t send. Try again in a bit.';
+      sendButton.disabled = false;
+    }
   });
   post.addEventListener('click', (e) => {
     if (e.target === post) closePost();
@@ -341,6 +367,39 @@ export function mount(root: HTMLElement): () => void {
   };
   addEventListener('keydown', onEscape);
 
+  // The board: the approved doodles, from the Worker (worker/doodles.js), newest first. Hidden
+  // until there are some.
+  void (async () => {
+    const board = root.querySelector<HTMLElement>('[data-board]');
+    const grid = root.querySelector<HTMLElement>('[data-board-grid]');
+    if (!board || !grid) return;
+    const res = await fetch('/api/doodles').catch(() => null);
+    if (!res?.ok) return;
+    const items = (await res.json().catch(() => [])) as { id: string; created: number; feeling: string }[];
+    if (!items.length) return;
+    grid.replaceChildren(
+      ...items.map((d) => {
+        const card = document.createElement('figure');
+        card.className = 'mv-doodle';
+        const img = document.createElement('img');
+        img.src = `/api/doodles/${d.id}.png`;
+        img.alt = `A doodle, feeling ${d.feeling}`;
+        img.width = 320;
+        img.height = 120;
+        img.loading = 'lazy';
+        const caption = document.createElement('figcaption');
+        const face = document.createElement('img');
+        face.src = `/plaza/feelings/${d.feeling}.png`;
+        face.alt = '';
+        const name = FEELINGS.find((f) => f.name.toLowerCase() === d.feeling)?.name ?? d.feeling;
+        caption.append(face, `${name} · ${new Date(d.created * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`);
+        card.append(img, caption);
+        return card;
+      }),
+    );
+    board.hidden = false;
+  })();
+
   render();
   return () => {
     removeEventListener('keydown', onEscape);
@@ -351,6 +410,19 @@ export function mount(root: HTMLElement): () => void {
     renderer?.forceContextLoss();
     removeEventListener('keydown', onKey);
   };
+}
+
+/** The drawing's pixels packed one bit each, as worker/doodles.js takes them: rows top to bottom, the first pixel the top bit. */
+export function packInk(ink: Uint8Array) {
+  const out = new Uint8Array((W * H) / 8);
+  for (let i = 0; i < ink.length; i++) if (ink[i]) out[i >> 3] |= 0x80 >> (i & 7);
+  return out;
+}
+
+function toBase64(bytes: Uint8Array) {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s);
 }
 
 /**

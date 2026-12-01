@@ -81,6 +81,11 @@ const SIZES = [
     </button>
   </div>
 
+  <section class="mv-board" data-board hidden aria-labelledby="mv-board-title">
+    <h2 id="mv-board-title">Doodles from the plaza</h2>
+    <div class="mv-board-grid" data-board-grid></div>
+  </section>
+
   <div class="mv-qr" data-qr-overlay data-url={threeDs} hidden>
     <div class="mv-qr-card" role="dialog" aria-modal="true" aria-label="Draw on a 3DS">
       <button type="button" class="mv-qr-close" data-qr-close aria-label="Close" data-sfx="back">
@@ -681,6 +686,69 @@ const SIZES = [
     margin: 6px 0 0;
     color: #e6eef1;
     font-size: 0.875rem;
+  }
+
+  /* The board: approved doodles, newest first, each on a little bubble of glass with its feeling. */
+  .mv-board {
+    width: 100%;
+    max-width: 880px;
+    margin-top: 18px;
+  }
+
+  .mv-board[hidden] {
+    display: none;
+  }
+
+  .mv-board h2 {
+    margin: 0 0 12px;
+    color: var(--color-ink-strong);
+    font-size: 1.15rem;
+  }
+
+  .mv-board-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+  }
+
+  .mv-doodle {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 12px;
+    border-radius: 18px;
+    background: var(--color-raise);
+    box-shadow: var(--rim);
+  }
+
+  .mv-doodle img {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .mv-doodle > img {
+      filter: invert(1);
+    }
+  }
+
+  :root[data-theme='dark'] .mv-doodle > img {
+    filter: invert(1);
+  }
+
+  .mv-doodle figcaption {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+  }
+
+  .mv-doodle figcaption img {
+    width: 22px;
+    height: 22px;
   }
 
   /* On a phone the toolbar goes under undo and clear. */

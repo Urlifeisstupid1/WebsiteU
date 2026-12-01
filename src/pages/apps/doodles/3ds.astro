@@ -189,22 +189,22 @@
 
       #feel-title {
         margin: 0;
-        padding: 8px 0 4px;
-        font-size: 14px;
+        padding: 5px 0 3px;
+        font-size: 13px;
         color: #4a4a4a;
       }
 
       /* Three across and two down: each 94 wide with 2 of border and 2 of margin a side, 306 in
          all, between 7 of padding either side. */
       #feel-grid {
-        height: 146px;
+        height: 136px;
         padding: 0 7px;
       }
 
       .feel {
         float: left;
         width: 94px;
-        height: 64px;
+        height: 58px;
         margin: 2px;
         border: 2px solid #dcdfe0;
         border-radius: 8px;
@@ -216,8 +216,8 @@
 
       .feel img {
         display: block;
-        width: 44px;
-        height: 44px;
+        width: 40px;
+        height: 40px;
         margin: 1px auto 0;
       }
 
@@ -227,21 +227,23 @@
         color: #12a3b9;
       }
 
+      /* Back and Send, exactly as Cancel and Submit: 80 tall along the bottom, words in the top half. */
       #feel-foot {
         position: absolute;
         left: 0;
         bottom: 0;
         width: 320px;
-        height: 46px;
+        height: 80px;
         border-top: 1px solid #b9bdbf;
       }
 
       #feel-foot a {
         float: left;
         width: 159px;
-        height: 46px;
+        height: 80px;
         font-size: 16px;
         line-height: 46px;
+        text-shadow: 0 1px 0 #fff;
         text-align: center;
         text-decoration: none;
         color: #333;
@@ -454,6 +456,10 @@
               if (!on && run >= 0) { ctx.fillRect(run, y, x - run, 1); run = -1; }
             }
           }
+          buttons();
+        }
+        // Undo, redo and Submit lit or greyed by what there is to do.
+        function buttons() {
           var has = anyInk();
           setOff('undo', history.length === 0);
           setOff('redo', undone.length === 0);
@@ -500,7 +506,13 @@
             for (var dx = from; dx <= to; dx++) {
               if ((dx + shift) * (dx + shift) + (dy + shift) * (dy + shift) > r * r + 0.25) continue;
               var px = x + dx, py = y + dy;
-              if (px >= 0 && py >= 0 && px < W && py < H) ink[py * W + px] = erase ? 0 : 1;
+              if (px >= 0 && py >= 0 && px < W && py < H && ink[py * W + px] !== (erase ? 0 : 1)) {
+                // Only the pixel that changed is painted, as the stylus goes: redrawing the whole
+                // drawing every move was more than the 3DS could keep up with.
+                ink[py * W + px] = erase ? 0 : 1;
+                ctx.fillStyle = erase ? '#fff' : '#000';
+                ctx.fillRect(px, py, 1, 1);
+              }
             }
           }
         }
@@ -520,16 +532,19 @@
         function where(e) {
           var p = e.touches && e.touches.length ? e.touches[0] : e;
           var box = canvas.getBoundingClientRect();
-          return [Math.floor(((p.clientX - box.left) / box.width) * W), Math.floor(((p.clientY - box.top) / box.height) * H)];
+          var b = box || canvas.getBoundingClientRect();
+          return [Math.floor(((p.clientX - b.left) / b.width) * W), Math.floor(((p.clientY - b.top) / b.height) * H)];
         }
+        // Where the drawing is on screen, measured once a stroke rather than every move.
+        var box = null;
         function down(e) {
           if (e.preventDefault) e.preventDefault();
           history.push(copy(ink));
           if (history.length > UNDO) history.shift();
           undone = [];
+          box = canvas.getBoundingClientRect();
           last = where(e);
           dab(last[0], last[1]);
-          render();
           return false;
         }
         function move(e) {
@@ -538,10 +553,15 @@
           var next = where(e);
           line(last[0], last[1], next[0], next[1]);
           last = next;
-          render();
           return false;
         }
-        function up() { last = null; }
+        // The buttons catch up once the stroke is done.
+        function up() {
+          if (!last) return;
+          last = null;
+          box = null;
+          buttons();
+        }
         canvas.onmousedown = down;
         canvas.onmousemove = move;
         document.onmouseup = up;
@@ -634,10 +654,50 @@
           feelings.style.display = 'none';
           return false;
         };
-        // Send: posting isn't built yet, so for now it only says so, on the top screen.
+        // Send: the drawing (its pixels, one bit each) and the feeling, to the Worker
+        // (worker/doodles.js). A 3DS sends no Mii: the plaza gives its post a random one.
+        var sending = false;
+        function pack() {
+          var out = [], i2, b = 0;
+          for (i2 = 0; i2 < ink.length; i2++) {
+            if (ink[i2]) b |= 128 >> (i2 % 8);
+            if (i2 % 8 === 7) { out.push(b); b = 0; }
+          }
+          return out;
+        }
+        var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+        function base64(bytes) {
+          var s = '', k;
+          for (k = 0; k < bytes.length; k += 3) {
+            var n = (bytes[k] << 16) | ((bytes[k + 1] || 0) << 8) | (bytes[k + 2] || 0);
+            s += B64.charAt((n >> 18) & 63) + B64.charAt((n >> 12) & 63);
+            s += k + 1 < bytes.length ? B64.charAt((n >> 6) & 63) : '=';
+            s += k + 2 < bytes.length ? B64.charAt(n & 63) : '=';
+          }
+          return s;
+        }
         document.getElementById('feel-send').onclick = function () {
-          why.innerHTML = 'Sending drawings is coming soon! For now, keep drawing.';
-          feelings.style.display = 'none';
+          if (sending || !anyInk()) return false;
+          sending = true;
+          why.innerHTML = 'Sending...';
+          var xhr = new XMLHttpRequest();
+          xhr.open('POST', '/api/doodles', true);
+          xhr.setRequestHeader('Content-Type', 'application/json');
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) return;
+            sending = false;
+            var answer = {};
+            try { answer = JSON.parse(xhr.responseText); } catch (e) {}
+            if (xhr.status === 200 && answer.ok) {
+              why.innerHTML = 'Sent! It will show once Coburn has had a look.';
+              history = []; undone = []; for (var j = 0; j < ink.length; j++) ink[j] = 0;
+              feelings.style.display = 'none';
+              render();
+            } else {
+              why.innerHTML = answer.error || 'That did not send. Try again in a bit.';
+            }
+          };
+          xhr.send('{"ink":"' + base64(pack()) + '","feeling":"' + feeling + '"}');
           return false;
         };
 

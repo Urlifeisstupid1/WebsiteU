@@ -1,0 +1,167 @@
+---
+// The owner's review of Plaza Doodles: drawings waiting for him, to approve or reject, and the
+// approved ones, to take down. Behind Cloudflare Access (sign in with his email); the Worker
+// (worker/doodles.js) checks that sign in again before it hands over anything, so the page itself
+// shows nothing to anyone else.
+import Base from '../../../layouts/Base.astro';
+---
+
+<Base title="Review doodles" description="Approve or reject drawings sent to Plaza Doodles." noindex>
+  <div class="rv" data-review>
+    <h1>Review doodles</h1>
+    <p class="rv-note" data-note>Loading...</p>
+
+    <h2>Waiting <span data-count-pending></span></h2>
+    <div class="rv-grid" data-list="pending"></div>
+
+    <h2>Approved <span data-count-approved></span></h2>
+    <div class="rv-grid" data-list="approved"></div>
+  </div>
+</Base>
+
+<script>
+  const API = '/apps/doodles/review/api/';
+  const when = (s: number) => new Date(s * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  async function load(root: HTMLElement) {
+    const note = root.querySelector<HTMLElement>('[data-note]')!;
+    const lists = await Promise.all(
+      (['pending', 'approved'] as const).map(async (status) => {
+        const res = await fetch(API + status, { credentials: 'same-origin' });
+        if (res.status === 403) throw new Error('Only Coburn can see this. Sign in through Cloudflare Access, or finish setting it up.');
+        if (!res.ok) throw new Error('Couldn’t load the doodles.');
+        return [status, (await res.json()) as { id: string; created: number; decided?: number; feeling: string }[]] as const;
+      }),
+    );
+    note.textContent = '';
+    for (const [status, items] of lists) {
+      root.querySelector(`[data-count-${status}]`)!.textContent = `(${items.length})`;
+      const grid = root.querySelector<HTMLElement>(`[data-list="${status}"]`)!;
+      grid.replaceChildren(
+        ...items.map((d) => {
+          const card = document.createElement('div');
+          card.className = 'rv-card';
+          const img = document.createElement('img');
+          img.src = `${API}${d.id}.png`;
+          img.alt = 'A doodle';
+          img.width = 320;
+          img.height = 120;
+          const info = document.createElement('p');
+          info.textContent = `${d.feeling[0].toUpperCase()}${d.feeling.slice(1)} · ${when(status === 'pending' ? d.created : (d.decided ?? d.created))}`;
+          const actions = document.createElement('div');
+          actions.className = 'rv-actions';
+          const button = (label: string, act: string, primary = false) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = label;
+            if (primary) b.className = 'primary';
+            b.addEventListener('click', async () => {
+              if (act === 'remove' && !confirm('Take this doodle down for good?')) return;
+              b.disabled = true;
+              const res = await fetch(`${API}${d.id}/${act}`, { method: 'POST', credentials: 'same-origin' });
+              if (res.ok) await load(root).catch((err) => (note.textContent = err.message));
+              else b.disabled = false;
+            });
+            return b;
+          };
+          if (status === 'pending') actions.append(button('Approve', 'approve', true), button('Reject', 'reject'));
+          else actions.append(button('Take down', 'remove'));
+          card.append(img, info, actions);
+          return card;
+        }),
+      );
+      if (!items.length) grid.textContent = status === 'pending' ? 'Nothing waiting.' : 'None yet.';
+    }
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-review]');
+    if (!root) return;
+    load(root).catch((err) => (root.querySelector('[data-note]')!.textContent = err.message));
+  });
+</script>
+
+<style>
+  .rv {
+    display: grid;
+    gap: 14px;
+    padding: 8px 0 32px;
+  }
+
+  .rv h1 {
+    margin: 0;
+  }
+
+  .rv h2 {
+    margin: 12px 0 0;
+    font-size: 1.1rem;
+  }
+
+  .rv h2 span {
+    color: var(--color-ink-soft);
+    font-weight: 600;
+  }
+
+  .rv-note {
+    margin: 0;
+    color: var(--color-ink-mid);
+  }
+
+  .rv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    color: var(--color-ink-soft);
+  }
+
+  .rv-card {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 16px;
+    background: var(--color-raise);
+    box-shadow: var(--rim);
+  }
+
+  /* On white, as drawn, whatever the theme, so nothing in it hides. */
+  .rv-card img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    background: #fff;
+    image-rendering: pixelated;
+  }
+
+  .rv-card p {
+    margin: 0;
+    color: var(--color-ink-mid);
+    font-size: 0.875rem;
+  }
+
+  .rv-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .rv-actions button {
+    flex: 1;
+    height: 38px;
+    border: 1px solid light-dark(rgb(55 70 78 / 0.18), rgb(255 255 255 / 0.12));
+    border-radius: 12px;
+    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
+    color: var(--color-ink-strong);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .rv-actions button.primary {
+    border-color: rgb(47 178 230 / 0.65);
+    background: linear-gradient(to bottom, #6fd2ff, #1f96d6);
+    color: #fff;
+  }
+
+  .rv-actions button:disabled {
+    opacity: 0.5;
+  }
+</style>

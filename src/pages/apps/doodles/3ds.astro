@@ -1,0 +1,317 @@
+---
+// Plaza Doodles on a Nintendo 3DS: the page the QR code on /apps/doodles/ opens in the 3DS's own
+// browser, laid out as the 3DS Miiverse drawing screen (a toolbar, the 320 by 120 drawing, and
+// Cancel and Submit under it), sized for its 320 pixel wide touch screen.
+//
+// The 3DS browser is old (ES5 JavaScript, no modules, limited CSS), so this page stands alone: no
+// site layout, styles or scripts, only what's here, written in the old way. It draws the same as
+// the main page (src/components/doodles/draw.ts): every pixel black or white, three pens and three
+// erasers of 1, 3 and 6 pixels. The page starts scrolled so the drawing sits on the touch screen,
+// with its title on the top screen.
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=320, user-scalable=no" />
+    <meta name="robots" content="noindex" />
+    <title>Plaza Doodles</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #e9eaea;
+        font-family: sans-serif;
+        color: #333;
+      }
+
+      /* The top screen: the name and how to use it. */
+      #top {
+        width: 320px;
+        height: 230px;
+        text-align: center;
+      }
+
+      #top h1 {
+        margin: 0;
+        padding: 70px 0 8px;
+        font-size: 22px;
+      }
+
+      #top p {
+        margin: 0 20px;
+        font-size: 13px;
+        line-height: 18px;
+        color: #666;
+      }
+
+      /* The touch screen: toolbar, drawing, and Cancel and Submit. */
+      #pad {
+        width: 320px;
+        background: #3a3c3d;
+      }
+
+      #bar {
+        height: 34px;
+        padding: 4px 4px 0;
+        background: #4a4d4e;
+      }
+
+      .sq,
+      .tool {
+        float: left;
+        width: 26px;
+        height: 26px;
+        margin-right: 3px;
+        border: 1px solid #8f9496;
+        border-radius: 4px;
+        background: #f2f3f3;
+        font-size: 14px;
+        line-height: 26px;
+        text-align: center;
+        color: #333;
+      }
+
+      /* Undo is the 3DS's dark grey button, redo the white one beside it. */
+      .sq.dark {
+        border-color: #5c6062;
+        background: #7c8183;
+        color: #fff;
+      }
+
+      .sq.off {
+        color: #aaa;
+      }
+
+      .sq.dark.off {
+        color: #b8bcbe;
+      }
+
+      #tools {
+        float: right;
+        padding: 2px;
+        border-radius: 6px;
+        background: #dfe2e3;
+      }
+
+      .tool {
+        width: 24px;
+        height: 24px;
+        margin: 0 1px 0 0;
+        line-height: 24px;
+      }
+
+      .tool.on {
+        border-color: #1f96d6;
+        background: #2fa8e6;
+        color: #fff;
+      }
+
+      .gap {
+        float: left;
+        width: 5px;
+        height: 24px;
+      }
+
+      #paper {
+        display: block;
+        width: 320px;
+        height: 120px;
+        background: #fff;
+      }
+
+      #foot {
+        height: 40px;
+        background: #f2f3f3;
+        border-top: 1px solid #b9bdbf;
+      }
+
+      #foot a {
+        float: left;
+        width: 159px;
+        height: 40px;
+        font-size: 16px;
+        line-height: 40px;
+        text-align: center;
+        text-decoration: none;
+        color: #333;
+      }
+
+      #foot a.right {
+        border-left: 1px solid #b9bdbf;
+      }
+
+      #foot a.off {
+        color: #aaa;
+      }
+
+      #note {
+        height: 20px;
+        font-size: 11px;
+        line-height: 20px;
+        text-align: center;
+        color: #ddd;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="top">
+      <h1>Plaza Doodles</h1>
+      <p>Draw on the bottom screen with your stylus, then press Submit. Coburn looks at every drawing before it shows anywhere.</p>
+    </div>
+    <div id="pad">
+      <div id="bar">
+        <a href="#" class="sq dark off" id="undo" title="Undo">&#8630;</a>
+        <a href="#" class="sq off" id="redo" title="Redo">&#8631;</a>
+        <div id="tools">
+          <a href="#" class="tool on" data-size="1" data-erase="0" title="Thin pen">&#9998;</a><a href="#" class="tool" data-size="3" data-erase="0" title="Medium pen">&#9999;</a><a href="#" class="tool" data-size="6" data-erase="0" title="Thick pen">&#10002;</a><span class="gap"></span><a href="#" class="tool" data-size="1" data-erase="1" title="Thin eraser">&#9643;</a><a href="#" class="tool" data-size="3" data-erase="1" title="Medium eraser">&#9633;</a><a href="#" class="tool" data-size="6" data-erase="1" title="Thick eraser">&#9634;</a>
+        </div>
+      </div>
+      <canvas id="paper" width="320" height="120"></canvas>
+      <div id="foot">
+        <a href="#" id="cancel">Cancel</a>
+        <a href="#" class="right off" id="submit">Submit</a>
+      </div>
+      <div id="note"></div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        var W = 320, H = 120, UNDO = 30;
+        var canvas = document.getElementById('paper');
+        var ctx = canvas.getContext('2d');
+        var ink = new Array(W * H);
+        var i;
+        for (i = 0; i < ink.length; i++) ink[i] = 0;
+        var history = [], undone = [];
+        var size = 1, erase = false;
+        var last = null;
+        var note = document.getElementById('note');
+
+        function copy(a) { return a.slice(0); }
+        function anyInk() { for (var j = 0; j < ink.length; j++) if (ink[j]) return true; return false; }
+
+        // Draws the drawing: black where there's ink, white elsewhere.
+        function render() {
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#000';
+          for (var y = 0; y < H; y++) {
+            var run = -1;
+            for (var x = 0; x <= W; x++) {
+              var on = x < W && ink[y * W + x];
+              if (on && run < 0) run = x;
+              if (!on && run >= 0) { ctx.fillRect(run, y, x - run, 1); run = -1; }
+            }
+          }
+          var has = anyInk();
+          setOff('undo', history.length === 0);
+          setOff('redo', undone.length === 0);
+          setOff('submit', !has);
+        }
+        function setOff(id, off) {
+          var el = document.getElementById(id);
+          el.className = el.className.replace(/ ?off/g, '') + (off ? ' off' : '');
+        }
+
+        // One dab of the tool, a round nib its width across, centred on pixel x, y.
+        function dab(x, y) {
+          var r = size / 2, shift = size % 2 === 0 ? 0.5 : 0;
+          var from = -Math.floor(r), to = Math.ceil(r) - 1 + (size % 2);
+          for (var dy = from; dy <= to; dy++) {
+            for (var dx = from; dx <= to; dx++) {
+              if ((dx + shift) * (dx + shift) + (dy + shift) * (dy + shift) > r * r + 0.25) continue;
+              var px = x + dx, py = y + dy;
+              if (px >= 0 && py >= 0 && px < W && py < H) ink[py * W + px] = erase ? 0 : 1;
+            }
+          }
+        }
+        // Every pixel from one point to the next (Bresenham's line).
+        function line(x0, y0, x1, y1) {
+          var dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0);
+          var sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy;
+          for (;;) {
+            dab(x0, y0);
+            if (x0 === x1 && y0 === y1) break;
+            var e2 = 2 * err;
+            if (e2 >= dy) { err += dy; x0 += sx; }
+            if (e2 <= dx) { err += dx; y0 += sy; }
+          }
+        }
+
+        function where(e) {
+          var p = e.touches && e.touches.length ? e.touches[0] : e;
+          var box = canvas.getBoundingClientRect();
+          return [Math.floor(((p.clientX - box.left) / box.width) * W), Math.floor(((p.clientY - box.top) / box.height) * H)];
+        }
+        function down(e) {
+          if (e.preventDefault) e.preventDefault();
+          history.push(copy(ink));
+          if (history.length > UNDO) history.shift();
+          undone = [];
+          last = where(e);
+          dab(last[0], last[1]);
+          render();
+          return false;
+        }
+        function move(e) {
+          if (!last) return;
+          if (e.preventDefault) e.preventDefault();
+          var next = where(e);
+          line(last[0], last[1], next[0], next[1]);
+          last = next;
+          render();
+          return false;
+        }
+        function up() { last = null; }
+        canvas.onmousedown = down;
+        canvas.onmousemove = move;
+        document.onmouseup = up;
+        if ('ontouchstart' in window) {
+          canvas.addEventListener('touchstart', down, false);
+          canvas.addEventListener('touchmove', move, false);
+          canvas.addEventListener('touchend', up, false);
+        }
+
+        // The pens and erasers.
+        var tools = document.getElementById('tools').getElementsByTagName('a');
+        for (i = 0; i < tools.length; i++) {
+          tools[i].onclick = function () {
+            for (var k = 0; k < tools.length; k++) tools[k].className = 'tool';
+            this.className = 'tool on';
+            size = parseInt(this.getAttribute('data-size'), 10);
+            erase = this.getAttribute('data-erase') === '1';
+            return false;
+          };
+        }
+        document.getElementById('undo').onclick = function () {
+          if (history.length) { undone.push(ink); ink = history.pop(); render(); }
+          return false;
+        };
+        document.getElementById('redo').onclick = function () {
+          if (undone.length) { history.push(ink); ink = undone.pop(); render(); }
+          return false;
+        };
+        // Cancel starts again with a clear drawing, asking first. (Leaving for the site itself would
+        // be too much for the 3DS's browser.)
+        document.getElementById('cancel').onclick = function () {
+          if (anyInk() && confirm('Throw away this drawing?')) {
+            history = []; undone = []; for (var j = 0; j < ink.length; j++) ink[j] = 0; note.innerHTML = ''; render();
+          }
+          return false;
+        };
+        // Submit: posting isn't built yet, so for now it only says so.
+        document.getElementById('submit').onclick = function () {
+          if (anyInk()) note.innerHTML = 'Sending drawings is coming soon!';
+          return false;
+        };
+
+        render();
+        // The drawing on the touch screen, the title above it on the top screen.
+        setTimeout(function () { window.scrollTo(0, document.getElementById('pad').offsetTop); }, 300);
+      })();
+    </script>
+  </body>
+</html>

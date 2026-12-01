@@ -3,8 +3,12 @@
 // of black and white pixels, the pens and erasers in a light pill over its top right, undo, redo and
 // clear over its top left. It sits on its own in the middle of the page, with the site's own
 // Submit button under it. Drawing is draw.ts; posting it comes next (docs/planned-features.md).
-import { ContrastIcon, Delete02Icon, Redo02Icon, SentIcon, Undo02Icon } from '@hugeicons/core-free-icons';
+import { Cancel01Icon, ContrastIcon, Delete02Icon, QrCodeIcon, Redo02Icon, SentIcon, Undo02Icon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../ui/HugeIcon.astro';
+import { SITE } from '../../site';
+
+/** The 3DS page (src/pages/apps/doodles/3ds.astro), opened by scanning the QR code with a 3DS. */
+const threeDs = `${SITE.url}/apps/doodles/3ds/`;
 
 /** The three widths, in pixels of the drawing, shared by the pens and the erasers. */
 const SIZES = [
@@ -63,10 +67,29 @@ const SIZES = [
       </div>
   </div>
   <div class="mv-actions">
+    <button type="button" class="mv-3ds" data-3ds data-sfx>
+      <HugeIcon icon={QrCodeIcon} size={18} strokeWidth={2.1} />
+      Draw on 3DS
+    </button>
     <button type="button" class="mv-submit" data-submit disabled data-sfx>
       <HugeIcon icon={SentIcon} size={18} strokeWidth={2.1} />
       Submit
     </button>
+  </div>
+
+  <div class="mv-qr" data-qr-overlay data-url={threeDs} hidden>
+    <div class="mv-qr-card" role="dialog" aria-modal="true" aria-label="Draw on a 3DS">
+      <button type="button" class="mv-qr-close" data-qr-close aria-label="Close" data-sfx="back">
+        <HugeIcon icon={Cancel01Icon} size={20} strokeWidth={2.2} />
+      </button>
+      <p class="mv-qr-title">Draw on your 3DS</p>
+      <canvas data-qr-code width="560" height="560" role="img" aria-label="QR code for the 3DS drawing page"></canvas>
+      <ol class="mv-qr-steps">
+        <li>Open the <strong>Nintendo 3DS Camera</strong> and tap the QR code button</li>
+        <li>Point it at this code, and open the page it finds</li>
+        <li>Draw on the bottom screen, then press <strong>Submit</strong></li>
+      </ol>
+    </div>
   </div>
 
   <div class="mv-preview" data-preview hidden>
@@ -306,6 +329,116 @@ const SIZES = [
   .mv-submit:disabled {
     opacity: 0.5;
     cursor: default;
+  }
+
+  .mv-actions {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Draw on 3DS: the site's plain button, beside Submit. */
+  .mv-3ds {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    border: 1px solid light-dark(rgb(55 70 78 / 0.18), rgb(255 255 255 / 0.12));
+    border-radius: 14px;
+    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
+    box-shadow:
+      inset 0 1px 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.08)),
+      inset 0 -2px 0 rgb(0 0 0 / 0.05),
+      0 2px 5px -2px light-dark(rgb(30 50 60 / 0.14), rgb(0 0 0 / 0.35));
+    color: var(--color-ink-strong);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      box-shadow 0.16s ease,
+      translate 0.25s var(--ease-spring),
+      scale 0.25s var(--ease-spring);
+  }
+
+  .mv-3ds:hover,
+  .mv-3ds:focus-visible {
+    box-shadow: var(--glow);
+    translate: 0 -1px;
+  }
+
+  .mv-3ds:active {
+    scale: 0.96;
+  }
+
+  /* The QR code for the 3DS: big, over everything, on a white card a 3DS camera reads easily. */
+  .mv-qr {
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgb(10 16 20 / 0.6);
+    backdrop-filter: blur(6px);
+  }
+
+  .mv-qr[hidden] {
+    display: none;
+  }
+
+  .mv-qr-card {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    width: min(100%, 460px);
+    max-height: 100%;
+    overflow: auto;
+    padding: 24px 24px 22px;
+    border-radius: 24px;
+    background: #fff;
+    color: #1d2326;
+    box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.55);
+  }
+
+  .mv-qr-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  .mv-qr-card canvas {
+    width: min(100%, 360px) !important;
+    height: auto !important;
+    aspect-ratio: 1;
+    image-rendering: pixelated;
+  }
+
+  .mv-qr-steps {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-left: 1.3em;
+    list-style: decimal;
+    color: #4a555b;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .mv-qr-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: #eef1f2;
+    color: #2c3032;
+    cursor: pointer;
   }
 
   /* What the drawing will look like once posted: just its ink, on a bubble's glass. */

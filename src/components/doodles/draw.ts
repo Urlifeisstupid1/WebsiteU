@@ -182,8 +182,33 @@ export function mount(root: HTMLElement): () => void {
     preview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
 
+  // Draw on 3DS: a big QR code over everything, for the 3DS's camera to open the 3DS page with.
+  const qrButton = root.querySelector<HTMLButtonElement>('[data-3ds]');
+  const qrOverlay = root.querySelector<HTMLElement>('[data-qr-overlay]');
+  const qrCanvas = root.querySelector<HTMLCanvasElement>('[data-qr-code]');
+  const closeQr = () => {
+    if (qrOverlay) qrOverlay.hidden = true;
+    qrButton?.focus();
+  };
+  qrButton?.addEventListener('click', async () => {
+    if (!qrOverlay || !qrCanvas) return;
+    const { default: QRCode } = await import('qrcode');
+    await QRCode.toCanvas(qrCanvas, qrOverlay.dataset.url ?? '', { errorCorrectionLevel: 'M', margin: 2, width: 560 });
+    qrOverlay.hidden = false;
+    root.querySelector<HTMLButtonElement>('[data-qr-close]')?.focus();
+  });
+  root.querySelector('[data-qr-close]')?.addEventListener('click', closeQr);
+  qrOverlay?.addEventListener('click', (e) => {
+    if (e.target === qrOverlay) closeQr();
+  });
+  const onEscape = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && qrOverlay && !qrOverlay.hidden) closeQr();
+  };
+  addEventListener('keydown', onEscape);
+
   render();
   return () => {
+    removeEventListener('keydown', onEscape);
     cancelAnimationFrame(frame);
     removeEventListener('keydown', onKey);
   };

@@ -1,0 +1,185 @@
+// The Miiverse drawing screen (Draw.astro): a 320 by 120 drawing of black and white pixels, drawn
+// with three pens and three erasers of the same widths, as on the Wii U. Every pixel is black or
+// white, nothing in between, so lines are plotted pixel by pixel and never smoothed.
+
+const W = 320;
+const H = 120;
+/** How many strokes back undo reaches. */
+const UNDO = 40;
+
+/** Starts the screen in `root`. Returns a function that stops it. */
+export function mount(root: HTMLElement): () => void {
+  const canvas = root.querySelector<HTMLCanvasElement>('[data-draw]')!;
+  const paper = root.querySelector<HTMLElement>('.mv-paper')!;
+  const undoButton = root.querySelector<HTMLButtonElement>('[data-undo]')!;
+  const clearButton = root.querySelector<HTMLButtonElement>('[data-clear]')!;
+  const tools = [...root.querySelectorAll<HTMLButtonElement>('[data-tool]')];
+  const back = root.querySelector<HTMLAnchorElement>('[data-back]')!;
+  const ok = root.querySelector<HTMLButtonElement>('[data-ok]')!;
+  const preview = root.querySelector<HTMLElement>('[data-preview]')!;
+  const previewImg = root.querySelector<HTMLImageElement>('[data-preview-img]')!;
+  const ctx = canvas.getContext('2d')!;
+
+  /** The drawing: 1 for black, 0 for white, a byte a pixel. */
+  let ink: Uint8Array = new Uint8Array(W * H);
+  const history: Uint8Array[] = [];
+  let tool = { erase: false, size: 1 };
+  const image = ctx.createImageData(W, H);
+
+  /** Draws the drawing: black where there's ink, clear elsewhere, so the paper's grid shows. */
+  function render() {
+    const d = image.data;
+    for (let i = 0; i < ink.length; i++) {
+      d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 0;
+      d[i * 4 + 3] = ink[i] ? 255 : 0;
+    }
+    ctx.putImageData(image, 0, 0);
+    const empty = !ink.some((v) => v);
+    clearButton.disabled = empty;
+    undoButton.disabled = history.length === 0;
+  }
+
+  /** One dab of the current tool, centred on pixel x, y: a round nib its width across. */
+  function dab(x: number, y: number) {
+    const { size, erase } = tool;
+    const v = erase ? 0 : 1;
+    const r = size / 2;
+    // Even widths are centred between pixels, odd ones on a pixel.
+    const shift = size % 2 === 0 ? 0.5 : 0;
+    const from = -Math.floor(r);
+    const to = Math.ceil(r) - 1 + (size % 2);
+    for (let dy = from; dy <= to; dy++) {
+      for (let dx = from; dx <= to; dx++) {
+        if ((dx + shift) ** 2 + (dy + shift) ** 2 > r * r + 0.25) continue;
+        const px = x + dx;
+        const py = y + dy;
+        if (px >= 0 && py >= 0 && px < W && py < H) ink[py * W + px] = v;
+      }
+    }
+  }
+
+  /** A line of dabs from one pixel to another, every pixel on the way (Bresenham's line). */
+  function line(x0: number, y0: number, x1: number, y1: number) {
+    const dx = Math.abs(x1 - x0);
+    const dy = -Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1;
+    const sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    for (;;) {
+      dab(x0, y0);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) {
+        err += dy;
+        x0 += sx;
+      }
+      if (e2 <= dx) {
+        err += dx;
+        y0 += sy;
+      }
+    }
+  }
+
+  /** Where a pointer is on the drawing, in its pixels. */
+  function at(e: PointerEvent) {
+    const r = canvas.getBoundingClientRect();
+    return [Math.floor(((e.clientX - r.left) / r.width) * W), Math.floor(((e.clientY - r.top) / r.height) * H)] as const;
+  }
+
+  function remember() {
+    history.push(ink.slice());
+    if (history.length > UNDO) history.shift();
+  }
+
+  let last: readonly [number, number] | null = null;
+  let frame = 0;
+  const redraw = () => {
+    if (!frame) frame = requestAnimationFrame(() => ((frame = 0), render()));
+  };
+  const onDown = (e: PointerEvent) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    paper.setPointerCapture(e.pointerId);
+    remember();
+    last = at(e);
+    dab(last[0], last[1]);
+    redraw();
+  };
+  const onMove = (e: PointerEvent) => {
+    if (!last) return;
+    // Every point the pointer passed through since the last event, for fast strokes.
+    for (const p of e.getCoalescedEvents?.() ?? [e]) {
+      const next = at(p);
+      line(last[0], last[1], next[0], next[1]);
+      last = next;
+    }
+    redraw();
+  };
+  const onUp = () => (last = null);
+  paper.addEventListener('pointerdown', onDown);
+  paper.addEventListener('pointermove', onMove);
+  paper.addEventListener('pointerup', onUp);
+  paper.addEventListener('pointercancel', onUp);
+
+  for (const b of tools) {
+    b.addEventListener('click', () => {
+      tool = { erase: b.dataset.tool === 'eraser', size: Number(b.dataset.size) };
+      for (const t of tools) t.setAttribute('aria-pressed', String(t === b));
+    });
+  }
+
+  const undo = () => {
+    const before = history.pop();
+    if (!before) return;
+    ink = before;
+    render();
+  };
+  undoButton.addEventListener('click', undo);
+  clearButton.addEventListener('click', () => {
+    if (!ink.some((v) => v)) return;
+    remember();
+    ink = new Uint8Array(W * H);
+    render();
+  });
+  const onKey = (e: KeyboardEvent) => {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      undo();
+    }
+  };
+  addEventListener('keydown', onKey);
+
+  // Leaving with a drawing on the paper asks first, as the GamePad does.
+  back.addEventListener('click', (e) => {
+    if (ink.some((v) => v) && !confirm('Leave without posting? Your drawing will be lost.')) e.preventDefault();
+  });
+
+  // OK: for now, shows the drawing as it will be posted (posting comes next).
+  ok.addEventListener('click', () => {
+    if (!ink.some((v) => v)) return;
+    previewImg.src = inkPicture(ink);
+    preview.hidden = false;
+    preview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  render();
+  return () => {
+    cancelAnimationFrame(frame);
+    removeEventListener('keydown', onKey);
+  };
+}
+
+/**
+ * The drawing as it's posted: a 320 by 120 PNG of only its black, the white made transparent, as
+ * the plaza's ink pictures are (PICTURES in src/data/plaza.ts).
+ */
+export function inkPicture(ink: Uint8Array) {
+  const out = document.createElement('canvas');
+  out.width = W;
+  out.height = H;
+  const ctx = out.getContext('2d')!;
+  const image = ctx.createImageData(W, H);
+  for (let i = 0; i < ink.length; i++) image.data[i * 4 + 3] = ink[i] ? 255 : 0;
+  ctx.putImageData(image, 0, 0);
+  return out.toDataURL('image/png');
+}

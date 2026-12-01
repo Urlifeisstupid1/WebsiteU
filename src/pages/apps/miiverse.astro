@@ -1,0 +1,27 @@
+---
+// Miiverse: an app, so it fills the TV's screen (Base.astro `app`) like the GamePad's, not the column.
+import Base from '../../layouts/Base.astro';
+import Draw from '../../components/miiverse/Draw.astro';
+import { getPage, pagePath } from '../../lib/content';
+import { ogPathForPage } from '../../lib/og';
+import { breadcrumbs, webPage } from '../../lib/schema';
+
+const { title, description } = (await getPage('miiverse')).data;
+const path = pagePath(Astro.url);
+---
+
+<Base
+  {title}
+  {description}
+  imageUrl={ogPathForPage('miiverse')}
+  app
+  schema={[
+    webPage('WebPage', path, title, description),
+    breadcrumbs([
+      { name: 'Apps', path: '/apps/' },
+      { name: title, path },
+    ]),
+  ]}
+>
+  <Draw />
+</Base>

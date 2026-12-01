@@ -9,6 +9,7 @@ export const TILES: Record<string, CubeStyle> = {
   '/welcome/': { icon: 'smile', colors: ['#7fd2ff', '#2a8fd6'] },
   '/mii/': { icon: 'smile', colors: ['#ffd23f', '#f29a12'] },
   '/apps/terminal/': { icon: 'code', colors: ['#9fb0c8', '#526984'] },
+  '/apps/miiverse/': { icon: 'pencil', colors: ['#6fe0d6', '#1aa39a'] },
 };
 
 /** Colors for art made for entries without a cover, picked per entry so a grid of them varies. */

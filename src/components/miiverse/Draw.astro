@@ -1,0 +1,353 @@
+---
+// The Miiverse drawing screen, laid out as the Wii U GamePad's: a dark dotted panel round a
+// 320 by 120 canvas of black and white pixels, the pens and erasers in a light pill over its top
+// right, undo and clear over its top left, back in the bottom left corner and OK in the bottom
+// right. Drawing is draw.ts; posting it comes next (docs/planned-features.md).
+import { ArrowTurnBackwardIcon, Delete02Icon, Undo02Icon } from '@hugeicons/core-free-icons';
+import HugeIcon from '../ui/HugeIcon.astro';
+
+/** The three widths, in pixels of the drawing, shared by the pens and the erasers. */
+const SIZES = [
+  { size: 1, label: 'thin' },
+  { size: 3, label: 'medium' },
+  { size: 6, label: 'thick' },
+];
+---
+
+<div class="mv" data-miiverse>
+  <div class="mv-screen">
+    <div class="mv-panel">
+      <div class="mv-top">
+        <div class="mv-squares">
+          <button type="button" class="mv-square" data-undo aria-label="Undo" title="Undo" disabled data-sfx>
+            <HugeIcon icon={Undo02Icon} size={26} strokeWidth={2.4} />
+          </button>
+          <button type="button" class="mv-square" data-clear aria-label="Clear all" title="Clear all" disabled data-sfx>
+            <HugeIcon icon={Delete02Icon} size={26} strokeWidth={2.2} />
+          </button>
+        </div>
+        <div class="mv-tools" role="toolbar" aria-label="Pens and erasers">
+          <div class="mv-group">
+            {
+              SIZES.map(({ size, label }, i) => (
+                <button type="button" class="mv-tool" data-tool="pen" data-size={size} aria-label={`Pen, ${label}`} aria-pressed={i === 0 ? 'true' : 'false'} data-sfx>
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <g transform="rotate(45 16 16)">
+                      <path d={`M${16 - 2 - i * 1.6} 6 h${4 + i * 3.2} v14 l-${2 + i * 1.6} ${4 + i * 1.2} l-${2 + i * 1.6} -${4 + i * 1.2} z`} fill="#3a3f42" />
+                    </g>
+                  </svg>
+                </button>
+              ))
+            }
+          </div>
+          <div class="mv-group">
+            {
+              SIZES.map(({ size, label }, i) => (
+                <button type="button" class="mv-tool" data-tool="eraser" data-size={size} aria-label={`Eraser, ${label}`} aria-pressed="false" data-sfx>
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <rect x={16 - 3.5 - i * 2.2} y={16 - 5 - i * 2.4} width={7 + i * 4.4} height={10 + i * 4.8} rx="2" transform="rotate(45 16 16)" fill="#fff" stroke="#3a3f42" stroke-width="2.2" />
+                  </svg>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+      <div class="mv-paper">
+        <canvas width="320" height="120" data-draw role="img" aria-label="Your drawing: 320 by 120 pixels, black and white"></canvas>
+      </div>
+    </div>
+    <a class="mv-corner mv-back" href="/apps/" data-back aria-label="Back to Apps" data-sfx="back">
+      <HugeIcon icon={ArrowTurnBackwardIcon} size={30} strokeWidth={2.6} />
+    </a>
+    <button type="button" class="mv-corner mv-ok" data-ok data-sfx>OK</button>
+  </div>
+
+  <div class="mv-preview" data-preview hidden>
+    <p class="mv-preview-title">How your drawing will look</p>
+    <div class="mv-preview-glass"><img data-preview-img alt="Your drawing, as it will show" width="320" height="120" /></div>
+    <p class="mv-preview-note">Only the black is kept, so it sits on the bubble's glass as on Miiverse. Posting it is the next step to be built.</p>
+  </div>
+</div>
+
+<script>
+  let stop: (() => void) | null = null;
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-miiverse]');
+    if (!root || root.dataset.live !== undefined) return;
+    root.dataset.live = '';
+    void import('./draw').then(({ mount }) => (stop = mount(root)));
+  });
+  document.addEventListener('astro:before-swap', () => {
+    stop?.();
+    stop = null;
+  });
+</script>
+
+<style is:global>
+  /* The GamePad's screen: 16:9, Miiverse's pale grey behind the panel. */
+  .mv {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    width: 100%;
+    padding: 12px 0 24px;
+  }
+
+  .mv-screen {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(100%, 1000px);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 18px;
+    background:
+      linear-gradient(45deg, rgb(0 0 0 / 0.025) 25%, transparent 25% 75%, rgb(0 0 0 / 0.025) 75%) 0 0 / 28px 28px,
+      linear-gradient(45deg, rgb(0 0 0 / 0.025) 25%, transparent 25% 75%, rgb(0 0 0 / 0.025) 75%) 14px 14px / 28px 28px,
+      linear-gradient(#d9dcdc, #c9cdce);
+    box-shadow: var(--rim);
+  }
+
+  /* The dark panel, a fine dot pattern over it, holding the tools and the paper. */
+  .mv-panel {
+    position: relative;
+    display: grid;
+    gap: 12px;
+    width: 82%;
+    padding: 2% 3.2% 3.2%;
+    border-radius: 22px;
+    background:
+      radial-gradient(circle, rgb(255 255 255 / 0.07) 1px, transparent 1.4px) 0 0 / 6px 6px,
+      #2a2c2d;
+    box-shadow:
+      0 12px 30px -10px rgb(0 0 0 / 0.5),
+      inset 0 1px 0 rgb(255 255 255 / 0.06);
+    translate: 0 -6%;
+  }
+
+  .mv-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .mv-squares {
+    display: flex;
+    gap: 14px;
+  }
+
+  /* Undo and clear: the GamePad's square grey buttons. */
+  .mv-square {
+    display: grid;
+    place-items: center;
+    width: clamp(44px, 7vw, 74px);
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(#f4f5f5, #bfc3c4);
+    color: #2c3032;
+    box-shadow:
+      0 3px 0 #8d9294,
+      0 6px 10px rgb(0 0 0 / 0.35),
+      inset 0 1px 0 #fff;
+    cursor: pointer;
+  }
+
+  .mv-square:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .mv-square:not(:disabled):active {
+    translate: 0 2px;
+    box-shadow:
+      0 1px 0 #8d9294,
+      inset 0 1px 0 #fff;
+  }
+
+  /* Pens and erasers: a light pill of two button groups, the one in use teal. */
+  .mv-tools {
+    display: flex;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 18px;
+    background: linear-gradient(#f1f3f3, #d9dddd);
+    box-shadow:
+      0 4px 12px rgb(0 0 0 / 0.35),
+      inset 0 1px 0 #fff;
+  }
+
+  .mv-group {
+    display: flex;
+    overflow: hidden;
+    border-radius: 11px;
+    box-shadow: 0 0 0 1.5px #b3b8ba;
+  }
+
+  .mv-tool {
+    display: grid;
+    place-items: center;
+    width: clamp(38px, 5.6vw, 60px);
+    aspect-ratio: 1.05;
+    border: 0;
+    border-left: 1.5px solid #b3b8ba;
+    background: linear-gradient(#fafbfb, #dfe2e3);
+    cursor: pointer;
+  }
+
+  .mv-tool:first-child {
+    border-left: 0;
+  }
+
+  .mv-tool svg {
+    width: 62%;
+    height: 62%;
+  }
+
+  .mv-tool[aria-pressed='true'] {
+    background: linear-gradient(#5fd9d0, #2fb7ad);
+  }
+
+  .mv-tool[aria-pressed='true'] path {
+    fill: #fff;
+  }
+
+  .mv-tool[aria-pressed='true'] rect {
+    stroke: #fff;
+    fill: #2fb7ad;
+  }
+
+  /* The paper: white with the faint grid Miiverse showed, the drawing's black pixels over it,
+     scaled up crisply. The grid is only a guide: it's never part of the drawing. */
+  .mv-paper {
+    aspect-ratio: 320 / 120;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.06) 1px, transparent 1px) 0 0 / calc(100% / 32) 100%,
+      linear-gradient(rgb(0 0 0 / 0.06) 1px, transparent 1px) 0 0 / 100% calc(100% / 12),
+      #fff;
+    touch-action: none;
+  }
+
+  .mv-paper canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    cursor: crosshair;
+  }
+
+  /* Back and OK: the GamePad's big white corner buttons. */
+  .mv-corner {
+    position: absolute;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: clamp(64px, 12%, 120px);
+    aspect-ratio: 1.45;
+    border: 0;
+    background: linear-gradient(#ffffff, #e9ebeb);
+    color: #2c3032;
+    font: inherit;
+    font-size: clamp(1rem, 2.2vw, 1.5rem);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 -2px 10px rgb(0 0 0 / 0.18);
+    cursor: pointer;
+  }
+
+  .mv-back {
+    left: 0;
+    border-radius: 0 60px 0 0;
+  }
+
+  .mv-ok {
+    right: 0;
+    border-radius: 60px 0 0 0;
+  }
+
+  .mv-corner:active {
+    background: linear-gradient(#e9ebeb, #ffffff);
+  }
+
+  /* What the drawing will look like once posted: just its ink, on a bubble's glass. */
+  .mv-preview {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    width: min(100%, 560px);
+    text-align: center;
+  }
+
+  .mv-preview[hidden] {
+    display: none;
+  }
+
+  .mv-preview-title {
+    margin: 0;
+    color: var(--color-ink-strong);
+    font-weight: 800;
+  }
+
+  .mv-preview-glass {
+    width: 100%;
+    padding: 18px;
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--color-raise) 70%, transparent);
+    box-shadow: var(--rim);
+    backdrop-filter: blur(10px);
+  }
+
+  .mv-preview-glass img {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+  }
+
+  /* As the plaza's picture bubbles show ink: black, and white in dark mode. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .mv-preview-glass img {
+      filter: invert(1);
+    }
+  }
+
+  :root[data-theme='dark'] .mv-preview-glass img {
+    filter: invert(1);
+  }
+
+  .mv-preview-note {
+    margin: 0;
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+  }
+
+  /* On a phone held upright the screen gives the panel its whole width, below the site's own
+     corner buttons. */
+  @media (max-width: 640px) {
+    .mv {
+      padding-top: 76px;
+    }
+
+    .mv-screen {
+      aspect-ratio: auto;
+      padding: 14px 0 86px;
+    }
+
+    .mv-panel {
+      width: 94%;
+      padding: 12px;
+      translate: none;
+    }
+
+    .mv-top {
+      flex-wrap: wrap;
+    }
+
+    .mv-corner {
+      width: 92px;
+      aspect-ratio: 1.6;
+    }
+  }
+</style>

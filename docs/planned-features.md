@@ -86,13 +86,18 @@ the plaza.
 `/apps/miiverse/`, with two parts:
 
 1. **Make a post**, laid out as the Wii U's drawing screen:
-   - a dark panel with a fine dot pattern, rounded, holding the white canvas: black on white,
-     320 by 120, drawn at its real pixel size and scaled up crisply, as on the GamePad
+   - a dark panel with a fine dot pattern, rounded, holding the canvas: 320 by 120 pixels, 1-bit
+     (every pixel black or white, nothing in between, no smoothing), drawn at its real size and
+     scaled up crisply, as on the GamePad
    - the canvas with the faint grid Miiverse showed behind a drawing (a guide only, never part of
      the saved picture)
-   - a toolbar in a light rounded pill over the top right: a stamp tool, three pen sizes and
-     three eraser sizes, the one in use lit up in Miiverse teal. Stamps: a small set of black and
-     white ones (stars, hearts, music notes, a Mii head and the like) to press onto the drawing
+   - a toolbar in a light rounded pill over the top right, the one in use lit up in Miiverse
+     teal:
+     - three black pen nibs: thin (1 pixel, for fine detail and pixel art), medium (3 pixels,
+       for everyday linework) and thick (6 pixels)
+     - three white erasers beside them, the same three widths, for clean-up and drawing in
+       negative space
+   - no stamps and no spoilers switch
    - two square grey buttons over the top left, as on the GamePad: undo, and clear all
    - a curved back arrow in the bottom left corner, which leaves (asking first if there's a
      drawing)

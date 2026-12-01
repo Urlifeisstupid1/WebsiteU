@@ -121,16 +121,20 @@ one. The board shows them the same way.
 ### How it works
 
 1. **The Worker** (worker/index.js) gets two routes:
-   - `POST /api/board`: checks Cloudflare Turnstile (the free, mostly invisible CAPTCHA), allows
-     a few posts an hour per visitor, checks the drawing really is a 320 by 120 black and white
-     picture, the Mii is one of the plaza's and the feeling is one of the six. Saves it as
-     pending, and sends Coburn a Matrix message.
+   - `POST /api/board`: takes the drawing as its raw pixels (320 by 120, one bit each, 4,800
+     bytes; the Worker makes the PNG, so a 3DS needn't), the random Mii's code and the feeling.
+     No CAPTCHA: nothing shows without Coburn's say-so, so these keep the queue tidy instead:
+     - a limit of 3 posts an hour and 10 a day per visitor
+     - only an exact 320 by 120 drawing, a real Mii and one of the six feelings, sent from the
+       site's own pages
+     - at most 50 waiting at once: more are turned away until Coburn has been through them
+     Saves it as pending.
    - `GET /api/board`: the approved posts, cached for a minute.
 2. **Storage:** Cloudflare D1 (free tier), one table: id, when, status (pending, approved or
    rejected), the drawing (a PNG of just the black, white made transparent, about 1 to 2 KB), the Mii's name and the feeling.
 3. **Matrix:** a bot account on Coburn's Synapse server, its access token kept as a Worker
-   secret. The Worker posts "New doodle from Mario (Happy)" with a link to the review page
-   into a private room. Possible as long as the server is reachable from the internet, which it
+   secret. The Worker posts into a private room at most once every few minutes ("3 new doodles
+   waiting") with a link to the review page, so a flood can't bury the room. Possible as long as the server is reachable from the internet, which it
    is for federation.
 4. **Approving:** a private page, `/board/review/`, behind Cloudflare Access (free, sign in with
    an email, so nobody else can reach it), showing pending posts with Approve and Reject.
@@ -142,13 +146,13 @@ one. The board shows them the same way.
 
 ### Set-up Coburn does in Cloudflare and Matrix
 
-- Create the D1 database (one command, or a click in the dashboard)
-- Create a Turnstile widget and save its keys as Worker secrets
+- Create the D1 database (a click in the dashboard) and send its ID, which goes in wrangler.jsonc
+  (bindings made only in the dashboard are wiped by the next deploy)
 - Add an Access application for `/board/review/` allowing his email only
 - Make a Matrix bot user and a private room, invite the bot, save its token as a Worker secret
 
 ### Effort
 
 - Drawing screen, board and plaza bubbles: medium.
-- Worker routes, D1, Turnstile, Matrix and the review page: medium.
+- Worker routes, D1, Matrix and the review page: medium.
 - Roughly two or three sessions in all.

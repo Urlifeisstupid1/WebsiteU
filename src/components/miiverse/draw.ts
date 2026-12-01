@@ -14,8 +14,7 @@ export function mount(root: HTMLElement): () => void {
   const undoButton = root.querySelector<HTMLButtonElement>('[data-undo]')!;
   const clearButton = root.querySelector<HTMLButtonElement>('[data-clear]')!;
   const tools = [...root.querySelectorAll<HTMLButtonElement>('[data-tool]')];
-  const back = root.querySelector<HTMLAnchorElement>('[data-back]')!;
-  const ok = root.querySelector<HTMLButtonElement>('[data-ok]')!;
+  const submit = root.querySelector<HTMLButtonElement>('[data-submit]')!;
   const preview = root.querySelector<HTMLElement>('[data-preview]')!;
   const previewImg = root.querySelector<HTMLImageElement>('[data-preview-img]')!;
   const ctx = canvas.getContext('2d')!;
@@ -36,6 +35,7 @@ export function mount(root: HTMLElement): () => void {
     ctx.putImageData(image, 0, 0);
     const empty = !ink.some((v) => v);
     clearButton.disabled = empty;
+    submit.disabled = empty;
     undoButton.disabled = history.length === 0;
   }
 
@@ -128,6 +128,14 @@ export function mount(root: HTMLElement): () => void {
     });
   }
 
+  // Invert: shows the drawing as it will look in dark mode, white on dark, without changing it.
+  const invert = root.querySelector<HTMLButtonElement>('[data-invert]');
+  invert?.addEventListener('click', () => {
+    const on = invert.getAttribute('aria-pressed') !== 'true';
+    invert.setAttribute('aria-pressed', String(on));
+    paper.toggleAttribute('data-dark', on);
+  });
+
   const undo = () => {
     const before = history.pop();
     if (!before) return;
@@ -149,13 +157,8 @@ export function mount(root: HTMLElement): () => void {
   };
   addEventListener('keydown', onKey);
 
-  // Leaving with a drawing on the paper asks first, as the GamePad does.
-  back.addEventListener('click', (e) => {
-    if (ink.some((v) => v) && !confirm('Leave without posting? Your drawing will be lost.')) e.preventDefault();
-  });
-
-  // OK: for now, shows the drawing as it will be posted (posting comes next).
-  ok.addEventListener('click', () => {
+  // Submit: for now, shows the drawing as it will be posted (posting comes next).
+  submit.addEventListener('click', () => {
     if (!ink.some((v) => v)) return;
     previewImg.src = inkPicture(ink);
     preview.hidden = false;

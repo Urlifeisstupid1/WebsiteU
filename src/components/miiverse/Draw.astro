@@ -1,9 +1,9 @@
 ---
-// The Miiverse drawing screen, laid out as the Wii U GamePad's: a dark dotted panel round a
-// 320 by 120 canvas of black and white pixels, the pens and erasers in a light pill over its top
-// right, undo and clear over its top left, back in the bottom left corner and OK in the bottom
-// right. Drawing is draw.ts; posting it comes next (docs/planned-features.md).
-import { ArrowTurnBackwardIcon, Delete02Icon, Undo02Icon } from '@hugeicons/core-free-icons';
+// The Miiverse drawing panel, as on the Wii U GamePad: dark and dotted round a 320 by 120 canvas
+// of black and white pixels, the pens and erasers in a light pill over its top right, undo and
+// clear over its top left. It sits on its own in the middle of the page, with the site's own
+// Submit button under it. Drawing is draw.ts; posting it comes next (docs/planned-features.md).
+import { ContrastIcon, Delete02Icon, SentIcon, Undo02Icon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../ui/HugeIcon.astro';
 
 /** The three widths, in pixels of the drawing, shared by the pens and the erasers. */
@@ -15,8 +15,7 @@ const SIZES = [
 ---
 
 <div class="mv" data-miiverse>
-  <div class="mv-screen">
-    <div class="mv-panel">
+  <div class="mv-panel">
       <div class="mv-top">
         <div class="mv-squares">
           <button type="button" class="mv-square" data-undo aria-label="Undo" title="Undo" disabled data-sfx>
@@ -24,6 +23,9 @@ const SIZES = [
           </button>
           <button type="button" class="mv-square" data-clear aria-label="Clear all" title="Clear all" disabled data-sfx>
             <HugeIcon icon={Delete02Icon} size={26} strokeWidth={2.2} />
+          </button>
+          <button type="button" class="mv-square" data-invert aria-pressed="false" aria-label="See it as in dark mode" title="See it as in dark mode" data-sfx>
+            <HugeIcon icon={ContrastIcon} size={26} strokeWidth={2.2} />
           </button>
         </div>
         <div class="mv-tools" role="toolbar" aria-label="Pens and erasers">
@@ -56,11 +58,12 @@ const SIZES = [
       <div class="mv-paper">
         <canvas width="320" height="120" data-draw role="img" aria-label="Your drawing: 320 by 120 pixels, black and white"></canvas>
       </div>
-    </div>
-    <a class="mv-corner mv-back" href="/apps/" data-back aria-label="Back to Apps" data-sfx="back">
-      <HugeIcon icon={ArrowTurnBackwardIcon} size={30} strokeWidth={2.6} />
-    </a>
-    <button type="button" class="mv-corner mv-ok" data-ok data-sfx>OK</button>
+  </div>
+  <div class="mv-actions">
+    <button type="button" class="mv-submit" data-submit disabled data-sfx>
+      <HugeIcon icon={SentIcon} size={18} strokeWidth={2.1} />
+      Submit
+    </button>
   </div>
 
   <div class="mv-preview" data-preview hidden>
@@ -85,28 +88,12 @@ const SIZES = [
 </script>
 
 <style is:global>
-  /* The GamePad's screen: 16:9, Miiverse's pale grey behind the panel. */
   .mv {
     display: grid;
     justify-items: center;
     gap: 18px;
     width: 100%;
-    padding: 12px 0 24px;
-  }
-
-  .mv-screen {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: min(100%, 1000px);
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    border-radius: 18px;
-    background:
-      linear-gradient(45deg, rgb(0 0 0 / 0.025) 25%, transparent 25% 75%, rgb(0 0 0 / 0.025) 75%) 0 0 / 28px 28px,
-      linear-gradient(45deg, rgb(0 0 0 / 0.025) 25%, transparent 25% 75%, rgb(0 0 0 / 0.025) 75%) 14px 14px / 28px 28px,
-      linear-gradient(#d9dcdc, #c9cdce);
-    box-shadow: var(--rim);
+    margin-top: 1.75rem;
   }
 
   /* The dark panel, a fine dot pattern over it, holding the tools and the paper. */
@@ -114,8 +101,9 @@ const SIZES = [
     position: relative;
     display: grid;
     gap: 12px;
-    width: 82%;
-    padding: 2% 3.2% 3.2%;
+    width: 100%;
+    max-width: 880px;
+    padding: 18px 22px 24px;
     border-radius: 22px;
     background:
       radial-gradient(circle, rgb(255 255 255 / 0.07) 1px, transparent 1.4px) 0 0 / 6px 6px,
@@ -123,7 +111,6 @@ const SIZES = [
     box-shadow:
       0 12px 30px -10px rgb(0 0 0 / 0.5),
       inset 0 1px 0 rgb(255 255 255 / 0.06);
-    translate: 0 -6%;
   }
 
   .mv-top {
@@ -167,7 +154,7 @@ const SIZES = [
       inset 0 1px 0 #fff;
   }
 
-  /* Pens and erasers: a light pill of two button groups, the one in use teal. */
+  /* Pens and erasers: a light pill of two button groups, the one in use in the site's blue. */
   .mv-tools {
     display: flex;
     gap: 10px;
@@ -206,8 +193,9 @@ const SIZES = [
     height: 62%;
   }
 
+  /* The tool in use, in the site's own blue (as its buttons). */
   .mv-tool[aria-pressed='true'] {
-    background: linear-gradient(#5fd9d0, #2fb7ad);
+    background: linear-gradient(#6fd2ff, #1f96d6);
   }
 
   .mv-tool[aria-pressed='true'] path {
@@ -216,7 +204,17 @@ const SIZES = [
 
   .mv-tool[aria-pressed='true'] rect {
     stroke: #fff;
-    fill: #2fb7ad;
+    fill: #1f96d6;
+  }
+
+  /* The invert button, lit while on. */
+  .mv-square[aria-pressed='true'] {
+    background: linear-gradient(#6fd2ff, #1f96d6);
+    color: #fff;
+    box-shadow:
+      0 3px 0 #17729f,
+      0 6px 10px rgb(0 0 0 / 0.35),
+      inset 0 1px 0 rgb(255 255 255 / 0.42);
   }
 
   /* The paper: white with the faint grid Miiverse showed, the drawing's black pixels over it,
@@ -230,6 +228,19 @@ const SIZES = [
     touch-action: none;
   }
 
+  /* Inverted: the drawing as dark mode shows it, white ink on the dark glass. Only a preview: the
+     drawing itself stays black on white. */
+  .mv-paper[data-dark] {
+    background:
+      linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / calc(100% / 32) 100%,
+      linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 100% calc(100% / 12),
+      #222a2e;
+  }
+
+  .mv-paper[data-dark] canvas {
+    filter: invert(1);
+  }
+
   .mv-paper canvas {
     display: block;
     width: 100%;
@@ -238,37 +249,50 @@ const SIZES = [
     cursor: crosshair;
   }
 
-  /* Back and OK: the GamePad's big white corner buttons. */
-  .mv-corner {
-    position: absolute;
-    bottom: 0;
-    display: grid;
-    place-items: center;
-    width: clamp(64px, 12%, 120px);
-    aspect-ratio: 1.45;
-    border: 0;
-    background: linear-gradient(#ffffff, #e9ebeb);
-    color: #2c3032;
+  /* Submit: the site's own blue button (as the Mii Studio's), under the panel. */
+  .mv-actions {
+    display: flex;
+    justify-content: center;
+  }
+
+  .mv-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 22px;
+    border: 1px solid rgb(47 178 230 / 0.65);
+    border-radius: 14px;
+    background: linear-gradient(to bottom, #6fd2ff, #1f96d6);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.42),
+      inset 0 -2px 0 rgb(0 0 0 / 0.18),
+      0 3px 10px -2px rgb(31 150 214 / 0.48);
+    color: #fff;
     font: inherit;
-    font-size: clamp(1rem, 2.2vw, 1.5rem);
-    font-weight: 600;
-    text-decoration: none;
-    box-shadow: 0 -2px 10px rgb(0 0 0 / 0.18);
+    font-size: 0.9375rem;
+    font-weight: 700;
     cursor: pointer;
+    transition:
+      box-shadow 0.16s ease,
+      translate 0.25s var(--ease-spring),
+      scale 0.25s var(--ease-spring),
+      opacity 0.16s ease;
   }
 
-  .mv-back {
-    left: 0;
-    border-radius: 0 60px 0 0;
+  .mv-submit:not(:disabled):hover,
+  .mv-submit:focus-visible {
+    box-shadow: var(--glow);
+    translate: 0 -1px;
   }
 
-  .mv-ok {
-    right: 0;
-    border-radius: 60px 0 0 0;
+  .mv-submit:not(:disabled):active {
+    scale: 0.96;
   }
 
-  .mv-corner:active {
-    background: linear-gradient(#e9ebeb, #ffffff);
+  .mv-submit:disabled {
+    opacity: 0.5;
+    cursor: default;
   }
 
   /* What the drawing will look like once posted: just its ink, on a bubble's glass. */
@@ -323,31 +347,14 @@ const SIZES = [
     font-size: 0.875rem;
   }
 
-  /* On a phone held upright the screen gives the panel its whole width, below the site's own
-     corner buttons. */
+  /* On a phone the toolbar goes under undo and clear. */
   @media (max-width: 640px) {
-    .mv {
-      padding-top: 76px;
-    }
-
-    .mv-screen {
-      aspect-ratio: auto;
-      padding: 14px 0 86px;
-    }
-
     .mv-panel {
-      width: 94%;
       padding: 12px;
-      translate: none;
     }
 
     .mv-top {
       flex-wrap: wrap;
-    }
-
-    .mv-corner {
-      width: 92px;
-      aspect-ratio: 1.6;
     }
   }
 </style>

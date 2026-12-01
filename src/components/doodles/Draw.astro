@@ -1,9 +1,9 @@
 ---
 // Plaza Doodles' drawing panel, as Miiverse's on the Wii U GamePad: dark and dotted round a 320 by 120 canvas
-// of black and white pixels, the pens and erasers in a light pill over its top right, undo and
+// of black and white pixels, the pens and erasers in a light pill over its top right, undo, redo and
 // clear over its top left. It sits on its own in the middle of the page, with the site's own
 // Submit button under it. Drawing is draw.ts; posting it comes next (docs/planned-features.md).
-import { ContrastIcon, Delete02Icon, SentIcon, Undo02Icon } from '@hugeicons/core-free-icons';
+import { ContrastIcon, Delete02Icon, Redo02Icon, SentIcon, Undo02Icon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../ui/HugeIcon.astro';
 
 /** The three widths, in pixels of the drawing, shared by the pens and the erasers. */
@@ -20,6 +20,9 @@ const SIZES = [
         <div class="mv-squares">
           <button type="button" class="mv-square" data-undo aria-label="Undo" title="Undo" disabled data-sfx>
             <HugeIcon icon={Undo02Icon} size={26} strokeWidth={2.4} />
+          </button>
+          <button type="button" class="mv-square" data-redo aria-label="Redo" title="Redo" disabled data-sfx>
+            <HugeIcon icon={Redo02Icon} size={26} strokeWidth={2.4} />
           </button>
           <button type="button" class="mv-square" data-clear aria-label="Clear all" title="Clear all" disabled data-sfx>
             <HugeIcon icon={Delete02Icon} size={26} strokeWidth={2.2} />

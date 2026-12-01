@@ -12,6 +12,7 @@ export function mount(root: HTMLElement): () => void {
   const canvas = root.querySelector<HTMLCanvasElement>('[data-draw]')!;
   const paper = root.querySelector<HTMLElement>('.mv-paper')!;
   const undoButton = root.querySelector<HTMLButtonElement>('[data-undo]')!;
+  const redoButton = root.querySelector<HTMLButtonElement>('[data-redo]')!;
   const clearButton = root.querySelector<HTMLButtonElement>('[data-clear]')!;
   const tools = [...root.querySelectorAll<HTMLButtonElement>('[data-tool]')];
   const submit = root.querySelector<HTMLButtonElement>('[data-submit]')!;
@@ -22,6 +23,8 @@ export function mount(root: HTMLElement): () => void {
   /** The drawing: 1 for black, 0 for white, a byte a pixel. */
   let ink: Uint8Array = new Uint8Array(W * H);
   const history: Uint8Array[] = [];
+  /** What undo took back, for redo; any new stroke or clear forgets it. */
+  const undone: Uint8Array[] = [];
   let tool = { erase: false, size: 1 };
   const image = ctx.createImageData(W, H);
 
@@ -37,6 +40,7 @@ export function mount(root: HTMLElement): () => void {
     clearButton.disabled = empty;
     submit.disabled = empty;
     undoButton.disabled = history.length === 0;
+    redoButton.disabled = undone.length === 0;
   }
 
   /** One dab of the current tool, centred on pixel x, y: a round nib its width across. */
@@ -89,6 +93,7 @@ export function mount(root: HTMLElement): () => void {
   function remember() {
     history.push(ink.slice());
     if (history.length > UNDO) history.shift();
+    undone.length = 0;
   }
 
   let last: readonly [number, number] | null = null;
@@ -139,21 +144,33 @@ export function mount(root: HTMLElement): () => void {
   const undo = () => {
     const before = history.pop();
     if (!before) return;
+    undone.push(ink);
     ink = before;
     render();
   };
+  const redo = () => {
+    const after = undone.pop();
+    if (!after) return;
+    history.push(ink);
+    ink = after;
+    render();
+  };
   undoButton.addEventListener('click', undo);
+  redoButton.addEventListener('click', redo);
   clearButton.addEventListener('click', () => {
     if (!ink.some((v) => v)) return;
     remember();
     ink = new Uint8Array(W * H);
     render();
   });
+  // Ctrl or Cmd Z undoes; with Shift, or Ctrl Y, redoes.
   const onKey = (e: KeyboardEvent) => {
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
-      e.preventDefault();
-      undo();
-    }
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) undo();
+    else if ((k === 'z' && e.shiftKey) || k === 'y') redo();
+    else return;
+    e.preventDefault();
   };
   addEventListener('keydown', onKey);
 

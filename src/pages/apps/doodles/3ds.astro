@@ -22,7 +22,7 @@
       body {
         margin: 0;
         padding: 0;
-        background: #3a3c3d;
+        background: #f2f2f2;
         font-family: sans-serif;
         color: #333;
       }
@@ -254,8 +254,10 @@
         image-rendering: pixelated;
       }
 
+      /* Cancel and Submit fill the rest of the touch screen (240 pixels: the bar's 39, the
+         drawing's 120, and these 81), so nothing is left below them. */
       #foot {
-        height: 40px;
+        height: 80px;
         background: #f2f3f3;
         border-top: 1px solid #b9bdbf;
       }
@@ -265,9 +267,9 @@
       #foot a {
         float: left;
         width: 159px;
-        height: 40px;
-        font-size: 16px;
-        line-height: 40px;
+        height: 80px;
+        font-size: 17px;
+        line-height: 80px;
         text-align: center;
         text-decoration: none;
         color: #333;
@@ -294,13 +296,6 @@
         color: #aaa;
       }
 
-      #note {
-        height: 20px;
-        font-size: 11px;
-        line-height: 20px;
-        text-align: center;
-        color: #ddd;
-      }
     </style>
   </head>
   <body>
@@ -324,8 +319,8 @@
     </div>
     <div id="pad">
       <div id="bar">
-        <a href="#" class="sq dark off" id="undo" title="Undo">&#8630;</a>
-        <a href="#" class="sq off" id="redo" title="Redo">&#8631;</a>
+        <a href="#" class="sq dark off" id="undo" title="Undo"><canvas class="ico" width="18" height="18"></canvas></a>
+        <a href="#" class="sq off" id="redo" title="Redo"><canvas class="ico" width="18" height="18"></canvas></a>
         <div id="tools">
           <a href="#" class="tool on" data-size="1" data-erase="0" title="Thin pen"><canvas class="ico" width="18" height="18"></canvas></a><a href="#" class="tool" data-size="3" data-erase="0" title="Medium pen"><canvas class="ico" width="18" height="18"></canvas></a><a href="#" class="tool" data-size="6" data-erase="0" title="Thick pen"><canvas class="ico" width="18" height="18"></canvas></a><span class="gap"></span><a href="#" class="tool" data-size="1" data-erase="1" title="Thin eraser"><canvas class="ico" width="18" height="18"></canvas></a><a href="#" class="tool" data-size="3" data-erase="1" title="Medium eraser"><canvas class="ico" width="18" height="18"></canvas></a><a href="#" class="tool" data-size="6" data-erase="1" title="Thick eraser"><canvas class="ico" width="18" height="18"></canvas></a>
         </div>
@@ -335,7 +330,6 @@
         <a href="#" id="cancel">Cancel</a>
         <a href="#" class="right off" id="submit">Submit</a>
       </div>
-      <div id="note"></div>
     </div>
 
     <script is:inline>
@@ -349,7 +343,8 @@
         var history = [], undone = [];
         var size = 1, erase = false;
         var last = null;
-        var note = document.getElementById('note');
+        var why = document.getElementById('why');
+        var whyText = why.innerHTML;
 
         function copy(a) { return a.slice(0); }
         function anyInk() { for (var j = 0; j < ink.length; j++) if (ink[j]) return true; return false; }
@@ -371,6 +366,34 @@
           setOff('undo', history.length === 0);
           setOff('redo', undone.length === 0);
           setOff('submit', !has);
+          drawArrows();
+        }
+        // Undo and redo's arrows, drawn here: the 3DS's browser has no characters for them.
+        function drawArrows() {
+          arrow('undo', history.length === 0, true);
+          arrow('redo', undone.length === 0, false);
+        }
+        function arrow(id, off, back) {
+          var el = document.getElementById(id);
+          var g = el.getElementsByTagName('canvas')[0].getContext('2d');
+          var dark = el.className.indexOf('dark') >= 0;
+          var col = dark ? (off ? '#b8bcbe' : '#fff') : off ? '#aaa' : '#333';
+          g.clearRect(0, 0, 18, 18);
+          g.save();
+          if (!back) { g.translate(18, 0); g.scale(-1, 1); }
+          g.strokeStyle = col;
+          g.fillStyle = col;
+          g.lineWidth = 2;
+          g.beginPath();
+          g.arc(10, 10, 5.5, Math.PI * 1.05, Math.PI * 2.25, false);
+          g.stroke();
+          g.beginPath();
+          g.moveTo(1.5, 9);
+          g.lineTo(8, 9);
+          g.lineTo(4.5, 3.5);
+          g.closePath();
+          g.fill();
+          g.restore();
         }
         function setOff(id, off) {
           var el = document.getElementById(id);
@@ -494,20 +517,27 @@
         // be too much for the 3DS's browser.)
         document.getElementById('cancel').onclick = function () {
           if (anyInk() && confirm('Throw away this drawing?')) {
-            history = []; undone = []; for (var j = 0; j < ink.length; j++) ink[j] = 0; note.innerHTML = ''; render();
+            history = []; undone = []; for (var j = 0; j < ink.length; j++) ink[j] = 0; why.innerHTML = whyText; render();
           }
           return false;
         };
         // Submit: posting isn't built yet, so for now it only says so.
         document.getElementById('submit').onclick = function () {
-          if (anyInk()) note.innerHTML = 'Sending drawings is coming soon!';
+          if (anyInk()) why.innerHTML = 'Sending drawings is coming soon! For now, keep drawing.';
           return false;
         };
 
         drawIcons();
         render();
-        // The drawing on the touch screen, the title above it on the top screen.
-        setTimeout(function () { window.scrollTo(0, document.getElementById('pad').offsetTop); }, 300);
+        // The drawing on the touch screen and the message on the top one, held there: a drag on the
+        // page doesn't scroll it, and anything else that scrolls it (the Circle Pad) is put back.
+        var hold = document.getElementById('pad').offsetTop;
+        function stay() { if ((window.pageYOffset || 0) !== hold || (window.pageXOffset || 0) !== 0) window.scrollTo(0, hold); }
+        document.ontouchmove = function (e) { if (e.preventDefault) e.preventDefault(); return false; };
+        if (document.addEventListener) document.addEventListener('touchmove', function (e) { e.preventDefault(); }, false);
+        window.onscroll = stay;
+        setTimeout(stay, 50);
+        setTimeout(stay, 300);
       })();
     </script>
   </body>

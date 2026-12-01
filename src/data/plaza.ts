@@ -172,11 +172,10 @@ export const WIP_WELCOME: string[] = [
  * `href` is where a tap goes: one of the site's pages, said under that page's block if it has one,
  * or by default the block it's said under (the work in progress page while that's shut).
  * `ink` is a Miiverse-style drawing instead: 320 by 120, black on transparent, shown whole and pixel
- * sharp, and turned white at night.
+ * sharp, and turned white at night. Drawings are better sent through Plaza Doodles now: approved
+ * there, they join these by themselves (main.ts), as the Nando's one has (worker/seed.js).
  */
-export const PICTURES: { src: string; alt: string; href?: string; ink?: boolean }[] = [
-  { src: '/plaza/pictures/nandos.png', alt: "A Nando's logo, drawn like a Miiverse post", ink: true },
-];
+export const PICTURES: { src: string; alt: string; href?: string; ink?: boolean }[] = [];
 
 /**
  * What the crowd chats about the rest of the time, whatever's open: plaza life, being a Mii, games

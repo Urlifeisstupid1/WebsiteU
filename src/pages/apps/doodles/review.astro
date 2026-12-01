@@ -7,135 +7,501 @@ import Base from '../../../layouts/Base.astro';
 ---
 
 <Base title="Review doodles" description="Approve or reject drawings sent to Plaza Doodles." noindex>
-  <div class="rv" data-review>
-    <h1>Review doodles</h1>
+  <div class="rv" data-review data-tab="pending">
+    <header class="rv-head">
+      <div>
+        <h1>Review doodles</h1>
+        <p class="rv-sub">Only what you approve shows on the plaza and the Doodles board.</p>
+      </div>
+      <div class="rv-tools">
+        <button type="button" class="rv-btn rv-tool" data-night aria-pressed="false" title="See them as they look at night">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+          <span>Night</span>
+        </button>
+        <button type="button" class="rv-btn rv-tool" data-refresh title="Check for new ones">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" /></svg>
+          <span>Refresh</span>
+        </button>
+        <a class="rv-btn rv-tool" href="/cdn-cgi/access/logout" title="Sign out of Cloudflare Access">Sign out</a>
+      </div>
+    </header>
+
+    <div class="rv-tabs" role="tablist">
+      <button type="button" role="tab" data-show="pending" aria-selected="true">Waiting <b data-count="pending">0</b></button>
+      <button type="button" role="tab" data-show="approved" aria-selected="false">Approved <b data-count="approved">0</b></button>
+    </div>
+
     <p class="rv-note" data-note>Loading...</p>
+    <p class="rv-keys" data-keys hidden><kbd>A</kbd> approve <kbd>R</kbd> reject the first one waiting</p>
 
-    <h2>Waiting <span data-count-pending></span></h2>
-    <div class="rv-grid" data-list="pending"></div>
-
-    <h2>Approved <span data-count-approved></span></h2>
-    <div class="rv-grid" data-list="approved"></div>
+    <div class="rv-grid" data-list="pending" role="tabpanel"></div>
+    <div class="rv-grid" data-list="approved" role="tabpanel" hidden></div>
+    <p class="rv-empty" data-empty hidden></p>
   </div>
 </Base>
 
 <script>
-  const API = '/apps/doodles/review/api/';
-  const when = (s: number) => new Date(s * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  type Status = 'pending' | 'approved';
+  type Doodle = { id: string; created: number; decided?: number; feeling: string };
 
-  async function load(root: HTMLElement) {
+  const API = '/apps/doodles/review/api/';
+  /** Stroke icons for the buttons, drawn as the site's other icons are (2px round strokes). */
+  const ICONS: Record<string, string> = {
+    approve: '<path d="M5 12.5l4.5 4.5L19 7.5" />',
+    reject: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />',
+    remove: '<path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5" />',
+  };
+  const icon = (name: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+  const EMPTY: Record<Status, string> = {
+    pending: 'Nothing waiting. New ones ping you on Matrix.',
+    approved: 'Nothing approved yet.',
+  };
+
+  /** "3 min ago", "yesterday", or the date. */
+  function ago(s: number) {
+    const d = Date.now() / 1000 - s;
+    if (d < 60) return 'just now';
+    if (d < 3600) return `${Math.floor(d / 60)} min ago`;
+    if (d < 86400) return `${Math.floor(d / 3600)} h ago`;
+    if (d < 172800) return 'yesterday';
+    return new Date(s * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  }
+
+  function setUp(root: HTMLElement) {
     const note = root.querySelector<HTMLElement>('[data-note]')!;
-    const lists = await Promise.all(
-      (['pending', 'approved'] as const).map(async (status) => {
-        const res = await fetch(API + status, { credentials: 'same-origin' });
-        if (res.status === 403) throw new Error('Only Coburn can see this. Sign in through Cloudflare Access, or finish setting it up.');
-        if (!res.ok) throw new Error('Couldn’t load the doodles.');
-        return [status, (await res.json()) as { id: string; created: number; decided?: number; feeling: string }[]] as const;
-      }),
-    );
-    note.textContent = '';
-    for (const [status, items] of lists) {
-      root.querySelector(`[data-count-${status}]`)!.textContent = `(${items.length})`;
-      const grid = root.querySelector<HTMLElement>(`[data-list="${status}"]`)!;
-      grid.replaceChildren(
-        ...items.map((d) => {
-          const card = document.createElement('div');
-          card.className = 'rv-card';
-          const img = document.createElement('img');
-          img.src = `${API}${d.id}.png`;
-          img.alt = 'A doodle';
-          img.width = 320;
-          img.height = 120;
-          const info = document.createElement('p');
-          info.textContent = `${d.feeling[0].toUpperCase()}${d.feeling.slice(1)} · ${when(status === 'pending' ? d.created : (d.decided ?? d.created))}`;
-          const actions = document.createElement('div');
-          actions.className = 'rv-actions';
-          const button = (label: string, act: string, primary = false) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.textContent = label;
-            if (primary) b.className = 'primary';
-            b.addEventListener('click', async () => {
-              if (act === 'remove' && !confirm('Take this doodle down for good?')) return;
-              b.disabled = true;
-              const res = await fetch(`${API}${d.id}/${act}`, { method: 'POST', credentials: 'same-origin' });
-              if (res.ok) await load(root).catch((err) => (note.textContent = err.message));
-              else b.disabled = false;
-            });
-            return b;
-          };
-          if (status === 'pending') actions.append(button('Approve', 'approve', true), button('Reject', 'reject'));
-          else actions.append(button('Take down', 'remove'));
-          card.append(img, info, actions);
-          return card;
-        }),
-      );
-      if (!items.length) grid.textContent = status === 'pending' ? 'Nothing waiting.' : 'None yet.';
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const keys = root.querySelector<HTMLElement>('[data-keys]')!;
+    const lists: Record<Status, Doodle[]> = { pending: [], approved: [] };
+    let tab: Status = 'pending';
+    let busy = false;
+
+    const grid = (status: Status) => root.querySelector<HTMLElement>(`[data-list="${status}"]`)!;
+
+    function counts() {
+      for (const s of ['pending', 'approved'] as Status[]) root.querySelector(`[data-count="${s}"]`)!.textContent = String(lists[s].length);
+      empty.hidden = lists[tab].length > 0 || !!note.textContent;
+      empty.textContent = EMPTY[tab];
+      keys.hidden = tab !== 'pending' || !lists.pending.length || matchMedia('(hover: none)').matches;
+      document.title = lists.pending.length ? `(${lists.pending.length}) Review doodles` : 'Review doodles';
     }
+
+    function show(status: Status) {
+      tab = status;
+      root.dataset.tab = status;
+      for (const b of root.querySelectorAll<HTMLElement>('[data-show]')) b.setAttribute('aria-selected', String(b.dataset.show === status));
+      for (const s of ['pending', 'approved'] as Status[]) grid(s).hidden = s !== status;
+      counts();
+    }
+
+    async function act(d: Doodle, from: Status, action: 'approve' | 'reject' | 'remove', card: HTMLElement) {
+      if (action === 'remove' && !confirm('Take this doodle down? It goes from the plaza and the board for good.')) return;
+      for (const b of card.querySelectorAll('button')) b.disabled = true;
+      card.classList.add('is-busy');
+      const res = await fetch(`${API}${d.id}/${action}`, { method: 'POST', credentials: 'same-origin' }).catch(() => null);
+      if (!res?.ok) {
+        card.classList.remove('is-busy');
+        for (const b of card.querySelectorAll('button')) b.disabled = false;
+        note.textContent = 'That didn’t go through. Try again?';
+        return;
+      }
+      note.textContent = '';
+      card.classList.add(action === 'approve' ? 'is-approved' : 'is-gone');
+      lists[from] = lists[from].filter((x) => x.id !== d.id);
+      if (action === 'approve') lists.approved.unshift({ ...d, decided: Date.now() / 1000 });
+      setTimeout(() => {
+        card.remove();
+        if (action === 'approve') grid('approved').prepend(cardFor(lists.approved[0], 'approved'));
+        counts();
+      }, 320);
+      counts();
+    }
+
+    function cardFor(d: Doodle, status: Status) {
+      const card = document.createElement('article');
+      card.className = 'rv-card';
+      card.dataset.id = d.id;
+
+      const paper = document.createElement('div');
+      paper.className = 'rv-paper';
+      const img = document.createElement('img');
+      img.src = `${API}${d.id}.png`;
+      img.alt = 'A doodle';
+      img.width = 320;
+      img.height = 120;
+      img.loading = 'lazy';
+      paper.append(img);
+
+      const info = document.createElement('div');
+      info.className = 'rv-info';
+      const face = document.createElement('img');
+      face.className = 'rv-face';
+      face.src = `/plaza/feelings/${d.feeling}.png`;
+      face.alt = '';
+      face.width = 28;
+      face.height = 28;
+      const what = document.createElement('span');
+      what.className = 'rv-feeling';
+      what.textContent = d.feeling[0].toUpperCase() + d.feeling.slice(1);
+      const when = document.createElement('time');
+      const at = status === 'pending' ? d.created : (d.decided ?? d.created);
+      when.dateTime = new Date(at * 1000).toISOString();
+      when.title = new Date(at * 1000).toLocaleString('en-GB');
+      when.textContent = `${status === 'pending' ? 'Sent' : 'Approved'} ${ago(at)}`;
+      info.append(face, what, when);
+
+      const actions = document.createElement('div');
+      actions.className = 'rv-actions';
+      const button = (label: string, action: 'approve' | 'reject' | 'remove', kind: string) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `rv-btn ${kind}`;
+        b.dataset.action = action;
+        b.dataset.sfx = action === 'approve' ? '' : 'back';
+        b.innerHTML = `${icon(action)}<span>${label}</span>`;
+        b.addEventListener('click', () => act(d, status, action, card));
+        return b;
+      };
+      if (status === 'pending') actions.append(button('Reject', 'reject', 'quiet'), button('Approve', 'approve', 'go'));
+      else actions.append(button('Take down', 'remove', 'quiet'));
+
+      card.append(paper, info, actions);
+      return card;
+    }
+
+    async function load() {
+      if (busy) return;
+      busy = true;
+      root.classList.add('is-loading');
+      try {
+        for (const status of ['pending', 'approved'] as Status[]) {
+          // A lapsed Access sign in answers with a redirect to its login, which fetch can't follow.
+          const res = await fetch(API + status, { credentials: 'same-origin' }).catch(() => null);
+          if (!res) throw new Error('Your sign in has run out. Reload the page to sign in again.');
+          if (res.status === 403 || res.redirected) throw new Error('Only Coburn can see this. Sign in through Cloudflare Access, or check OWNER_EMAIL matches the email you signed in with.');
+          if (!res.ok) throw new Error('Couldn’t load the doodles. Try Refresh.');
+          lists[status] = (await res.json()) as Doodle[];
+          grid(status).replaceChildren(...lists[status].map((d) => cardFor(d, status)));
+        }
+        note.textContent = '';
+      } catch (err) {
+        note.textContent = (err as Error).message;
+      } finally {
+        busy = false;
+        root.classList.remove('is-loading');
+        counts();
+      }
+    }
+
+    for (const b of root.querySelectorAll<HTMLElement>('[data-show]')) b.addEventListener('click', () => show(b.dataset.show as Status));
+    const night = root.querySelector<HTMLElement>('[data-night]')!;
+    night.addEventListener('click', () => {
+      night.setAttribute('aria-pressed', String(root.classList.toggle('is-night')));
+    });
+    root.querySelector('[data-refresh]')!.addEventListener('click', load);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || tab !== 'pending' || (e.target as HTMLElement).closest('input, textarea')) return;
+      const action = e.key.toLowerCase() === 'a' ? 'approve' : e.key.toLowerCase() === 'r' ? 'reject' : '';
+      if (!action) return;
+      grid('pending').querySelector<HTMLButtonElement>(`.rv-card:not(.is-busy) [data-action="${action}"]`)?.click();
+    };
+    document.addEventListener('keydown', onKey);
+    const tick = setInterval(() => document.visibilityState === 'visible' && load(), 60_000);
+    document.addEventListener('astro:before-swap', () => (document.removeEventListener('keydown', onKey), clearInterval(tick)), { once: true });
+
+    load();
   }
 
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-review]');
-    if (!root) return;
-    load(root).catch((err) => (root.querySelector('[data-note]')!.textContent = err.message));
+    if (root) setUp(root);
   });
 </script>
 
-<style>
+<!-- Global: the cards are made by the script, which scoped styles don't reach. Everything is under .rv. -->
+<style is:global>
   .rv {
     display: grid;
-    gap: 14px;
-    padding: 8px 0 32px;
+    gap: 16px;
+    padding: 8px 0 40px;
+  }
+
+  .rv-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .rv h1 {
     margin: 0;
+    font-size: 1.75rem;
   }
 
-  .rv h2 {
-    margin: 12px 0 0;
-    font-size: 1.1rem;
-  }
-
-  .rv h2 span {
-    color: var(--color-ink-soft);
-    font-weight: 600;
-  }
-
-  .rv-note {
-    margin: 0;
+  .rv-sub {
+    margin: 4px 0 0;
     color: var(--color-ink-mid);
   }
 
-  .rv-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 12px;
-    color: var(--color-ink-soft);
+  .rv-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
-  .rv-card {
-    display: grid;
+  /* The site's plain glossy button (as the Doodles page's Save and Draw on 3DS), and the blue one
+     (its Submit) for Approve. Lifts and glows blue when pointed at, presses in when pressed. */
+  .rv-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     gap: 8px;
-    padding: 12px;
-    border-radius: 16px;
+    height: 44px;
+    padding: 0 18px;
+    border: 1px solid light-dark(rgb(55 70 78 / 0.18), rgb(255 255 255 / 0.12));
+    border-radius: 14px;
+    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
+    box-shadow:
+      inset 0 1px 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.08)),
+      inset 0 -2px 0 rgb(0 0 0 / 0.05),
+      0 2px 5px -2px light-dark(rgb(30 50 60 / 0.14), rgb(0 0 0 / 0.35));
+    color: var(--color-ink-strong);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      border-color 0.16s ease,
+      box-shadow 0.16s ease,
+      translate 0.25s var(--ease-spring),
+      scale 0.25s var(--ease-spring),
+      opacity 0.16s ease;
+  }
+
+  .rv-btn svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .rv-btn:not(:disabled):hover,
+  .rv-btn:focus-visible {
+    border-color: rgb(70 195 240 / 0.75);
+    box-shadow: var(--glow);
+    translate: 0 -1px;
+  }
+
+  .rv-btn:not(:disabled):active {
+    scale: 0.96;
+  }
+
+  .rv-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .rv-btn.go,
+  .rv-tool[aria-pressed='true'] {
+    border-color: rgb(47 178 230 / 0.65);
+    background: linear-gradient(to bottom, #6fd2ff, #1f96d6);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.42),
+      inset 0 -2px 0 rgb(0 0 0 / 0.18),
+      0 3px 10px -2px rgb(31 150 214 / 0.48);
+    color: #fff;
+  }
+
+  /* Reject and Take down keep the plain face; only their mark is red. */
+  .rv-btn.quiet svg {
+    color: light-dark(#d9534f, #ff7b76);
+  }
+
+  .rv-tool {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 0.875rem;
+  }
+
+  .rv-tool svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .rv.is-loading [data-refresh] svg {
+    animation: rv-spin 0.8s linear infinite;
+  }
+
+  @keyframes rv-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  .rv-tabs {
+    display: flex;
+    gap: 4px;
+    width: fit-content;
+    padding: 4px;
+    border-radius: 999px;
     background: var(--color-raise);
     box-shadow: var(--rim);
   }
 
-  /* On white, as drawn, whatever the theme, so nothing in it hides. */
-  .rv-card img {
-    width: 100%;
-    height: auto;
-    border-radius: 8px;
-    background: #fff;
-    image-rendering: pixelated;
+  .rv-tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-ink-mid);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
   }
 
-  .rv-card p {
+  .rv-tabs button[aria-selected='true'] {
+    background: linear-gradient(to bottom, #6fd2ff, #1f96d6);
+    color: #fff;
+  }
+
+  .rv-tabs b {
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: light-dark(rgb(55 70 78 / 0.1), rgb(255 255 255 / 0.12));
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  .rv-tabs button[aria-selected='true'] b {
+    background: rgb(255 255 255 / 0.28);
+  }
+
+  .rv-note:empty,
+  .rv-empty[hidden],
+  .rv-keys[hidden] {
+    display: none;
+  }
+
+  .rv-note,
+  .rv-empty,
+  .rv-keys {
     margin: 0;
     color: var(--color-ink-mid);
+  }
+
+  .rv-empty {
+    padding: 40px 16px;
+    border-radius: 16px;
+    background: var(--color-raise);
+    box-shadow: var(--rim);
+    text-align: center;
+  }
+
+  .rv-keys {
+    font-size: 0.85rem;
+  }
+
+  .rv-keys kbd {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--color-raise);
+    box-shadow: var(--rim);
+    font: inherit;
+    font-weight: 700;
+  }
+
+  .rv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 14px;
+  }
+
+  .rv-card {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 18px;
+    background: var(--color-raise);
+    box-shadow: var(--rim);
+    transition:
+      opacity 0.3s,
+      scale 0.3s;
+  }
+
+  .rv-card.is-busy {
+    opacity: 0.6;
+  }
+
+  .rv-card.is-gone,
+  .rv-card.is-approved {
+    opacity: 0;
+    scale: 0.94;
+  }
+
+  /* The drawing on Miiverse's paper, as it'll look in a plaza bubble: black ink on white by day. */
+  .rv-paper {
+    display: grid;
+    place-items: center;
+    padding: 10px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px rgb(55 70 78 / 0.12);
+    transition: background 0.25s;
+  }
+
+  .rv-paper img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 3;
+    image-rendering: pixelated;
+    transition: filter 0.25s;
+  }
+
+  /* Night: as the plaza shows ink after dark, white on the dark glass. */
+  .rv.is-night .rv-paper {
+    background: #2c3338;
+  }
+
+  .rv.is-night .rv-paper img {
+    filter: invert(1);
+  }
+
+  .rv-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-size: 0.875rem;
+  }
+
+  /* The feeling's head is white (it was made for the 3DS), so it sits on a blue disc. */
+  .rv-face {
+    width: 28px;
+    height: 28px;
+    padding: 3px;
+    border-radius: 50%;
+    background: linear-gradient(to bottom, #6fd2ff, #1f96d6);
+  }
+
+  .rv-feeling {
+    color: var(--color-ink-strong);
+    font-weight: 700;
+  }
+
+  .rv-info time {
+    margin-left: auto;
+    color: var(--color-ink-soft);
   }
 
   .rv-actions {
@@ -143,25 +509,11 @@ import Base from '../../../layouts/Base.astro';
     gap: 8px;
   }
 
-  .rv-actions button {
+  .rv-actions .rv-btn {
     flex: 1;
-    height: 38px;
-    border: 1px solid light-dark(rgb(55 70 78 / 0.18), rgb(255 255 255 / 0.12));
-    border-radius: 12px;
-    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
-    color: var(--color-ink-strong);
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
   }
 
-  .rv-actions button.primary {
-    border-color: rgb(47 178 230 / 0.65);
-    background: linear-gradient(to bottom, #6fd2ff, #1f96d6);
-    color: #fff;
-  }
-
-  .rv-actions button:disabled {
-    opacity: 0.5;
+  .rv-actions .rv-btn.go {
+    flex: 1.6;
   }
 </style>

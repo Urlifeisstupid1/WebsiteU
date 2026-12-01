@@ -367,6 +367,21 @@ export function mount(root: HTMLElement): () => void {
   };
   addEventListener('keydown', onEscape);
 
+  // Coburn's way to the review page, with how many are waiting. The review API answers only through
+  // his Cloudflare Access sign in; for anyone else Access answers with a redirect to its login,
+  // which isn't followed, so the button stays hidden.
+  void (async () => {
+    const link = root.querySelector<HTMLElement>('[data-review-link]');
+    if (!link) return;
+    try {
+      const res = await fetch('/apps/doodles/review/api/pending', { credentials: 'same-origin', redirect: 'manual' });
+      if (!res.ok || !res.headers.get('Content-Type')?.includes('json')) return;
+      const waiting = ((await res.json()) as unknown[]).length;
+      link.querySelector('[data-review-count]')!.textContent = waiting ? String(waiting) : '';
+      link.hidden = false;
+    } catch {}
+  })();
+
   // The board: the approved doodles, from the Worker (worker/doodles.js), newest first. Hidden
   // until there are some.
   void (async () => {

@@ -3,7 +3,7 @@
 // of black and white pixels, the pens and erasers in a light pill over its top right, undo, redo and
 // clear over its top left. It sits on its own in the middle of the page, with the site's own
 // Submit button under it. Drawing is draw.ts; posting it comes next (docs/planned-features.md).
-import { ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, ContrastIcon, DiceIcon, PencilEdit02Icon, Delete02Icon, Download04Icon, QrCodeIcon, Redo02Icon, SentIcon, Undo02Icon } from '@hugeicons/core-free-icons';
+import { ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, ContrastIcon, DiceIcon, PencilEdit02Icon, Delete02Icon, Download04Icon, QrCodeIcon, Redo02Icon, SentIcon, Tick02Icon, Undo02Icon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../ui/HugeIcon.astro';
 import { SITE } from '../../site';
 
@@ -79,6 +79,11 @@ const SIZES = [
       <HugeIcon icon={SentIcon} size={18} strokeWidth={2.1} />
       Submit
     </button>
+    <!-- Only for Coburn: shown once the review API answers, which it does only through his sign in. -->
+    <a class="mv-3ds mv-review" href="/apps/doodles/review/" data-review-link hidden data-sfx>
+      <HugeIcon icon={Tick02Icon} size={18} strokeWidth={2.1} />
+      Review <b data-review-count></b>
+    </a>
   </div>
 
   <section class="mv-board" data-board hidden aria-labelledby="mv-board-title">
@@ -375,6 +380,25 @@ const SIZES = [
   .mv-actions {
     gap: 10px;
     flex-wrap: wrap;
+  }
+
+  /* Review: Coburn's own, a plain button and the count waiting in a blue badge. */
+  .mv-review {
+    text-decoration: none;
+  }
+
+  .mv-review[hidden] {
+    display: none;
+  }
+
+  .mv-review b:not(:empty) {
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: linear-gradient(to bottom, #6fd2ff, #1f96d6);
+    color: #fff;
+    font-size: 0.8rem;
+    text-align: center;
   }
 
   /* Draw on 3DS: the site's plain button, beside Submit. */

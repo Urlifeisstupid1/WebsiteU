@@ -11,6 +11,7 @@
 // No CAPTCHA: nothing shows anywhere until the owner approves it, so instead the queue is kept tidy
 // by a limit per visitor, strict checks on what's sent, a cap on how many wait at once, and Matrix
 // messages at most every few minutes.
+import { SEED } from './seed.js';
 
 const W = 320;
 const H = 120;
@@ -31,9 +32,26 @@ const json = (body, status = 200, extra = {}) =>
 const now = () => Math.floor(Date.now() / 1000);
 
 /** Whether a request is one of these; `handle` answers it. */
-export const isDoodles = (path) => path === '/api/doodles' || path.startsWith('/api/doodles/') || path.startsWith('/apps/doodles/review/api/');
+export const isDoodles = (path) => path === '/review' || path === '/review/' || path === '/api/doodles' || path.startsWith('/api/doodles/') || path.startsWith('/apps/doodles/review/api/');
 
 let ready = null;
+
+/** The starting doodles (seed.js), put in once: a mark in `meta` keeps one taken down from coming back. */
+async function seed(env) {
+  if (await env.DB.prepare("SELECT 1 FROM meta WHERE key = 'seeded'").first()) return;
+  await env.DB.batch([
+    ...SEED.map((d) =>
+      env.DB.prepare("INSERT OR IGNORE INTO doodles (id, created, status, ink, mii, feeling, decided) VALUES (?, ?, 'approved', ?, NULL, ?, ?)").bind(
+        d.id,
+        d.created,
+        fromBase64(d.ink),
+        d.feeling,
+        d.created,
+      ),
+    ),
+    env.DB.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES ('seeded', '1')"),
+  ]);
+}
 /** The tables, made the first time they're needed. */
 function setUp(env) {
   ready ??= env.DB.batch([
@@ -43,7 +61,9 @@ function setUp(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS doodles_status ON doodles (status, created)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, until INTEGER NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)'),
-  ]).catch((err) => {
+  ])
+    .then(() => seed(env))
+    .catch((err) => {
     ready = null;
     throw err;
   });
@@ -51,6 +71,8 @@ function setUp(env) {
 }
 
 export async function handle(request, env, url, path, ctx) {
+  // A short way in to the review page, for Coburn to type.
+  if (path === '/review' || path === '/review/') return Response.redirect(new URL('/apps/doodles/review/', url).href, 302);
   if (!env.DB) return json({ error: 'Posting isn’t set up yet.' }, 503);
   await setUp(env);
   if (path.startsWith('/apps/doodles/review/api/')) return review(request, env, path.slice('/apps/doodles/review/api/'.length));

@@ -328,7 +328,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   }
 
   // Plaza Doodles: the drawings Coburn has approved show among the pictures, each said by whoever
-  // in the crowd is free, wearing the feeling it was sent with. Checked again now and then, so one
+  // in the crowd is free, wearing the feeling it was sent with, under the app's name and icon and
+  // leading to it. Checked again now and then, so one
   // approved while the plaza is open turns up without a reload.
   const doodles = async () => {
     try {
@@ -343,7 +344,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
         const day = new Date(d.created * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
         return {
           cube,
-          tag: data.cubes[cube].label,
+          tag: 'Plaza Doodles',
+          thumb: '/plaza/icons/apps-doodles.webp',
           text: `A doodle sent to Plaza Doodles, ${day}`,
           href,
           kind: 'picture',

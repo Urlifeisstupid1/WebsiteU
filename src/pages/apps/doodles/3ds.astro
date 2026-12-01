@@ -22,66 +22,140 @@
       body {
         margin: 0;
         padding: 0;
-        background: #e9eaea;
+        background: #3a3c3d;
         font-family: sans-serif;
         color: #333;
       }
 
-      /* The top screen: a system message as the 3DS shows them, pointing to the touch screen: a
-         small 3DS with its bottom screen lit, and plain white words on dark grey. Simple boxes and
-         plain characters, which the 3DS's browser draws reliably. */
+      /* The top screen: a system message as the 3DS shows them, pointing to the touch screen: the
+         grey console glyph the 3DS uses, its screens and buttons cut out in white, over dark grey
+         words on the system's pale background. Plain boxes, which the 3DS's browser draws reliably. */
       #top {
         width: 320px;
         height: 230px;
-        background: #2b2d2e;
+        background: #f2f2f2;
         text-align: center;
       }
 
       #ds {
-        width: 64px;
+        position: relative;
+        width: 130px;
+        height: 122px;
         margin: 0 auto;
-        padding-top: 52px;
+        top: 30px;
       }
 
-      #ds-top {
-        width: 60px;
-        height: 34px;
-        margin: 0 auto;
-        border: 2px solid #8a8f91;
-        border-radius: 4px;
-        background: #3c3f40;
+      #ds div {
+        position: absolute;
       }
 
-      #ds-hinge {
-        width: 52px;
-        height: 4px;
-        margin: 0 auto;
-        background: #8a8f91;
+      .part {
+        background: #707070;
       }
 
-      #ds-bottom {
+      .hole {
+        background: #f2f2f2;
+      }
+
+      #lid {
+        left: 0;
+        top: 0;
+        width: 130px;
+        height: 60px;
+        border-radius: 12px 12px 5px 5px;
+      }
+
+      #screen-top {
+        left: 30px;
+        top: 12px;
+        width: 70px;
+        height: 37px;
+        border-radius: 3px;
+      }
+
+      #led {
+        left: 117px;
+        top: 25px;
+        width: 3px;
+        height: 11px;
+        border-radius: 2px;
+      }
+
+      #base {
+        left: 0;
+        top: 63px;
+        width: 130px;
+        height: 59px;
+        border-radius: 5px 5px 12px 12px;
+      }
+
+      #pad-circle {
+        left: 11px;
+        top: 70px;
+        width: 15px;
+        height: 15px;
+        border-radius: 8px;
+      }
+
+      #dpad-h {
+        left: 11px;
+        top: 96px;
+        width: 15px;
+        height: 5px;
+      }
+
+      #dpad-v {
+        left: 16px;
+        top: 91px;
+        width: 5px;
+        height: 15px;
+      }
+
+      #screen-bottom {
+        left: 39px;
+        top: 74px;
         width: 50px;
         height: 34px;
-        margin: 0 auto;
-        border: 2px solid #8a8f91;
+        border-radius: 3px;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
         border-radius: 4px;
-        background: #fff;
-        color: #2fa8e6;
-        font-size: 16px;
-        line-height: 34px;
+      }
+
+      #btn-x {
+        left: 107px;
+        top: 79px;
+      }
+
+      #btn-y {
+        left: 99px;
+        top: 87px;
+      }
+
+      #btn-a {
+        left: 115px;
+        top: 87px;
+      }
+
+      #btn-b {
+        left: 107px;
+        top: 95px;
       }
 
       #look {
-        margin: 20px 0 6px;
-        font-size: 17px;
-        color: #fff;
+        margin: 46px 0 6px;
+        font-size: 16px;
+        color: #4a4a4a;
       }
 
       #why {
         margin: 0 24px;
         font-size: 12px;
         line-height: 17px;
-        color: #a9aeb0;
+        color: #8c8c8c;
       }
 
       /* The touch screen: toolbar, drawing, and Cancel and Submit. */
@@ -90,10 +164,21 @@
         background: #3a3c3d;
       }
 
+      /* The bar over the drawing, dark grey as on the 3DS. */
       #bar {
         height: 34px;
         padding: 4px 4px 0;
-        background: #4a4d4e;
+        background: #555859;
+        background: -webkit-linear-gradient(#626566, #484b4c);
+        background: linear-gradient(#626566, #484b4c);
+        border-bottom: 1px solid #2f3132;
+      }
+
+      .ico {
+        display: block;
+        margin: 3px auto 0;
+        width: 18px;
+        height: 18px;
       }
 
       .sq,
@@ -157,6 +242,7 @@
         width: 320px;
         height: 120px;
         background: #fff;
+        image-rendering: pixelated;
       }
 
       #foot {
@@ -196,9 +282,18 @@
   <body>
     <div id="top">
       <div id="ds">
-        <div id="ds-top"></div>
-        <div id="ds-hinge"></div>
-        <div id="ds-bottom"><span>&#9660;</span></div>
+        <div class="part" id="lid"></div>
+        <div class="hole" id="screen-top"></div>
+        <div class="hole" id="led"></div>
+        <div class="part" id="base"></div>
+        <div class="hole" id="pad-circle"></div>
+        <div class="hole" id="dpad-h"></div>
+        <div class="hole" id="dpad-v"></div>
+        <div class="hole" id="screen-bottom"></div>
+        <div class="hole dot" id="btn-x"></div>
+        <div class="hole dot" id="btn-y"></div>
+        <div class="hole dot" id="btn-a"></div>
+        <div class="hole dot" id="btn-b"></div>
       </div>
       <p id="look">Look at the Touch Screen.</p>
       <p id="why">Draw your doodle with the stylus, then tap Submit.</p>
@@ -208,7 +303,7 @@
         <a href="#" class="sq dark off" id="undo" title="Undo">&#8630;</a>
         <a href="#" class="sq off" id="redo" title="Redo">&#8631;</a>
         <div id="tools">
-          <a href="#" class="tool on" data-size="1" data-erase="0" title="Thin pen">&#9998;</a><a href="#" class="tool" data-size="3" data-erase="0" title="Medium pen">&#9999;</a><a href="#" class="tool" data-size="6" data-erase="0" title="Thick pen">&#10002;</a><span class="gap"></span><a href="#" class="tool" data-size="1" data-erase="1" title="Thin eraser">&#9643;</a><a href="#" class="tool" data-size="3" data-erase="1" title="Medium eraser">&#9633;</a><a href="#" class="tool" data-size="6" data-erase="1" title="Thick eraser">&#9634;</a>
+          <a href="#" class="tool on" data-size="1" data-erase="0" title="Thin pen"><canvas class="ico" width="18" height="18"></canvas></a><a href="#" class="tool" data-size="3" data-erase="0" title="Medium pen"><canvas class="ico" width="18" height="18"></canvas></a><a href="#" class="tool" data-size="6" data-erase="0" title="Thick pen"><canvas class="ico" width="18" height="18"></canvas></a><span class="gap"></span><a href="#" class="tool" data-size="1" data-erase="1" title="Thin eraser"><canvas class="ico" width="18" height="18"></canvas></a><a href="#" class="tool" data-size="3" data-erase="1" title="Medium eraser"><canvas class="ico" width="18" height="18"></canvas></a><a href="#" class="tool" data-size="6" data-erase="1" title="Thick eraser"><canvas class="ico" width="18" height="18"></canvas></a>
         </div>
       </div>
       <canvas id="paper" width="320" height="120"></canvas>
@@ -317,14 +412,49 @@
           canvas.addEventListener('touchend', up, false);
         }
 
-        // The pens and erasers.
+        // The pens and erasers, their icons drawn here: a nib for each pen and an eraser for each
+        // eraser, growing with their width, white on the one in use.
         var tools = document.getElementById('tools').getElementsByTagName('a');
+        function drawIcons() {
+          for (var t = 0; t < tools.length; t++) {
+            var c = tools[t].getElementsByTagName('canvas')[0];
+            var g = c.getContext('2d');
+            var on = tools[t].className.indexOf('on') >= 0;
+            var big = [0, 1, 2][t % 3];
+            var col = on ? '#fff' : '#3a3f42';
+            g.clearRect(0, 0, 18, 18);
+            g.save();
+            g.translate(9, 9);
+            g.rotate(Math.PI / 4);
+            if (tools[t].getAttribute('data-erase') === '1') {
+              var ew = 4 + big * 1.6, eh = 7 + big * 2.2;
+              g.fillStyle = on ? '#2fa8e6' : '#fff';
+              g.fillRect(-ew / 2, -eh / 2, ew, eh);
+              g.strokeStyle = col;
+              g.lineWidth = 1.5;
+              g.strokeRect(-ew / 2, -eh / 2, ew, eh);
+            } else {
+              var nw = 2 + big * 1.5;
+              g.fillStyle = col;
+              g.beginPath();
+              g.moveTo(-nw / 2, -7);
+              g.lineTo(nw / 2, -7);
+              g.lineTo(nw / 2, 3);
+              g.lineTo(0, 3 + nw);
+              g.lineTo(-nw / 2, 3);
+              g.closePath();
+              g.fill();
+            }
+            g.restore();
+          }
+        }
         for (i = 0; i < tools.length; i++) {
           tools[i].onclick = function () {
             for (var k = 0; k < tools.length; k++) tools[k].className = 'tool';
             this.className = 'tool on';
             size = parseInt(this.getAttribute('data-size'), 10);
             erase = this.getAttribute('data-erase') === '1';
+            drawIcons();
             return false;
           };
         }
@@ -350,6 +480,7 @@
           return false;
         };
 
+        drawIcons();
         render();
         // The drawing on the touch screen, the title above it on the top screen.
         setTimeout(function () { window.scrollTo(0, document.getElementById('pad').offsetTop); }, 300);

@@ -229,6 +229,10 @@ export function mount(root: HTMLElement): () => void {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** The whole Mii, live, as the Mii Studio shows one: a new one each time, made at random. */
   async function newSpeaker() {
+    // While it loads, the shining outline of a Mii stands in its place (as in the Mii Studio),
+    // drawn before the work starts: making a Mii holds the page a moment.
+    face.dataset.loading = '';
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     [kit, rig, three] = await Promise.all([kit ?? import('../mii/kit').then((m) => m.loadMiiKit()), rig ?? import('../mii/rig'), three ?? import('three')]);
     if (!renderer) {
       renderer = new three.WebGLRenderer({ canvas: miiCanvas, antialias: true, alpha: true });
@@ -248,7 +252,10 @@ export function mount(root: HTMLElement): () => void {
     camera!.position.set(0, top * 0.5, top * 2.75);
     camera!.lookAt(0, top * 0.5, 0);
     feelingLabel.textContent = FEELINGS[feeling].name;
+    unloading = true;
   }
+  /** Cleared once the new Mii has been drawn, so its outline goes as it appears. */
+  let unloading = false;
   /** Draws the Mii each frame: its feeling's face, straight away when the arrows change it, a
    * gentle sway and the odd blink while it looks Normal. */
   let blinkAt = 2;
@@ -271,6 +278,10 @@ export function mount(root: HTMLElement): () => void {
     set.setPose(0, pose);
     set.commit();
     renderer.render(scene, camera);
+    if (unloading) {
+      unloading = false;
+      delete face.dataset.loading;
+    }
   }
   const closePost = () => {
     post.hidden = true;

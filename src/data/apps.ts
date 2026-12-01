@@ -25,8 +25,8 @@ const ALL: App[] = [
   },
   // Hidden until they're made mine: the radio needs my own playlist, the terminal my own notes.
   { id: 'music', label: 'Music', description: 'An iTunes-style radio with Cover Flow that keeps playing as you move around the site.', href: '/apps/music/', hidden: true },
-  // Hidden while it's built: the drawing screen first, then posting and the board (docs/planned-features.md).
-  { id: 'doodles', label: 'Plaza Doodles', description: 'Leave a drawing for the plaza, as on Miiverse, signed by one of the plaza\'s Miis.', href: '/apps/doodles/', hidden: true },
+  // Drawing and saving work; posting to the plaza comes next (docs/planned-features.md).
+  { id: 'doodles', label: 'Plaza Doodles', description: 'Draw in black and white pixels, as on Miiverse, on your screen or a 3DS, and save it.', href: '/apps/doodles/' },
   { id: 'terminal', label: 'Terminal', description: 'A command line over the whole site, with a real Linux to boot and things hidden in it.', href: '/apps/terminal/', hidden: true },
 ];
 

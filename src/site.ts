@@ -19,7 +19,7 @@ export const WIP = { href: '/wip/', art: '/plaza/icons/wip.webp', lobby: '/art/l
 export const OPEN: string[] = ['/about/', '/contact/', '/cv/', '/privacy/', '/credits/', '/welcome/', '/apps/', '/mii/', '/projects/'];
 
 /** Pages under an open section that stay shut while the site is under construction: the hidden apps (`hidden` in data/apps.ts). The Worker reads this too. */
-export const SHUT: string[] = ['/apps/music/', '/apps/terminal/', '/apps/doodles/'];
+export const SHUT: string[] = ['/apps/music/', '/apps/terminal/'];
 
 /** Whether a page is open: always, once the site is; while it's under construction, if its section is in OPEN and it isn't in SHUT. */
 const under = (href: string, path: string) => href === path || href.startsWith(path);

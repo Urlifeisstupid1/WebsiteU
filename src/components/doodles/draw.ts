@@ -4,6 +4,8 @@
 
 const W = 320;
 const H = 120;
+/** How many times bigger Save makes the picture than the drawing. */
+const SAVE_SCALE = 4;
 /** How many strokes back undo reaches. */
 const UNDO = 40;
 
@@ -16,6 +18,7 @@ export function mount(root: HTMLElement): () => void {
   const clearButton = root.querySelector<HTMLButtonElement>('[data-clear]')!;
   const tools = [...root.querySelectorAll<HTMLButtonElement>('[data-tool]')];
   const submit = root.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const save = root.querySelector<HTMLButtonElement>('[data-save]');
   const preview = root.querySelector<HTMLElement>('[data-preview]')!;
   const previewImg = root.querySelector<HTMLImageElement>('[data-preview-img]')!;
   const ctx = canvas.getContext('2d')!;
@@ -39,6 +42,7 @@ export function mount(root: HTMLElement): () => void {
     const empty = !ink.some((v) => v);
     clearButton.disabled = empty;
     submit.disabled = empty;
+    if (save) save.disabled = empty;
     undoButton.disabled = history.length === 0;
     redoButton.disabled = undone.length === 0;
   }
@@ -173,6 +177,28 @@ export function mount(root: HTMLElement): () => void {
     e.preventDefault();
   };
   addEventListener('keydown', onKey);
+
+  // Save: the drawing as a picture to keep, black on white, four times its size with every pixel
+  // kept sharp.
+  save?.addEventListener('click', () => {
+    if (!ink.some((v) => v)) return;
+    const out = document.createElement('canvas');
+    out.width = W * SAVE_SCALE;
+    out.height = H * SAVE_SCALE;
+    const c = out.getContext('2d')!;
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, out.width, out.height);
+    c.fillStyle = '#000';
+    for (let i = 0; i < ink.length; i++) if (ink[i]) c.fillRect((i % W) * SAVE_SCALE, Math.floor(i / W) * SAVE_SCALE, SAVE_SCALE, SAVE_SCALE);
+    out.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Plaza doodle.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, 'image/png');
+  });
 
   // Submit: for now, shows the drawing as it will be posted (posting comes next).
   submit.addEventListener('click', () => {

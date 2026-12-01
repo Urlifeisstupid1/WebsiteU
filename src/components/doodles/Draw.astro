@@ -3,7 +3,7 @@
 // of black and white pixels, the pens and erasers in a light pill over its top right, undo, redo and
 // clear over its top left. It sits on its own in the middle of the page, with the site's own
 // Submit button under it. Drawing is draw.ts; posting it comes next (docs/planned-features.md).
-import { Cancel01Icon, ContrastIcon, Delete02Icon, QrCodeIcon, Redo02Icon, SentIcon, Undo02Icon } from '@hugeicons/core-free-icons';
+import { Cancel01Icon, ContrastIcon, Delete02Icon, Download04Icon, QrCodeIcon, Redo02Icon, SentIcon, Undo02Icon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../ui/HugeIcon.astro';
 import { SITE } from '../../site';
 
@@ -67,6 +67,10 @@ const SIZES = [
       </div>
   </div>
   <div class="mv-actions">
+    <button type="button" class="mv-3ds" data-save disabled data-sfx>
+      <HugeIcon icon={Download04Icon} size={18} strokeWidth={2.1} />
+      Save
+    </button>
     <button type="button" class="mv-3ds" data-3ds data-sfx>
       <HugeIcon icon={QrCodeIcon} size={18} strokeWidth={2.1} />
       Draw on 3DS
@@ -139,8 +143,11 @@ const SIZES = [
       inset 0 1px 0 rgb(255 255 255 / 0.06);
   }
 
+  /* The buttons and the toolbar share a row when there's room; the toolbar drops under them when
+     there isn't. */
   .mv-top {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -361,13 +368,18 @@ const SIZES = [
       scale 0.25s var(--ease-spring);
   }
 
-  .mv-3ds:hover,
+  .mv-3ds:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .mv-3ds:not(:disabled):hover,
   .mv-3ds:focus-visible {
     box-shadow: var(--glow);
     translate: 0 -1px;
   }
 
-  .mv-3ds:active {
+  .mv-3ds:not(:disabled):active {
     scale: 0.96;
   }
 

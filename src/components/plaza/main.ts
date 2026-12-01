@@ -630,7 +630,17 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   function stepOut(path: string | null, hold = Infinity) {
     if (calm || !path || waiting || opening) return;
     let i = data.cubes.findIndex((c) => c.href === path);
-    if (i < 0 && path !== '/') i = data.cubes.findIndex((c) => sectionOf(c.href) === sectionOf(path) && c.href.startsWith('/') && !c.href.includes('#'));
+    // Else the block whose page this one is under, the closest (an app's page comes out of the Apps
+    // block, not the Music one beside it in /apps/), else any of its section's.
+    const own = (c: PlazaCube) => c.href.startsWith('/') && !c.href.includes('#');
+    if (i < 0 && path !== '/') {
+      let best = -1;
+      data.cubes.forEach((c, n) => {
+        if (own(c) && c.href !== '/' && path.startsWith(c.href) && (best < 0 || c.href.length > data.cubes[best].href.length)) best = n;
+      });
+      i = best;
+    }
+    if (i < 0 && path !== '/') i = data.cubes.findIndex((c) => sectionOf(c.href) === sectionOf(path) && own(c));
     if (i < 0) return;
     // Close enough that the block fills about half the screen.
     closeOn(blockAt(i), zoomView(zoom, zoomed), 0.3, stepFrom);

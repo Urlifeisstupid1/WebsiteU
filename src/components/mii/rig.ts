@@ -227,17 +227,18 @@ export function newMii(kit: MiiKit) {
  * Maker draws its icons. `renderer` should be one kept for pictures, not one on show: it is
  * resized to draw it.
  */
-export function miiPortrait(kit: MiiKit, renderer: THREE.WebGLRenderer, data: Uint8Array, size: number) {
+export function miiPortrait(kit: MiiKit, renderer: THREE.WebGLRenderer, data: Uint8Array, size: number, expression: number = FFLExpression.NORMAL) {
   let model: CharModel | null = null;
   try {
     model = createCharModel(
       data,
-      { resolution: 256, allExpressionFlag: makeExpressionFlag([FFLExpression.NORMAL]), modelFlag: FFLModelFlag.NORMAL, resourceType: FFLResourceType.HIGH },
+      { resolution: 256, allExpressionFlag: makeExpressionFlag([expression]), modelFlag: FFLModelFlag.NORMAL, resourceType: FFLResourceType.HIGH },
       FFLShaderMaterial,
       kit.ffl,
       false,
     );
     keepPrograms(() => initCharModelTextures(model!, renderer, FFLShaderMaterial));
+    if (expression !== FFLExpression.NORMAL) model.setExpression(expression);
     return makeIconFromCharModel(model, renderer, { width: size, height: size });
   } catch (err) {
     console.warn('Could not draw a Mii portrait', err);

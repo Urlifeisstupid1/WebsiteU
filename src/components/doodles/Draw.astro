@@ -3,7 +3,7 @@
 // of black and white pixels, the pens and erasers in a light pill over its top right, undo, redo and
 // clear over its top left. It sits on its own in the middle of the page, with the site's own
 // Submit button under it. Drawing is draw.ts; posting it comes next (docs/planned-features.md).
-import { Cancel01Icon, ContrastIcon, Delete02Icon, Download04Icon, QrCodeIcon, Redo02Icon, SentIcon, Undo02Icon } from '@hugeicons/core-free-icons';
+import { ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, ContrastIcon, DiceIcon, PencilEdit02Icon, Delete02Icon, Download04Icon, QrCodeIcon, Redo02Icon, SentIcon, Undo02Icon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../ui/HugeIcon.astro';
 import { SITE } from '../../site';
 
@@ -96,10 +96,39 @@ const SIZES = [
     </div>
   </div>
 
-  <div class="mv-preview" data-preview hidden>
-    <p class="mv-preview-title">How your drawing will look</p>
-    <div class="mv-preview-glass"><img data-preview-img alt="Your drawing, as it will show" width="320" height="120" /></div>
-    <p class="mv-preview-note">Only the black is kept, so it sits on the bubble's glass as on Miiverse. Posting it is the next step to be built.</p>
+  <div class="mv-post" data-post hidden>
+    <div class="mv-post-card" role="dialog" aria-modal="true" aria-label="Your doodle, ready to send">
+      <p class="mv-post-title">Here's how it'll look</p>
+      <div class="mv-bubble">
+        <span class="mv-bubble-tag">Plaza Doodles</span>
+        <img data-post-ink alt="Your drawing, as it will show" width="320" height="120" />
+      </div>
+      <div class="mv-speaker">
+        <button type="button" class="mv-arrow" data-feel="-1" aria-label="Previous feeling" data-sfx>
+          <HugeIcon icon={ArrowLeft01Icon} size={22} strokeWidth={2.4} />
+        </button>
+        <div class="mv-face" data-face aria-hidden="true"></div>
+        <button type="button" class="mv-arrow" data-feel="1" aria-label="Next feeling" data-sfx>
+          <HugeIcon icon={ArrowRight01Icon} size={22} strokeWidth={2.4} />
+        </button>
+      </div>
+      <p class="mv-feeling" data-feeling aria-live="polite">Normal</p>
+      <div class="mv-post-actions">
+        <button type="button" class="mv-3ds" data-reroll data-sfx>
+          <HugeIcon icon={DiceIcon} size={18} strokeWidth={2.1} />
+          Another Mii
+        </button>
+        <button type="button" class="mv-3ds" data-keep-drawing data-sfx="back">
+          <HugeIcon icon={PencilEdit02Icon} size={18} strokeWidth={2.1} />
+          Keep drawing
+        </button>
+        <button type="button" class="mv-submit" data-send data-sfx>
+          <HugeIcon icon={SentIcon} size={18} strokeWidth={2.1} />
+          Send
+        </button>
+      </div>
+      <p class="mv-post-note" data-post-note aria-live="polite"></p>
+    </div>
   </div>
 </div>
 
@@ -453,55 +482,149 @@ const SIZES = [
     cursor: pointer;
   }
 
-  /* What the drawing will look like once posted: just its ink, on a bubble's glass. */
-  .mv-preview {
+  /* Before sending: the page darkened, and over it the drawing in a speech bubble like the
+     plaza's, said by a Mii made at random, whose face the arrows change to each feeling. */
+  .mv-post {
+    position: fixed;
+    z-index: 100;
+    inset: 0;
     display: grid;
-    justify-items: center;
-    gap: 10px;
-    width: min(100%, 560px);
-    text-align: center;
+    place-items: center;
+    padding: 16px;
+    background: rgb(10 16 20 / 0.62);
+    backdrop-filter: blur(6px);
   }
 
-  .mv-preview[hidden] {
+  .mv-post[hidden] {
     display: none;
   }
 
-  .mv-preview-title {
-    margin: 0;
-    color: var(--color-ink-strong);
+  .mv-post-card {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    width: min(100%, 520px);
+    max-height: 100%;
+    overflow: auto;
+    padding: 20px 20px 18px;
+    text-align: center;
+  }
+
+  .mv-post-title {
+    margin: 0 0 22px;
+    color: #fff;
+    font-size: 1.125rem;
     font-weight: 800;
   }
 
-  .mv-preview-glass {
+  /* The plaza's bubble: frosted glass, rounded, a dark name tag on its corner, a tail to the Mii. */
+  .mv-bubble {
+    position: relative;
     width: 100%;
-    padding: 18px;
-    border-radius: 20px;
-    background: color-mix(in srgb, var(--color-raise) 70%, transparent);
-    box-shadow: var(--rim);
-    backdrop-filter: blur(10px);
+    padding: 16px 18px;
+    border-radius: 22px;
+    background: light-dark(rgb(250 252 253 / 0.92), rgb(36 42 46 / 0.9));
+    box-shadow: 0 10px 26px -10px rgb(0 0 0 / 0.5);
   }
 
-  .mv-preview-glass img {
+  .mv-bubble::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 22px;
+    height: 14px;
+    translate: -50% 0;
+    background: inherit;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .mv-bubble-tag {
+    position: absolute;
+    bottom: calc(100% - 8px);
+    left: -6px;
+    padding: 0 10px;
+    border-radius: 99px;
+    background: rgb(66 70 72 / 0.92);
+    color: #fff;
+    font-size: 0.8125rem;
+    line-height: 24px;
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  }
+
+  .mv-bubble img {
     display: block;
     width: 100%;
     height: auto;
     image-rendering: pixelated;
   }
 
-  /* As the plaza's picture bubbles show ink: black, and white in dark mode. */
+  /* As the plaza shows ink: black, and white in dark mode. */
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) .mv-preview-glass img {
+    :root:not([data-theme='light']) .mv-bubble img {
       filter: invert(1);
     }
   }
 
-  :root[data-theme='dark'] .mv-preview-glass img {
+  :root[data-theme='dark'] .mv-bubble img {
     filter: invert(1);
   }
 
-  .mv-preview-note {
-    margin: 0;
-    color: var(--color-ink-soft);
+  .mv-speaker {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .mv-face,
+  .mv-face canvas {
+    display: block;
+    width: 112px;
+    height: 112px;
+  }
+
+  .mv-face {
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #ffffff, #d9e9ef);
+    box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.5);
+  }
+
+  .mv-arrow {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.92);
+    color: #2c3032;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.3);
+    cursor: pointer;
+  }
+
+  .mv-arrow:active {
+    scale: 0.94;
+  }
+
+  .mv-feeling {
+    margin: 2px 0 10px;
+    color: #fff;
+    font-weight: 800;
+  }
+
+  .mv-post-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .mv-post-note {
+    min-height: 1.4em;
+    margin: 6px 0 0;
+    color: #e6eef1;
     font-size: 0.875rem;
   }
 

@@ -4,6 +4,15 @@
 
 const W = 320;
 const H = 120;
+/** The feelings a post can have, as Miiverse had, and the face each gives its Mii (FFLExpression). */
+const FEELINGS = [
+  { name: 'Normal', expression: 0 },
+  { name: 'Happy', expression: 7 },
+  { name: 'Like', expression: 16 },
+  { name: 'Surprised', expression: 10 },
+  { name: 'Frustrated', expression: 18 },
+  { name: 'Puzzled', expression: 3 },
+];
 /** How many times bigger Save makes the picture than the drawing. */
 const SAVE_SCALE = 4;
 /** How many strokes back undo reaches. */
@@ -19,8 +28,11 @@ export function mount(root: HTMLElement): () => void {
   const tools = [...root.querySelectorAll<HTMLButtonElement>('[data-tool]')];
   const submit = root.querySelector<HTMLButtonElement>('[data-submit]')!;
   const save = root.querySelector<HTMLButtonElement>('[data-save]');
-  const preview = root.querySelector<HTMLElement>('[data-preview]')!;
-  const previewImg = root.querySelector<HTMLImageElement>('[data-preview-img]')!;
+  const post = root.querySelector<HTMLElement>('[data-post]')!;
+  const postInk = root.querySelector<HTMLImageElement>('[data-post-ink]')!;
+  const face = root.querySelector<HTMLElement>('[data-face]')!;
+  const feelingLabel = root.querySelector<HTMLElement>('[data-feeling]')!;
+  const postNote = root.querySelector<HTMLElement>('[data-post-note]')!;
   const ctx = canvas.getContext('2d')!;
 
   /** The drawing: 1 for black, 0 for white, a byte a pixel. */
@@ -200,12 +212,53 @@ export function mount(root: HTMLElement): () => void {
     }, 'image/png');
   });
 
-  // Submit: for now, shows the drawing as it will be posted (posting comes next).
-  submit.addEventListener('click', () => {
+  // Submit: the page darkens and the drawing shows as it will on the plaza, in a bubble said by a
+  // Mii made at random (as the plaza makes the strangers in its crowd), whose feeling the arrows
+  // change. Send posts it (once posting is built; for now it says so).
+  let kit: Awaited<ReturnType<typeof import('../mii/kit').loadMiiKit>> | null = null;
+  let rig: typeof import('../mii/rig') | null = null;
+  let faces: import('three').WebGLRenderer | null = null;
+  let mii: Uint8Array | null = null;
+  let feeling = 0;
+  async function drawFace() {
+    if (!kit || !rig || !mii) return;
+    faces ??= new (await import('three')).WebGLRenderer({ alpha: true, preserveDrawingBuffer: true });
+    const picture = rig.miiPortrait(kit, faces, mii, 224, FEELINGS[feeling].expression);
+    face.replaceChildren(...(picture ? [picture] : []));
+    feelingLabel.textContent = FEELINGS[feeling].name;
+  }
+  async function newSpeaker() {
+    [kit, rig] = await Promise.all([kit ?? import('../mii/kit').then((m) => m.loadMiiKit()), rig ?? import('../mii/rig')]);
+    mii = rig.newMii(kit);
+    await drawFace();
+  }
+  const closePost = () => {
+    post.hidden = true;
+    submit.focus();
+  };
+  submit.addEventListener('click', async () => {
     if (!ink.some((v) => v)) return;
-    previewImg.src = inkPicture(ink);
-    preview.hidden = false;
-    preview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    postInk.src = inkPicture(ink);
+    postNote.textContent = '';
+    feeling = 0;
+    post.hidden = false;
+    root.querySelector<HTMLButtonElement>('[data-send]')?.focus();
+    if (!mii) await newSpeaker();
+    else await drawFace();
+  });
+  for (const b of root.querySelectorAll<HTMLButtonElement>('[data-feel]')) {
+    b.addEventListener('click', () => {
+      feeling = (feeling + Number(b.dataset.feel) + FEELINGS.length) % FEELINGS.length;
+      void drawFace();
+    });
+  }
+  root.querySelector('[data-reroll]')?.addEventListener('click', () => void newSpeaker());
+  root.querySelector('[data-keep-drawing]')?.addEventListener('click', closePost);
+  root.querySelector('[data-send]')?.addEventListener('click', () => {
+    postNote.textContent = 'Sending drawings is coming soon! For now, Save keeps a copy.';
+  });
+  post.addEventListener('click', (e) => {
+    if (e.target === post) closePost();
   });
 
   // Draw on 3DS: a big QR code over everything, for the 3DS's camera to open the 3DS page with.
@@ -228,7 +281,9 @@ export function mount(root: HTMLElement): () => void {
     if (e.target === qrOverlay) closeQr();
   });
   const onEscape = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && qrOverlay && !qrOverlay.hidden) closeQr();
+    if (e.key !== 'Escape') return;
+    if (qrOverlay && !qrOverlay.hidden) closeQr();
+    else if (!post.hidden) closePost();
   };
   addEventListener('keydown', onEscape);
 
@@ -236,6 +291,8 @@ export function mount(root: HTMLElement): () => void {
   return () => {
     removeEventListener('keydown', onEscape);
     cancelAnimationFrame(frame);
+    faces?.dispose();
+    faces?.forceContextLoss();
     removeEventListener('keydown', onKey);
   };
 }

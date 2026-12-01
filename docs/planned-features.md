@@ -68,59 +68,72 @@ drawings, or the Minecraft servers.
 
 ## Miiverse Board
 
-An app where visitors leave a drawing, as on Miiverse, signed by a Mii. Nothing shows until
-Coburn approves it; approved drawings fill a board and turn up as picture bubbles in the plaza.
+An app where visitors leave a drawing, as on Miiverse, signed by one of the plaza's Miis. Nothing
+shows until Coburn approves it; approved drawings fill a board and turn up as picture bubbles in
+the plaza.
+
+### Decided
+
+1. Drawings only, no text, on a drawing screen like the Wii U's Miiverse one
+2. Posted as one of the plaza's own Miis (the Mii Studio picker), never a visitor's own
+3. No Yeahs
+4. Coburn is told of each new post on his Matrix server
+5. Only posts Coburn approves show anywhere, the board and the plaza alike
+6. Black and white only
 
 ### What visitors see
 
 `/apps/miiverse/`, with two parts:
 
-1. **Make a post**
-   - A drawing pad as Miiverse had: black on white, 320 by 120, three pen sizes, an eraser,
-     undo and clear. Works with a mouse, a finger or a stylus.
-   - **Who's posting:** a Mii, chosen from the plaza's (the Mii Studio picker) or the visitor's
-     own, loaded by QR code. Their face shows beside the post.
-   - **A feeling,** as Miiverse had: Normal, Happy, Like, Surprised, Frustrated or Puzzled. The
-     Mii's face shows that expression on the post.
-   - An optional nickname (up to 16 characters), then **Post**: "Sent! It'll show once Coburn has
-     had a look."
-2. **The board:** approved posts, newest first: the drawing, the Mii's face in its feeling, the
-   nickname and the date. A **Yeah!** button on each, once per visitor.
+1. **Make a post**, laid out as the Wii U's drawing screen:
+   - a dark panel with a fine dot pattern, rounded, holding the white canvas: black on white,
+     320 by 120, drawn at its real pixel size and scaled up crisply, as on the GamePad
+   - a toolbar in a light rounded pill over the top right: three pen sizes and three eraser
+     sizes, the one in use lit up in Miiverse teal
+   - round grey buttons for undo and clear
+   - under the canvas: who's posting (a plaza Mii, picked as in the Mii Studio, their face and
+     name shown) and a feeling (Normal, Happy, Like, Surprised, Frustrated or Puzzled), which
+     sets the Mii's expression on the post
+   - a big **OK** button in the bottom right corner, as on the GamePad, to send it
+   - "Sent! It'll show once Coburn has had a look."
+   Works with a mouse, a finger or a stylus.
+2. **The board:** approved posts, newest first: the drawing, the Mii's face in its feeling, its
+   name and the date.
 
 In the plaza, approved drawings join the picture bubbles (PICTURES in src/data/plaza.ts), said by
-the Mii who posted them, with their nickname as the tag, linking to the post on the board.
+the Mii who posted them, linking to the post on the board.
 
 ### How it works
 
-1. **The Worker** (worker/index.js) gets three routes:
+1. **The Worker** (worker/index.js) gets two routes:
    - `POST /api/board`: checks Cloudflare Turnstile (the free, mostly invisible CAPTCHA), allows
      a few posts an hour per visitor, checks the drawing really is a 320 by 120 black and white
-     picture, the Mii code is a real Mii, and the nickname is short and plain. Saves it as pending.
+     picture, the Mii is one of the plaza's and the feeling is one of the six. Saves it as
+     pending, and sends Coburn a Matrix message.
    - `GET /api/board`: the approved posts, cached for a minute.
-   - `POST /api/board/<id>/yeah`: one Yeah per visitor per post.
 2. **Storage:** Cloudflare D1 (free tier), one table: id, when, status (pending, approved or
-   rejected), the drawing (a 1-bit PNG, about 1 to 2 KB), the Mii code, the feeling, the
-   nickname and the Yeah count.
-3. **Telling Coburn:** each new post sends a message to his Matrix server (or an email).
+   rejected), the drawing (a 1-bit PNG, about 1 to 2 KB), the Mii's name and the feeling.
+3. **Matrix:** a bot account on Coburn's Synapse server, its access token kept as a Worker
+   secret. The Worker posts "New Miiverse post from Mario (Happy)" with a link to the review page
+   into a private room. Possible as long as the server is reachable from the internet, which it
+   is for federation.
 4. **Approving:** a private page, `/board/review/`, behind Cloudflare Access (free, sign in with
-   your email, so nobody else can reach it), showing pending posts with Approve and Reject.
-   Approved posts reach the board within a minute; the plaza's picture bubbles follow on the next
-   deploy, or straight away if the plaza reads the board live.
+   an email, so nobody else can reach it), showing pending posts with Approve and Reject.
+   Approved posts reach the board within a minute; the plaza reads the approved list live, so
+   they reach the plaza's bubbles too without a deploy.
 5. **Clean-up and privacy:** rejected posts are deleted after 7 days. Visitors are only told apart
-   by a scrambled (hashed) form of their address, kept a day, for the posting and Yeah limits. The
-   Privacy page says all this.
+   by a scrambled (hashed) form of their address, kept a day, for the posting limit. The Privacy
+   page says all this.
+
+### Set-up Coburn does in Cloudflare and Matrix
+
+- Create the D1 database (one command, or a click in the dashboard)
+- Create a Turnstile widget and save its keys as Worker secrets
+- Add an Access application for `/board/review/` allowing his email only
+- Make a Matrix bot user and a private room, invite the bot, save its token as a Worker secret
 
 ### Effort
 
-- Drawing pad, board and plaza bubbles: medium.
-- Worker routes, D1, Turnstile and the review page behind Access: medium.
+- Drawing screen, board and plaza bubbles: medium.
+- Worker routes, D1, Turnstile, Matrix and the review page: medium.
 - Roughly two or three sessions in all.
-
-### Still to decide
-
-1. Drawings only, or short text posts too (text needs more checking before approving)
-2. Which Miis: the plaza's only, the visitor's own by QR code, or both
-3. Yeahs on or off
-4. Told by Matrix or by email
-5. In the plaza: every approved drawing, or only ones Coburn picks
-6. Colour: black and white only, as on Miiverse, or a few colours

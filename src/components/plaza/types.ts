@@ -68,6 +68,8 @@ export interface PlazaPost {
    * a picture from PICTURES in data/plaza.ts (`photo`, cropped to fill the same 16:10).
    */
   drawing?: { src: string; ink: boolean; photo?: boolean };
+  /** The face its speaker wears while saying it (a Plaza Doodle's feeling, as a Mii expression). */
+  feel?: number;
 }
 
 /** What a stage dancer twirls in their right hand during the polka (plaza/leek.ts). */

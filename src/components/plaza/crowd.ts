@@ -272,6 +272,8 @@ interface Mii {
   /** The expression on its face, and when a change to a new one began (a blink covers the swap). */
   exprShown: number;
   exprAt: number;
+  /** The face it wears while it speaks, if its line has one (a Plaza Doodle's feeling), else -1. */
+  feel: number;
   /** Turning speed while spinning on the spot. */
   spinning: number;
   blink: number;
@@ -569,6 +571,7 @@ export class Crowd {
         look: 0,
         exprShown: 0,
         exprAt: -1,
+        feel: -1,
         spinning: 0,
         blink: 1 + r() * 4,
         gone: false,
@@ -1099,8 +1102,9 @@ export class Crowd {
   }
 
   /** Mii `i` turns to the camera and talks for `seconds`, saying `line` (out loud, as a Mii would: voices.ts). */
-  say(i: number, time: number, seconds: number, line = '') {
+  say(i: number, time: number, seconds: number, line = '', feel = -1) {
     const m = this.miis[i];
+    m.feel = feel;
     m.act = 'speak';
     m.at = time;
     m.until = time + seconds;
@@ -2565,6 +2569,8 @@ export class Crowd {
       pose.leanX -= m.look * 0.06;
       if (m.look > 0.45 && this.miis[0].act === 'fall') pose.expr = 3;
     }
+    // Saying a doodle, it wears the feeling sent with it.
+    if (m.feel >= 0 && m.act === 'speak' && time < m.until && pose.expr === 0) pose.expr = m.feel as Pose['expr'];
     if (pose.expr === 0 && time > m.blink) pose.expr = 1;
     pose.expr = this.face(m, pose.expr, time);
     pose.x = m.x;

@@ -26,13 +26,18 @@ import { HeadCards } from './heads';
 import { drawIcons, thumb } from './icons';
 import { NowPlaying } from './nowplaying';
 import { CUBE, applyView, blankView, copyView, makeLayout, mixViews, type Layout } from './layout';
-import type { PlazaCube, PlazaData } from './types';
+import type { PlazaCube, PlazaData, PlazaPost } from './types';
+import { isOpen } from '../../site';
 import { Rotation } from './rotation';
 import { clamp, damp, easeInOut, rng, smoothstep } from './util';
 import { voices, type Sound } from './voices';
 import { greeting as launchGreeting, openLetter } from '../../scripts/launch';
 import { greeting as updatesGreeting } from '../../scripts/updates';
+
 import { greeting as announcementGreeting, openAnnouncement, said as announcementSaid } from '../../scripts/announcement';
+
+/** A Plaza Doodle's feeling as the face its speaker wears (the Mii expressions in crowd.ts). */
+const DOODLE_FEEL: Record<string, number> = { normal: 0, happy: 2, like: 6, surprised: 3, frustrated: 4, puzzled: 5 };
 
 /** When the camera has pulled all the way back to the whole plaza, in seconds from the click. */
 const WIDE = 4.35;
@@ -301,7 +306,9 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   // the tab (sessionStorage) and held back until the rest have had their turn, then the kind starts over.
   const SAID = 'plaza-said';
   const GENERIC = ['chatter', 'wip', 'picture'];
-  const total = (kind: string) => data.posts.filter((p) => p.kind === kind).length;
+  /** Approved Plaza Doodles, fetched once the plaza is up: pictures too (`doodles` below). */
+  let doodled: PlazaPost[] = [];
+  const total = (kind: string) => data.posts.filter((p) => p.kind === kind).length + (kind === 'picture' ? doodled.length : 0);
   let said: Record<string, string[]> = {};
   try {
     said = JSON.parse(sessionStorage.getItem(SAID) ?? '{}') ?? {};
@@ -319,6 +326,36 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   if (!news) {
     void updatesGreeting(data.welcome[0]).then((post) => post && bubbles.regreet(post));
   }
+
+  // Plaza Doodles: the drawings Coburn has approved show among the pictures, each said by whoever
+  // in the crowd is free, wearing the feeling it was sent with. Checked again now and then, so one
+  // approved while the plaza is open turns up without a reload.
+  const doodles = async () => {
+    try {
+      const res = await fetch('/api/doodles');
+      if (!res.ok) return;
+      const list = (await res.json()) as { id: string; created: number; feeling: string }[];
+      const blocks = data.cubes.flatMap((c, i) => (c.feature ? [] : [i]));
+      const apps = data.cubes.findIndex((c) => c.href === '/apps/');
+      const href = isOpen('/apps/doodles/') ? '/apps/doodles/' : '/wip/';
+      doodled = list.map((d, n) => {
+        const cube = apps >= 0 ? apps : blocks[n % blocks.length];
+        const day = new Date(d.created * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        return {
+          cube,
+          tag: data.cubes[cube].label,
+          text: `A doodle sent to Plaza Doodles, ${day}`,
+          href,
+          kind: 'picture',
+          drawing: { src: `/api/doodles/${d.id}.png`, ink: true },
+          feel: DOODLE_FEEL[d.feeling] ?? 0,
+        };
+      });
+      bubbles.mix('picture', [...data.posts.filter((p) => p.kind === 'picture'), ...doodled]);
+    } catch {}
+  };
+  void doodles();
+  setInterval(doodles, 5 * 60_000);
 
   bubbles.onSay = (post) => {
     announcementSaid(post);

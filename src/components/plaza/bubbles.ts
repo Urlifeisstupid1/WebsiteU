@@ -373,7 +373,7 @@ export class Bubbles {
       const a: Active = { post: shown, el, shadow, speaker, until: time + life, box: at.box, shapeKey: '' };
       this.move(a, at);
       el.classList.add('is-in');
-      crowd.say(speaker, time, life, post.text);
+      crowd.say(speaker, time, life, post.text, post.feel);
       this.spoke.set(speaker, time);
       this.lastCube = shown.cube;
       this.talked.set(shown.cube, time);

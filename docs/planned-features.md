@@ -88,9 +88,14 @@ the plaza.
 1. **Make a post**, laid out as the Wii U's drawing screen:
    - a dark panel with a fine dot pattern, rounded, holding the white canvas: black on white,
      320 by 120, drawn at its real pixel size and scaled up crisply, as on the GamePad
-   - a toolbar in a light rounded pill over the top right: three pen sizes and three eraser
-     sizes, the one in use lit up in Miiverse teal
-   - round grey buttons for undo and clear
+   - the canvas with the faint grid Miiverse showed behind a drawing (a guide only, never part of
+     the saved picture)
+   - a toolbar in a light rounded pill over the top right: a stamp tool, three pen sizes and
+     three eraser sizes, the one in use lit up in Miiverse teal. Stamps: a small set of black and
+     white ones (stars, hearts, music notes, a Mii head and the like) to press onto the drawing
+   - two square grey buttons over the top left, as on the GamePad: undo, and clear all
+   - a curved back arrow in the bottom left corner, which leaves (asking first if there's a
+     drawing)
    - under the canvas: who's posting (a plaza Mii, picked as in the Mii Studio, their face and
      name shown) and a feeling (Normal, Happy, Like, Surprised, Frustrated or Puzzled), which
      sets the Mii's expression on the post

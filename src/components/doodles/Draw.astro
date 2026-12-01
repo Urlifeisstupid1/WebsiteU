@@ -107,7 +107,7 @@ const SIZES = [
     border-radius: 22px;
     background:
       radial-gradient(circle, rgb(255 255 255 / 0.07) 1px, transparent 1.4px) 0 0 / 6px 6px,
-      #2a2c2d;
+      light-dark(#2a2c2d, #454d51);
     box-shadow:
       0 12px 30px -10px rgb(0 0 0 / 0.5),
       inset 0 1px 0 rgb(255 255 255 / 0.06);
@@ -133,12 +133,12 @@ const SIZES = [
     aspect-ratio: 1;
     border: 0;
     border-radius: 12px;
-    background: linear-gradient(#f4f5f5, #bfc3c4);
-    color: #2c3032;
+    background: linear-gradient(light-dark(#f4f5f5, #5d676c), light-dark(#bfc3c4, #434b4f));
+    color: light-dark(#2c3032, #eef3f5);
     box-shadow:
-      0 3px 0 #8d9294,
+      0 3px 0 light-dark(#8d9294, #2b3134),
       0 6px 10px rgb(0 0 0 / 0.35),
-      inset 0 1px 0 #fff;
+      inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / 0.14));
     cursor: pointer;
   }
 
@@ -150,8 +150,8 @@ const SIZES = [
   .mv-square:not(:disabled):active {
     translate: 0 2px;
     box-shadow:
-      0 1px 0 #8d9294,
-      inset 0 1px 0 #fff;
+      0 1px 0 light-dark(#8d9294, #2b3134),
+      inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / 0.14));
   }
 
   /* Pens and erasers: a light pill of two button groups, the one in use in the site's blue. */
@@ -160,17 +160,17 @@ const SIZES = [
     gap: 10px;
     padding: 8px 10px;
     border-radius: 18px;
-    background: linear-gradient(#f1f3f3, #d9dddd);
+    background: linear-gradient(light-dark(#f1f3f3, #5a6469), light-dark(#d9dddd, #485156));
     box-shadow:
       0 4px 12px rgb(0 0 0 / 0.35),
-      inset 0 1px 0 #fff;
+      inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / 0.12));
   }
 
   .mv-group {
     display: flex;
     overflow: hidden;
     border-radius: 11px;
-    box-shadow: 0 0 0 1.5px #b3b8ba;
+    box-shadow: 0 0 0 1.5px light-dark(#b3b8ba, #2f3639);
   }
 
   .mv-tool {
@@ -179,8 +179,8 @@ const SIZES = [
     width: clamp(38px, 5.6vw, 60px);
     aspect-ratio: 1.05;
     border: 0;
-    border-left: 1.5px solid #b3b8ba;
-    background: linear-gradient(#fafbfb, #dfe2e3);
+    border-left: 1.5px solid light-dark(#b3b8ba, #2f3639);
+    background: linear-gradient(light-dark(#fafbfb, #69747a), light-dark(#dfe2e3, #545e63));
     cursor: pointer;
   }
 
@@ -191,6 +191,16 @@ const SIZES = [
   .mv-tool svg {
     width: 62%;
     height: 62%;
+  }
+
+  /* The nibs and erasers drawn dark on light, light on dark. */
+  .mv-tool path {
+    fill: light-dark(#3a3f42, #eef3f5);
+  }
+
+  .mv-tool rect {
+    fill: light-dark(#fff, #545e63);
+    stroke: light-dark(#3a3f42, #eef3f5);
   }
 
   /* The tool in use, in the site's own blue (as its buttons). */
@@ -224,7 +234,7 @@ const SIZES = [
     background:
       linear-gradient(90deg, rgb(0 0 0 / 0.06) 1px, transparent 1px) 0 0 / calc(100% / 32) 100%,
       linear-gradient(rgb(0 0 0 / 0.06) 1px, transparent 1px) 0 0 / 100% calc(100% / 12),
-      #fff;
+      light-dark(#fff, #d3d9dc);
     touch-action: none;
   }
 

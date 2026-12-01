@@ -12,6 +12,15 @@
     // Unknown paths get the site's own 404 page.
     "not_found_handling": "404-page"
   },
+  // Plaza Doodles: the drawings people send, waiting for Coburn or approved (worker/index.js).
+  // Kept here rather than in the dashboard, since each deploy uses this file.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "doodles",
+      "database_id": "dda18a9e-8b17-494b-bfcc-57e86e7bbbf9"
+    }
+  ],
   "vars": {
     // Under construction: only the plaza and /wip/ are open (worker/index.js). Set to "false", with
     // UNDER_CONSTRUCTION in src/site.ts, to open the whole site.

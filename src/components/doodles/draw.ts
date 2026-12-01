@@ -6,12 +6,13 @@ const W = 320;
 const H = 120;
 /** The feelings a post can have, as Miiverse had, and the face each gives its Mii (FFLExpression). */
 const FEELINGS = [
-  { name: 'Normal', expression: 0 },
-  { name: 'Happy', expression: 7 },
-  { name: 'Like', expression: 16 },
-  { name: 'Surprised', expression: 10 },
-  { name: 'Frustrated', expression: 18 },
-  { name: 'Puzzled', expression: 3 },
+  // `expr` is the live Mii's face for it (Pose.expr in mii/rig.ts).
+  { name: 'Normal', expr: 0 },
+  { name: 'Happy', expr: 2 },
+  { name: 'Like', expr: 6 },
+  { name: 'Surprised', expr: 3 },
+  { name: 'Frustrated', expr: 4 },
+  { name: 'Puzzled', expr: 5 },
 ];
 /** How many times bigger Save makes the picture than the drawing. */
 const SAVE_SCALE = 4;
@@ -217,23 +218,64 @@ export function mount(root: HTMLElement): () => void {
   // change. Send posts it (once posting is built; for now it says so).
   let kit: Awaited<ReturnType<typeof import('../mii/kit').loadMiiKit>> | null = null;
   let rig: typeof import('../mii/rig') | null = null;
-  let faces: import('three').WebGLRenderer | null = null;
-  let mii: Uint8Array | null = null;
+  let three: typeof import('three') | null = null;
+  let renderer: import('three').WebGLRenderer | null = null;
+  let scene: import('three').Scene | null = null;
+  let camera: import('three').PerspectiveCamera | null = null;
+  let set: import('../mii/rig').MiiSet | null = null;
   let feeling = 0;
-  async function drawFace() {
-    if (!kit || !rig || !mii) return;
-    faces ??= new (await import('three')).WebGLRenderer({ alpha: true, preserveDrawingBuffer: true });
-    const picture = rig.miiPortrait(kit, faces, mii, 224, FEELINGS[feeling].expression);
-    face.replaceChildren(...(picture ? [picture] : []));
+  let raf = 0;
+  const miiCanvas = face.querySelector<HTMLCanvasElement>('[data-mii-canvas]')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** The whole Mii, live, as the Mii Studio shows one: a new one each time, made at random. */
+  async function newSpeaker() {
+    [kit, rig, three] = await Promise.all([kit ?? import('../mii/kit').then((m) => m.loadMiiKit()), rig ?? import('../mii/rig'), three ?? import('three')]);
+    if (!renderer) {
+      renderer = new three.WebGLRenderer({ canvas: miiCanvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(miiCanvas.clientWidth, miiCanvas.clientHeight, false);
+      scene = new three.Scene();
+      camera = new three.PerspectiveCamera(24, miiCanvas.clientWidth / miiCanvas.clientHeight, 0.1, 50);
+    }
+    const mii = rig.newMii(kit);
+    if (!mii) return;
+    set?.dispose();
+    set = new rig.MiiSet(kit, renderer, [mii], { resolution: 256, happy: true, shadows: true });
+    set.build();
+    scene!.add(set.group);
+    // Framed head to toe, with room round it.
+    const top = set.headTop(0);
+    camera!.position.set(0, top * 0.5, top * 2.75);
+    camera!.lookAt(0, top * 0.5, 0);
     feelingLabel.textContent = FEELINGS[feeling].name;
   }
-  async function newSpeaker() {
-    [kit, rig] = await Promise.all([kit ?? import('../mii/kit').then((m) => m.loadMiiKit()), rig ?? import('../mii/rig')]);
-    mii = rig.newMii(kit);
-    await drawFace();
+  /** Draws the Mii each frame: its feeling's face, straight away when the arrows change it, a
+   * gentle sway and the odd blink while it looks Normal. */
+  let blinkAt = 2;
+  function animate(now: number) {
+    raf = requestAnimationFrame(animate);
+    if (!set || !renderer || !scene || !camera || !rig) return;
+    const t = now / 1000;
+    const pose = rig.restPose();
+    if (!calm) {
+      pose.yaw = Math.sin(t * 0.7) * 0.25;
+      pose.tilt = Math.sin(t * 0.9) * 0.03;
+      pose.outL = pose.outR = 0.14 + Math.sin(t * 2.1) * 0.02;
+    }
+    let expr = FEELINGS[feeling].expr;
+    if (expr === 0 && !calm) {
+      if (t > blinkAt + 0.14) blinkAt = t + 2 + Math.random() * 3;
+      if (t > blinkAt) expr = 1;
+    }
+    pose.expr = expr as typeof pose.expr;
+    set.setPose(0, pose);
+    set.commit();
+    renderer.render(scene, camera);
   }
   const closePost = () => {
     post.hidden = true;
+    cancelAnimationFrame(raf);
+    raf = 0;
     submit.focus();
   };
   submit.addEventListener('click', async () => {
@@ -243,13 +285,14 @@ export function mount(root: HTMLElement): () => void {
     feeling = 0;
     post.hidden = false;
     root.querySelector<HTMLButtonElement>('[data-send]')?.focus();
-    if (!mii) await newSpeaker();
-    else await drawFace();
+    feelingLabel.textContent = FEELINGS[feeling].name;
+    if (!set) await newSpeaker();
+    if (!raf) raf = requestAnimationFrame(animate);
   });
   for (const b of root.querySelectorAll<HTMLButtonElement>('[data-feel]')) {
     b.addEventListener('click', () => {
       feeling = (feeling + Number(b.dataset.feel) + FEELINGS.length) % FEELINGS.length;
-      void drawFace();
+      feelingLabel.textContent = FEELINGS[feeling].name;
     });
   }
   root.querySelector('[data-reroll]')?.addEventListener('click', () => void newSpeaker());
@@ -291,8 +334,10 @@ export function mount(root: HTMLElement): () => void {
   return () => {
     removeEventListener('keydown', onEscape);
     cancelAnimationFrame(frame);
-    faces?.dispose();
-    faces?.forceContextLoss();
+    cancelAnimationFrame(raf);
+    set?.dispose();
+    renderer?.dispose();
+    renderer?.forceContextLoss();
     removeEventListener('keydown', onKey);
   };
 }

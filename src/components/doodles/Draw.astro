@@ -107,7 +107,7 @@ const SIZES = [
         <button type="button" class="mv-arrow" data-feel="-1" aria-label="Previous feeling" data-sfx>
           <HugeIcon icon={ArrowLeft01Icon} size={22} strokeWidth={2.4} />
         </button>
-        <div class="mv-face" data-face aria-hidden="true"></div>
+        <div class="mv-face" data-face aria-hidden="true"><canvas data-mii-canvas></canvas></div>
         <button type="button" class="mv-arrow" data-feel="1" aria-label="Next feeling" data-sfx>
           <HugeIcon icon={ArrowRight01Icon} size={22} strokeWidth={2.4} />
         </button>
@@ -575,20 +575,36 @@ const SIZES = [
     display: flex;
     align-items: center;
     gap: 14px;
-    margin-top: 16px;
+    margin-top: 6px;
   }
 
-  .mv-face,
-  .mv-face canvas {
-    display: block;
-    width: 112px;
-    height: 112px;
-  }
-
+  /* The whole Mii, live, standing under the bubble's tail as on the plaza, a soft shadow under
+     its feet. */
   .mv-face {
+    position: relative;
+    width: 170px;
+    height: 230px;
+  }
+
+  .mv-face::after {
+    content: '';
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    width: 70px;
+    height: 12px;
+    translate: -50% 0;
     border-radius: 50%;
-    background: radial-gradient(circle at 50% 35%, #ffffff, #d9e9ef);
-    box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.5);
+    background: rgb(0 0 0 / 0.35);
+    filter: blur(4px);
+  }
+
+  .mv-face canvas {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   .mv-arrow {

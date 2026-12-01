@@ -113,6 +113,11 @@ the plaza.
 In the plaza, approved drawings join the picture bubbles (PICTURES in src/data/plaza.ts), said by
 the Mii who posted them, linking to the post on the board.
 
+**How a drawing is kept and shown:** when it's posted, its white turns transparent and its black
+stays black, so it's just the ink, as with the Nando's drawing (`ink` in PICTURES): it sits on the
+bubble's own glass with the blur showing through, and turns white in dark mode like the Nando's
+one. The board shows them the same way.
+
 ### How it works
 
 1. **The Worker** (worker/index.js) gets two routes:
@@ -122,7 +127,7 @@ the Mii who posted them, linking to the post on the board.
      pending, and sends Coburn a Matrix message.
    - `GET /api/board`: the approved posts, cached for a minute.
 2. **Storage:** Cloudflare D1 (free tier), one table: id, when, status (pending, approved or
-   rejected), the drawing (a 1-bit PNG, about 1 to 2 KB), the Mii's name and the feeling.
+   rejected), the drawing (a PNG of just the black, white made transparent, about 1 to 2 KB), the Mii's name and the feeling.
 3. **Matrix:** a bot account on Coburn's Synapse server, its access token kept as a Worker
    secret. The Worker posts "New Miiverse post from Mario (Happy)" with a link to the review page
    into a private room. Possible as long as the server is reachable from the internet, which it

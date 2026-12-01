@@ -1,6 +1,5 @@
 # How it works
-
-The detailed notes from the original site this one is built on ([ankushKun/ankushKun.github.io](https://github.com/ankushKun/ankushKun.github.io)), kept for reference when changing how things work. Some of it describes the original site rather than this one: its domain (ankush.one), GitHub Pages hosting, PostHog setup, and the live Chat, Paint and Guestbook apps, which aren't here. The [README](../README.md) has what's true for this site.
+ The [README](../README.md) has what's true for this site.
 
 ## Link previews
 

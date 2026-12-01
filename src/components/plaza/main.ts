@@ -443,6 +443,12 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   const stepFrom = blankView();
   let stepping = false;
   let stepAt = Infinity;
+  /**
+   * How far into the pull back it is, in seconds. Its own clock, moved on at most a smooth frame's
+   * worth each frame: the first frames back from a heavy page (the Mii Studio) can hitch, and on
+   * wall time the pull back would be over before it was seen.
+   */
+  let stepRun = 0;
   /** How much the blocks show, eased, so they fade rather than blink out up close. */
   let blocksShown = 1;
   let built = false;
@@ -647,6 +653,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     copyView(stepFrom, now);
     stepping = true;
     stepAt = time + hold;
+    stepRun = 0;
     blocksShown = 1;
     bubbles.dismiss();
   }
@@ -699,7 +706,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     }
     if (stepping) {
       // Held on the block until the page change has shown it, then pulled back, slowing to rest.
-      const p = (time - stepAt) / STEP_BACK;
+      const p = stepRun / STEP_BACK;
       if (p < 1) return mixViews(stepFrom, restView(zoomed), p <= 0 ? 0 : 1 - (1 - p) ** 3, now);
       stepping = false;
     }
@@ -1636,6 +1643,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     }
     if (resized) applyResize();
     const real = Math.max(0, (t - last) / 1000);
+    if (stepping && time >= stepAt) stepRun += Math.min(real, 1 / 30);
     if (real > 0 && real < 1) nowFps += (1 / real - nowFps) * 0.15;
     if (fps && fpsVal) {
       if (!counted.from) counted.from = t;

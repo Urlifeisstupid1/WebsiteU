@@ -65,12 +65,15 @@
         border-radius: 12px 12px 5px 5px;
       }
 
+      /* The top screen dimmed and the touch screen lit, with the blue arrow pointing at it, so it
+         says which screen to look at. */
       #screen-top {
         left: 30px;
         top: 12px;
         width: 70px;
         height: 37px;
         border-radius: 3px;
+        background: #4f5152;
       }
 
       #led {
@@ -117,6 +120,12 @@
         width: 50px;
         height: 34px;
         border-radius: 3px;
+        background: #fff;
+        box-shadow: 0 0 10px 2px rgba(36, 195, 220, 0.75);
+        color: #24c3dc;
+        font-size: 15px;
+        line-height: 34px;
+        text-align: center;
       }
 
       .dot {
@@ -226,8 +235,8 @@
       }
 
       .tool.on {
-        border-color: #1f96d6;
-        background: #2fa8e6;
+        border-color: #12a3b9;
+        background: #24c3dc;
         color: #fff;
       }
 
@@ -289,7 +298,7 @@
         <div class="hole" id="pad-circle"></div>
         <div class="hole" id="dpad-h"></div>
         <div class="hole" id="dpad-v"></div>
-        <div class="hole" id="screen-bottom"></div>
+        <div class="hole" id="screen-bottom">&#9660;</div>
         <div class="hole dot" id="btn-x"></div>
         <div class="hole dot" id="btn-y"></div>
         <div class="hole dot" id="btn-a"></div>
@@ -428,7 +437,7 @@
             g.rotate(Math.PI / 4);
             if (tools[t].getAttribute('data-erase') === '1') {
               var ew = 4 + big * 1.6, eh = 7 + big * 2.2;
-              g.fillStyle = on ? '#2fa8e6' : '#fff';
+              g.fillStyle = on ? '#24c3dc' : '#fff';
               g.fillRect(-ew / 2, -eh / 2, ew, eh);
               g.strokeStyle = col;
               g.lineWidth = 1.5;

@@ -13,6 +13,7 @@ import { closeOver, followPlayer, openOver, playerOpen, showOver, type Spot } fr
 import { loadMiiKit } from '../mii/kit';
 import { SCORE, soundtrack } from './audio';
 import { SHAKING } from '../../data/plaza';
+import { APPS } from '../../data/apps';
 import { Boombox, type BoomboxKind } from './boombox';
 import { Bubbles } from './bubbles';
 import { HeadGear } from './headgear';
@@ -647,6 +648,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
       i = best;
     }
     if (i < 0 && path !== '/') i = data.cubes.findIndex((c) => sectionOf(c.href) === sectionOf(path) && own(c));
+    // An app with no block of its own, wherever its page is (the Mii Studio is at /mii/): the Apps block.
+    if (i < 0 && APPS.some((a) => a.href && path.startsWith(a.href))) i = data.cubes.findIndex((c) => c.href === '/apps/');
     if (i < 0) return;
     // Close enough that the block fills about half the screen.
     closeOn(blockAt(i), zoomView(zoom, zoomed), 0.3, stepFrom);

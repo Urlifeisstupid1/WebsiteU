@@ -4,8 +4,7 @@
 // new as the plaza's greeting (plaza/main.ts).
 import type { PlazaPost } from '../../components/plaza/types';
 import type { UpdateSection } from '../../lib/updates';
-import { track } from '../analytics';
-import { INDEX, began, guestbookNew, isFresh, onChange, paintNew, ready, sawApp, unseen, visit, type LiveApp } from './store';
+import { INDEX, guestbookNew, isFresh, onChange, paintNew, ready, sawApp, unseen, visit, type LiveApp } from './store';
 
 const APP_PAGES: Record<string, LiveApp> = { '/apps/paint/': 'paint', '/apps/guestbook/': 'guestbook' };
 
@@ -60,11 +59,6 @@ void ready.then((state) => {
   addEventListener('chat-seen', draw);
   addEventListener('pagehide', () => leaving && sawApp(leaving));
   document.addEventListener('astro:page-load', arrive);
-  // Counted before this page marks anything seen.
-  const u = unseen();
-  if (began && u && Object.values(u).some((keys) => keys.length)) {
-    track('updates_found', Object.fromEntries(Object.entries(u).map(([s, keys]) => [s, keys.length])) as Record<UpdateSection, number>);
-  }
   arrive();
 });
 

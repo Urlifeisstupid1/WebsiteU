@@ -12,7 +12,6 @@
 import { MUSIC, type Track } from '../../data/music';
 import { UNDER_CONSTRUCTION } from '../../site';
 import { storedVolume } from '../volume';
-import { track } from '../analytics';
 import { STATE, createPlayer, type Player } from './youtube';
 export { FRAME, stage } from './youtube';
 
@@ -276,7 +275,7 @@ function onError(code: number) {
     state.error = 'None of these tracks would play';
     return emit();
   }
-  select(following(true), { auto: true });
+  select(following(true));
 }
 
 /** Watches a start: if nothing plays within a few seconds, the browser has blocked it. */
@@ -333,17 +332,16 @@ function ended() {
     state.position = 0;
     return;
   }
-  select(n, { auto: true });
+  select(n);
 }
 
 /**
- * Starts track `i`, fading in over `fade` seconds. `auto` when the radio moved on by itself rather
- * than because the visitor asked; `remembered` false when going back, so the way back isn't kept.
+ * Starts track `i`, fading in over `fade` seconds. `remembered` false when going back, so the way
+ * back isn't kept.
  */
-function select(i: number, { fade: fadeSeconds = 0, auto = false, remembered = true } = {}) {
+function select(i: number, { fade: fadeSeconds = 0, remembered = true } = {}) {
   if (OFF) return;
   if (!tracks[i]) return;
-  track('music_track_changed', { title: tracks[i].title, auto });
   if (remembered && state.index >= 0 && state.index !== i) {
     history.push(state.index);
     if (history.length > 50) history.shift();
@@ -396,7 +394,6 @@ export function play() {
   remember(false);
   if (state.index < 0) return select(random(), { fade: 0.6 });
   if (state.playing && yt === STATE.PLAYING) return;
-  track('music_resumed');
   state.playing = true;
   state.blocked = false;
   emit();
@@ -409,7 +406,6 @@ export function play() {
 
 export function pause() {
   if (!state.playing) return;
-  track('music_paused');
   state.playing = false;
   state.blocked = false;
   remember(true);
@@ -458,7 +454,6 @@ export function setVolume(volume: number) {
 }
 
 export function setMuted(on: boolean) {
-  if (on !== state.muted) track('music_muted', { muted: on });
   state.muted = on;
   apply();
   emit();
@@ -484,7 +479,7 @@ export function cycleRepeat() {
 export function takeOver(seconds: number): Promise<boolean> {
   if (OFF) return Promise.resolve(false);
   if (stoppedThisSession() && !state.playing) return Promise.resolve(false);
-  if (!state.playing) select(primedIndex >= 0 ? primedIndex : random(), { fade: seconds, auto: true });
+  if (!state.playing) select(primedIndex >= 0 ? primedIndex : random(), { fade: seconds });
   primedIndex = -1;
   return new Promise((resolve) => {
     let done = false;

@@ -1,7 +1,6 @@
 import { navigate } from 'astro:transitions/client';
 import type { PlazaPost } from '../components/plaza/types';
 import { isExternal, isLive, type Announcement } from '../lib/announcement';
-import { track } from './analytics';
 import { launchNow } from './launch';
 import { play } from './sfx';
 
@@ -17,7 +16,6 @@ const KEEP = 20;
 /** How long after a page is up the card rises. */
 const RISE_MS = 1200;
 
-type From = 'card' | 'plaza';
 
 let data: Announcement | null | undefined;
 function announcement(): Announcement | null {
@@ -75,14 +73,12 @@ export function said(post: PlazaPost) {
   const one = announcement();
   if (post.href !== '#announcement' || !one) return;
   remember(one.id);
-  track('announcement_shown', { id: one.id, from: 'plaza' });
 }
 
 /** Goes where the announcement points: a new tab for another site, through the router for a page here. */
-export function openAnnouncement(from: From) {
+export function openAnnouncement() {
   const one = announcement();
   if (!one) return;
-  track('announcement_opened', { id: one.id, from });
   if (isExternal(one.url)) window.open(one.url, '_blank', 'noopener');
   else void navigate(one.url);
 }
@@ -99,16 +95,8 @@ function start() {
       card.classList.remove('is-out');
     }, 280);
   };
-  card.querySelector('[data-ann-dismiss]')?.addEventListener('click', () => {
-    const one = announcement();
-    if (one) track('announcement_closed', { id: one.id });
-    sink();
-  });
-  card.querySelector('[data-ann-go]')?.addEventListener('click', () => {
-    const one = announcement();
-    if (one) track('announcement_opened', { id: one.id, from: 'card' });
-    sink();
-  });
+  card.querySelector('[data-ann-dismiss]')?.addEventListener('click', sink);
+  card.querySelector('[data-ann-go]')?.addEventListener('click', sink);
 
   let timer = 0;
   const check = () => {
@@ -121,7 +109,6 @@ function start() {
       card.classList.remove('is-out');
       card.hidden = false;
       play('letter');
-      track('announcement_shown', { id: one.id, from: 'card' });
     }, RISE_MS);
   };
   check();

@@ -160,10 +160,9 @@ turns up as a picture bubble on the plaza.
 
 ## Analytics
 
-None right now, and the Privacy page says so. `src/scripts/analytics.ts` still holds a PostHog setup
-from the site this one was built from, and `POSTHOG` in `src/site.ts` has an empty key, which keeps
-it off. `track()` calls across the code send nothing. If analytics ever come back, the Privacy page
-has to say so first, with a way to turn them off (`AnalyticsChoice.astro`).
+None, and the Privacy page says so. The PostHog setup from the site this one was built from has been
+removed. If analytics ever come back, the Privacy page has to say so first, with a way to turn them
+off.
 
 ## Announcements, launches and "since your last visit"
 

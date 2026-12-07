@@ -118,12 +118,6 @@ export const FOOTER_NAV = [
 ];
 
 /**
- * PostHog analytics (src/scripts/analytics.ts): the EU project's key, the first-party proxy that
- * carries everything to it, and the app its links open. Empty `key` turns analytics off.
- */
-export const POSTHOG = { key: '', host: 'https://eu.i.posthog.com', ui: 'https://eu.posthog.com' };
-
-/**
  * Other repos served under this domain whose names have capitals. GitHub Pages matches addresses
  * exactly, so the 404 page sends one in the wrong case on to the right spelling: one of these, or
  * else lowercase, as every page here and every other repo is.

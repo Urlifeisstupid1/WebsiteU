@@ -5,7 +5,6 @@
 // global.css), or a short fade with reduced motion. The plaza dims its own lights instead
 // (src/components/plaza/main.ts watches data-theme).
 import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
-import { track } from './analytics';
 
 type Theme = 'light' | 'dark';
 
@@ -62,7 +61,6 @@ document.addEventListener('click', (e) => {
   const next: Theme = current() === 'dark' ? 'light' : 'dark';
   remember(next);
   switchTo(next, button);
-  track('theme_changed', { theme: next });
 });
 
 // The router replaces <html>'s attributes with the next page's: the theme goes with you.

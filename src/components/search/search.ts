@@ -2,7 +2,6 @@
 // typing narrows /search.json to what matches, best first; arrows move, Enter or a press goes there
 // through the router, so the music plays on. Escape, a press outside it or the keys again close it.
 import { navigate } from 'astro:transitions/client';
-import { track } from '../../scripts/analytics';
 import { play } from '../../scripts/sfx';
 import type { SearchItem, SearchKind } from '../../lib/search';
 
@@ -146,7 +145,7 @@ function select(i: number, scroll = true) {
   if (scroll) a.scrollIntoView({ block: 'nearest' });
 }
 
-function open(key: 'k' | 'f' | 'tap') {
+function open(_key: 'k' | 'f' | 'tap') {
   const d = dialog();
   if (!d) return;
   if (d.open && !d.hasAttribute('data-closing')) {
@@ -157,7 +156,6 @@ function open(key: 'k' | 'f' | 'tap') {
   clearTimeout(closing);
   if (!d.open) d.showModal();
   play('flip');
-  track('search_opened', { key });
   input().value = '';
   active = 0;
   render();
@@ -181,7 +179,6 @@ function close(sound = true) {
 function go(i: number) {
   const item = shown[i];
   if (!item) return;
-  track('search_picked', { href: item.href, kind: item.kind, query: input().value.trim().slice(0, 60) });
   dialog()?.close();
   const to = new URL(item.href, location.href);
   if (to.pathname === location.pathname && to.hash === location.hash) return;

@@ -1,6 +1,5 @@
 import type { PlazaPost } from '../components/plaza/types';
 import { current, ended, phaseAt, says, type Launch, type Phase } from '../lib/launches';
-import { track } from './analytics';
 import { play } from './sfx';
 
 // News about your launches (components/launch/Messages.astro): from a day before a launch to a day after, its card
@@ -59,7 +58,6 @@ export function openLetter(from: From) {
   if (!letter || !now || letter.open) return;
   place();
   letter.showModal();
-  track('launch_letter_opened', { launch: now.launch.id, from });
   void count(now.launch);
 }
 
@@ -119,7 +117,6 @@ function rise(card: HTMLElement) {
   card.classList.remove('is-out');
   card.hidden = false;
   play('letter');
-  track('launch_notice_shown', { launch: now.launch.id, phase: now.phase });
 }
 
 function start() {
@@ -138,7 +135,6 @@ function start() {
       } catch {
         // Storage that won't take it closes the card for this page only.
       }
-      track('launch_notice_closed', { launch: now.launch.id, phase: now.phase });
     }
     card.classList.add('is-out');
     window.setTimeout(() => {
@@ -149,7 +145,6 @@ function start() {
   for (const go of root.querySelectorAll<HTMLElement>('[data-msg-go]'))
     go.addEventListener('click', () => {
       const now = launchNow();
-      if (now) track('launch_supported', { launch: now.launch.id, phase: now.phase, from: 'card' });
     });
   root.querySelector('[data-msg-close]')?.addEventListener('click', () => letter?.close());
   // A press on the dimmed page around the letter closes it, and so does following one of its links.

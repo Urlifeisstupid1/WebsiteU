@@ -5,7 +5,6 @@
 import * as THREE from 'three';
 import { navigate } from 'astro:transitions/client';
 import { sectionOf } from '../../lib/nav';
-import { track } from '../../scripts/analytics';
 import { previousPath } from '../../scripts/motion';
 import * as radio from '../../scripts/music/engine';
 import { storedVolume } from '../../scripts/volume';
@@ -482,7 +481,6 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     const dock = captureLobbyDock();
     root.dataset.waiting = 'false';
     dock();
-    track('plaza_started');
     crowd.drop(start + INTRO.drop);
     crowd.applaud(start + INTRO.gaze, start + INTRO.pull + 0.4);
     crowd.arrive(start + INTRO.crowd, SCORE.settled - INTRO.crowd);
@@ -760,7 +758,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (!active || waiting || document.hidden || time - scattered < 1) return false;
     scattered = time;
     endOpening();
-    if (crowd.scatter(time, power, aim)) track('plaza_scattered', { how });
+    crowd.scatter(time, power, aim);
     bubbles.thrown(time);
     // A phone's throw gets the same calm after it as letting go of X (see `holdEnd`).
     if (how === 'shake') calmUntil = performance.now() + THROWN_CALM * 1000;
@@ -867,7 +865,6 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (konami < KONAMI.length) return;
     konami = 0;
     if (waiting) return;
-    track('konami_code_entered');
     endOpening();
     crowd.party(time, camera.position);
     const me = data.welcome[0];
@@ -881,7 +878,6 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
    */
   function leave(link: HTMLAnchorElement, point: THREE.Vector3, near: number, keep?: Element) {
     if (root.dataset.leaving) return;
-    track('plaza_block_pressed', { section: sectionOf(new URL(link.href).pathname), href: link.href, from: keep ? 'bubble' : 'block' });
     // Framed on another site, the plaza stays where it is and the page opens beside it.
     if (embedded) {
       bubbles.dismiss();
@@ -925,7 +921,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (link.getAttribute('href') === '#announcement') {
       e.preventDefault();
       bubbles.dismiss();
-      openAnnouncement('plaza');
+      openAnnouncement();
       return;
     }
     const speaker = bubbles.speakerOf(link);
@@ -1071,7 +1067,6 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (!press) return;
     if (press.holding) crowd.release(press.mii, time);
     else if (tap) {
-      track('plaza_mii_poked', { who: press.mii === crowd.dj ? 'dj' : 'crowd' });
       // A tap on the DJ is a press of their button: it opens the music player.
       if (press.mii === crowd.dj) djButton.click();
       else crowd.poke(press.mii, time, camera.position);

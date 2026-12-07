@@ -38,11 +38,12 @@ export async function getPlazaData(): Promise<PlazaData> {
     const file = `${app.href.replace(/^\/|\/$/g, '').replace(/[/#]+/g, '-')}.webp`;
     if (existsSync(`public/plaza/icons/${file}`)) featured.push({ ...CUBES['/apps/'], label: app.label, href: app.href, art: `/plaza/icons/${file}`, feature: true, kind: 'apps' });
   }
-  // Under construction: every block wears the work-in-progress art, and the feature slots turn
-  // through nothing but a "Coming soon" block (the real art and entries stay as they are).
+  // Under construction: blocks still shut wear the work-in-progress art, and the feature slots turn
+  // through only what's already open (a "Coming soon" block if nothing is).
   if (UNDER_CONSTRUCTION) {
     for (const c of sections) if (!isOpen(c.href)) c.art = WIP.art;
-    featured.splice(0, featured.length, { ...CUBES['/apps/'], label: 'Coming soon', href: WIP.href, art: WIP.art, feature: true, kind: 'apps' });
+    const open = featured.filter((c) => isOpen(c.href));
+    featured.splice(0, featured.length, ...(open.length ? open : [{ ...CUBES['/apps/'], label: 'Coming soon', href: WIP.href, art: WIP.art, feature: true, kind: 'apps' }]));
   }
   // Without JavaScript the slots show the first few; the plaza swaps in a random pick on each visit.
   const cubes: PlazaCube[] = [...featured.slice(0, FEATURED), ...sections];

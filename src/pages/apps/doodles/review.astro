@@ -1,6 +1,6 @@
 ---
-// The owner's review of Plaza Doodles: drawings waiting for him, to approve or reject, and the
-// approved ones, to take down. Behind Cloudflare Access (sign in with his email); the Worker
+// The owner's review of Plaza Doodles: drawings waiting for Coburn, to approve or reject, and the
+// approved ones, to take down. Behind Cloudflare Access (sign in with Coburn's email); the Worker
 // (worker/doodles.js) checks that sign in again before it hands over anything, so the page itself
 // shows nothing to anyone else.
 import Base from '../../../layouts/Base.astro';
@@ -32,19 +32,35 @@ import Base from '../../../layouts/Base.astro';
     </div>
 
     <p class="rv-note" data-note>Loading...</p>
-    <p class="rv-keys" data-keys hidden><kbd>A</kbd> approve <kbd>R</kbd> reject the first one waiting</p>
+    <p class="rv-keys" data-keys hidden><kbd>A</kbd> approve <kbd>R</kbd> reject the first one waiting, <kbd>Z</kbd> undo</p>
+
+    <div class="rv-bar" data-bar hidden>
+      <span data-picked>0 selected</span>
+      <button type="button" class="rv-link" data-all>Select all</button>
+      <div class="rv-bar-actions" data-bar-actions></div>
+    </div>
 
     <div class="rv-grid" data-list="pending" role="tabpanel"></div>
     <div class="rv-grid" data-list="approved" role="tabpanel" hidden></div>
     <p class="rv-empty" data-empty hidden></p>
+
+    <div class="rv-toast" data-toast role="status" hidden>
+      <span data-toast-text></span>
+      <button type="button" class="rv-btn rv-tool" data-undo data-sfx="back">Undo</button>
+    </div>
   </div>
 </Base>
 
 <script>
   type Status = 'pending' | 'approved';
+  type Action = 'approve' | 'reject' | 'remove';
   type Doodle = { id: string; created: number; decided?: number; feeling: string };
+  /** Actions held back for a few seconds so they can be undone, then sent together. */
+  type Held = { items: Doodle[]; from: Status; action: Action; timer: number };
 
   const API = '/apps/doodles/review/api/';
+  /** How long Undo is offered before an action goes to the server. */
+  const UNDO_FOR = 5000;
   /** Stroke icons for the buttons, drawn as the site's other icons are (2px round strokes). */
   const ICONS: Record<string, string> = {
     approve: '<path d="M5 12.5l4.5 4.5L19 7.5" />',
@@ -56,6 +72,8 @@ import Base from '../../../layouts/Base.astro';
     pending: 'Nothing waiting. New ones ping you on Matrix.',
     approved: 'Nothing approved yet.',
   };
+  const DONE: Record<Action, string> = { approve: 'approved', reject: 'rejected', remove: 'taken down' };
+  const LABEL: Record<Action, string> = { approve: 'Approve', reject: 'Reject', remove: 'Take down' };
 
   /** "3 min ago", "yesterday", or the date. */
   function ago(s: number) {
@@ -67,15 +85,24 @@ import Base from '../../../layouts/Base.astro';
     return new Date(s * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   }
 
+  /** The same order the Worker lists them in: waiting oldest first, approved newest first. */
+  const sortList = (status: Status, list: Doodle[]) =>
+    list.sort((a, b) => (status === 'pending' ? a.created - b.created : (b.decided ?? b.created) - (a.decided ?? a.created)));
+
   function setUp(root: HTMLElement) {
     const note = root.querySelector<HTMLElement>('[data-note]')!;
     const empty = root.querySelector<HTMLElement>('[data-empty]')!;
     const keys = root.querySelector<HTMLElement>('[data-keys]')!;
+    const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+    const toast = root.querySelector<HTMLElement>('[data-toast]')!;
     const lists: Record<Status, Doodle[]> = { pending: [], approved: [] };
+    const picked = new Set<string>();
+    let held: Held | null = null;
     let tab: Status = 'pending';
     let busy = false;
 
     const grid = (status: Status) => root.querySelector<HTMLElement>(`[data-list="${status}"]`)!;
+    const heldIds = () => new Set(held?.items.map((d) => d.id) ?? []);
 
     function counts() {
       for (const s of ['pending', 'approved'] as Status[]) root.querySelector(`[data-count="${s}"]`)!.textContent = String(lists[s].length);
@@ -83,36 +110,107 @@ import Base from '../../../layouts/Base.astro';
       empty.textContent = EMPTY[tab];
       keys.hidden = tab !== 'pending' || !lists.pending.length || matchMedia('(hover: none)').matches;
       document.title = lists.pending.length ? `(${lists.pending.length}) Review doodles` : 'Review doodles';
+      barUpdate();
+    }
+
+    /** The bar for several at once: shows once one is ticked, with what can be done to them all. */
+    function barUpdate() {
+      for (const id of picked) if (!lists[tab].some((d) => d.id === id)) picked.delete(id);
+      const n = picked.size;
+      bar.hidden = n === 0;
+      bar.querySelector('[data-picked]')!.textContent = `${n} selected`;
+      const all = bar.querySelector<HTMLButtonElement>('[data-all]')!;
+      all.textContent = n === lists[tab].length ? 'Clear' : 'Select all';
+      const actions = bar.querySelector<HTMLElement>('[data-bar-actions]')!;
+      const want = tab === 'pending' ? (['reject', 'approve'] as Action[]) : (['remove'] as Action[]);
+      actions.replaceChildren(
+        ...want.map((action) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `rv-btn ${action === 'approve' ? 'go' : 'quiet'}`;
+          b.dataset.sfx = action === 'approve' ? '' : 'back';
+          b.innerHTML = `${icon(action)}<span>${LABEL[action]} ${n}</span>`;
+          b.addEventListener('click', () => act(lists[tab].filter((d) => picked.has(d.id)), tab, action));
+          return b;
+        }),
+      );
+      for (const card of grid(tab).querySelectorAll<HTMLElement>('.rv-card')) {
+        const on = picked.has(card.dataset.id!);
+        card.classList.toggle('is-picked', on);
+        card.querySelector<HTMLInputElement>('.rv-pick input')!.checked = on;
+      }
+    }
+
+    function render(status: Status) {
+      grid(status).replaceChildren(...lists[status].map((d) => cardFor(d, status)));
     }
 
     function show(status: Status) {
       tab = status;
+      picked.clear();
       root.dataset.tab = status;
       for (const b of root.querySelectorAll<HTMLElement>('[data-show]')) b.setAttribute('aria-selected', String(b.dataset.show === status));
       for (const s of ['pending', 'approved'] as Status[]) grid(s).hidden = s !== status;
       counts();
     }
 
-    async function act(d: Doodle, from: Status, action: 'approve' | 'reject' | 'remove', card: HTMLElement) {
-      if (action === 'remove' && !confirm('Take this doodle down? It goes from the plaza and the board for good.')) return;
-      for (const b of card.querySelectorAll('button')) b.disabled = true;
-      card.classList.add('is-busy');
-      const res = await fetch(`${API}${d.id}/${action}`, { method: 'POST', credentials: 'same-origin' }).catch(() => null);
-      if (!res?.ok) {
-        card.classList.remove('is-busy');
-        for (const b of card.querySelectorAll('button')) b.disabled = false;
-        note.textContent = 'That didn’t go through. Try again?';
-        return;
+    /** Sends what's held now, without waiting out the Undo. `leaving`: the page is going away, so the requests must outlive it. */
+    async function send(h: Held, leaving = false) {
+      clearTimeout(h.timer);
+      if (held === h) {
+        held = null;
+        toast.hidden = true;
       }
-      note.textContent = '';
-      card.classList.add(action === 'approve' ? 'is-approved' : 'is-gone');
-      lists[from] = lists[from].filter((x) => x.id !== d.id);
-      if (action === 'approve') lists.approved.unshift({ ...d, decided: Date.now() / 1000 });
-      setTimeout(() => {
-        card.remove();
-        if (action === 'approve') grid('approved').prepend(cardFor(lists.approved[0], 'approved'));
+      const failed: Doodle[] = [];
+      await Promise.all(
+        h.items.map(async (d) => {
+          const res = await fetch(`${API}${d.id}/${h.action}`, { method: 'POST', credentials: 'same-origin', keepalive: leaving }).catch(() => null);
+          if (!res?.ok) failed.push(d);
+        }),
+      );
+      if (failed.length && !leaving) {
+        putBack({ ...h, items: failed });
+        note.textContent = failed.length === 1 ? 'One didn’t go through, so it’s back. Try again?' : `${failed.length} didn’t go through, so they’re back. Try again?`;
         counts();
-      }, 320);
+      }
+    }
+
+    /** Undoes what's held (or what failed): the doodles go back where they were. */
+    function putBack(h: Held) {
+      const ids = new Set(h.items.map((d) => d.id));
+      if (h.action === 'approve') lists.approved = lists.approved.filter((d) => !ids.has(d.id));
+      lists[h.from] = sortList(h.from, [...lists[h.from].filter((d) => !ids.has(d.id)), ...h.items]);
+      render('pending');
+      render('approved');
+    }
+
+    function act(items: Doodle[], from: Status, action: Action) {
+      if (!items.length) return;
+      // One Undo at a time: anything already held goes now.
+      if (held) send(held);
+      note.textContent = '';
+      const ids = new Set(items.map((d) => d.id));
+      for (const id of ids) picked.delete(id);
+      for (const card of grid(from).querySelectorAll<HTMLElement>('.rv-card')) {
+        if (ids.has(card.dataset.id!)) {
+          card.classList.add(action === 'approve' ? 'is-approved' : 'is-gone');
+          setTimeout(() => card.remove(), 320);
+        }
+      }
+      lists[from] = lists[from].filter((d) => !ids.has(d.id));
+      if (action === 'approve') {
+        const now = Date.now() / 1000;
+        lists.approved = sortList('approved', [...items.map((d) => ({ ...d, decided: now })), ...lists.approved]);
+        render('approved');
+      }
+      const h: Held = { items, from, action, timer: 0 };
+      h.timer = window.setTimeout(() => send(h), UNDO_FOR);
+      held = h;
+      toast.querySelector('[data-toast-text]')!.textContent = `${items.length === 1 ? 'Doodle' : `${items.length} doodles`} ${DONE[action]}.`;
+      // Restart the bar's countdown.
+      toast.hidden = true;
+      void toast.offsetWidth;
+      toast.hidden = false;
       counts();
     }
 
@@ -130,6 +228,19 @@ import Base from '../../../layouts/Base.astro';
       img.height = 120;
       img.loading = 'lazy';
       paper.append(img);
+
+      const pick = document.createElement('label');
+      pick.className = 'rv-pick';
+      pick.title = 'Select';
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.setAttribute('aria-label', 'Select this doodle');
+      box.addEventListener('change', () => {
+        if (box.checked) picked.add(d.id);
+        else picked.delete(d.id);
+        barUpdate();
+      });
+      pick.append(box);
 
       const info = document.createElement('div');
       info.className = 'rv-info';
@@ -151,20 +262,20 @@ import Base from '../../../layouts/Base.astro';
 
       const actions = document.createElement('div');
       actions.className = 'rv-actions';
-      const button = (label: string, action: 'approve' | 'reject' | 'remove', kind: string) => {
+      const button = (action: Action, kind: string) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = `rv-btn ${kind}`;
         b.dataset.action = action;
         b.dataset.sfx = action === 'approve' ? '' : 'back';
-        b.innerHTML = `${icon(action)}<span>${label}</span>`;
-        b.addEventListener('click', () => act(d, status, action, card));
+        b.innerHTML = `${icon(action)}<span>${LABEL[action]}</span>`;
+        b.addEventListener('click', () => act([d], status, action));
         return b;
       };
-      if (status === 'pending') actions.append(button('Reject', 'reject', 'quiet'), button('Approve', 'approve', 'go'));
-      else actions.append(button('Take down', 'remove', 'quiet'));
+      if (status === 'pending') actions.append(button('reject', 'quiet'), button('approve', 'go'));
+      else actions.append(button('remove', 'quiet'));
 
-      card.append(paper, info, actions);
+      card.append(paper, pick, info, actions);
       return card;
     }
 
@@ -179,8 +290,11 @@ import Base from '../../../layouts/Base.astro';
           if (!res) throw new Error('Your sign in has run out. Reload the page to sign in again.');
           if (res.status === 403 || res.redirected) throw new Error('Only Coburn can see this. Sign in through Cloudflare Access, or check OWNER_EMAIL matches the email you signed in with.');
           if (!res.ok) throw new Error('Couldn’t load the doodles. Try Refresh.');
-          lists[status] = (await res.json()) as Doodle[];
-          grid(status).replaceChildren(...lists[status].map((d) => cardFor(d, status)));
+          // What's held for Undo stays where it was moved to until it's sent.
+          const holding = heldIds();
+          lists[status] = ((await res.json()) as Doodle[]).filter((d) => !holding.has(d.id));
+          if (held?.action === 'approve' && status === 'approved') lists.approved = sortList('approved', [...held.items.map((d) => ({ ...d, decided: Date.now() / 1000 })), ...lists.approved]);
+          render(status);
         }
         note.textContent = '';
       } catch (err) {
@@ -198,16 +312,45 @@ import Base from '../../../layouts/Base.astro';
       night.setAttribute('aria-pressed', String(root.classList.toggle('is-night')));
     });
     root.querySelector('[data-refresh]')!.addEventListener('click', load);
+    bar.querySelector('[data-all]')!.addEventListener('click', () => {
+      if (picked.size === lists[tab].length) picked.clear();
+      else for (const d of lists[tab]) picked.add(d.id);
+      barUpdate();
+    });
+    toast.querySelector('[data-undo]')!.addEventListener('click', () => {
+      if (!held) return;
+      clearTimeout(held.timer);
+      const h = held;
+      held = null;
+      toast.hidden = true;
+      putBack(h);
+      counts();
+    });
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || tab !== 'pending' || (e.target as HTMLElement).closest('input, textarea')) return;
-      const action = e.key.toLowerCase() === 'a' ? 'approve' : e.key.toLowerCase() === 'r' ? 'reject' : '';
+      if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input, textarea')) return;
+      const k = e.key.toLowerCase();
+      if (k === 'z' && held) return toast.querySelector<HTMLButtonElement>('[data-undo]')!.click();
+      if (tab !== 'pending') return;
+      const action = k === 'a' ? 'approve' : k === 'r' ? 'reject' : '';
       if (!action) return;
-      grid('pending').querySelector<HTMLButtonElement>(`.rv-card:not(.is-busy) [data-action="${action}"]`)?.click();
+      grid('pending').querySelector<HTMLButtonElement>(`.rv-card:not(.is-gone):not(.is-approved) [data-action="${action}"]`)?.click();
     };
     document.addEventListener('keydown', onKey);
+    // Leaving or closing the page sends what's held rather than dropping it.
+    const leave = () => held && send(held, true);
+    window.addEventListener('pagehide', leave);
     const tick = setInterval(() => document.visibilityState === 'visible' && load(), 60_000);
-    document.addEventListener('astro:before-swap', () => (document.removeEventListener('keydown', onKey), clearInterval(tick)), { once: true });
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        leave();
+        document.removeEventListener('keydown', onKey);
+        window.removeEventListener('pagehide', leave);
+        clearInterval(tick);
+      },
+      { once: true },
+    );
 
     load();
   }
@@ -515,5 +658,135 @@ import Base from '../../../layouts/Base.astro';
 
   .rv-actions .rv-btn.go {
     flex: 1.6;
+  }
+  /* Tick to pick several; the bar above the cards then acts on them all. */
+  .rv-card {
+    position: relative;
+  }
+
+  .rv-card.is-picked {
+    box-shadow:
+      var(--rim),
+      0 0 0 2px rgb(47 178 230 / 0.8);
+  }
+
+  .rv-pick {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: light-dark(rgb(255 255 255 / 0.92), rgb(44 51 56 / 0.92));
+    box-shadow: var(--rim);
+    cursor: pointer;
+  }
+
+  .rv-pick input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #1f96d6;
+    cursor: pointer;
+  }
+
+  .rv-bar[hidden],
+  .rv-toast[hidden] {
+    display: none;
+  }
+
+  .rv-bar {
+    position: sticky;
+    top: 8px;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 8px 8px 8px 16px;
+    border-radius: 16px;
+    background: var(--color-raise);
+    box-shadow:
+      var(--rim),
+      0 6px 18px -8px rgb(0 0 0 / 0.3);
+    font-weight: 700;
+  }
+
+  .rv-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: light-dark(#1a7fb8, #6fd2ff);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .rv-link:hover {
+    text-decoration: underline;
+  }
+
+  .rv-bar-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  /* Undo: a few seconds before the action goes to the server, with a bar running down the time. */
+  .rv-toast {
+    position: fixed;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    left: 50%;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    overflow: hidden;
+    max-width: calc(100vw - 32px);
+    padding: 8px 8px 8px 18px;
+    border-radius: 16px;
+    background: light-dark(#2c3338, #f4f7f8);
+    box-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.5);
+    color: light-dark(#fff, #1d2326);
+    font-weight: 700;
+    translate: -50% 0;
+    animation: rv-rise 0.25s var(--ease-spring);
+  }
+
+  .rv-toast::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #2fb2e6;
+    transform-origin: left;
+    animation: rv-time 5s linear forwards;
+  }
+
+  .rv-toast span {
+    white-space: nowrap;
+  }
+
+  @keyframes rv-rise {
+    from {
+      opacity: 0;
+      translate: -50% 12px;
+    }
+  }
+
+  @keyframes rv-time {
+    to {
+      scale: 0 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rv-toast,
+    .rv-toast::after {
+      animation: none;
+    }
   }
 </style>

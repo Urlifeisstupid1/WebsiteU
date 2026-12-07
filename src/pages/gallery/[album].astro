@@ -2,7 +2,7 @@
 // MOCKUP: one album on one screen, as a console menu lays out its icons: a glossy bar with the
 // album's name and Slideshow, then every photo as a glossy square icon, grouped under month tabs.
 // Pointing at a photo shows its caption and date in the Mii info bar, which stays at the bottom.
-// Pressing a photo opens it full screen, where L and R (or the arrow keys, or a swipe) step through.
+// Pressing a photo opens it full screen, where the arrow buttons (or arrow keys, or a swipe) step through.
 import Base from '../../layouts/Base.astro';
 import BackButton from '../../components/ui/BackButton.astro';
 import { ALBUMS, type Album } from '../../data/gallery-mock';
@@ -84,9 +84,9 @@ const hint = `${album.blurb} Updated ${first.taken}.`;
       <figcaption><span data-vcap></span> <span class="when" data-vwhen></span></figcaption>
     </figure>
     <div class="vbar">
-      <button type="button" class="pad" data-vprev data-sfx><b>L</b> Back one</button>
+      <button type="button" class="pad" data-vprev data-sfx aria-label="Previous photo"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6" /></svg></b> Back one</button>
       <button type="button" class="pad" data-close data-sfx="back"><b>B</b> Close</button>
-      <button type="button" class="pad" data-vnext data-sfx>Next one <b>R</b></button>
+      <button type="button" class="pad" data-vnext data-sfx aria-label="Next photo">Next one <b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6" /></svg></b></button>
     </div>
   </dialog>
   <script type="application/json" data-photos set:html={JSON.stringify(album.photos)} />
@@ -156,8 +156,8 @@ const hint = `${album.blurb} Updated ${first.taken}.`;
     });
     viewer.addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
-      if (k === 'arrowleft' || k === 'l') (stop(), show(at - 1));
-      else if (k === 'arrowright' || k === 'r') (stop(), show(at + 1));
+      if (k === 'arrowleft') (stop(), show(at - 1));
+      else if (k === 'arrowright') (stop(), show(at + 1));
       else if (k === 'b') viewer.close();
     });
     let x0 = 0;
@@ -526,6 +526,11 @@ const hint = `${album.blurb} Updated ${first.taken}.`;
     background: #3c464b;
     color: #fff;
     font-size: 0.8125rem;
+  }
+
+  .pad svg {
+    width: 16px;
+    height: 16px;
   }
 
   .pad:hover,

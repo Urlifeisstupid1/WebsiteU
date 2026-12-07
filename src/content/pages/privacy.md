@@ -13,7 +13,6 @@ The site keeps a few settings in your browser's storage so it remembers them nex
 - **Theme:** light or dark, once you pick one.
 - **Music volume:** where you left the plaza's volume slider.
 - **Plaza opening:** whether you've already seen the opening this visit, so it can be skipped (kept only until you close the tab).
-- **Terminal:** its command history, once the Terminal is open.
 - **Announcements:** which ones you've already seen, so each shows only once.
 
 ## Plaza Doodles

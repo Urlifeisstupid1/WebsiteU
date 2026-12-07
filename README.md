@@ -39,6 +39,6 @@ The site is at `www.coburnstaniland.com`. The bare `coburnstaniland.com` stays o
 
 ## More
 
-How everything works in detail, from the plaza to the Terminal: [docs/how-it-works.md](docs/how-it-works.md).
+How everything works in detail, from the plaza to Plaza Doodles: [docs/how-it-works.md](docs/how-it-works.md).
 
 Mii, the Mii voices, and the plaza and Wii U Menu music belong to Nintendo. Full credits: [/credits/](https://www.coburnstaniland.com/credits/).

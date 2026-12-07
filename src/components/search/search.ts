@@ -201,8 +201,7 @@ document.addEventListener('click', (e) => {
 });
 
 // Ctrl or Cmd K anywhere; F as well on the plaza, where there is no page text for the browser to
-// find. In the Terminal a bare Ctrl K is the shell's (cut to the end of the line), so only Cmd K
-// opens it there.
+// find.
 addEventListener(
   'keydown',
   (e) => {
@@ -211,7 +210,6 @@ addEventListener(
     const html = document.documentElement;
     if (html.hasAttribute('data-embed')) return;
     if (k !== 'k' && !(k === 'f' && html.hasAttribute('data-home'))) return;
-    if (e.ctrlKey && !e.metaKey && location.pathname.startsWith('/apps/terminal')) return;
     if (!dialog()) return;
     e.preventDefault();
     e.stopPropagation();

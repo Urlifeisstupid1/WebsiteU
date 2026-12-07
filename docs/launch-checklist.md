@@ -14,8 +14,8 @@ Written 7 December 2026; tick things off or delete them as they're done.
       would show the 404 page. Give it something real (Videos, a Gallery, the Minecraft servers were
       the ideas, see `docs/planned-features.md`), or point it somewhere.
 - [ ] **Project pages still to write:** Minecraft, YouTube, the smart home.
-- [ ] **Hidden apps:** Music (needs your own playlist) and Terminal (needs your own notes). They stay
-      hidden after launch unless they're ready (`hidden` in `src/data/apps.ts`, `SHUT` in `src/site.ts`).
+- [ ] **Hidden app:** Music (needs your own playlist). It stays hidden after launch unless it's ready
+      (`hidden` in `src/data/apps.ts`, `SHUT` in `src/site.ts`). The Terminal was removed (7 December 2026).
 - [ ] **Xbox 360 project page** is hidden (noindex). Decide whether it opens.
 
 ## Opening sections one at a time
@@ -24,7 +24,7 @@ For each section, follow "Opening a section" in `AGENTS.md`: add it to `OPEN` in
 its closed lines out of `WIP_TALK` and `WIP_WELCOME`, add two or three `JUST_OPENED` lines for it, and
 remove the previous ones.
 
-Shut today: `/blogs/`, `/timeline/`, `/apps/music/`, `/apps/terminal/`, and the "Coming soon" block.
+Shut today: `/blogs/`, `/timeline/`, `/apps/music/`, and the "Coming soon" block.
 
 ## Opening the whole site (one change)
 
@@ -44,10 +44,10 @@ The whole opening was tried on a throwaway copy (never pushed): both switches of
 preview removed. It builds, every page loads without errors, the plaza works with every block's own
 art, and `pnpm test:doodles` passes. These need sorting first:
 
-- [ ] **Music and Terminal go public.** `SHUT` only works while under construction, so once open,
-      their pages load for anyone, they're in the sitemap, the plaza shows the **Music block**, and
-      the music player's "Open Music" link leads there. Either get them ready, or make `SHUT` (or
-      `hidden` in `src/data/apps.ts`) keep them shut after opening too.
+- [ ] **Music goes public.** `SHUT` only works while under construction, so once open,
+      its page loads for anyone, it's in the sitemap, the plaza shows the **Music block**, and
+      the music player's "Open Music" link leads there. Either get it ready, or make `SHUT` (or
+      `hidden` in `src/data/apps.ts`) keep it shut after opening too.
 - [ ] **"Coming soon" block:** still on the plaza, and `/soon/` is a 404 once open (see above).
 - [ ] **"We're open" lines never show.** `JUST_OPENED` (and `WIP_TALK`, `WIP_WELCOME`) are only read
       while under construction (`src/lib/plaza.ts`), so step 5 above needs a small code change too,

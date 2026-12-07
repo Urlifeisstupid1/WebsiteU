@@ -110,8 +110,6 @@ and its page is in `SHUT` in `src/site.ts`. `/apps/` shows them as the Wii's cha
 - **Music** (`/apps/music/`, hidden): an iTunes style radio with Cover Flow that keeps playing across
   pages (`src/components/music/`, `src/scripts/music/`, `src/data/music*.json`). It waits for a
   playlist of Coburn's own.
-- **Terminal** (`/apps/terminal/`, hidden): a command line over the site, with a real Linux to boot
-  (v86, `public/v86/`) (`src/components/terminal/`). It waits for notes of Coburn's own.
 
 ## Plaza Doodles
 
@@ -200,13 +198,13 @@ wrangler.jsonc     Cloudflare settings: assets, the D1 database, vars
 src/site.ts        name, socials, nav, OPEN and SHUT, settings
 src/pages/         the routes (apps/, projects/, blogs/, timeline/, mii, cv, wip, x, player...)
 src/layouts/       Base, Entry, Page
-src/components/    plaza/, mii/, doodles/, music/, terminal/, search/, ui/, announcement/
+src/components/    plaza/, mii/, doodles/, music/, search/, ui/, announcement/
 src/content/       blog, projects, timeline, pages, announcements
 src/data/          apps, plaza (the plaza's words and settings), miis/, mii-groups, resume, music
 src/lib/           content, links, og cards, search, twins, updates
 src/scripts/       menu, motion, theme, volume, sfx, music, updates, analytics
 src/styles/        global.css
-public/            ffl/ (Mii drawing), v86/ (Terminal), plaza/, fonts/, cv.pdf, icons
+public/            ffl/ (Mii drawing), plaza/, music/ (covers), fonts/, cv.pdf, icons
 scripts/           og-capture, favicons, music tools, test-doodles, test-miis
 docs/              this file, planned-features, launch-checklist, rollback, nightly reports
 ```

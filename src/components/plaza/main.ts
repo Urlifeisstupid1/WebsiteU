@@ -1495,7 +1495,6 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   let windowTime = 0;
   let slowFor = 0;
   let fastFor = 0;
-  let lastChange = 0;
   const recent: number[] = [];
   function govern(realDt: number) {
     if (realDt > 0.25) return; // a stall (tab switch, compile), not a slow device
@@ -1532,7 +1531,6 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   function setRatio(level: number) {
     ratioLevel = level;
     slowFor = fastFor = 0;
-    lastChange = performance.now();
     renderer.setPixelRatio(ratios[ratioLevel]);
     renderer.setSize(w, h, false);
     floor.resize(renderer);

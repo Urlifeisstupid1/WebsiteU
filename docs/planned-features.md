@@ -68,6 +68,8 @@ drawings, or the Minecraft servers.
 
 ## Plaza Doodles
 
+**Built (December 2026).** Kept here for the decisions behind it. Drawing is `src/components/doodles/`, the 3DS page `src/pages/apps/doodles/3ds.astro`, sending and review `worker/doodles.js`, the review page `/apps/doodles/review/` (or `/review`).
+
 An app (Plaza Doodles) where visitors leave a drawing, as on Miiverse, signed by one of the plaza's Miis. Nothing
 shows until Coburn approves it; approved drawings fill a board and turn up as picture bubbles in
 the plaza.

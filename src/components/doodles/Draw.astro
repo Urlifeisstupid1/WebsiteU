@@ -2,7 +2,7 @@
 // Plaza Doodles' drawing panel, as Miiverse's on the Wii U GamePad: dark and dotted round a 320 by 120 canvas
 // of black and white pixels, the pens and erasers in a light pill over its top right, undo, redo and
 // clear over its top left. It sits on its own in the middle of the page, with the site's own
-// Submit button under it. Drawing is draw.ts; posting it comes next (docs/planned-features.md).
+// Submit button under it. Drawing and sending are draw.ts; the Worker keeps them (worker/doodles.js).
 import { ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, ContrastIcon, DiceIcon, PencilEdit02Icon, Delete02Icon, Download04Icon, QrCodeIcon, Redo02Icon, SentIcon, Tick02Icon, Undo02Icon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../ui/HugeIcon.astro';
 import { SITE } from '../../site';

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><pattern id="p" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M22 20 l14 9 -14 9z" fill="#ffc9c9"/></pattern></defs>
+<rect width="512" height="512" fill="#ffe3e3"/><rect width="512" height="512" fill="url(#p)"/>
+<!-- antenna -->
+<g stroke="#7a2a33" stroke-width="12" stroke-linecap="round"><line x1="256" y1="140" x2="196" y2="70"/><line x1="256" y1="140" x2="320" y2="64"/></g>
+<circle cx="196" cy="70" r="13" fill="#ff5d6c"/><circle cx="320" cy="64" r="13" fill="#ff5d6c"/>
+<!-- body -->
+<rect x="74" y="140" width="364" height="268" rx="44" fill="#b3202f" transform="translate(10,16)"/>
+<rect x="74" y="140" width="364" height="268" rx="44" fill="#ff5d6c"/>
+<rect x="102" y="166" width="246" height="216" rx="30" fill="#3a2a40"/>
+<rect x="102" y="166" width="246" height="100" rx="30" fill="#55405c"/>
+<path d="M200 226 l70 48 -70 48z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>
+<circle cx="392" cy="208" r="18" fill="#ffd23f"/><circle cx="392" cy="262" r="18" fill="#fff" opacity=".85"/>
+<g fill="#c8303f"><rect x="374" y="310" width="36" height="8" rx="4"/><rect x="374" y="328" width="36" height="8" rx="4"/><rect x="374" y="346" width="36" height="8" rx="4"/></g>
+<!-- feet -->
+<rect x="130" y="418" width="40" height="30" rx="10" fill="#7a2a33"/><rect x="352" y="418" width="40" height="30" rx="10" fill="#7a2a33"/>
+</svg>

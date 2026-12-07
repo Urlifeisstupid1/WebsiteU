@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse"><rect x="18" y="18" width="12" height="12" fill="#82cf5a"/></pattern></defs>
+<rect width="512" height="512" fill="#66bd3c"/><rect width="512" height="512" fill="url(#p)"/>
+<g transform="translate(0,4)">
+<!-- server tower -->
+<rect x="150" y="96" width="212" height="330" rx="28" fill="#2c3440" transform="translate(10,16)"/>
+<rect x="150" y="96" width="212" height="330" rx="28" fill="#4a5566"/>
+<g fill="#36404e">
+<rect x="176" y="126" width="160" height="70" rx="14"/><rect x="176" y="216" width="160" height="70" rx="14"/><rect x="176" y="306" width="160" height="70" rx="14"/></g>
+<g fill="#5fe07a"><circle cx="206" cy="161" r="11"/><circle cx="206" cy="251" r="11"/><circle cx="206" cy="341" r="11" fill="#ffd23f"/></g>
+<g fill="#5c6878"><rect x="236" y="154" width="80" height="14" rx="7"/><rect x="236" y="244" width="80" height="14" rx="7"/><rect x="236" y="334" width="80" height="14" rx="7"/></g>
+<!-- little voxel block -->
+<g transform="translate(332,312)">
+<path d="M0 30 L56 0 L112 30 L56 60z" fill="#6cc24a"/>
+<path d="M0 30 L56 60 L56 126 L0 96z" fill="#8a5a33"/>
+<path d="M112 30 L56 60 L56 126 L112 96z" fill="#6e4524"/>
+<path d="M0 30 L56 60 L56 74 L0 44z" fill="#4f9e33"/><path d="M112 30 L56 60 L56 74 L112 44z" fill="#3f8428"/>
+<g fill="#5a3a1e"><rect x="12" y="62" width="10" height="10"/><rect x="32" y="84" width="10" height="10"/><rect x="74" y="80" width="10" height="10" fill="#4e3018"/><rect x="90" y="60" width="10" height="10" fill="#4e3018"/></g>
+</g>
+</g>
+</svg>

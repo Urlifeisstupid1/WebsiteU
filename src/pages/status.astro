@@ -1,0 +1,168 @@
+---
+// MOCKUP: a server status page. Every light and number here is made up; a real one would have the
+// Worker check each service every few minutes and show only up or down, never addresses.
+import Page from '../layouts/Page.astro';
+import Panel from '../components/ui/Panel.astro';
+
+type State = 'up' | 'slow' | 'down';
+const services: { name: string; what: string; state: State; checked: string; days: State[] }[] = [
+  { name: 'This website', what: 'The plaza and every page', state: 'up', checked: '1 min ago', days: Array(30).fill('up') },
+  { name: 'Matrix chat', what: 'Chat, voice and video calls', state: 'up', checked: '1 min ago', days: [...Array(22).fill('up'), 'slow', ...Array(7).fill('up')] },
+  { name: 'Minecraft: Survival', what: 'The main survival world', state: 'up', checked: '2 min ago', days: [...Array(12).fill('up'), 'down', ...Array(17).fill('up')] },
+  { name: 'Minecraft: Modded', what: 'The modpack server', state: 'slow', checked: '2 min ago', days: [...Array(26).fill('up'), 'slow', 'slow', 'up', 'slow'] },
+  { name: 'Home server', what: 'Photos, files and the rest', state: 'up', checked: '1 min ago', days: Array(30).fill('up') },
+  { name: 'Plaza Doodles', what: 'Sending drawings', state: 'up', checked: '1 min ago', days: Array(30).fill('up') },
+];
+const WORD: Record<State, string> = { up: 'Up', slow: 'Slow', down: 'Down' };
+const allUp = services.every((s) => s.state === 'up');
+---
+
+<Page id="status" centered>
+  <div class={`sum ${allUp ? 'up' : 'slow'}`}>
+    <span class="light"></span>
+    <b>{allUp ? 'Everything is up' : 'Mostly up: one thing is slow'}</b>
+  </div>
+  <Panel title="Right now">
+    <ul class="svc">
+      {
+        services.map((s) => (
+          <li>
+            <span class={`light ${s.state}`} aria-hidden="true" />
+            <div class="name">
+              <b>{s.name}</b>
+              <span>{s.what}</span>
+            </div>
+            <div class="state">
+              <b class={s.state}>{WORD[s.state]}</b>
+              <span>Checked {s.checked}</span>
+            </div>
+            <div class="days" aria-label="The last 30 days">
+              {s.days.map((d) => (
+                <i class={d} />
+              ))}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="key"><i class="up"></i> Up <i class="slow"></i> Slow <i class="down"></i> Down, over the last 30 days</p>
+  </Panel>
+</Page>
+
+<style>
+  .sum {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem;
+    border-radius: 18px;
+    background: light-dark(#effae8, #1f2e1a);
+    color: light-dark(#2f6b14, #a6e08a);
+  }
+  .sum.slow {
+    background: light-dark(#fff6e0, #33291a);
+    color: light-dark(#8a5a00, #f3c96b);
+  }
+  .light {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #5cbf2a;
+    box-shadow: 0 0 0 4px rgb(92 191 42 / 0.18);
+  }
+  .sum.slow > .light,
+  .light.slow {
+    background: #f2a516;
+    box-shadow: 0 0 0 4px rgb(242 165 22 / 0.2);
+  }
+  .light.down {
+    background: #e5484d;
+    box-shadow: 0 0 0 4px rgb(229 72 77 / 0.2);
+  }
+  .svc {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .svc li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'light name state' '. days days';
+    align-items: center;
+    gap: 0.4rem 0.9rem;
+    padding: 0.95rem 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .svc li:first-child {
+    border-top: 0;
+  }
+  .svc .light {
+    grid-area: light;
+  }
+  .name {
+    grid-area: name;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .name span,
+  .state span {
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+  }
+  .state {
+    grid-area: state;
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    text-align: right;
+  }
+  .state b.up {
+    color: light-dark(#3a8a12, #8ad66a);
+  }
+  .state b.slow {
+    color: light-dark(#a36a00, #f3c96b);
+  }
+  .state b.down {
+    color: light-dark(#c4262b, #ff8a8d);
+  }
+  .days {
+    grid-area: days;
+    display: flex;
+    gap: 3px;
+  }
+  .days i,
+  .key i {
+    flex: 1;
+    height: 18px;
+    border-radius: 3px;
+    background: #8bd36a;
+  }
+  .days i.slow,
+  .key i.slow {
+    background: #f4c25a;
+  }
+  .days i.down,
+  .key i.down {
+    background: #ef7477;
+  }
+  .key {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+  }
+  .key i {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin-left: 0.4rem;
+  }
+  .key i:first-child {
+    margin-left: 0;
+  }
+</style>

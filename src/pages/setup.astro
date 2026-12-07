@@ -1,0 +1,67 @@
+---
+// MOCKUP: a Setup ("uses") page. Every item is a placeholder for Coburn to fill in; nothing here
+// is real. Kept to names and short notes: no serial numbers, addresses or photos that show where.
+import Page from '../layouts/Page.astro';
+import Panel from '../components/ui/Panel.astro';
+
+const groups: { title: string; emoji: string; items: [string, string][] }[] = [
+  { title: 'PC', emoji: '🖥️', items: [['Your CPU', 'A line on why you picked it'], ['Your graphics card', 'What you play on it'], ['RAM and storage', 'How much, and what for'], ['Case and cooling', 'Quiet, loud, RGB?']] },
+  { title: 'Desk', emoji: '⌨️', items: [['Monitor', 'Size and refresh rate'], ['Keyboard', 'Switches, if it is mechanical'], ['Mouse', 'A line about it'], ['Headset and mic', 'For Matrix calls and games']] },
+  { title: 'Homelab', emoji: '🗄️', items: [['The home server', 'The mini PC from the Home Server page'], ['Drives', 'What holds the photos and files'], ['Network', 'Router and switch, no details']] },
+  { title: 'Consoles I play on most', emoji: '🎮', items: [['Wii U', 'Of course'], ['New 3DS', 'The black one on the Console Collection cover'], ['Switch', 'A line about it']] },
+  { title: 'Software', emoji: '🧰', items: [['Operating system', 'Which and why'], ['Browser', 'A line'], ['Code editor', 'What this site was built in'], ['Apps I rely on', 'Two or three favourites']] },
+];
+---
+
+<Page id="setup" centered>
+  <div class="groups">
+  {
+    groups.map((g) => (
+      <Panel title={`${g.emoji}  ${g.title}`}>
+        <ul class="items">
+          {g.items.map(([name, note]) => (
+            <li>
+              <b>{name}</b>
+              <span>{note}</span>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    ))
+  }
+  </div>
+</Page>
+
+<style>
+  .groups {
+    margin-top: 2rem;
+  }
+  .items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .items li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .items li:first-child {
+    border-top: 0;
+  }
+  .items span {
+    color: var(--color-ink-soft);
+    text-align: right;
+  }
+  @media (max-width: 480px) {
+    .items li {
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+    .items span {
+      text-align: left;
+    }
+  }
+</style>

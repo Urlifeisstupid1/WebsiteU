@@ -38,6 +38,24 @@ Shut today: `/blogs/`, `/timeline/`, `/apps/music/`, `/apps/terminal/`, and the 
        and write a few "we're open" lines for `JUST_OPENED`.
 6. [ ] `pnpm check && pnpm build`, `pnpm test:doodles`, then look round the plaza and every page.
 
+## Found in the dry run (7 December 2026)
+
+The whole opening was tried on a throwaway copy (never pushed): both switches off, the private
+preview removed. It builds, every page loads without errors, the plaza works with every block's own
+art, and `pnpm test:doodles` passes. These need sorting first:
+
+- [ ] **Music and Terminal go public.** `SHUT` only works while under construction, so once open,
+      their pages load for anyone, they're in the sitemap, the plaza shows the **Music block**, and
+      the music player's "Open Music" link leads there. Either get them ready, or make `SHUT` (or
+      `hidden` in `src/data/apps.ts`) keep them shut after opening too.
+- [ ] **"Coming soon" block:** still on the plaza, and `/soon/` is a 404 once open (see above).
+- [ ] **"We're open" lines never show.** `JUST_OPENED` (and `WIP_TALK`, `WIP_WELCOME`) are only read
+      while under construction (`src/lib/plaza.ts`), so step 5 above needs a small code change too,
+      or "we're open" lines go in `CHATTER` instead.
+- [ ] **The blog's placeholder post and the timeline go public** with everything else (see Decide first).
+- [x] The Xbox 360 page stays hidden until its `hiddenUntil` (25 December 2026), then opens by itself.
+- [x] The review and 3DS pages were in the sitemap; fixed (`baae4c9`).
+
 ## Plaza Doodles (already live)
 
 - [x] Access app for `/apps/doodles/review`, `ACCESS_TEAM`, `ACCESS_AUD`, `OWNER_EMAIL`.

@@ -794,6 +794,11 @@
     color: var(--color-ink-quiet);
   }
 
+  /* A word too long for the line (a Matrix address on a small phone) breaks onto the next. */
+  .prose {
+    overflow-wrap: break-word;
+  }
+
   /* A phone: the column fills the screen under the two buttons, its top corners rounded. */
   @media (max-width: 879px) {
     .col {

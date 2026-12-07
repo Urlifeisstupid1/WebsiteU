@@ -1,12 +1,9 @@
-// Since your last visit, on the page (store.ts keeps the state): a badge on whatever leads to
-// something new (`data-badge`, the path it opens), a count for unread chat and a dot for the rest, and
-// a "New" tag on what was new as the visit began (`data-new`, the entry's path). Your Mii says what's
+// Since your last visit, on the page (store.ts keeps the state): a dot on whatever leads to
+// something new (`data-badge`, the path it opens), and a "New" tag on what was new as the visit began (`data-new`, the entry's path). Your Mii says what's
 // new as the plaza's greeting (plaza/main.ts).
 import type { PlazaPost } from '../../components/plaza/types';
 import type { UpdateSection } from '../../lib/updates';
-import { INDEX, guestbookNew, isFresh, onChange, paintNew, ready, sawApp, unseen, visit, type LiveApp } from './store';
-
-const APP_PAGES: Record<string, LiveApp> = { '/apps/paint/': 'paint', '/apps/guestbook/': 'guestbook' };
+import { INDEX, isFresh, onChange, ready, unseen, visit } from './store';
 
 const sectionAt = (href: string) => (Object.entries(INDEX) as [UpdateSection, string][]).find(([, p]) => p === href)?.[0];
 
@@ -14,9 +11,6 @@ const sectionAt = (href: string) => (Object.entries(INDEX) as [UpdateSection, st
 function value(href: string): number | boolean {
   const u = unseen();
   if (!u) return false;
-  if (href === '/apps/paint/') return paintNew();
-  if (href === '/apps/guestbook/') return guestbookNew();
-  if (href === '/apps/') return u.apps.length > 0 || paintNew() || guestbookNew();
   const section = sectionAt(href);
   if (section) return u[section].length > 0;
   // A channel on /apps/ keeps its dot for the visit, as a list keeps its New tag.
@@ -41,14 +35,8 @@ function draw() {
   }
 }
 
-let leaving: LiveApp | null = null;
-
 function arrive() {
   const path = location.pathname.endsWith('/') ? location.pathname : `${location.pathname}/`;
-  // Leaving Paint or the Guestbook: what was added while it was open has been seen too.
-  if (leaving) sawApp(leaving);
-  leaving = APP_PAGES[path] ?? null;
-  if (leaving) sawApp(leaving);
   visit(path);
   draw();
 }
@@ -56,8 +44,6 @@ function arrive() {
 void ready.then((state) => {
   if (!state) return;
   onChange(draw);
-  addEventListener('chat-seen', draw);
-  addEventListener('pagehide', () => leaving && sawApp(leaving));
   document.addEventListener('astro:page-load', arrive);
   arrive();
 });

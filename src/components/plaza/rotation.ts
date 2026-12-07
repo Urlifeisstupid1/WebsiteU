@@ -1,6 +1,5 @@
 // Random picks where every kind of thing gets an equal share, however many of it there are: the
-// bubbles (posts, projects, the timeline, chat, Paint) and the feature block (covers, apps,
-// Paint). Kinds come round in a shuffled order, each once a round, never the same one twice running;
+// bubbles (posts, projects, the timeline, the pictures) and the feature block. Kinds come round in a shuffled order, each once a round, never the same one twice running;
 // within a kind, its items come off a shuffled deck, so each shows once before any shows again.
 
 interface Group<T> {

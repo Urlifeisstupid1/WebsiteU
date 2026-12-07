@@ -7,7 +7,6 @@ import { navigate } from 'astro:transitions/client';
 import * as radio from '../../scripts/music/engine';
 import { clock } from '../../data/music';
 import { play } from '../../scripts/sfx';
-import { STORE, store } from '../live/store';
 import type { Fs } from '../../pages/apps/terminal/fs.json';
 import { buildFs } from './fs';
 import type { Linux } from './linux';
@@ -45,7 +44,7 @@ export function mount(root: HTMLElement): () => void {
   };
   persist();
 
-  const nick = () => store.get(STORE.nick) || 'guest';
+  const nick = () => 'guest';
   let fs: Fs | null = null;
   let linux: Linux | null = null;
   let booting = false;

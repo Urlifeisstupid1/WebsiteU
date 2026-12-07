@@ -3,17 +3,10 @@
 // last one read. The first visit takes everything as seen, so only what's added later is ever new.
 // A page counts as seen once it's opened, and a whole section once its index is. What was new as the
 // visit began stays marked "New" in its list until the tab closes, even once read (sessionStorage).
-// The live apps keep their own marks: the chat's (live/store.ts), and here when Paint and the
-// Guestbook were last open. Their numbers come from the relay (live.ts).
-import { STORE } from '../../components/live/store';
 import type { UpdateSection, Updates } from '../../lib/updates';
 
 const KEY = 'site_updates';
 const FRESH = 'site_updates_fresh';
-const SEEN = { paint: 'paint_seen', guestbook: 'guestbook_seen' } as const;
-
-export type LiveApp = keyof typeof SEEN;
-
 interface State {
   hash: string;
   /** Every page in the list last read, seen or not. */
@@ -31,17 +24,8 @@ export const INDEX: Record<UpdateSection, string> = {
   apps: '/apps/',
 };
 
-/** What the relay says (live.ts): the chat's messages, the days drawn on in Paint, the Guestbook's newest note. */
-export const live = {
-  chat: [] as { time: number; uuid: string | null }[],
-  paintDays: [] as string[],
-  guestbook: 0,
-};
-
 let state: State | null = null;
 let fresh = new Set<string>();
-/** Whether this tab is where the visit began, so its news is reported once. */
-export let began = false;
 const listeners = new Set<() => void>();
 
 export const onChange = (fn: () => void) => listeners.add(fn);
@@ -113,7 +97,6 @@ export const ready: Promise<State | null> = (async () => {
   else {
     fresh = new Set(Object.values(state.unseen).flat());
     write(sessionStorage, FRESH, [...fresh]);
-    began = true;
   }
   return state;
 })();
@@ -124,23 +107,6 @@ export function unseen(): Record<UpdateSection, string[]> | null {
 }
 
 export const isFresh = (href: string) => fresh.has(href);
-
-const mark = (key: string) => Number(localStorage.getItem(key)) || 0;
-const since = () => state?.since ?? Date.now();
-
-/** When the visitor last looked, by app. Never before they first came. */
-export function seenAt(app: LiveApp | 'chat') {
-  try {
-    return Math.max(mark(app === 'chat' ? STORE.seen : SEEN[app]), since());
-  } catch {
-    return Date.now();
-  }
-}
-
-export function sawApp(app: LiveApp) {
-  write(localStorage, SEEN[app], String(Date.now()));
-  changed();
-}
 
 /** Opening `path` marks it seen: a page and its twin, or a whole section from its index. */
 export function visit(path: string) {
@@ -159,22 +125,3 @@ export function visit(path: string) {
     changed();
   }
 }
-
-/** How many unread chat messages, from someone else. */
-export function chatUnread() {
-  const seen = seenAt('chat');
-  let me: string | null = null;
-  try {
-    me = localStorage.getItem(STORE.uuid);
-  } catch {
-    // Without storage every message is someone else's.
-  }
-  return live.chat.filter((m) => m.time > seen && (!me || m.uuid !== me)).length;
-}
-
-export function paintNew() {
-  const day = new Date(seenAt('paint')).toISOString().slice(0, 10);
-  return live.paintDays.some((d) => d > day);
-}
-
-export const guestbookNew = () => live.guestbook > seenAt('guestbook');

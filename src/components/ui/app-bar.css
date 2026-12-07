@@ -1,6 +1,4 @@
-/* What the live apps built after the chat share (Paint, the Guestbook, and the Terminal's bar): the
-   title bar (ui/AppBar.astro), the TV's buttons placed over it, and the frames people's Miis sit in.
-   The tokens are the chat's names, so the gate (gate.css) dresses itself to match. */
+/* A full-screen app's title bar (ui/AppBar.astro, the Terminal's) and the TV's buttons placed over it. */
 
 .live-app {
   --mv-green: #5bc21f;
@@ -147,80 +145,4 @@
   html:has(.col-app .app-bar.is-dark) :is(.theme-toggle, .music-btn) {
     color: rgb(220 230 235 / 0.6);
   }
-}
-
-/* Faces --------------------------------------------------------------------------------------- */
-
-.live-app .face {
-  --s: var(--face);
-  position: relative;
-  display: block;
-  flex: none;
-  width: var(--s);
-  height: var(--s);
-  overflow: hidden;
-  border-radius: calc(var(--s) * 0.22);
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%23a9b1b5'%3E%3Ccircle cx='32' cy='25' r='14'/%3E%3Cpath d='M9 64c1-14 10-21 23-21s22 7 23 21z'/%3E%3C/g%3E%3C/svg%3E")
-      center / cover,
-    linear-gradient(to bottom, light-dark(#fff, #48535a), light-dark(#eef1f3, #343d43));
-  box-shadow:
-    0 0 0 1px var(--mv-line),
-    0 3px 6px -2px var(--mv-shadow);
-}
-
-.live-app .face img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: linear-gradient(to bottom, light-dark(#fff, #48535a), light-dark(#eef1f3, #343d43));
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-
-.live-app .face img:not([src]) {
-  visibility: hidden;
-}
-
-.live-app .face img.is-in {
-  opacity: 1;
-}
-
-/* People here, as a row of faces that overlap. */
-.live-stack {
-  display: flex;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
-.live-stack:empty {
-  display: none;
-}
-
-.live-stack .face {
-  --s: 36px;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 2px light-dark(#fff, #2b3338),
-    0 1px 3px rgb(0 0 0 / 0.25);
-}
-
-.live-stack .face + .face {
-  margin-left: -11px;
-}
-
-.live-count {
-  min-width: 24px;
-  margin-left: 6px;
-  padding: 0 7px;
-  border-radius: 99px;
-  background: var(--color-leaf);
-  color: #fff;
-  font-size: 0.8125rem;
-  font-weight: 800;
-  line-height: 22px;
-  text-align: center;
 }

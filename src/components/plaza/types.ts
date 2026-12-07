@@ -58,14 +58,12 @@ export interface PlazaPost {
   me?: boolean;
   /** Spoken by this Mii (its index in the crowd), wherever it stands: the DJ saying what plays. */
   by?: number;
-  /** `thumb` is a Mii's portrait (a chat message's sender), drawn on a backdrop as the chat draws faces. */
-  mii?: boolean;
-  /** What kind of post it is (a section, chat, paint): every kind gets an equal share of turns (rotation.ts). */
+  /** What kind of post it is (a section, the pictures): every kind gets an equal share of turns (rotation.ts). */
   kind?: string;
   /**
-   * A drawing shown large in place of `text`: a chat drawing's black ink on no paper of its own
-   * (`ink`, Miiverse's 320 by 120), a Paint day on its white paper (16:10, the canvas's shape), or
-   * a picture from PICTURES in data/plaza.ts (`photo`, cropped to fill the same 16:10).
+   * A drawing shown large in place of `text`: a Plaza Doodle's black ink on no paper of its own
+   * (`ink`, Miiverse's 320 by 120), or a picture from PICTURES in data/plaza.ts (`photo`, cropped
+   * to fill 16:10).
    */
   drawing?: { src: string; ink: boolean; photo?: boolean };
   /** The face its speaker wears while saying it (a Plaza Doodle's feeling, as a Mii expression). */

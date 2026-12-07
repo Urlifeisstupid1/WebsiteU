@@ -182,8 +182,7 @@ and on any other page (or when the plaza can't run) a card rises into the corner
 ## Since your last visit
 
 `src/lib/updates.ts`, `src/scripts/updates/` and `/updates.json`: badges and New tags on what was
-added since the last visit. `store.ts` still has code for the old live apps (Paint, Guestbook) that
-no longer exist, which does nothing here.
+added since the last visit, and your Mii's greeting says what's new.
 
 ## Tests and checks
 

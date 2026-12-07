@@ -57,7 +57,7 @@ function fit(item: Item, word: string) {
   if (at > 0 && !/[a-z0-9]/.test(t[at - 1])) return 80;
   if (at > 0) return 55;
   if (item.w.includes(word)) return 25;
-  // Letters in order inside one word, for a slip or a shorthand ("pant" for Paint, "gstbk").
+  // Letters in order inside one word, for a slip or a shorthand ("doodls" for Doodles, "mstd").
   if (word.length >= 3)
     for (const part of t.split(/[^a-z0-9]+/)) {
       if (part[0] !== word[0] || part.length > word.length * 2) continue;

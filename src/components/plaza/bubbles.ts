@@ -1,8 +1,7 @@
 // Speech bubbles: now and then a Mii says an entry from anywhere on the site, and the bubble links to it.
 // Your own Mii opens with a greeting, alone on screen; the rest only start once it has finished.
-// Recent chat messages and Paint's drawings join in later (`mix`), and new messages go ahead of the
-// rest (`hurry`). Each kind (posts, projects, the timeline, chat, Paint) gets an equal share of turns
-// however many it has (rotation.ts).
+// Plaza Doodles' drawings join in later (`mix`). Each kind (posts, projects, the timeline, the
+// pictures) gets an equal share of turns however many it has (rotation.ts).
 import * as THREE from 'three';
 import type { Crowd } from './crowd';
 import { Rotation } from './rotation';
@@ -100,7 +99,7 @@ const _v = new THREE.Vector3();
 export class Bubbles {
   private active: Active[] = [];
   private queue: Rotation<PlazaPost>;
-  /** Said ahead of the queue, in order, alongside whatever is up: new chat messages. */
+  /** Said ahead of the queue, in order, alongside whatever is up: the first of a kind just mixed in. */
   private soon: PlazaPost[] = [];
   private soonTries = 0;
   /** Told about each post as its bubble goes up. */
@@ -160,12 +159,6 @@ export class Bubbles {
     this.queue.set(kind, more);
     this.soon = [...this.soon.filter((p) => kindOf(p) !== kind), ...first];
     this.soonTries = 0;
-  }
-
-  /** A post just made: said ahead of the queue as soon as there is room, then taking its turn with the rest. */
-  hurry(post: PlazaPost) {
-    this.soon.push(post);
-    this.queue.add(post);
   }
 
   /** Whether something is waiting to be said first (the greeting), which may come sooner than the rest. */
@@ -533,7 +526,6 @@ export class Bubbles {
     tag.textContent = post.tag;
     const icon = post.date ? calendar(post.date) : document.createElement('img');
     if (icon instanceof HTMLImageElement) {
-      if (post.mii && post.thumb) icon.className = 'is-mii';
       icon.src = post.thumb ?? this.thumbs[post.cube] ?? '';
       icon.alt = '';
       icon.decoding = 'async';

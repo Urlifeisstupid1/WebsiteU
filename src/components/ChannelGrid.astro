@@ -306,8 +306,9 @@ const empty = Math.ceil(Math.max(channels.length, 1) / PAGE) * PAGE - channels.l
     font-weight: 800;
   }
 
+  /* On the bubble's tint, the soft grey is a touch too light to read: the next one up. */
   .channel-bar span {
-    color: var(--color-ink-soft);
+    color: var(--color-ink-mid);
     font-size: 0.875rem;
   }
 

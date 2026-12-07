@@ -14,7 +14,7 @@
   /* Every color that changes in the dark is a light-dark() pair: the light TV, then the black one. */
   --color-ink: light-dark(#3d4245, #d3dadd);
   --color-ink-strong: light-dark(#2a2f31, #f0f4f6);
-  --color-ink-soft: light-dark(#747c80, #9ba6ab);
+  --color-ink-soft: light-dark(#6f787c, #9ba6ab);
   --color-ink-faint: light-dark(#a3aaae, #6d787d);
   --color-ink-quiet: light-dark(#6f787c, #9aa5aa);
   /* Quiet text that still reads at 4.5:1 on the plaza's haze, as the lobby's links. */
@@ -787,6 +787,11 @@
 
   .site-foot a:hover {
     color: var(--color-sky);
+  }
+
+  /* The copyright line, in the links' grey: the faint one was too light to read easily. */
+  .site-foot > span {
+    color: var(--color-ink-quiet);
   }
 
   /* A phone: the column fills the screen under the two buttons, its top corners rounded. */

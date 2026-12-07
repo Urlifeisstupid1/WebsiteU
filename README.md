@@ -2,7 +2,7 @@
 
 My personal website, live at **[www.coburnstaniland.com](https://www.coburnstaniland.com)**. The home page is a Wii U style plaza: my Mii drops in, a crowd of Miis runs in, and each glass block opens a part of the site, to the Wii U Menu music.
 
-It's still under construction. **Open:** About, Contact, CV, Privacy and Credits. **Coming soon:** Blog, Projects, Timeline, Apps and Games.
+It's still under construction. **Open:** About, Contact, CV, Projects, Apps (the Mii Studio and Plaza Doodles), Privacy and Credits. **Coming soon:** Blog, Timeline and Music.
 
 Built with [Astro](https://astro.build), [three.js](https://threejs.org) and Tailwind, hosted on Cloudflare.
 ## Running it
@@ -12,6 +12,8 @@ pnpm install
 pnpm dev      # http://localhost:4321, every page, open or not
 pnpm check    # type check
 pnpm build    # the site, in dist/
+pnpm test:doodles   # after a build: Plaza Doodles' Worker, on a throwaway local database
+pnpm test:review    # after a build: the doodle review page's buttons, in a browser
 ```
 
 Every push to `main` goes live in about two minutes: Cloudflare builds it (`pnpm run build`) and deploys it as a Worker (`npx wrangler deploy`, `wrangler.jsonc`). GitHub Actions checks each push builds.
@@ -31,7 +33,7 @@ Every push to `main` goes live in about two minutes: Cloudflare builds it (`pnpm
 
 ## Opening a section
 
-While the site is under construction, unfinished sections show cones on the plaza and lead to the work in progress page (`/wip/`), and the Worker (`worker/index.js`) keeps their pages shut. To open one, add its path to `OPEN` in `src/site.ts`, then update the plaza's dialogue as [AGENTS.md](AGENTS.md) describes. To open the whole site, set `UNDER_CONSTRUCTION` in `src/site.ts` and `WIP` in `wrangler.jsonc` to false.
+While the site is under construction, unfinished sections show cones on the plaza and lead to the work in progress page (`/wip/`), and the Worker (`worker/index.js`) keeps their pages shut. To open one, add its path to `OPEN` in `src/site.ts`, then update the plaza's dialogue as [AGENTS.md](AGENTS.md) describes. To open the whole site, set `UNDER_CONSTRUCTION` in `src/site.ts` and `WIP` in `wrangler.jsonc` to false. Pages in `SHUT` (`src/site.ts`), like Music, stay shut either way until they're taken out.
 
 ## The domain and Matrix
 

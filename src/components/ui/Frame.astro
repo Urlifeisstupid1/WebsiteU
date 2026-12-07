@@ -15,9 +15,12 @@ const items = NAV.map((l) => ({ ...l, tile: tileFor(l.href) }));
 
 <div class="tv" data-frame transition:persist="frame">
   <div class="tv-glass" aria-hidden="true"></div>
-  <a href="/#0" class="tv-btn tv-home" aria-label="Plaza" data-sfx="back">
-    <HugeIcon icon={Home01Icon} strokeWidth={1.9} />
-  </a>
+  <!-- In a landmark of its own, so screen readers moving by landmark find the way home; it adds no box. -->
+  <nav class="tv-home-nav" aria-label="Home">
+    <a href="/#0" class="tv-btn tv-home" aria-label="Plaza" data-sfx="back">
+      <HugeIcon icon={Home01Icon} strokeWidth={1.9} />
+    </a>
+  </nav>
   <button type="button" class="tv-btn tv-open" popovertarget="tv-menu" aria-label="Menu" data-sfx>
     <HugeIcon icon={DashboardSquare01Icon} strokeWidth={1.9} class="grid" />
     <HugeIcon icon={Cancel01Icon} strokeWidth={2.1} class="close" />
@@ -139,6 +142,10 @@ const items = NAV.map((l) => ({ ...l, tile: tileFor(l.href) }));
   .tv-btn svg {
     width: 24px;
     height: 24px;
+  }
+
+  .tv-home-nav {
+    display: contents;
   }
 
   .tv-home {

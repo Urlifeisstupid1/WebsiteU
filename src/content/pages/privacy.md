@@ -1,10 +1,10 @@
 ---
 title: "Privacy"
-description: "What this site keeps when you visit: what stays in your browser, who hosts it, and the third parties involved."
-updated: 2026-11-29
+description: "What this site keeps when you visit: what stays in your browser, the drawings you send, who hosts it, and the third parties involved."
+updated: 2026-12-07
 ---
 
-This is a static personal website. There are no accounts, no ads and no forms that collect your details. Questions go through the [contact page](/contact/).
+This is a personal website. There are no accounts, no ads and no forms that ask for your details. The only thing you can send it is a drawing, through Plaza Doodles (below). Questions go through the [contact page](/contact/).
 
 ## What stays in your browser
 
@@ -15,6 +15,43 @@ The site keeps a few settings in your browser's storage so it remembers them nex
 - **Plaza opening:** whether you've already seen the opening this visit, so it can be skipped (kept only until you close the tab).
 - **Terminal:** its command history, once the Terminal is open.
 - **Announcements:** which ones you've already seen, so each shows only once.
+
+## Plaza Doodles
+
+[Plaza Doodles](/apps/doodles/) lets you send a drawing for the plaza, from the page or from a 3DS. Nothing is sent until you press **Send**.
+
+**What's kept with a drawing:**
+
+- the drawing itself, 320 by 120 black and white pixels
+- the feeling you picked
+- the plaza Mii shown saying it, which is made up at random, not your own Mii
+- when it was sent
+
+No name, email, account or IP address is stored with it, so a drawing can't be traced back to you by this site. Please don't draw anything personal, like your name, address or phone number.
+
+**Who sees it:**
+
+- **Waiting:** Coburn looks at every drawing first, on a review page only Coburn can sign in to.
+- **Approved:** it shows on the Doodles page and in the plaza's bubbles, for anyone visiting.
+- **Not approved:** it's never shown to anyone.
+
+**How long it's kept:**
+
+- **Turned down:** deleted after 7 days.
+- **Approved:** kept until Coburn takes it down. Then it's deleted.
+
+If there's a drawing you sent that you'd like taken down, ask through the [contact page](/contact/) and describe it.
+
+**Limits on sending:**
+
+- **What's limited:** up to 3 drawings an hour and 10 a day. To count those, the site keeps a scrambled code made from your IP address, which can't be turned back into the address.
+- **Changes daily:** the code changes every day, so one day's sending can't be linked to the next.
+- **How long it's kept:** it's kept only for the hour or day it counts, then deleted.
+- **Separate from drawings:** it's never stored with your drawing.
+
+When a drawing comes in, Coburn gets a notification on Coburn's own Matrix server. It only says that drawings are waiting, with a link to the review page. The drawing itself isn't in it.
+
+Drawings are stored in Cloudflare's database, with the rest of the site (see Hosting).
 
 ## Camera
 

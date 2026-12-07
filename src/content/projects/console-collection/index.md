@@ -7,7 +7,7 @@ status: active
 featured: true
 lobby: { label: "Console collection", short: "Consoles" }
 cover: ./cover.webp
-coverAlt: "Consoles from the collection on a white background: a Wii U in the middle, with a 3DS, a Switch, a PS Vita, a PSP, a PS2 Slim, a PS3 Slim, the original Xbox, an Xbox 360 Elite and a GameCube round it."
+coverAlt: "Consoles from the collection on a white background: a Wii U in the middle, with a black New 3DS, a Switch, a PS Vita, a PSP, a PS2 Slim, a PS3 Slim, the original Xbox, an Xbox 360 Elite and a GameCube round it."
 stack: ["FreeMcBoot", "Evilnat", "ARK-4", "HENkaku", "ABadAvatar", "Aroma", "hekate", "Luma3DS"]
 ---
 **Twenty-seven consoles and handhelds across PlayStation, Xbox and Nintendo, plus a couple of PC handhelds. I've been collecting since 2024, and most of the older ones are modded to run homebrew.**

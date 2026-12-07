@@ -1,139 +1,588 @@
 ---
-// MOCKUP: one album: its photos in a grid that keeps each photo's shape, and a full-screen viewer
-// (arrows, swipe, Escape) when one is pressed.
+// MOCKUP: one album, laid out like a handheld's photo viewer: the chosen photo big on the top
+// screen, and on the bottom screen every photo as a thumbnail, grouped by month, that scrolls
+// sideways with a slider under it. L and R (or the arrow keys) step through; pressing the top screen
+// (or Enter) opens the photo full screen, and Slideshow plays through the album.
 import Base from '../../layouts/Base.astro';
 import BackButton from '../../components/ui/BackButton.astro';
 import { ALBUMS, type Album } from '../../data/gallery-mock';
 
 export const getStaticPaths = () => ALBUMS.map((album) => ({ params: { album: album.slug }, props: { album } }));
 const { album } = Astro.props as { album: Album };
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const SHORT = MONTHS.map((m) => m.slice(0, 3));
+const monthOf = (taken: string) => {
+  const [, mon, year] = taken.split(' ');
+  return `${MONTHS[SHORT.indexOf(mon)]} ${year}`;
+};
+const groups: { month: string; items: { i: number; src: string; caption: string }[] }[] = [];
+album.photos.forEach((ph, i) => {
+  const month = monthOf(ph.taken);
+  if (groups.at(-1)?.month !== month) groups.push({ month, items: [] });
+  groups.at(-1)!.items.push({ i, src: ph.src, caption: ph.caption });
+});
+const first = album.photos[0];
 ---
 
 <Base title={album.title} description={album.blurb}>
   <BackButton href="/gallery/" label="Gallery" />
-  <header class="ahead" style={`--accent: ${album.accent}`}>
-    <h1>{album.title}</h1>
-    <p>{album.blurb}</p>
-    <span class="meta"><b>{album.photos.length} photos</b> · Updated {album.photos[0].taken}</span>
-  </header>
 
-  <div class="grid" data-grid>
-    {
-      album.photos.map((ph, i) => (
-        <button type="button" class="ph" style={`--r: ${ph.w / ph.h}`} data-i={i} aria-label={`Open: ${ph.caption}`}>
-          <img src={ph.src} alt={ph.caption} width={ph.w} height={ph.h} loading="lazy" />
+  <section class="device" style={`--accent: ${album.accent}`} aria-label={album.title} data-album>
+    <h1 class="sr-only">{album.title}</h1>
+
+    <!-- The top screen: the chosen photo, with L and R on the shoulders. -->
+    <div class="top">
+      <button type="button" class="shoulder l" data-prev data-sfx aria-label="Previous photo"><b>L</b></button>
+      <button type="button" class="shoulder r" data-next data-sfx aria-label="Next photo"><b>R</b></button>
+      <div class="screen">
+        <button type="button" class="stage" data-open aria-label="Open full screen">
+          <img src={first.src} alt={first.caption} data-top />
         </button>
-      ))
-    }
-  </div>
+        <div class="strip head">
+          <span class="chip"><i aria-hidden="true"></i>{album.title}</span>
+          <span class="n" data-n>1 / {album.photos.length}</span>
+        </div>
+        <div class="strip foot">
+          <span data-cap>{first.caption}</span>
+          <span class="when" data-when>{first.taken}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hinge" aria-hidden="true"><span></span><span></span></div>
+
+    <!-- The bottom screen: every photo, by month. -->
+    <div class="bottom">
+      <div class="thumbs" data-thumbs>
+        {
+          groups.map((g) => (
+            <div class="group">
+              <span class="month">{g.month}</span>
+              <div class="cells">
+                {g.items.map((t) => (
+                  <button type="button" class="thumb" data-i={t.i} aria-label={t.caption} data-sfx>
+                    <img src={t.src} alt="" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+      <input class="scrub" type="range" min="0" max="1000" value="0" aria-label="Scroll through the photos" data-scrub />
+
+      <div class="tools">
+        <button type="button" class="tool" data-slideshow data-sfx>
+          <span class="disc" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+          </span>
+          Slideshow
+        </button>
+        <button type="button" class="tool" data-open data-sfx>
+          <span class="disc" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+          </span>
+          Full screen
+        </button>
+        <span class="count"><b>{album.photos.length}</b> photos</span>
+      </div>
+    </div>
+  </section>
+
+  <aside class="mii-note note">
+    <img src="/mii/me-happy.webp" alt="" width="112" height="112" />
+    <div class="bubble">
+      <strong>{album.title}</strong>
+      <span>{album.blurb} Updated {first.taken}.</span>
+    </div>
+  </aside>
 
   <dialog class="viewer" data-viewer aria-label="Photo">
+    <div class="vtop">
+      <span class="pill" data-vn></span>
+      <span class="pill playing" data-playing hidden>Slideshow</span>
+    </div>
     <figure>
       <img data-big alt="" />
-      <figcaption>
-        <span data-cap></span>
-        <span class="when" data-when></span>
-      </figcaption>
+      <figcaption><span data-vcap></span> <span class="when" data-vwhen></span></figcaption>
     </figure>
-    <span class="n" data-n></span>
-    <button type="button" class="vb close" data-close aria-label="Close">✕</button>
-    <button type="button" class="vb prev" data-prev aria-label="Previous photo">‹</button>
-    <button type="button" class="vb next" data-next aria-label="Next photo">›</button>
+    <div class="vbar">
+      <button type="button" class="pad" data-vprev data-sfx><b>L</b> Back one</button>
+      <button type="button" class="pad" data-close data-sfx="back"><b>B</b> Close</button>
+      <button type="button" class="pad" data-vnext data-sfx>Next one <b>R</b></button>
+    </div>
   </dialog>
   <script type="application/json" data-photos set:html={JSON.stringify(album.photos)} />
 </Base>
 
 <script>
   document.addEventListener('astro:page-load', () => {
-    const grid = document.querySelector<HTMLElement>('[data-grid]');
+    const root = document.querySelector<HTMLElement>('[data-album]');
     const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]');
-    if (!grid || !viewer) return;
+    if (!root || !viewer || root.dataset.wired) return;
+    root.dataset.wired = '1';
     const photos = JSON.parse(document.querySelector('[data-photos]')!.textContent!) as { src: string; caption: string; taken: string }[];
-    const big = viewer.querySelector<HTMLImageElement>('[data-big]')!;
+    const $ = <T extends Element>(s: string, el: ParentNode = document) => el.querySelector<T>(s)!;
+    const thumbs = $<HTMLElement>('[data-thumbs]', root);
+    const scrub = $<HTMLInputElement>('[data-scrub]', root);
+    const top = $<HTMLImageElement>('[data-top]', root);
+    const big = $<HTMLImageElement>('[data-big]', viewer);
     let at = 0;
-    const show = (i: number) => {
+    let timer = 0;
+
+    const pick = (i: number) => {
       at = (i + photos.length) % photos.length;
-      big.src = photos[at].src;
-      big.alt = photos[at].caption;
-      viewer.querySelector('[data-cap]')!.textContent = photos[at].caption;
-      viewer.querySelector('[data-when]')!.textContent = photos[at].taken;
-      viewer.querySelector('[data-n]')!.textContent = `${at + 1} / ${photos.length}`;
+      const p = photos[at];
+      top.src = big.src = p.src;
+      top.alt = big.alt = p.caption;
+      $('[data-cap]', root).textContent = $('[data-vcap]', viewer).textContent = p.caption;
+      $('[data-when]', root).textContent = $('[data-vwhen]', viewer).textContent = p.taken;
+      $('[data-n]', root).textContent = $('[data-vn]', viewer).textContent = `${at + 1} / ${photos.length}`;
+      thumbs.querySelectorAll('.thumb').forEach((t) => t.classList.toggle('is-on', Number((t as HTMLElement).dataset.i) === at));
+      thumbs.querySelector(`[data-i="${at}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        top.animate([{ opacity: 0.4, scale: 0.97 }, { opacity: 1, scale: 1 }], { duration: 220, easing: 'ease-out' });
     };
-    grid.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-i]');
+    const stop = () => {
+      clearInterval(timer);
+      timer = 0;
+      $<HTMLElement>('[data-playing]', viewer).hidden = true;
+    };
+    const open = () => viewer.open || viewer.showModal();
+
+    thumbs.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-i]');
       if (!b) return;
-      show(Number(b.dataset.i));
-      viewer.showModal();
+      if (Number(b.dataset.i) === at) open();
+      else pick(Number(b.dataset.i));
     });
-    viewer.querySelector('[data-close]')!.addEventListener('click', () => viewer.close());
-    viewer.querySelector('[data-prev]')!.addEventListener('click', () => show(at - 1));
-    viewer.querySelector('[data-next]')!.addEventListener('click', () => show(at + 1));
-    viewer.addEventListener('click', (e) => e.target === viewer && viewer.close());
-    viewer.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') show(at - 1);
-      if (e.key === 'ArrowRight') show(at + 1);
+    root.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', open));
+    $('[data-prev]', root).addEventListener('click', () => pick(at - 1));
+    $('[data-next]', root).addEventListener('click', () => pick(at + 1));
+    $('[data-slideshow]', root).addEventListener('click', () => {
+      open();
+      $<HTMLElement>('[data-playing]', viewer).hidden = false;
+      timer = window.setInterval(() => pick(at + 1), 3000);
     });
+
+    // The slider and the thumbnails scroll together.
+    const room = () => thumbs.scrollWidth - thumbs.clientWidth;
+    scrub.hidden = room() <= 0;
+    thumbs.addEventListener('scroll', () => (scrub.value = String(room() > 0 ? Math.round((thumbs.scrollLeft / room()) * 1000) : 0)), { passive: true });
+    scrub.addEventListener('input', () => (thumbs.scrollLeft = (Number(scrub.value) / 1000) * room()));
+
+    addEventListener('keydown', (e) => {
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea')) return;
+      const k = e.key.toLowerCase();
+      if (k === 'arrowleft' || k === 'l') (stop(), pick(at - 1));
+      else if (k === 'arrowright' || k === 'r') (stop(), pick(at + 1));
+      else if (k === 'enter' && !viewer.open && !(e.target as Element).closest?.('button, a')) open();
+      else if (k === 'b' && viewer.open) viewer.close();
+    });
+
+    $('[data-vprev]', viewer).addEventListener('click', () => (stop(), pick(at - 1)));
+    $('[data-vnext]', viewer).addEventListener('click', () => (stop(), pick(at + 1)));
+    $('[data-close]', viewer).addEventListener('click', () => viewer.close());
+    viewer.addEventListener('close', stop);
     let x0 = 0;
-    viewer.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
-    viewer.addEventListener('touchend', (e) => {
-      const dx = e.changedTouches[0].clientX - x0;
-      if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1));
-    });
+    for (const el of [viewer, $<HTMLElement>('.screen', root)]) {
+      el.addEventListener('touchstart', (e) => (x0 = (e as TouchEvent).touches[0].clientX), { passive: true });
+      el.addEventListener('touchend', (e) => {
+        const dx = (e as TouchEvent).changedTouches[0].clientX - x0;
+        if (Math.abs(dx) > 50) (stop(), pick(at + (dx < 0 ? 1 : -1)));
+      });
+    }
+    pick(0);
   });
 </script>
 
 <style>
-  .ahead {
-    margin: 1.5rem 0 1.5rem;
+  .device {
+    container-type: inline-size;
+    margin-top: 18px;
   }
-  .ahead h1 {
-    margin: 0;
-    font-size: clamp(1.875rem, 1.5rem + 1.6vw, 2.25rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.16;
+
+  /* The top screen sits in a dark bezel, with the shoulder buttons poking up over its corners. */
+  .top {
+    position: relative;
+    padding: 12px;
+    border-radius: 26px 26px 14px 14px;
+    background: linear-gradient(to bottom, #3a4248, #22282c);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 10px 24px -12px rgb(0 0 0 / 0.5);
   }
-  .ahead p {
-    margin: 0.4rem 0 0.6rem;
-    color: var(--color-ink-mid);
+
+  .screen {
+    position: relative;
+    aspect-ratio: 5 / 3;
+    overflow: hidden;
+    border-radius: 10px;
+    background: repeating-linear-gradient(to bottom, #15191c 0 2px, #111417 2px 4px);
   }
-  .meta {
-    color: var(--color-ink-soft);
-    font-size: 0.8125rem;
-  }
-  .meta b {
-    color: color-mix(in srgb, var(--accent) 70%, var(--color-ink));
-  }
-  /* Rows of photos at their own shapes, each row filling the width (a justified grid). */
-  .grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .grid::after {
-    content: '';
-    flex-grow: 999;
-  }
-  .ph {
-    flex: calc(var(--r) * 100) 1 calc(var(--r) * 190px);
-    aspect-ratio: var(--r);
+
+  .stage {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
     padding: 0;
     border: 0;
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--color-line);
+    background: none;
     cursor: zoom-in;
   }
-  .ph img {
+
+  .stage img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  /* A soft bar across the top and bottom of the screen, as a handheld lays its labels over a photo. */
+  .strip {
+    position: absolute;
+    right: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    color: #fff;
+    font-size: 0.8125rem;
+    pointer-events: none;
+  }
+
+  .head {
+    top: 0;
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.55), transparent);
+  }
+
+  .foot {
+    bottom: 0;
+    padding-top: 22px;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.65), transparent);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 11px 3px 6px;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.92);
+    color: #2c3438;
+    font-weight: 800;
+  }
+
+  .chip i {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .n {
+    padding: 2px 10px;
+    border-radius: 99px;
+    background: rgb(0 0 0 / 0.45);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  .when {
+    flex: none;
+    color: rgb(255 255 255 / 0.75);
+  }
+
+  .shoulder {
+    position: absolute;
+    top: -12px;
+    z-index: 2;
+    width: 92px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    background: linear-gradient(to bottom, #f6f8f9, #d3d9dc);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 0 0 1px rgb(30 40 45 / 0.35),
+      0 3px 6px -2px rgb(0 0 0 / 0.4);
+    color: #59656b;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+      translate 0.12s ease,
+      box-shadow 0.18s ease;
+  }
+
+  .shoulder.l {
+    left: 22px;
+    border-radius: 16px 10px 4px 4px;
+  }
+
+  .shoulder.r {
+    right: 22px;
+    border-radius: 10px 16px 4px 4px;
+  }
+
+  .shoulder:hover,
+  .shoulder:focus-visible {
+    box-shadow:
+      var(--glow),
+      inset 0 1px 0 #fff;
+  }
+
+  .shoulder:active {
+    translate: 0 2px;
+  }
+
+  .hinge {
+    display: flex;
+    justify-content: space-between;
+    height: 14px;
+    margin: 0 8%;
+  }
+
+  .hinge span {
+    width: 22%;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(to bottom, #2a3135, #4a545a);
+  }
+
+  /* The bottom screen: light, with the thumbnails in two rows that scroll sideways. */
+  .bottom {
+    display: grid;
+    gap: 10px;
+    margin: 0 4%;
+    padding: 14px;
+    border-radius: 14px 14px 26px 26px;
+    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
+    box-shadow:
+      inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.06)),
+      0 0 0 1px light-dark(rgb(40 60 70 / 0.16), rgb(0 0 0 / 0.6)),
+      0 10px 24px -14px rgb(0 0 0 / 0.45);
+  }
+
+  .thumbs {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding: 6px 6px 8px;
+    border-radius: 12px;
+    background: repeating-linear-gradient(
+      to bottom,
+      light-dark(#f2f4f5, #22292d) 0 2px,
+      light-dark(#eaedef, #1f2629) 2px 4px
+    );
+    box-shadow: inset 0 1px 4px light-dark(rgb(30 50 60 / 0.14), rgb(0 0 0 / 0.5));
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+
+  .group {
+    display: grid;
+    flex: none;
+    align-content: start;
+    gap: 6px;
+  }
+
+  .month {
+    justify-self: start;
+    padding: 2px 10px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--accent) 85%, #000);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .cells {
+    display: grid;
+    grid-template-rows: repeat(2, var(--t));
+    grid-auto-columns: var(--t);
+    grid-auto-flow: column;
+    gap: 8px;
+    --t: 84px;
+  }
+
+  .thumb {
+    padding: 3px;
+    border: 0;
+    border-radius: 12px;
+    background: light-dark(#fff, #3a4247);
+    box-shadow:
+      0 0 0 1px light-dark(rgb(40 60 70 / 0.18), rgb(0 0 0 / 0.6)),
+      0 2px 5px -2px rgb(0 0 0 / 0.3);
+    cursor: pointer;
+    transition:
+      scale 0.3s var(--ease-spring),
+      box-shadow 0.18s ease;
+  }
+
+  .thumb img {
     display: block;
     width: 100%;
     height: 100%;
+    border-radius: 9px;
     object-fit: cover;
-    transition: scale 0.25s ease;
   }
-  .ph:hover img {
-    scale: 1.04;
+
+  .thumb:hover,
+  .thumb:focus-visible {
+    scale: 1.06;
   }
+
+  .thumb.is-on {
+    scale: 1.06;
+    box-shadow: var(--glow);
+  }
+
+  /* The slider under the thumbnails: a grooved track and a glossy pill to drag. */
+  .scrub {
+    width: 100%;
+    height: 22px;
+    margin: 0;
+    background: none;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .scrub::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 99px;
+    background: light-dark(#d9dee1, #1a2024);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
+  }
+
+  .scrub::-moz-range-track {
+    height: 8px;
+    border-radius: 99px;
+    background: light-dark(#d9dee1, #1a2024);
+  }
+
+  .scrub::-webkit-slider-thumb {
+    width: 54px;
+    height: 20px;
+    margin-top: -6px;
+    border-radius: 99px;
+    background: linear-gradient(to bottom, #6fd3f7, var(--color-sky));
+    box-shadow:
+      0 0 0 2px #fff,
+      0 2px 5px rgb(0 0 0 / 0.3);
+    appearance: none;
+  }
+
+  .scrub::-moz-range-thumb {
+    width: 54px;
+    height: 20px;
+    border: 2px solid #fff;
+    border-radius: 99px;
+    background: var(--color-sky);
+  }
+
+  /* Round glossy buttons along the bottom, each with its name under it. */
+  .tools {
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+  }
+
+  .tool {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-ink-mid);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .disc {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
+    box-shadow:
+      inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / 0.1)),
+      0 0 0 1px light-dark(rgb(40 60 70 / 0.2), rgb(0 0 0 / 0.6)),
+      0 3px 7px -3px rgb(0 0 0 / 0.35);
+    color: var(--color-sky);
+    transition:
+      scale 0.3s var(--ease-spring),
+      box-shadow 0.18s ease;
+  }
+
+  .disc svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .tool:hover .disc,
+  .tool:focus-visible .disc {
+    scale: 1.08;
+    box-shadow: var(--glow);
+  }
+
+  .tool:focus-visible {
+    box-shadow: none;
+  }
+
+  .count {
+    margin-left: auto;
+    align-self: center;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+  }
+
+  .count b {
+    color: color-mix(in srgb, var(--accent) 75%, var(--color-ink));
+  }
+
+  .note {
+    margin-top: 22px;
+  }
+
+  .note .bubble {
+    display: grid;
+    gap: 2px;
+  }
+
+  .note span {
+    color: var(--color-ink-mid);
+    font-size: 0.875rem;
+  }
+
+  @container (max-width: 520px) {
+    .top {
+      padding: 8px;
+    }
+    .shoulder {
+      width: 64px;
+      height: 26px;
+    }
+    .bottom {
+      margin: 0 2%;
+      padding: 10px;
+    }
+    .cells {
+      --t: 66px;
+    }
+    .foot {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Full screen: the photo in a white frame on a dark striped screen, with the buttons below. */
   .viewer {
     width: 100vw;
     max-width: none;
@@ -142,90 +591,119 @@ const { album } = Astro.props as { album: Album };
     margin: 0;
     padding: 0;
     border: 0;
-    background: rgb(10 12 14 / 0.94);
+    background: repeating-linear-gradient(to bottom, #161a1d 0 2px, #121518 2px 4px);
     color: #fff;
   }
+
   .viewer::backdrop {
     background: transparent;
   }
+
+  .vtop {
+    position: absolute;
+    top: 16px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .pill {
+    padding: 4px 14px;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.92);
+    color: #2c3438;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .playing {
+    background: var(--color-sky);
+    color: #fff;
+  }
+
   .viewer figure {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.9rem;
+    gap: 12px;
     height: 100%;
     margin: 0;
-    padding: 3.5rem 4.5rem 1.5rem;
-    pointer-events: none;
+    padding: 60px 24px 96px;
   }
+
   .viewer img {
     max-width: 100%;
-    max-height: calc(100dvh - 9rem);
-    border-radius: 10px;
-    box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
-    pointer-events: auto;
+    max-height: calc(100dvh - 210px);
+    padding: 6px;
+    border-radius: 16px;
+    background: linear-gradient(to bottom, #fff, #e3e8ea);
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.6);
   }
-  figcaption {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.15rem;
+
+  .viewer figcaption {
+    font-size: 0.9375rem;
     text-align: center;
   }
-  .when,
-  .n {
-    color: rgb(255 255 255 / 0.6);
-    font-size: 0.8125rem;
-  }
-  .n {
+
+  .vbar {
     position: absolute;
-    top: 1.3rem;
-    left: 1.5rem;
+    bottom: 22px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 12px;
   }
-  .vb {
-    position: absolute;
-    display: grid;
-    place-items: center;
-    width: 46px;
-    height: 46px;
+
+  .pad {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px 6px 6px;
     border: 0;
-    border-radius: 50%;
-    background: rgb(255 255 255 / 0.12);
-    color: #fff;
-    font-size: 1.6rem;
-    line-height: 1;
+    border-radius: 99px;
+    background: linear-gradient(to bottom, #f6f8f9, #d3d9dc);
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.4);
+    color: #3c464b;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
     cursor: pointer;
   }
-  .vb:hover {
-    background: rgb(255 255 255 / 0.22);
+
+  [data-vnext].pad {
+    padding: 6px 6px 6px 16px;
   }
-  .close {
-    top: 0.9rem;
-    right: 1rem;
-    font-size: 1.1rem;
+
+  .pad b {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #3c464b;
+    color: #fff;
+    font-size: 0.8125rem;
   }
-  .prev,
-  .next {
-    top: 50%;
-    translate: 0 -50%;
+
+  .pad:hover,
+  .pad:focus-visible {
+    box-shadow: var(--glow);
   }
-  .prev {
-    left: 1rem;
-  }
-  .next {
-    right: 1rem;
-  }
-  @media (max-width: 600px) {
-    .viewer figure {
-      padding: 3.5rem 0.75rem 1.5rem;
+
+  @media (max-width: 520px) {
+    .pad {
+      font-size: 0;
+      gap: 0;
+      padding: 6px;
     }
-    .prev,
-    .next {
-      display: none;
-    }
-    .ph {
-      flex-basis: calc(var(--r) * 120px);
+    [data-vnext].pad {
+      padding: 6px;
     }
   }
 </style>

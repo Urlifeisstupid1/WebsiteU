@@ -1,0 +1,206 @@
+---
+// Your one-time announcement (lib/announcement.ts, scripts/announcement.ts) on every page: a card that rises into the
+// bottom-right corner with your Mii's name on its tag, its icon (or your Mii) and its words; pressing them goes where
+// it points. It shows once per visitor, and on the plaza your Mii says it instead. It persists across pages, like the TV.
+import { Cancel01Icon } from '@hugeicons/core-free-icons';
+import HugeIcon from '../ui/HugeIcon.astro';
+import { AUTHOR } from '../../site';
+import { getAnnouncement } from '../../lib/announcement-entries';
+import { isExternal } from '../../lib/announcement';
+
+const announcement = await getAnnouncement();
+const away = announcement && isExternal(announcement.url) ? { target: '_blank', rel: 'noopener' } : {};
+const me = AUTHOR.name.split(' ')[0];
+---
+
+{
+  announcement && (
+    <div class="msg" data-messages transition:persist="messages">
+      <script type="application/json" data-announcement set:html={JSON.stringify(announcement)} />
+      <aside class="msg-card" data-ann-card hidden aria-label={`News from ${me}`}>
+        <span class="msg-tag">{me}</span>
+        <button type="button" class="msg-card-x" data-ann-dismiss aria-label="Close" data-sfx="back">
+          <HugeIcon icon={Cancel01Icon} size={16} strokeWidth={2.2} />
+        </button>
+        <a class="msg-card-body" href={announcement.url} data-ann-go data-sfx {...away}>
+          <span class="msg-card-logo">
+            <img src={announcement.icon ?? '/mii/me-happy.webp'} alt="" width="56" height="56" loading="lazy" />
+          </span>
+          <span>{announcement.text}</span>
+        </a>
+      </aside>
+    </div>
+  )
+}
+
+<script>
+  import '../../scripts/announcement';
+</script>
+
+<style>
+  /* Not over a full-screen app, which has the whole screen. */
+  :global(html:has(.col-app)) .msg,
+  :global(html[data-playing]) .msg,
+  :global(html[data-embed]) .msg {
+    display: none;
+  }
+
+  /* The card, frosted like the plaza's bubbles with a subtle resting ring that glows on hover, rising into the corner;
+     across the bottom on a phone. */
+  .msg-card {
+    position: fixed;
+    z-index: 55;
+    right: calc(var(--bezel) + 22px);
+    bottom: calc(var(--bezel-bottom) + 22px);
+    display: grid;
+    gap: 12px;
+    width: min(372px, calc(100vw - 2 * var(--bezel) - 32px));
+    padding: 20px 14px 14px;
+    border-radius: 26px;
+    background: light-dark(rgb(250 252 253 / 0.95), rgb(36 42 46 / 0.94));
+    backdrop-filter: blur(16px) saturate(1.2);
+    box-shadow:
+      var(--ring),
+      0 24px 50px -18px light-dark(rgb(20 50 70 / 0.38), rgb(0 0 0 / 0.65)),
+      inset 0 1px 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.08));
+    color: var(--color-ink);
+    transition: box-shadow 0.2s ease;
+    animation: msg-rise 0.5s var(--ease-spring) both;
+  }
+
+  .msg-card:hover {
+    box-shadow:
+      var(--glow),
+      0 24px 50px -18px light-dark(rgb(20 50 70 / 0.38), rgb(0 0 0 / 0.65)),
+      inset 0 1px 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.08));
+  }
+
+  .msg-card[hidden] {
+    display: none;
+  }
+
+  .msg-card.is-out {
+    animation: msg-sink 0.28s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  @keyframes msg-rise {
+    from {
+      opacity: 0;
+      translate: 0 48px;
+      scale: 0.96;
+    }
+  }
+
+  @keyframes msg-sink {
+    to {
+      opacity: 0;
+      translate: 0 36px;
+    }
+  }
+
+  @media (width < 640px) {
+    .msg-card {
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      left: 12px;
+      width: auto;
+    }
+  }
+
+  .msg-tag {
+    position: absolute;
+    top: -15px;
+    left: 18px;
+    padding: 0 13px;
+    border-radius: 99px;
+    background: rgb(66 70 72 / 0.94);
+    color: #fff;
+    font-size: 15px;
+    line-height: 30px;
+    letter-spacing: 0.01em;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  }
+
+  .msg-card-x {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-ink-faint);
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .msg-card-x:hover,
+  .msg-card-x:focus-visible {
+    background: light-dark(rgb(55 70 78 / 0.08), rgb(255 255 255 / 0.08));
+    color: var(--color-ink-strong);
+    outline: none;
+  }
+
+  .msg-card-body {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 30px 0 0;
+    border: 0;
+    background: none;
+    color: var(--color-ink-strong);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .msg-card-body:focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 4px;
+    border-radius: 14px;
+  }
+
+  .msg-card-logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: var(--aero-bg);
+    box-shadow: var(--aero-shadow);
+  }
+
+  .msg-card-logo img {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .msg-card,
+    .msg-card.is-out {
+      animation: msg-fade 0.2s ease both;
+    }
+
+    .msg-card.is-out {
+      animation-direction: reverse;
+    }
+
+    @keyframes msg-fade {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+</style>

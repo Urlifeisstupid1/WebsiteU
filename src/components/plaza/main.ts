@@ -31,7 +31,6 @@ import { isOpen } from '../../site';
 import { Rotation } from './rotation';
 import { clamp, damp, easeInOut, rng, smoothstep } from './util';
 import { voices, type Sound } from './voices';
-import { greeting as launchGreeting, openLetter } from '../../scripts/launch';
 import { greeting as updatesGreeting } from '../../scripts/updates';
 
 import { greeting as announcementGreeting, openAnnouncement, said as announcementSaid } from '../../scripts/announcement';
@@ -298,9 +297,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   // Heads small on screen are drawn as flat pictures, all in one draw call.
   const cards = new HeadCards(scene, renderer, crowd.crowdSet, small || weak ? 56 : 80);
   let carded = false;
-  // A different greeting on every visit, or the launch you're announcing (scripts/launch.ts), or your one-time
-  // announcement (scripts/announcement.ts), or for a returning visitor, what's new since (scripts/updates/).
-  const news = launchGreeting(data.welcome[0]) ?? announcementGreeting(data.welcome[0]);
+  // A different greeting on every visit, or your one-time announcement (scripts/announcement.ts), or for a returning visitor, what's new since (scripts/updates/).
+  const news = announcementGreeting(data.welcome[0]);
   // The generic lines (the everyday chatter, the under-construction talk and the pictures) say every line of their
   // kind before any comes round again, across reloads in the same tab too: what was said is kept for
   // the tab (sessionStorage) and held back until the rest have had their turn, then the kind starts over.
@@ -910,13 +908,6 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   bubbleLayer.addEventListener('click', (e) => {
     const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a.plaza-bubble') : null;
     if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    // Your Mii's word about a launch opens its letter instead of diving anywhere.
-    if (link.getAttribute('href') === '#launch') {
-      e.preventDefault();
-      bubbles.dismiss();
-      openLetter('plaza');
-      return;
-    }
     // Your Mii's announcement goes where it points, another site in a new tab.
     if (link.getAttribute('href') === '#announcement') {
       e.preventDefault();

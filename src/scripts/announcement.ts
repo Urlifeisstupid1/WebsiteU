@@ -1,13 +1,12 @@
 import { navigate } from 'astro:transitions/client';
 import type { PlazaPost } from '../components/plaza/types';
 import { isExternal, isLive, type Announcement } from '../lib/announcement';
-import { launchNow } from './launch';
 import { play } from './sfx';
 
-// Your one-time announcement (components/launch/Messages.astro, lib/announcement.ts): each visitor sees the newest one
-// once. On the home page your Mii says it as the plaza's greeting; anywhere else, or when the plaza can't run, a card
-// rises into the corner like a launch's. Either way it is remembered in localStorage the moment it shows, so no page
-// shows it again. A launch being announced goes first, and the announcement waits until its days are over.
+// Your one-time announcement (components/announcement/Card.astro, lib/announcement.ts): each visitor sees the newest
+// one once. On the home page your Mii says it as the plaza's greeting; anywhere else, or when the plaza can't run, a
+// card rises into the corner. Either way it is remembered in localStorage the moment it shows, so no page shows it
+// again.
 
 /** Ids of the announcements this browser has seen, newest last (localStorage). */
 const SEEN = 'announcement_seen';
@@ -48,10 +47,10 @@ function remember(id: string) {
   }
 }
 
-/** The announcement to show now: live, not seen here, and no launch being announced. */
+/** The announcement to show now: live and not seen here. */
 function due(now = Date.now()): Announcement | null {
   const one = announcement();
-  if (!one || !isLive(one, now) || launchNow(now)) return null;
+  if (!one || !isLive(one, now)) return null;
   return seen()?.includes(one.id) === false ? one : null;
 }
 
@@ -115,7 +114,7 @@ function start() {
   // Moving to another page, or the plaza giving up (no WebGL, a failed load), lets the card rise.
   document.addEventListener('astro:page-load', check);
   new MutationObserver(check).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-state'] });
-  // A launch ending, or the announcement's own `date`, while the page stays open.
+  // The announcement's own `date` coming round while the page stays open.
   window.setInterval(check, 60_000);
 }
 

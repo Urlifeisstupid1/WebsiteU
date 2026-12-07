@@ -1,12 +1,13 @@
 import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
-import { DAY_MS } from './launches';
 import { DEFAULT_DAYS, isLive, type Announcement } from './announcement';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * The newest announcement live when the site is built, or null. Drafts show in dev and are left out of builds, as
- * with every other entry. One that starts later goes up with the first build after its `date`: the daily guestbook
- * snapshot redeploys the site, so that is within a day.
+ * with every other entry. One that starts later goes up with the first build after its `date`, so push (or redeploy)
+ * on that day.
  */
 export async function getAnnouncement(now = Date.now()): Promise<Announcement | null> {
   const entries = await getCollection('announcements', ({ data }) => import.meta.env.DEV || !data.draft);

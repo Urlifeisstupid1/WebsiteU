@@ -164,17 +164,26 @@ None, and the Privacy page says so. The PostHog setup from the site this one was
 removed. If analytics ever come back, the Privacy page has to say so first, with a way to turn them
 off.
 
-## Announcements, launches and "since your last visit"
+## Announcements
 
-These came from the site this one was built from and are still in the code, mostly unused:
+One short line with a link, shown once to each visitor: on the plaza your Mii says it as the greeting,
+and on any other page (or when the plaza can't run) a card rises into the corner. It's remembered in
+`localStorage` (`announcement_seen`) the moment it shows.
 
-- **Announcements** (`src/content/announcements/`, `src/scripts/announcement.ts`,
-  `/announcement.json`): one short line with a link, shown once to each visitor as your Mii's
-  greeting or a card in the corner. Only the `example` entry exists.
-- **Launches** (`src/lib/launches.ts`, `src/scripts/launch.ts`): a card around a launch day.
-- **Since your last visit** (`src/lib/updates.ts`, `src/scripts/updates/`, `/updates.json`): badges
-  and New tags on what was added since the last visit. `store.ts` still has code for the old live
-  apps (Paint, Guestbook) that no longer exist, which does nothing here.
+- **Publishing one:** make a folder in `src/content/announcements/` (its name is the id; copy
+  `example/`), fill in `text` (120 characters at most), `url`, `date`, and optionally `icon` and
+  `until` (30 days after `date` by default), then push. Only the newest live one shows, and the site
+  is static, so dates take effect at the next deploy. To show something again, use a new folder.
+- **Files:** `src/lib/announcement.ts` (the shape and when one is live),
+  `src/lib/announcement-entries.ts` (picks the newest at build time), `src/scripts/announcement.ts`
+  (when it shows, and the plaza greeting), `src/components/announcement/Card.astro` (the card), and
+  `/announcement.json`, which serves it to anything else that wants it.
+
+## Since your last visit
+
+`src/lib/updates.ts`, `src/scripts/updates/` and `/updates.json`: badges and New tags on what was
+added since the last visit. `store.ts` still has code for the old live apps (Paint, Guestbook) that
+no longer exist, which does nothing here.
 
 ## Tests and checks
 
@@ -192,7 +201,7 @@ wrangler.jsonc     Cloudflare settings: assets, the D1 database, vars
 src/site.ts        name, socials, nav, OPEN and SHUT, settings
 src/pages/         the routes (apps/, projects/, blogs/, timeline/, mii, cv, wip, x, player...)
 src/layouts/       Base, Entry, Page
-src/components/    plaza/, mii/, doodles/, music/, terminal/, search/, ui/, launch/
+src/components/    plaza/, mii/, doodles/, music/, terminal/, search/, ui/, announcement/
 src/content/       blog, projects, timeline, pages, announcements
 src/data/          apps, plaza (the plaza's words and settings), miis/, mii-groups, resume, music
 src/lib/           content, links, og cards, search, twins, updates

@@ -531,7 +531,7 @@
 
         function where(e) {
           var p = e.touches && e.touches.length ? e.touches[0] : e;
-          var box = canvas.getBoundingClientRect();
+          // The box measured when the stroke began (`down`), so a move doesn't measure the page again.
           var b = box || canvas.getBoundingClientRect();
           return [Math.floor(((p.clientX - b.left) / b.width) * W), Math.floor(((p.clientY - b.top) / b.height) * H)];
         }
@@ -688,7 +688,8 @@
             sending = false;
             var answer = {};
             try { answer = JSON.parse(xhr.responseText); } catch (e) {}
-            if (xhr.status === 200 && answer.ok) {
+            // Only a drawing kept answers 200, so that's enough even where JSON can't be read.
+            if (xhr.status === 200) {
               why.innerHTML = 'Sent! It will show once Coburn has had a look.';
               history = []; undone = []; for (var j = 0; j < ink.length; j++) ink[j] = 0;
               feelings.style.display = 'none';

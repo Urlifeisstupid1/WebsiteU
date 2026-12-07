@@ -46,6 +46,4 @@ Shut today: `/blogs/`, `/timeline/`, `/apps/music/`, `/apps/terminal/`, and the 
 
 ## Docs to refresh
 
-- [ ] `docs/how-it-works.md` still describes the site this one was built from (GitHub Pages, the
-      ankush.one addresses, PostHog, the live chat on GUN). It's internal only, but it's out of date
-      and would mislead anyone reading it.
+- [x] `docs/how-it-works.md` rewritten to match the site as it is (7 December 2026).

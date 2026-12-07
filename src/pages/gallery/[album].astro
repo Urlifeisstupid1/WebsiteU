@@ -1,0 +1,231 @@
+---
+// MOCKUP: one album: its photos in a grid that keeps each photo's shape, and a full-screen viewer
+// (arrows, swipe, Escape) when one is pressed.
+import Base from '../../layouts/Base.astro';
+import BackButton from '../../components/ui/BackButton.astro';
+import { ALBUMS, type Album } from '../../data/gallery-mock';
+
+export const getStaticPaths = () => ALBUMS.map((album) => ({ params: { album: album.slug }, props: { album } }));
+const { album } = Astro.props as { album: Album };
+---
+
+<Base title={album.title} description={album.blurb}>
+  <BackButton href="/gallery/" label="Gallery" />
+  <header class="ahead" style={`--accent: ${album.accent}`}>
+    <h1>{album.title}</h1>
+    <p>{album.blurb}</p>
+    <span class="meta"><b>{album.photos.length} photos</b> · Updated {album.photos[0].taken}</span>
+  </header>
+
+  <div class="grid" data-grid>
+    {
+      album.photos.map((ph, i) => (
+        <button type="button" class="ph" style={`--r: ${ph.w / ph.h}`} data-i={i} aria-label={`Open: ${ph.caption}`}>
+          <img src={ph.src} alt={ph.caption} width={ph.w} height={ph.h} loading="lazy" />
+        </button>
+      ))
+    }
+  </div>
+
+  <dialog class="viewer" data-viewer aria-label="Photo">
+    <figure>
+      <img data-big alt="" />
+      <figcaption>
+        <span data-cap></span>
+        <span class="when" data-when></span>
+      </figcaption>
+    </figure>
+    <span class="n" data-n></span>
+    <button type="button" class="vb close" data-close aria-label="Close">✕</button>
+    <button type="button" class="vb prev" data-prev aria-label="Previous photo">‹</button>
+    <button type="button" class="vb next" data-next aria-label="Next photo">›</button>
+  </dialog>
+  <script type="application/json" data-photos set:html={JSON.stringify(album.photos)} />
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const grid = document.querySelector<HTMLElement>('[data-grid]');
+    const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]');
+    if (!grid || !viewer) return;
+    const photos = JSON.parse(document.querySelector('[data-photos]')!.textContent!) as { src: string; caption: string; taken: string }[];
+    const big = viewer.querySelector<HTMLImageElement>('[data-big]')!;
+    let at = 0;
+    const show = (i: number) => {
+      at = (i + photos.length) % photos.length;
+      big.src = photos[at].src;
+      big.alt = photos[at].caption;
+      viewer.querySelector('[data-cap]')!.textContent = photos[at].caption;
+      viewer.querySelector('[data-when]')!.textContent = photos[at].taken;
+      viewer.querySelector('[data-n]')!.textContent = `${at + 1} / ${photos.length}`;
+    };
+    grid.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-i]');
+      if (!b) return;
+      show(Number(b.dataset.i));
+      viewer.showModal();
+    });
+    viewer.querySelector('[data-close]')!.addEventListener('click', () => viewer.close());
+    viewer.querySelector('[data-prev]')!.addEventListener('click', () => show(at - 1));
+    viewer.querySelector('[data-next]')!.addEventListener('click', () => show(at + 1));
+    viewer.addEventListener('click', (e) => e.target === viewer && viewer.close());
+    viewer.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(at - 1);
+      if (e.key === 'ArrowRight') show(at + 1);
+    });
+    let x0 = 0;
+    viewer.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+    viewer.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1));
+    });
+  });
+</script>
+
+<style>
+  .ahead {
+    margin: 1.5rem 0 1.5rem;
+  }
+  .ahead h1 {
+    margin: 0;
+    font-size: clamp(1.875rem, 1.5rem + 1.6vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.16;
+  }
+  .ahead p {
+    margin: 0.4rem 0 0.6rem;
+    color: var(--color-ink-mid);
+  }
+  .meta {
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+  }
+  .meta b {
+    color: color-mix(in srgb, var(--accent) 70%, var(--color-ink));
+  }
+  /* Rows of photos at their own shapes, each row filling the width (a justified grid). */
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .grid::after {
+    content: '';
+    flex-grow: 999;
+  }
+  .ph {
+    flex: calc(var(--r) * 100) 1 calc(var(--r) * 190px);
+    aspect-ratio: var(--r);
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--color-line);
+    cursor: zoom-in;
+  }
+  .ph img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.25s ease;
+  }
+  .ph:hover img {
+    scale: 1.04;
+  }
+  .viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(10 12 14 / 0.94);
+    color: #fff;
+  }
+  .viewer::backdrop {
+    background: transparent;
+  }
+  .viewer figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    height: 100%;
+    margin: 0;
+    padding: 3.5rem 4.5rem 1.5rem;
+    pointer-events: none;
+  }
+  .viewer img {
+    max-width: 100%;
+    max-height: calc(100dvh - 9rem);
+    border-radius: 10px;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
+    pointer-events: auto;
+  }
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    text-align: center;
+  }
+  .when,
+  .n {
+    color: rgb(255 255 255 / 0.6);
+    font-size: 0.8125rem;
+  }
+  .n {
+    position: absolute;
+    top: 1.3rem;
+    left: 1.5rem;
+  }
+  .vb {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .vb:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+  .close {
+    top: 0.9rem;
+    right: 1rem;
+    font-size: 1.1rem;
+  }
+  .prev,
+  .next {
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .prev {
+    left: 1rem;
+  }
+  .next {
+    right: 1rem;
+  }
+  @media (max-width: 600px) {
+    .viewer figure {
+      padding: 3.5rem 0.75rem 1.5rem;
+    }
+    .prev,
+    .next {
+      display: none;
+    }
+    .ph {
+      flex-basis: calc(var(--r) * 120px);
+    }
+  }
+</style>

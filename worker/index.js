@@ -118,7 +118,12 @@ export default {
     const path = decodeURIComponent(url.pathname);
     // Plaza Doodles' posting and review (worker/doodles.js), open or under construction alike.
     if (isDoodles(path)) return handle(request, env, url, path, ctx);
-    if (env.WIP !== 'true') return keepHidden(request, env, url, await env.ASSETS.fetch(request));
+    if (env.WIP !== 'true') {
+      // Open: everything, but for the pages still kept shut (SHUT in src/site.ts, such as an app
+      // not ready yet), which keep the work in progress page.
+      if (isShut(path, await openList(env, url))) return wipAt(request, env, url);
+      return keepHidden(request, env, url, await env.ASSETS.fetch(request));
+    }
     if (path === UNLOCK) return unlock(request, env);
     // The owner, let in behind the tape: everything as if the site were open (hidden entries too),
     // kept out of caches.
@@ -162,6 +167,8 @@ async function keepHidden(request, env, url, res) {
 /** What everyone else gets while the site is under construction. */
 async function serve(request, env, url, path) {
   if (PAGES.has(path) || FILES.some((re) => re.test(path)) || isOpen(path, await openList(env, url))) return env.ASSETS.fetch(request);
+  // A page kept shut gets the work in progress page even if it has no page of its own yet (/soon/).
+  if (isShut(path, await openList(env, url))) return wipAt(request, env, url);
   if (!isPage(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   // An address that isn't a page at all gets the 404 page, and one that needs its slash is sent
   // on to it (both as the files answer them); only a real page gets the work in progress page.
@@ -171,6 +178,14 @@ async function serve(request, env, url, path) {
   // where it leads is open or shut by itself.
   if (/http-equiv="refresh"/i.test((await page.clone().text()).slice(0, 2000))) return page;
   // Every other page: the work in progress page, at the address that was asked for.
+  return wipAt(request, env, url);
+}
+
+/** A page kept shut (SHUT in src/site.ts), whether the site is open or not; files under it stay as they are. */
+const isShut = (path, { shut }) => isPage(path) && shut.some((p) => path === p || path.startsWith(p));
+
+/** The work in progress page, at the address that was asked for, kept out of search and caches. */
+async function wipAt(request, env, url) {
   const wip = await env.ASSETS.fetch(new Request(new URL('/wip/', url), request));
   const res = new Response(wip.body, wip);
   res.headers.set('X-Robots-Tag', 'noindex');

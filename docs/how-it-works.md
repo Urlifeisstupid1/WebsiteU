@@ -16,6 +16,10 @@ check there when something here looks out of date.
   `OPEN` (`src/site.ts`, served as `/open.json`) minus the pages in `SHUT`. Any other page answers
   with the `/wip/` page. The files the plaza needs to run (`FILES` in `worker/index.js`) still load.
   An address that was never a page gets the 404 page.
+- **Kept shut.** A page in `SHUT` (`src/site.ts`) stays shut whether the site is under construction
+  or open: the Worker answers it with the `/wip/` page, even if it has no page of its own yet
+  (`/soon/`), and the plaza, lobby, sitemap and search treat it as closed. Music's radio is off while
+  Music is shut.
 - **The private preview.** `worker/index.js` and `src/pages/wip.astro` also hold a private preview
   of the whole site, unlocked with the `PREVIEW_WORD` and `PREVIEW_KEY` secrets. It comes out when
   the site opens (`AGENTS.md`, "Opening the whole site", and `docs/launch-checklist.md`).
@@ -98,7 +102,7 @@ Every entry is a folder with an `index.md` and its pictures. The folder name is 
 ## Apps
 
 The apps are in `src/data/apps.ts`. One with `hidden: true` stays off the Apps page and the plaza,
-and its page is in `SHUT` in `src/site.ts`. `/apps/` shows them as the Wii's channel menu
+and its page is in `SHUT` in `src/site.ts`, which keeps it shut after the site opens too. `/apps/` shows them as the Wii's channel menu
 (`ChannelGrid.astro`).
 
 - **Mii Studio** (`/mii/`, `src/components/mii/`). It loads a Mii from a QR code picture or a code,

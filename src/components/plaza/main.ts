@@ -214,9 +214,11 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   );
   // The Music block shows what the radio is playing.
   const musicCube = data.cubes.findIndex((c) => c.href === '/apps/music/');
-  // Not while under construction: every block keeps its work-in-progress art.
+  // Not while Music is shut (SHUT in site.ts, and always while under construction): its block keeps
+  // the work-in-progress art, and the radio is off.
+  const musicShut = !isOpen('/apps/music/');
   const coverArt =
-    musicCube >= 0 && !data.wip
+    musicCube >= 0 && !musicShut
       ? new NowPlaying(
           cubes.items[musicCube].mesh.material.uniforms.uIcon,
           cubes.items[musicCube].mesh.material.uniforms.uIcon.value,
@@ -225,7 +227,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
         )
       : null;
   // And, once a track's video is playing, the video itself in place of the cover.
-  const film = musicCube >= 0 && !calm && !data.wip ? new Film(cubes, musicCube, root, canvas) : null;
+  const film = musicCube >= 0 && !calm && !musicShut ? new Film(cubes, musicCube, root, canvas) : null;
   const random = rng(2012);
   const crowd = new Crowd(scene, {
     kit,
@@ -237,8 +239,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     count: data.crowd.desktop,
     start: small || weak ? data.crowd.mobile : data.crowd.desktop,
     cubes: data.cubes.length,
-    // No DJ while under construction: the radio is off, and pressing them would open its player.
-    djCube: data.wip ? -1 : musicCube,
+    // No DJ while Music is shut: the radio is off, and pressing them would open its player.
+    djCube: musicShut ? -1 : musicCube,
     dj: data.dj,
     backup: data.backup,
     polka: data.polka,
@@ -319,7 +321,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     news ?? data.welcome[Math.floor(Math.random() * data.welcome.length)] ?? null,
     (p) => !!p.kind && GENERIC.includes(p.kind) && said[p.kind].includes(p.text),
     // Each block's name and where a line said under it leads: the block, or the work in progress page while it's shut.
-    data.cubes.map((c) => ({ label: c.label, href: data.wip && c.art?.endsWith('/wip.webp') ? '/wip/' : c.href, feature: !!c.feature })),
+    data.cubes.map((c) => ({ label: c.label, href: c.art?.endsWith('/wip.webp') ? '/wip/' : c.href, feature: !!c.feature })),
   );
   if (!news) {
     void updatesGreeting(data.welcome[0]).then((post) => post && bubbles.regreet(post));

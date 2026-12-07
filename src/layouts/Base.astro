@@ -15,7 +15,7 @@ import '@fontsource/m-plus-1p/latin-500.css';
 import '@fontsource/m-plus-1p/latin-700.css';
 import '@fontsource/m-plus-1p/latin-800.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
-import { AUTHOR, FOOTER_NAV, SITE, UNDER_CONSTRUCTION } from '../site';
+import { AUTHOR, FOOTER_NAV, SITE, UNDER_CONSTRUCTION, isOpen } from '../site';
 import { absUrl, pagePath } from '../lib/content';
 import { OG_HEIGHT, OG_WIDTH, ogAlt, ogPathForPage } from '../lib/og';
 import { person, website } from '../lib/schema';
@@ -253,7 +253,7 @@ const updates = embed || UNDER_CONSTRUCTION ? undefined : (await getUpdates()).h
           <ThemeToggle />
           <StartButton />
           <VolumeSlider />
-          {!UNDER_CONSTRUCTION && <MusicWidget />}
+          {isOpen('/apps/music/') && <MusicWidget />}
           <Lobby>
             <slot />
           </Lobby>
@@ -265,7 +265,7 @@ const updates = embed || UNDER_CONSTRUCTION ? undefined : (await getUpdates()).h
           </a>
           <Frame />
           <ThemeToggle />
-          {!UNDER_CONSTRUCTION && <MusicWidget />}
+          {isOpen('/apps/music/') && <MusicWidget />}
           <section class="plaza" data-plaza transition:persist="plaza" />
           {app ? (
             <main id="main" class="col col-app">

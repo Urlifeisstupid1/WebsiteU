@@ -10,7 +10,7 @@
 // - A game or a video on the page holds it (`hold`): it fades out and waits, then comes back.
 // - One tab plays at a time. M mutes it, along with the UI sounds (sfx.ts).
 import { MUSIC, type Track } from '../../data/music';
-import { UNDER_CONSTRUCTION } from '../../site';
+import { isOpen } from '../../site';
 import { storedVolume } from '../volume';
 import { STATE, createPlayer, type Player } from './youtube';
 export { FRAME, stage } from './youtube';
@@ -42,10 +42,10 @@ const VOLUME = 25;
 const STOPPED = 'music-stopped';
 const tracks = MUSIC.tracks;
 /**
- * The site under construction (or no tracks): the radio is switched off, never loads YouTube, and
+ * Music shut (SHUT in site.ts, and so always under construction) or no tracks: the radio is switched off, never loads YouTube, and
  * the plaza keeps its own theme.
  */
-const OFF = tracks.length === 0 || UNDER_CONSTRUCTION;
+const OFF = tracks.length === 0 || !isOpen('/apps/music/');
 
 const state: MusicState = {
   tracks,

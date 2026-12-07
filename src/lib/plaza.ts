@@ -38,13 +38,11 @@ export async function getPlazaData(): Promise<PlazaData> {
     const file = `${app.href.replace(/^\/|\/$/g, '').replace(/[/#]+/g, '-')}.webp`;
     if (existsSync(`public/plaza/icons/${file}`)) featured.push({ ...CUBES['/apps/'], label: app.label, href: app.href, art: `/plaza/icons/${file}`, feature: true, kind: 'apps' });
   }
-  // Under construction: blocks still shut wear the work-in-progress art, and the feature slots turn
-  // through only what's already open (a "Coming soon" block if nothing is).
-  if (UNDER_CONSTRUCTION) {
-    for (const c of sections) if (!isOpen(c.href)) c.art = WIP.art;
-    const open = featured.filter((c) => isOpen(c.href));
-    featured.splice(0, featured.length, ...(open.length ? open : [{ ...CUBES['/apps/'], label: 'Coming soon', href: WIP.href, art: WIP.art, feature: true, kind: 'apps' }]));
-  }
+  // Blocks still shut (under construction, or kept in SHUT) wear the work-in-progress art, and the
+  // feature slots turn through only what's already open (a "Coming soon" block if nothing is).
+  for (const c of sections) if (!isOpen(c.href)) c.art = WIP.art;
+  const open = featured.filter((c) => isOpen(c.href));
+  featured.splice(0, featured.length, ...(open.length ? open : [{ ...CUBES['/apps/'], label: 'Coming soon', href: WIP.href, art: WIP.art, feature: true, kind: 'apps' }]));
   // Without JavaScript the slots show the first few; the plaza swaps in a random pick on each visit.
   const cubes: PlazaCube[] = [...featured.slice(0, FEATURED), ...sections];
   const cubeOf = (href: string) => cubes.findIndex((c) => !c.feature && c.href === href);
@@ -115,12 +113,13 @@ export async function getPlazaData(): Promise<PlazaData> {
         posts.push({ cube, tag: cubes[cube].label, text, href: WIP.href, kind: 'wip' });
       });
     }
-    // And about the sections that just opened, under their own blocks.
-    for (const [href, lines] of Object.entries(JUST_OPENED)) {
-      const cube = cubeOf(href);
-      if (cube < 0 || !isOpen(href)) continue;
-      for (const text of lines) posts.push({ cube, tag: cubes[cube].label, text, href, kind: 'opened' });
-    }
+  }
+  // About the sections that just opened, under their own blocks: while under construction and once
+  // the site opens too (empty JUST_OPENED out when the news is old).
+  for (const [href, lines] of Object.entries(JUST_OPENED)) {
+    const cube = cubeOf(href);
+    if (cube < 0 || !isOpen(href)) continue;
+    for (const text of lines) posts.push({ cube, tag: cubes[cube].label, text, href, kind: 'opened' });
   }
 
   // A Mii from a QR image is named after its file: "Steve Jobs.png" is Steve Jobs.

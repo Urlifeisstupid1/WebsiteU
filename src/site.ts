@@ -18,12 +18,17 @@ export const WIP = { href: '/wip/', art: '/plaza/icons/wip.webp', lobby: '/art/l
  */
 export const OPEN: string[] = ['/about/', '/contact/', '/cv/', '/privacy/', '/credits/', '/welcome/', '/apps/', '/mii/', '/projects/'];
 
-/** Pages under an open section that stay shut while the site is under construction: the hidden apps (`hidden` in data/apps.ts). The Worker reads this too. */
-export const SHUT: string[] = ['/apps/music/'];
+/**
+ * Pages kept shut, under construction or not, until they're ready: the hidden apps (`hidden` in
+ * data/apps.ts) and the plaza's "Coming soon" block. Their blocks and links wear the work in
+ * progress art and lead to /wip/, and the Worker answers them with the /wip/ page. The Worker reads
+ * this too. Take a page out when it's ready to open.
+ */
+export const SHUT: string[] = ['/apps/music/', '/soon/'];
 
-/** Whether a page is open: always, once the site is; while it's under construction, if its section is in OPEN and it isn't in SHUT. */
+/** Whether a page is open: never while it's in SHUT; otherwise always once the site is, and while it's under construction, if its section is in OPEN. */
 const under = (href: string, path: string) => href === path || href.startsWith(path);
-export const isOpen = (href: string) => !UNDER_CONSTRUCTION || (OPEN.some((path) => under(href, path)) && !SHUT.some((path) => under(href, path)));
+export const isOpen = (href: string) => !SHUT.some((path) => under(href, path)) && (!UNDER_CONSTRUCTION || OPEN.some((path) => under(href, path)));
 
 /**
  * What the start screen's speech bubble says over your floating Mii (plaza/Lobby.astro): what the

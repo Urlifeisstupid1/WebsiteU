@@ -37,7 +37,7 @@ Shut today: `/blogs/`, `/timeline/`, `/apps/music/`, and the "Coming soon" block
 5. [ ] Clear the cone lines the crowd says about building the site (`WIP_TALK` and `WIP_WELCOME`
        stop being said by themselves once it's open), and write a few "we're open" lines for
        `JUST_OPENED`. Those keep being said after opening, so empty it again when the news is old.
-6. [ ] `pnpm check && pnpm build`, `pnpm test:doodles`, then look round the plaza and every page.
+6. [ ] `pnpm check && pnpm build`, `pnpm test:doodles`, `pnpm test:review`, then look round the plaza and every page.
 
 ## Found in the dry run (7 December 2026)
 

@@ -191,6 +191,10 @@ added since the last visit, and your Mii's greeting says what's new.
 - `pnpm check && pnpm build` before every change. `AGENTS.md` has the rest of the rules.
 - `pnpm test:doodles` (`scripts/test-doodles.mjs`): after `pnpm build`, it starts the site on a fresh
   local database and runs 25 checks on Plaza Doodles' sending, limits, hiding, review lock and Matrix ping (to a stand-in Matrix server).
+- `pnpm test:review` (`scripts/test-review.mjs`): after `pnpm build`, it opens the doodle review page
+  in a browser against a stand-in review API and runs 29 checks on its buttons: approving and
+  rejecting one or several, Undo (and the Z key), and that actions reach the server only once the
+  Undo runs out, or at once when something else is done or the page is left.
 - `pnpm test:miis` (`scripts/test-miis.mjs`): with the site running locally, it loads every plaza Mii
   in the Mii Studio and checks its QR code reads back as the same Mii.
 

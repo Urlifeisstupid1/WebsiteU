@@ -1,0 +1,193 @@
+// Checks the doodle review page's own buttons in a browser: approving and rejecting one or several,
+// Undo, and that what's done reaches the server only once the Undo has run out (or at once when
+// something else is done, or the page is left). The built page is served from dist/ here, with a
+// stand-in for the review API (worker/doodles.js) that keeps a few made-up doodles in memory and
+// writes down what the page sends. Nothing real is touched. Run `pnpm build` first, then
+// `pnpm test:review`. Needs Playwright with Chromium, as `pnpm test:miis` does.
+//
+// The Worker's side of the review (only Coburn gets in) is checked by `pnpm test:doodles`.
+import { createServer } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { extname, join, normalize } from 'node:path';
+
+// Needs Playwright with Chromium, as scripts/test-miis.mjs does.
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const PORT = 8797;
+const BASE = `http://localhost:${PORT}`;
+const DIST = new URL('../dist/', import.meta.url).pathname;
+const API = '/apps/doodles/review/api/';
+const UNDO_FOR = 5000;
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
+/** A 1 by 1 PNG, for the doodles' pictures. */
+const DOT = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+
+let failed = 0;
+function check(what, ok, detail = '') {
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${ok || !detail ? '' : `: ${detail}`}`);
+  if (!ok) failed++;
+}
+
+/** The stand-in's doodles, and every action the page sent, in order. */
+let doodles = [];
+let sent = [];
+/** Doodles whose action the stand-in turns down, to see the page put them back. */
+let refuse = new Set();
+function reset() {
+  const t = Math.floor(Date.now() / 1000);
+  doodles = [
+    { id: 'd1', created: t - 400, feeling: 'happy', status: 'pending' },
+    { id: 'd2', created: t - 300, feeling: 'like', status: 'pending' },
+    { id: 'd3', created: t - 200, feeling: 'puzzled', status: 'pending' },
+    { id: 'd4', created: t - 100, feeling: 'normal', status: 'pending' },
+    { id: 'a1', created: t - 9000, decided: t - 8000, feeling: 'happy', status: 'approved' },
+  ];
+  sent = [];
+  refuse = new Set();
+}
+
+const server = createServer(async (req, res) => {
+  const path = decodeURIComponent(new URL(req.url, BASE).pathname);
+  if (path.startsWith(API)) {
+    const rest = path.slice(API.length);
+    if (req.method === 'GET' && (rest === 'pending' || rest === 'approved')) {
+      const list = doodles.filter((d) => d.status === rest).map(({ status, ...d }) => d);
+      return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(list));
+    }
+    if (req.method === 'GET' && rest.endsWith('.png')) return res.writeHead(200, { 'Content-Type': 'image/png' }).end(DOT);
+    const act = /^([\w-]+)\/(approve|reject|remove)$/.exec(rest);
+    if (act && req.method === 'POST') {
+      const [, id, what] = act;
+      sent.push(`${id} ${what}`);
+      if (refuse.has(id)) return res.writeHead(500).end();
+      if (what === 'remove') doodles = doodles.filter((d) => d.id !== id);
+      else for (const d of doodles) if (d.id === id) Object.assign(d, { status: what === 'approve' ? 'approved' : 'rejected', decided: Math.floor(Date.now() / 1000) });
+      return res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"ok":true}');
+    }
+    return res.writeHead(404).end();
+  }
+  // Everything else from the built site, as the Worker's files would be.
+  let file = normalize(join(DIST, path));
+  if (!file.startsWith(DIST)) return res.writeHead(403).end();
+  try {
+    if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
+    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(await readFile(file));
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+await new Promise((r) => server.listen(PORT, r));
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const ids = (status) => page.$$eval(`[data-list="${status}"] .rv-card:not(.is-gone):not(.is-approved)`, (cards) => cards.map((c) => c.dataset.id));
+  const count = (status) => page.textContent(`[data-count="${status}"]`);
+  const toast = () => page.$eval('[data-toast]', (t) => (t.hidden ? '' : t.querySelector('[data-toast-text]').textContent));
+  const button = (id, action) => page.click(`.rv-card[data-id="${id}"] [data-action="${action}"]`);
+  const open = async () => {
+    reset();
+    await page.goto(BASE + '/apps/doodles/review/');
+    await page.waitForSelector('.rv-card[data-id="d1"]');
+    await wait(400);
+  };
+
+  // It loads what's waiting, oldest first, and what's approved.
+  await open();
+  check('the waiting doodles load, oldest first', (await ids('pending')).join() === 'd1,d2,d3,d4', (await ids('pending')).join());
+  check('the counts show 4 waiting and 1 approved', (await count('pending')) === '4' && (await count('approved')) === '1');
+  check('the tab title shows how many are waiting', (await page.title()) === '(4) Review doodles', await page.title());
+
+  // One approved: it moves over at once, but reaches the server only once the Undo runs out.
+  await button('d1', 'approve');
+  await wait(400);
+  check('an approved doodle leaves the waiting list', !(await ids('pending')).includes('d1'));
+  check('and counts as approved straight away', (await count('approved')) === '2', await count('approved'));
+  check('Undo is offered', (await toast()) === 'Doodle approved.', await toast());
+  check('nothing is sent while Undo is offered', sent.length === 0, sent.join());
+  await wait(UNDO_FOR + 600);
+  check('it is sent once the Undo runs out', sent.join() === 'd1 approve', sent.join());
+  check('and the Undo goes', (await toast()) === '');
+
+  // Undone: it's back where it was, and nothing is sent.
+  await open();
+  await button('d2', 'reject');
+  await wait(300);
+  await page.click('[data-undo]');
+  await wait(400);
+  check('Undo puts it back in its place', (await ids('pending')).join() === 'd1,d2,d3,d4', (await ids('pending')).join());
+  await wait(UNDO_FOR + 600);
+  check('and nothing is sent', sent.length === 0, sent.join());
+
+  // Z undoes too, and the A key approves the first one waiting.
+  await open();
+  await page.keyboard.press('a');
+  await wait(400);
+  check('the A key approves the first one waiting', !(await ids('pending')).includes('d1') && (await toast()) === 'Doodle approved.');
+  await page.keyboard.press('z');
+  await wait(400);
+  check('the Z key undoes it', (await ids('pending')).join() === 'd1,d2,d3,d4' && (await count('approved')) === '1', (await ids('pending')).join());
+
+  // Several at once.
+  await open();
+  check('the bar for several is hidden with none ticked', await page.$eval('[data-bar]', (b) => b.hidden));
+  await page.check('.rv-card[data-id="d2"] .rv-pick input');
+  await page.check('.rv-card[data-id="d3"] .rv-pick input');
+  check('ticking two shows the bar', (await page.textContent('[data-picked]')) === '2 selected', await page.textContent('[data-picked]'));
+  const labels = await page.$$eval('[data-bar-actions] button', (b) => b.map((x) => x.textContent.trim()));
+  check('with Reject 2 and Approve 2', labels.join() === 'Reject 2,Approve 2', labels.join());
+  await page.click('[data-all]');
+  check('Select all ticks them all', (await page.textContent('[data-picked]')) === '4 selected' && (await page.textContent('[data-all]')) === 'Clear');
+  await page.click('[data-all]');
+  check('and Clear unticks them', await page.$eval('[data-bar]', (b) => b.hidden));
+  await page.check('.rv-card[data-id="d2"] .rv-pick input');
+  await page.check('.rv-card[data-id="d3"] .rv-pick input');
+  await page.click('[data-bar-actions] button:has-text("Approve 2")');
+  await wait(400);
+  check('Approve 2 approves both', (await ids('pending')).join() === 'd1,d4' && (await count('approved')) === '3', (await ids('pending')).join());
+  check('with one Undo for both', (await toast()) === '2 doodles approved.', await toast());
+  check('and the bar goes', await page.$eval('[data-bar]', (b) => b.hidden));
+
+  // Something else done sends what was held at once.
+  await button('d1', 'reject');
+  await wait(400);
+  check('a new action sends the one before at once', sent.sort().join() === 'd2 approve,d3 approve', sent.join());
+  check('and offers Undo for the new one', (await toast()) === 'Doodle rejected.', await toast());
+
+  // Leaving the page sends what's held rather than dropping it.
+  await page.goto(BASE + '/privacy/');
+  await wait(800);
+  check('leaving the page sends what was held', sent.includes('d1 reject'), sent.join());
+
+  // Approved ones can be taken down, several at once too.
+  await open();
+  await page.click('[data-show="approved"]');
+  await page.check('.rv-card[data-id="a1"] .rv-pick input');
+  const down = await page.$$eval('[data-bar-actions] button', (b) => b.map((x) => x.textContent.trim()));
+  check('approved ones offer Take down', down.join() === 'Take down 1', down.join());
+  await page.click('[data-bar-actions] button');
+  await wait(UNDO_FOR + 600);
+  check('and are taken down once the Undo runs out', sent.join() === 'a1 remove' && (await count('approved')) === '0', sent.join());
+
+  // One the server turns down comes back, with a note.
+  await open();
+  refuse.add('d4');
+  await button('d4', 'approve');
+  await wait(UNDO_FOR + 800);
+  check('one that doesn’t go through comes back', (await ids('pending')).includes('d4') && (await count('approved')) === '1', (await ids('pending')).join());
+  check('with a note saying so', ((await page.textContent('[data-note]')) ?? '').includes('didn’t go through'), await page.textContent('[data-note]'));
+
+  check('no errors on the page', errors.length === 0, errors.join(' | '));
+} catch (err) {
+  check('the run finished', false, err.message);
+} finally {
+  await browser.close();
+  server.close();
+}
+
+console.log(failed ? `\n${failed} failed` : '\nAll passed');
+process.exit(failed ? 1 : 0);

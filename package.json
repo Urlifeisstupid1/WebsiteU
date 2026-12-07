@@ -16,7 +16,8 @@
     "og:capture": "node scripts/og-capture.mjs",
     "mii:outline": "node scripts/mii-outline.mjs",
     "music": "node scripts/music.mjs",
-    "bpm": "node scripts/bpm.mjs"
+    "bpm": "node scripts/bpm.mjs",
+    "test:doodles": "node scripts/test-doodles.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.7",

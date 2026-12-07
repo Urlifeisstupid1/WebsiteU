@@ -3,14 +3,34 @@
 // the pages do, and checks what comes back. Run `pnpm build` first, then `pnpm test:doodles`.
 //
 // What it can't check is Coburn's own sign in: Cloudflare Access signs that, so here the review
-// side is only checked to turn everyone else away.
+// side is only checked to turn everyone else away. The Matrix ping goes to a stand-in Matrix
+// server here, with a made-up room and token, so no real message is sent.
 import { spawn, execFileSync } from 'node:child_process';
+import { createServer } from 'node:http';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const PORT = 8799;
 const BASE = `http://localhost:${PORT}`;
+const MATRIX_PORT = 8798;
+const ROOM = '!doodles:test.example';
+const TOKEN = 'not-a-real-token';
+/** What the stand-in Matrix server was sent. */
+const pings = [];
+const matrix = createServer((req, res) => {
+  let body = '';
+  req.on('data', (c) => (body += c));
+  req.on('end', () => {
+    pings.push({ method: req.method, path: req.url, auth: req.headers.authorization, body });
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"event_id":"$test"}');
+  });
+});
+await new Promise((r) => matrix.listen(MATRIX_PORT, r));
+const pinged = async (n) => {
+  for (let i = 0; i < 20 && pings.length < n; i++) await new Promise((r) => setTimeout(r, 250));
+  return pings.length;
+};
 const store = mkdtempSync(join(tmpdir(), 'doodles-test-'));
 let server = null;
 let failed = 0;
@@ -21,7 +41,8 @@ function check(what, ok, detail = '') {
 }
 
 async function start() {
-  server = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', store], { stdio: 'ignore', detached: true });
+  const vars = [`MATRIX_HOMESERVER:http://localhost:${MATRIX_PORT}`, `MATRIX_ROOM:${ROOM}`, `MATRIX_TOKEN:${TOKEN}`].flatMap((v) => ['--var', v]);
+  server = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', store, ...vars], { stdio: 'ignore', detached: true });
   for (let i = 0; i < 60; i++) {
     try {
       await fetch(BASE + '/');
@@ -66,6 +87,22 @@ try {
   // Sending, and what's turned away.
   let res = await send({ ink: ink(), feeling: 'happy' });
   check('a drawing sends', res.status === 200 && (await res.json()).ok === true, String(res.status));
+
+  // It pings Coburn on Matrix: into the room, signed in as the bot, with a link to the review page.
+  check('a new drawing pings Matrix', (await pinged(1)) === 1, `${pings.length} pings`);
+  const ping = pings[0] ?? {};
+  check(
+    'the ping goes to the room',
+    ping.method === 'PUT' && new RegExp(`^/_matrix/client/v3/rooms/${encodeURIComponent(ROOM)}/send/m\\.room\\.message/doodles-\\d+$`).test(ping.path ?? ''),
+    `${ping.method} ${ping.path}`,
+  );
+  check('the ping is signed in as the bot', ping.auth === `Bearer ${TOKEN}`);
+  const message = JSON.parse(ping.body || '{}');
+  check(
+    'the ping says a doodle is waiting, with the review link',
+    message.msgtype === 'm.text' && message.body === `A new doodle is waiting for you: ${BASE}/apps/doodles/review/`,
+    message.body,
+  );
   res = await send({ ink: ink(0), feeling: 'happy' });
   check('a blank drawing is turned away', res.status === 400, String(res.status));
   res = await send({ ink: 'not a drawing', feeling: 'happy' });
@@ -81,6 +118,8 @@ try {
   for (const feeling of ['like', 'puzzled']) await send({ ink: ink(), feeling });
   res = await send({ ink: ink(), feeling: 'normal' });
   check('the fourth in an hour waits', res.status === 429, String(res.status));
+  await pinged(2);
+  check('more drawings within five minutes don’t ping again', pings.length === 1, `${pings.length} pings`);
 
   // Waiting drawings stay hidden.
   const waiting = sql("SELECT id FROM doodles WHERE status = 'pending'");
@@ -117,6 +156,7 @@ try {
   check('the run finished', false, err.message);
 } finally {
   stop();
+  matrix.close();
   rmSync(store, { recursive: true, force: true });
 }
 

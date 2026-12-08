@@ -52,7 +52,7 @@ const hello = `${ALBUMS.length} albums. Point at one to see what's in it.`;
 </Page>
 
 <script>
-  import { photosOf, smallUrl } from '../../lib/gallery';
+  import { afterPageChange, photosOf, smallUrl } from '../../lib/gallery';
 
   document.addEventListener('astro:page-load', () => {
     const grid = document.querySelector<HTMLElement>('[data-albums]');
@@ -74,7 +74,7 @@ const hello = `${ALBUMS.length} albums. Point at one to see what's in it.`;
     const albums = [...grid.querySelectorAll<HTMLElement>('.album')];
     const counts = albums.map(async (a) => {
       const slug = a.dataset.slug!;
-      const photos = await photosOf(slug);
+      const [photos] = await Promise.all([photosOf(slug), afterPageChange()]);
       const cells = a.querySelectorAll<HTMLElement>('.cell');
       cells.forEach((cell, i) => {
         const p = photos[i];

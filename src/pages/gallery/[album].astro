@@ -66,7 +66,7 @@ const { album } = Astro.props as { album: Album };
 </Base>
 
 <script>
-  import { bigUrl, dayOf, monthOf, photosOf, smallUrl, type Photo } from '../../lib/gallery';
+  import { afterPageChange, bigUrl, dayOf, monthOf, photosOf, smallUrl, type Photo } from '../../lib/gallery';
 
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-album]');
@@ -148,7 +148,8 @@ const { album } = Astro.props as { album: Album };
       noteText.textContent = newest ? `${blurb} Newest photo ${newest}.` : blurb;
     };
 
-    photosOf(slug).then(fill, () => {
+    // In only once the page change has finished (afterPageChange), however soon they come.
+    Promise.all([photosOf(slug), afterPageChange()]).then(([list]) => fill(list), () => {
       grid.removeAttribute('aria-busy');
       grid.replaceChildren();
       $('[data-count]', root).textContent = '';
@@ -156,6 +157,18 @@ const { album } = Astro.props as { album: Album };
       noteTitle.textContent = 'Photos are taking a nap!';
       noteText.textContent = "They couldn't be fetched just now. Try again in a little while.";
     });
+
+    // Leaving, the page change animation takes a picture of this page too: the grid is cut to what is
+    // on screen first, so a long album isn't thousands of pixels tall in it (afterPageChange).
+    document.addEventListener(
+      'astro:before-preparation',
+      () => {
+        if (!grid.isConnected) return;
+        grid.style.maxHeight = `${Math.max(0, innerHeight - grid.getBoundingClientRect().top + 40)}px`;
+        grid.style.overflow = 'clip';
+      },
+      { once: true },
+    );
 
     // Pointing at a photo tells you about it in the Mii's bubble.
     const tell = (e: Event) => {

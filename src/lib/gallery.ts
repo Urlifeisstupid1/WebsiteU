@@ -50,3 +50,16 @@ export function photosOf(slug: string): Promise<Photo[]> {
   }
   return p;
 }
+
+/**
+ * Resolves once any page change animation has finished. The photos go in only then: the animation
+ * works from a picture of the page, and a phone can't take one of a page as tall as a full album
+ * (thousands of pixels), so it squashes it. Until it ends the page is only the short skeleton.
+ */
+export function afterPageChange(): Promise<unknown> {
+  const running = document.getAnimations().filter((a) => {
+    const target = (a.effect as KeyframeEffect | null)?.pseudoElement;
+    return typeof target === 'string' && target.startsWith('::view-transition');
+  });
+  return Promise.all(running.map((a) => a.finished.catch(() => null)));
+}

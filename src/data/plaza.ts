@@ -12,7 +12,7 @@ import type { CubeStyle, MiiLook } from '../components/plaza/types';
 export const FEATURED = 1;
 
 export const CUBES: Record<string, CubeStyle> = {
-  // The big block beside Music: the photo gallery, taped off until it's built (SHUT in src/site.ts).
+  // The big block beside Music: the photo gallery.
   '/gallery/': { label: 'Gallery', icon: 'blocks', colors: ['#5fd6a9', '#1f9a6e'] },
   '/contact/': { label: 'Contact', icon: 'envelope', colors: ['#62c4ff', '#2380dc'] },
   '/apps/music/': { label: 'Music', icon: 'music', colors: ['#ff8fc4', '#dd3f85'] },

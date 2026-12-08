@@ -16,16 +16,16 @@ export const WIP = { href: '/wip/', art: '/plaza/icons/wip.webp', lobby: '/art/l
  * everything under them), and their plaza block, lobby link and menu tile get their own art back.
  * Add a section's path here when it's ready. The Worker reads this list too, from /open.json.
  */
-export const OPEN: string[] = ['/about/', '/contact/', '/cv/', '/privacy/', '/credits/', '/welcome/', '/apps/', '/mii/', '/projects/'];
+export const OPEN: string[] = ['/about/', '/contact/', '/cv/', '/privacy/', '/credits/', '/welcome/', '/apps/', '/mii/', '/projects/', '/gallery/'];
 
 /**
  * Pages kept shut, under construction or not, until they're ready: the hidden apps (`hidden` in
- * data/apps.ts) and the plaza's Gallery block until it's built. Their plaza blocks keep their own art
+ * data/apps.ts), such as Music. Their plaza blocks keep their own art
  * with work in progress tape across it, their links lead to /wip/, and the Worker answers them with
  * the /wip/ page. The Worker reads
  * this too. Take a page out when it's ready to open.
  */
-export const SHUT: string[] = ['/apps/music/', '/gallery/'];
+export const SHUT: string[] = ['/apps/music/'];
 
 /** Whether a page is open: never while it's in SHUT; otherwise always once the site is, and while it's under construction, if its section is in OPEN. */
 const under = (href: string, path: string) => href === path || href.startsWith(path);

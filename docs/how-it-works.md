@@ -17,8 +17,8 @@ check there when something here looks out of date.
   with the `/wip/` page. The files the plaza needs to run (`FILES` in `worker/index.js`) still load.
   An address that was never a page gets the 404 page.
 - **Kept shut.** A page in `SHUT` (`src/site.ts`) stays shut whether the site is under construction
-  or open: the Worker answers it with the `/wip/` page, even if it has no page of its own yet
-  (`/gallery/`), and the plaza, lobby, sitemap and search treat it as closed. Music's radio is off while
+  or open: the Worker answers it with the `/wip/` page, even if it has no page of its own yet,
+  and the plaza, lobby, sitemap and search treat it as closed. Music's radio is off while
   Music is shut.
 - **The private preview.** `worker/index.js` and `src/pages/wip.astro` also hold a private preview
   of the whole site, unlocked with the `PREVIEW_WORD` and `PREVIEW_KEY` secrets. It comes out when

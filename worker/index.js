@@ -175,7 +175,7 @@ async function keepHidden(request, env, url, res) {
 /** What everyone else gets while the site is under construction. */
 async function serve(request, env, url, path) {
   if (PAGES.has(path) || FILES.some((re) => re.test(path)) || isOpen(path, await openList(env, url))) return env.ASSETS.fetch(request);
-  // A page kept shut gets the work in progress page even if it has no page of its own yet (/gallery/).
+  // A page kept shut gets the work in progress page even if it has no page of its own yet.
   if (isShut(path, await openList(env, url))) return wipAt(request, env, url);
   if (!isPage(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   // An address that isn't a page at all gets the 404 page, and one that needs its slash is sent

@@ -32,6 +32,9 @@
     "ACCESS_AUD": "4828f8623e11a86b4a651da6393d416bb7da567ec693c4d5c31e71008ae3991a",
     // Where a new doodle pings Coburn (worker/doodles.js). MATRIX_ROOM, the room's ID, goes here
     // too once it's made; MATRIX_TOKEN, the bot's sign in, is a secret set in the dashboard.
-    "MATRIX_HOMESERVER": "https://matrix.coburnstaniland.com"
+    "MATRIX_HOMESERVER": "https://matrix.coburnstaniland.com",
+    // The gallery (worker/gallery.js): where Coburn's Immich is. Each album's share key is a secret
+    // set in the dashboard (IMMICH_SHARE_GAMES and IMMICH_SHARE_IRL), named in src/data/gallery.config.mjs.
+    "IMMICH_URL": "https://immich.coburnstaniland.com"
   }
 }

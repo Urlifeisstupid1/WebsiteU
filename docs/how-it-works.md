@@ -25,7 +25,14 @@ check there when something here looks out of date.
   the site opens (`AGENTS.md`, "Opening the whole site", and `docs/launch-checklist.md`).
 - **Settings and secrets.** Plain settings live in `wrangler.jsonc` `vars`, since each deploy
   replaces the dashboard's plain text ones with these. Secrets (`OWNER_EMAIL`, `MATRIX_TOKEN`, the
-  preview ones) are set in the Cloudflare dashboard and never in the repo.
+  preview ones, the gallery's `IMMICH_SHARE_GAMES` and `IMMICH_SHARE_IRL`) are set in the Cloudflare
+  dashboard and never in the repo.
+- **The gallery.** Its photos aren't part of the build. Each gallery page asks the Worker
+  (`worker/gallery.js`, under `/api/gallery/`) for an album's photos as it loads, showing skeletons
+  until they come, and the Worker reads them from Immich through the album's share link. It passes
+  on only the photos in those albums, as Immich's screen sized copies (no metadata, so no location),
+  and only once `/gallery/` is open (or to the private preview). The albums are listed in
+  `src/data/gallery.config.mjs`.
 - **Going back.** `docs/rollback.md` has the ways to put an earlier build back.
 
 ## The plaza (home page)

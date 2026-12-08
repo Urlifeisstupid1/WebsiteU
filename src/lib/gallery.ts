@@ -1,30 +1,52 @@
-// The gallery's albums and photos, as scripts/gallery.mjs saved them from Immich while the site
-// built (src/data/gallery.json). With no such file (`pnpm dev` without running the script first),
-// the gallery is empty.
+// The gallery's albums, in order (src/data/gallery.config.mjs). Their photos aren't part of the
+// build: each page asks the Worker for them as it loads (worker/gallery.js), showing skeletons until
+// they arrive.
 import { ALBUMS as CONFIG } from '../data/gallery.config.mjs';
-
-export interface Photo {
-  /** Full screen copy, and the small square one for the grid. */
-  src: string;
-  thumb: string;
-  w: number;
-  h: number;
-  /** The photo's description in Immich, if it has one. */
-  caption: string;
-  alt: string;
-  /** "30 Nov 2026", or empty if Immich has no date. */
-  taken: string;
-}
 
 export interface Album {
   slug: string;
   title: string;
   blurb: string;
   accent: string;
-  photos: Photo[];
 }
 
-const saved = Object.values(import.meta.glob<{ albums: Album[] }>('../data/gallery.json', { eager: true, import: 'default' }))[0];
+/** A photo as the Worker lists it: its Immich id, its shape (width over height) and when it was taken. */
+export interface Photo {
+  id: string;
+  r: number;
+  /** Local time it was taken, "2026-11-30T17:42:15", or empty. */
+  d: string;
+}
 
-/** The albums with photos, in the order of gallery.config.mjs. */
-export const ALBUMS: Album[] = CONFIG.flatMap((c) => saved?.albums.find((a) => a.slug === c.slug) ?? []).filter((a) => a.photos.length > 0);
+export const ALBUMS: Album[] = CONFIG.map(({ slug, title, blurb, accent }) => ({ slug, title, blurb, accent }));
+
+export const listUrl = (slug: string) => `/api/gallery/${slug}.json`;
+export const smallUrl = (slug: string, id: string) => `/api/gallery/${slug}/${id}/small.webp`;
+export const bigUrl = (slug: string, id: string) => `/api/gallery/${slug}/${id}/big.jpg`;
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "30 Nov 2026", or empty. */
+export const dayOf = (d: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d);
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1].slice(0, 3)} ${m[1]}` : '';
+};
+/** "November 2026", or "No date". */
+export const monthOf = (d: string) => {
+  const m = /^(\d{4})-(\d{2})/.exec(d);
+  return m ? `${MONTHS[Number(m[2]) - 1]} ${m[1]}` : 'No date';
+};
+
+/** An album's photos, asked for once per page view. */
+const asked = new Map<string, Promise<Photo[]>>();
+export function photosOf(slug: string): Promise<Photo[]> {
+  let p = asked.get(slug);
+  if (!p) {
+    p = fetch(listUrl(slug))
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((data: { photos: Photo[] }) => data.photos);
+    asked.set(slug, p);
+    // Not kept if it failed, so coming back tries again.
+    p.catch(() => asked.delete(slug));
+  }
+  return p;
+}

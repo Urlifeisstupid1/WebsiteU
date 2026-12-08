@@ -1,7 +1,8 @@
 ---
 // one album on one screen, as a console menu lays out its icons: a glossy bar with the
 // album's name and Slideshow, then every photo as a glossy square icon, grouped under month tabs.
-// Pointing at a photo shows its caption and date in the Mii info bar, which stays at the bottom.
+// The photos load with the page (worker/gallery.js), with skeletons until they come.
+// Pointing at a photo shows its date in the Mii info bar, which stays at the bottom.
 // Pressing a photo opens it full screen, where the arrow buttons (or arrow keys, or a swipe) step through.
 import Base from '../../layouts/Base.astro';
 import BackButton from '../../components/ui/BackButton.astro';
@@ -9,34 +10,19 @@ import { ALBUMS, type Album } from '../../lib/gallery';
 
 export const getStaticPaths = () => ALBUMS.map((album) => ({ params: { album: album.slug }, props: { album } }));
 const { album } = Astro.props as { album: Album };
-
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const SHORT = MONTHS.map((m) => m.slice(0, 3));
-const monthOf = (taken: string) => {
-  const [, mon, year] = taken.split(' ');
-  return mon && year ? `${MONTHS[SHORT.indexOf(mon)]} ${year}` : 'No date';
-};
-const groups: { month: string; items: ({ i: number } & Album['photos'][number])[] }[] = [];
-album.photos.forEach((ph, i) => {
-  const month = monthOf(ph.taken);
-  if (groups.at(-1)?.month !== month) groups.push({ month, items: [] });
-  groups.at(-1)!.items.push({ i, ...ph });
-});
-const first = album.photos[0];
-const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album.blurb;
 ---
 
 <Base title={album.title} description={album.blurb}>
   <BackButton href="/gallery/" label="Gallery" />
 
-  <div class="album" style={`--accent: ${album.accent}`} data-album>
+  <div class="album" style={`--accent: ${album.accent}`} data-album data-slug={album.slug} data-title={album.title} data-blurb={album.blurb}>
     <header class="bar">
-      <span class="icon" aria-hidden="true"><img src={first.thumb} alt="" /></span>
+      <span class="icon" aria-hidden="true"><span class="icon-face skel" data-icon /></span>
       <div class="titles">
         <h1>{album.title}</h1>
-        <span class="count"><b>{album.photos.length}</b> photos</span>
+        <span class="count" data-count><span class="skel line" /></span>
       </div>
-      <button type="button" class="tool" data-slideshow data-sfx>
+      <button type="button" class="tool" data-slideshow data-sfx disabled>
         <span class="disc" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
         </span>
@@ -44,32 +30,20 @@ const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album
       </button>
     </header>
 
-    <div class="groups" data-grid>
-      {
-        groups.map((g) => (
-          <section class="group" aria-label={g.month}>
-            <h2 class="month">{g.month}</h2>
-            <ul class="grid">
-              {g.items.map((t) => (
-                <li>
-                  <button type="button" class="ph" data-i={t.i} data-cap={t.caption || album.title} data-when={t.taken} data-sfx>
-                    <span class="frame">
-                      <img src={t.thumb} alt={t.alt} width="480" height="480" loading="lazy" />
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
+    <div class="groups" data-grid aria-busy="true">
+      <section class="group" aria-hidden="true" data-skeleton>
+        <span class="skel tab" />
+        <ul class="grid">
+          {Array.from({ length: 10 }, () => <li><span class="frame"><span class="skel face" /></span></li>)}
+        </ul>
+      </section>
     </div>
 
     <aside class="mii-note note" aria-live="polite" data-note>
       <img src="/mii/me-happy.webp" alt="" width="112" height="112" />
       <div class="bubble">
         <strong data-note-title>{album.title}</strong>
-        <span data-note-text>{hint}</span>
+        <span data-note-text>{album.blurb}</span>
       </div>
     </aside>
   </div>
@@ -81,7 +55,7 @@ const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album
     </div>
     <figure>
       <img data-big alt="" />
-      <figcaption><span data-vcap></span> <span class="when" data-vwhen></span></figcaption>
+      <figcaption><span class="when" data-vwhen></span></figcaption>
     </figure>
     <div class="vbar">
       <button type="button" class="pad" data-vprev data-sfx aria-label="Previous photo"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6" /></svg></b> Back one</button>
@@ -89,29 +63,105 @@ const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album
       <button type="button" class="pad" data-vnext data-sfx aria-label="Next photo">Next one <b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6" /></svg></b></button>
     </div>
   </dialog>
-  <script type="application/json" data-photos set:html={JSON.stringify(album.photos)} />
 </Base>
 
 <script>
+  import { bigUrl, dayOf, monthOf, photosOf, smallUrl, type Photo } from '../../lib/gallery';
+
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-album]');
     const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]');
     if (!root || !viewer || root.dataset.wired) return;
     root.dataset.wired = '1';
-    const photos = JSON.parse(document.querySelector('[data-photos]')!.textContent!) as { src: string; caption: string; alt: string; taken: string }[];
+    const { slug, title, blurb } = root.dataset as { slug: string; title: string; blurb: string };
     const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector<T>(s)!;
     const grid = $('[data-grid]', root);
     const big = $<HTMLImageElement>('[data-big]', viewer);
     const noteTitle = $('[data-note-title]', root);
     const noteText = $('[data-note-text]', root);
+    let photos: Photo[] = [];
     let at = 0;
     let timer = 0;
+
+    const altOf = (p: Photo) => (p.d ? `A photo from ${title}, ${dayOf(p.d)}` : `A photo from ${title}`);
+    // A photo fades in over its skeleton once it has arrived.
+    const picture = (src: string, alt: string, holder: HTMLElement) => {
+      const img = new Image();
+      img.alt = alt;
+      img.decoding = 'async';
+      img.onload = img.onerror = () => holder.classList.remove('skel');
+      img.src = src;
+      holder.append(img);
+      return img;
+    };
+
+    const fill = (list: Photo[]) => {
+      photos = list;
+      $('[data-count]', root).innerHTML = `<b>${list.length}</b> ${list.length === 1 ? 'photo' : 'photos'}`;
+      if (list[0]) picture(smallUrl(slug, list[0].id), '', $('[data-icon]', root));
+      else $('[data-icon]', root).classList.remove('skel');
+      const sections: HTMLElement[] = [];
+      let ul: HTMLElement | null = null;
+      let month = '';
+      list.forEach((p, i) => {
+        if (!ul || monthOf(p.d) !== month) {
+          month = monthOf(p.d);
+          const section = document.createElement('section');
+          section.className = 'group';
+          section.setAttribute('aria-label', month);
+          const h2 = document.createElement('h2');
+          h2.className = 'month';
+          h2.textContent = month;
+          ul = document.createElement('ul');
+          ul.className = 'grid';
+          section.append(h2, ul);
+          sections.push(section);
+        }
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ph';
+        b.dataset.i = String(i);
+        b.dataset.when = dayOf(p.d);
+        b.dataset.sfx = '';
+        const frame = document.createElement('span');
+        frame.className = 'frame';
+        const face = document.createElement('span');
+        face.className = 'face skel';
+        frame.append(face);
+        b.append(frame);
+        li.append(b);
+        ul.append(li);
+        const img = picture(smallUrl(slug, p.id), altOf(p), face);
+        img.loading = 'lazy';
+        img.width = img.height = 240;
+      });
+      grid.replaceChildren(...sections);
+      grid.removeAttribute('aria-busy');
+      if (!list.length) {
+        noteTitle.textContent = 'Nothing here yet!';
+        noteText.textContent = 'This album has no photos in it yet. Check back soon.';
+        return;
+      }
+      $<HTMLButtonElement>('[data-slideshow]', root).disabled = false;
+      const newest = dayOf(list[0].d);
+      noteText.textContent = newest ? `${blurb} Newest photo ${newest}.` : blurb;
+    };
+
+    photosOf(slug).then(fill, () => {
+      grid.removeAttribute('aria-busy');
+      grid.replaceChildren();
+      $('[data-count]', root).textContent = '';
+      $('[data-icon]', root).classList.remove('skel');
+      noteTitle.textContent = 'Photos are taking a nap!';
+      noteText.textContent = "They couldn't be fetched just now. Try again in a little while.";
+    });
 
     // Pointing at a photo tells you about it in the Mii's bubble.
     const tell = (e: Event) => {
       const b = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-i]') : null;
       if (!b) return;
-      noteTitle.textContent = b.dataset.cap!;
+      noteTitle.textContent = title;
       noteText.textContent = b.dataset.when ? `Taken ${b.dataset.when}. Press to see it full screen.` : 'Press to see it full screen.';
     };
     grid.addEventListener('pointerover', tell);
@@ -120,10 +170,14 @@ const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album
     const show = (i: number) => {
       at = (i + photos.length) % photos.length;
       const p = photos[at];
-      big.src = p.src;
-      big.alt = p.alt;
-      $('[data-vcap]', viewer).textContent = p.caption;
-      $('[data-vwhen]', viewer).textContent = p.taken;
+      // The small copy straight away (it's already here), then the sharp one once it has come.
+      big.src = smallUrl(slug, p.id);
+      const sharp = new Image();
+      sharp.onload = () => photos[at] === p && (big.src = sharp.src);
+      sharp.src = bigUrl(slug, p.id);
+      big.alt = altOf(p);
+      big.style.aspectRatio = String(p.r);
+      $('[data-vwhen]', viewer).textContent = dayOf(p.d);
       $('[data-vn]', viewer).textContent = `${at + 1} / ${photos.length}`;
       if (viewer.open && !matchMedia('(prefers-reduced-motion: reduce)').matches)
         big.animate([{ opacity: 0.4, scale: 0.97 }, { opacity: 1, scale: 1 }], { duration: 220, easing: 'ease-out' });
@@ -141,6 +195,7 @@ const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album
       viewer.showModal();
     });
     $('[data-slideshow]', root).addEventListener('click', () => {
+      if (!photos.length) return;
       show(0);
       viewer.showModal();
       $('[data-playing]', viewer).hidden = false;
@@ -199,7 +254,16 @@ const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album
     box-shadow: 0 3px 8px -3px rgb(0 0 0 / 0.4);
   }
 
-  .icon img {
+  .icon-face {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 14px;
+  }
+
+  .icon :global(img) {
     display: block;
     width: 100%;
     height: 100%;
@@ -289,7 +353,7 @@ const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album
   }
 
   /* Each month on a tab in the album's colour. */
-  .month {
+  .groups :global(.month) {
     display: inline-block;
     margin: 0 0 12px;
     padding: 3px 13px;
@@ -300,7 +364,7 @@ const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album
     font-weight: 800;
   }
 
-  .grid {
+  .groups :global(.grid) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px 12px;
@@ -310,12 +374,12 @@ const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album
   }
 
   @container (min-width: 560px) {
-    .grid {
+    .groups :global(.grid) {
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
   }
 
-  .ph {
+  .groups :global(.ph) {
     display: block;
     width: 100%;
     padding: 0;
@@ -324,12 +388,12 @@ const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album
     cursor: pointer;
   }
 
-  .ph:focus-visible {
+  .groups :global(.ph:focus-visible) {
     box-shadow: none;
   }
 
   /* A photo as a glossy square icon, with the sheen over its top half. */
-  .frame {
+  .groups :global(.frame) {
     position: relative;
     display: block;
     aspect-ratio: 1;
@@ -345,7 +409,7 @@ const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album
       scale 0.35s var(--ease-spring);
   }
 
-  .frame::after {
+  .groups :global(.frame)::after {
     content: '';
     position: absolute;
     inset: 4px 4px 55%;
@@ -354,7 +418,7 @@ const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album
     pointer-events: none;
   }
 
-  .frame img {
+  .groups :global(.face img) {
     display: block;
     width: 100%;
     height: 100%;
@@ -362,17 +426,60 @@ const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album
     object-fit: cover;
   }
 
-  .ph:hover .frame,
-  .ph:focus-visible .frame {
+  .groups :global(.ph:hover .frame),
+  .groups :global(.ph:focus-visible .frame) {
     scale: 1.06;
     box-shadow:
       var(--glow),
       0 10px 20px -8px light-dark(rgb(30 50 60 / 0.4), rgb(0 0 0 / 0.6));
   }
 
-  .ph:active .frame {
+  .groups :global(.ph:active .frame) {
     scale: 0.97;
     transition-duration: 0.08s;
+  }
+
+  /* A photo's place in its frame: a skeleton until the photo has come, which then fades in. */
+  .groups :global(.face) {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 14px;
+  }
+
+  .groups :global(.face img),
+  .icon :global(img) {
+    opacity: 0;
+    transition: opacity 0.35s ease-out;
+  }
+
+  .groups :global(.face:not(.skel) img),
+  .icon :global(.icon-face:not(.skel) img) {
+    opacity: 1;
+  }
+
+  /* The skeletons of a month tab and of the photo count. */
+  .tab {
+    display: block;
+    width: 130px;
+    height: 23px;
+    margin-bottom: 12px;
+    border-radius: 99px;
+  }
+
+  .line {
+    display: inline-block;
+    width: 70px;
+    height: 0.8em;
+    border-radius: 99px;
+    vertical-align: middle;
+  }
+
+  .tool:disabled {
+    opacity: 0.55;
+    cursor: default;
   }
 
   /* The Mii's bar stays in sight at the bottom while the photos scroll. */

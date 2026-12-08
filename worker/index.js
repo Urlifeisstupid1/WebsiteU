@@ -5,6 +5,7 @@
 // already live. An address that was never a page still gets the 404 page. What the plaza and the
 // WIP page need to run still loads.
 import { handle, isDoodles } from './doodles.js';
+import { gallery, isGallery } from './gallery.js';
 
 /** Pages that stay open: the plaza, the WIP page, and the share link's live plaza that X plays in a post (/x/ itself goes on to the plaza). */
 const PAGES = new Set(['/', '/wip/', '/player/']);
@@ -118,6 +119,13 @@ export default {
     const path = decodeURIComponent(url.pathname);
     // Plaza Doodles' posting and review (worker/doodles.js), open or under construction alike.
     if (isDoodles(path)) return handle(request, env, url, path, ctx);
+    // The gallery's photos (worker/gallery.js), once the gallery is open, or for the owner's preview.
+    if (isGallery(path)) {
+      const list = await openList(env, url);
+      const open = env.WIP === 'true' ? isOpen('/gallery/', list) : !isShut('/gallery/', list);
+      if (!open && !(await previewing(request, env)).ok) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+      return gallery(request, env, path, ctx);
+    }
     if (env.WIP !== 'true') {
       // Open: everything, but for the pages still kept shut (SHUT in src/site.ts, such as an app
       // not ready yet), which keep the work in progress page.

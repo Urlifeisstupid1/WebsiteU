@@ -1519,3 +1519,27 @@ html[data-plaza-move]::view-transition-new(root) {
     padding: 0;
   }
 }
+
+/* A skeleton: a soft grey place for something still loading (the gallery's photos), with a sheen
+   sweeping across it. Still for anyone who asks for less motion. */
+.skel {
+  background:
+    linear-gradient(100deg, transparent 30%, light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.07)) 50%, transparent 70%) 0 0 / 250% 100%,
+    light-dark(#e6eaec, #2a3135);
+  animation: skel-sheen 1.4s ease-in-out infinite;
+}
+
+@keyframes skel-sheen {
+  from {
+    background-position: 125% 0, 0 0;
+  }
+  to {
+    background-position: -125% 0, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel {
+    animation: none;
+  }
+}

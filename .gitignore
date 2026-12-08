@@ -39,6 +39,5 @@ Thumbs.db
 .netlify/
 .wrangler/
 
-# The gallery, fetched from Immich on every build (scripts/gallery.mjs)
-public/gallery/
-src/data/gallery.json
+# Local Worker secrets for wrangler dev
+.dev.vars

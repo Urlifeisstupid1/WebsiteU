@@ -375,10 +375,10 @@ export const SHAKING = {
 };
 
 export const JUST_OPENED: Record<string, string[]> = {
-  '/gallery/': [
-    'The tape is off the Gallery! Coburn put photos in there.',
-    'Game photos and real ones. I can never tell which is which.',
-    "I looked through the whole Gallery. I'm not in any of them.",
+  '/timeline/': [
+    'The Timeline is open! Consoles, servers and this very plaza, in order.',
+    'From a pile of consoles to a plaza full of Miis. Busy couple of years.',
+    'I tried to add myself to the Timeline. Apparently that is not how it works.',
   ],
 };
 

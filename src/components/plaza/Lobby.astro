@@ -20,11 +20,16 @@ import { existsSync } from 'node:fs';
 import { getImage } from 'astro:assets';
 import { INTRO, LOBBY_BUILT, LOBBY_NAV, SITE, SUPPORT, UNDER_CONSTRUCTION, WIP, isOpen } from '../../site';
 import { getEntries, urlOf } from '../../lib/content';
+import { ICONS } from '../../lib/tiles';
 
 /** A section's plaza block art, named after its path: /blogs/ is blogs.webp and /apps/music/ apps-music.webp, as a small copy (art/lobby/). */
-const nav = LOBBY_NAV.map((l) =>
-  isOpen(l.href) ? { ...l, icon: `/art/lobby/${l.href.replace(/^\/|\/$/g, '').replace(/\//g, '-')}.webp` } : { ...l, href: WIP.href, icon: WIP.lobby },
-);
+/** A page still shut keeps its own art with work in progress tape across it (-wip), or the cones if it has none. */
+const lobbyArt = (slug: string, open: boolean) =>
+  open ? `/art/lobby/${slug}.webp` : existsSync(`${ICONS}/${slug}.webp`) || existsSync(`public/lobby/${slug}.webp`) ? `/art/lobby/${slug}-wip.webp` : WIP.lobby;
+const nav = LOBBY_NAV.map((l) => {
+  const slug = l.href.replace(/^\/|\/$/g, '').replace(/\//g, '-');
+  return isOpen(l.href) ? { ...l, icon: lobbyArt(slug, true) } : { ...l, href: WIP.href, icon: lobbyArt(slug, false) };
+});
 /** Icons kept in public/lobby/ have small copies too; the rest (favicons) are small already. */
 /** The featured projects that are open, newest first, each with its icon (public/lobby/<id>.webp), or its cover if it has none. */
 const featured = await Promise.all(
@@ -41,7 +46,9 @@ const featured = await Promise.all(
     })),
 );
 const built = [...featured, ...LOBBY_BUILT.map((l) =>
-  !isOpen(l.href) ? { ...l, href: WIP.href, icon: WIP.lobby } : { ...l, icon: l.icon.replace(/^\/lobby\/([\w-]+)\.\w+$/, '/art/lobby/$1.webp') },
+  !isOpen(l.href)
+    ? { ...l, href: WIP.href, icon: /^\/lobby\/[\w-]+\.\w+$/.test(l.icon) ? l.icon.replace(/^\/lobby\/([\w-]+)\.\w+$/, '/art/lobby/$1-wip.webp') : WIP.lobby }
+    : { ...l, icon: l.icon.replace(/^\/lobby\/([\w-]+)\.\w+$/, '/art/lobby/$1.webp') },
 )];
 // Under construction, nothing here leaves for a page that isn't open yet.
 const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform).badge }));

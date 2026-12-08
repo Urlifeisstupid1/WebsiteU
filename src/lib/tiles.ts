@@ -37,8 +37,10 @@ export function tileFor(path: string): Tile | undefined {
   if (!style) return undefined;
   const label = style.label ?? [...NAV, ...FOOTER_NAV].find((l) => l.href === href)?.label ?? slugOf(href);
   const slug = slugOf(href);
-  // Under construction, every section not yet open wears the work-in-progress art, as on the plaza.
-  const art = !isOpen(href) ? '/art/icon/wip.webp' : existsSync(`${ICONS}/${slug}.webp`) ? `/art/icon/${slug}.webp` : `/art/tile/${slug}.svg`;
+  // A section not yet open keeps its own art with work in progress tape across it, as on the
+  // plaza, or wears the cones if it has none.
+  const painted = existsSync(`${ICONS}/${slug}.webp`);
+  const art = !isOpen(href) ? (painted ? `/art/icon/${slug}-wip.webp` : '/art/icon/wip.webp') : painted ? `/art/icon/${slug}.webp` : `/art/tile/${slug}.svg`;
   return { href, label, colors: style.colors, src: art };
 }
 

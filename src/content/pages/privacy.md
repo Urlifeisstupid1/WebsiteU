@@ -1,7 +1,7 @@
 ---
 title: "Privacy"
 description: "What this site keeps when you visit: what stays in your browser, the drawings you send, who hosts it, and the third parties involved."
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 This is a personal website. There are no accounts, no ads and no forms that ask for your details. The only thing you can send it is a drawing, through Plaza Doodles (below). Questions go through the [contact page](/contact/).
@@ -36,8 +36,9 @@ No name, email, account or IP address is stored with it, so a drawing can't be t
 
 **How long it's kept:**
 
-- **Turned down:** deleted after 7 days.
-- **Approved:** kept until Coburn takes it down. Then it's deleted.
+- **Turned down:** deleted once it's 7 days old. The clean-up runs whenever anyone sends a drawing, so if no one does for a while, a turned-down drawing can stay a bit longer than 7 days. It's still never shown.
+- **Approved:** kept until Coburn takes it down. Then it's deleted straight away.
+- **Backups:** Cloudflare's database keeps its own restore points for up to 30 days, so a deleted drawing can stay in those until they run out. They're only there to recover the site if something goes wrong, and nothing in them is shown.
 
 If there's a drawing you sent that you'd like taken down, ask through the [contact page](/contact/) and describe it.
 
@@ -45,7 +46,7 @@ If there's a drawing you sent that you'd like taken down, ask through the [conta
 
 - **What's limited:** up to 3 drawings an hour and 10 a day. To count those, the site keeps a scrambled code made from your IP address, which can't be turned back into the address.
 - **Changes daily:** the code changes every day, so one day's sending can't be linked to the next.
-- **How long it's kept:** it's kept only for the hour or day it counts, then deleted.
+- **How long it's kept:** only for the hour or day it counts. It's deleted after that, the next time anyone sends a drawing.
 - **Separate from drawings:** it's never stored with your drawing.
 
 When a drawing comes in, Coburn gets a notification on Coburn's own Matrix server. It only says that drawings are waiting, with a link to the review page. The drawing itself isn't in it.

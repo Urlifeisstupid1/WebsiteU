@@ -60,7 +60,8 @@ let albums = [];
 try {
   const all = await api('/albums');
   for (const album of ALBUMS) {
-    const found = all.find((a) => a.albumName === album.immich);
+    const want = album.immich.trim().toLowerCase();
+    const found = all.find((a) => String(a.albumName ?? '').trim().toLowerCase() === want);
     if (!found) {
       console.log(`gallery: no album called "${album.immich}" in Immich, so "${album.title}" is left out.`);
       continue;

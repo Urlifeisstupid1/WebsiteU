@@ -132,9 +132,15 @@ const SIZES = [
           <HugeIcon icon={PencilEdit02Icon} size={18} strokeWidth={2.1} />
           Keep drawing
         </button>
-        <button type="button" class="mv-submit" data-send data-sfx>
-          <HugeIcon icon={SentIcon} size={18} strokeWidth={2.1} />
-          Send
+        <button type="button" class="mv-submit mv-send" data-send data-sfx>
+          <span class="mv-send-face">
+            <HugeIcon icon={SentIcon} size={18} strokeWidth={2.1} />
+            Send
+          </span>
+          <span class="mv-spin" aria-hidden="true"></span>
+          <span class="mv-done" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </span>
         </button>
       </div>
       <p class="mv-post-note" data-post-note aria-live="polite"></p>
@@ -375,6 +381,115 @@ const SIZES = [
   .mv-submit:disabled {
     opacity: 0.5;
     cursor: default;
+  }
+
+  /* Send, while it sends: the button keeps its size, its words make way for a spinner, then a
+     check mark is drawn on green once the doodle is in. Shakes and comes back if it didn't go. */
+  .mv-send {
+    position: relative;
+  }
+
+  .mv-send-face {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.15s ease;
+  }
+
+  .mv-spin,
+  .mv-done {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mv-spin::before {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border: 2.6px solid rgb(255 255 255 / 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: mv-spin 0.7s linear infinite;
+  }
+
+  .mv-send[data-state] .mv-send-face {
+    opacity: 0;
+  }
+
+  .mv-send[data-state='sending'] .mv-spin,
+  .mv-send[data-state='sent'] .mv-done {
+    opacity: 1;
+  }
+
+  .mv-send[data-state]:disabled {
+    opacity: 1;
+  }
+
+  .mv-send[data-state='sent'] {
+    border-color: rgb(40 160 90 / 0.7);
+    background: linear-gradient(to bottom, #6ee39a, #27a95c);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.42),
+      inset 0 -2px 0 rgb(0 0 0 / 0.18),
+      0 3px 10px -2px rgb(39 169 92 / 0.5);
+    animation: mv-pop 0.45s var(--ease-spring);
+  }
+
+  .mv-send[data-state='sent'] svg {
+    stroke-dasharray: 24;
+    animation: mv-draw 0.32s 0.08s ease-out both;
+  }
+
+  .mv-send.is-shaking {
+    animation: mv-shake 0.42s ease-out;
+  }
+
+  @keyframes mv-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @keyframes mv-pop {
+    40% {
+      scale: 1.08;
+    }
+  }
+
+  @keyframes mv-draw {
+    from {
+      stroke-dashoffset: 24;
+    }
+  }
+
+  @keyframes mv-shake {
+    20% {
+      translate: -6px 0;
+    }
+    40% {
+      translate: 6px 0;
+    }
+    60% {
+      translate: -4px 0;
+    }
+    80% {
+      translate: 3px 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mv-send[data-state='sent'],
+    .mv-send[data-state='sent'] svg,
+    .mv-send.is-shaking {
+      animation: none;
+    }
+    .mv-spin::before {
+      animation-duration: 2s;
+    }
   }
 
   .mv-actions {

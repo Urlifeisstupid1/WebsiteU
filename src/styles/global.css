@@ -348,6 +348,53 @@
     color: var(--color-sky);
   }
 
+  /* Copied (scripts/copy.ts): a check mark pops in where the button's icon was, for a second. */
+  .copy-tick {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: #34c26b;
+    color: #fff;
+    box-shadow: 0 2px 6px -1px rgb(52 194 107 / 0.55);
+    animation: tick-pop 0.42s var(--ease-spring) both;
+  }
+
+  .copy-tick svg {
+    stroke-dasharray: 24;
+    animation: tick-draw 0.3s 0.1s ease-out both;
+  }
+
+  .is-copied .end {
+    display: none;
+  }
+
+  .is-copied .label {
+    color: light-dark(#1f8a4c, #6fdc9a);
+  }
+
+  @keyframes tick-pop {
+    from {
+      scale: 0;
+    }
+  }
+
+  @keyframes tick-draw {
+    from {
+      stroke-dashoffset: 24;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copy-tick,
+    .copy-tick svg {
+      animation: none;
+    }
+  }
+
   .menu-btn:hover .is-external,
   .menu-btn:focus-visible .is-external {
     translate: 1px -1px;

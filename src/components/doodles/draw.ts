@@ -288,7 +288,10 @@ export function mount(root: HTMLElement): () => void {
   }
   const closePost = () => {
     post.hidden = true;
-    if (sendButton) sendButton.disabled = false;
+    if (sendButton) {
+      sendButton.disabled = false;
+      delete sendButton.dataset.state;
+    }
     cancelAnimationFrame(raf);
     raf = 0;
     submit.focus();
@@ -318,6 +321,7 @@ export function mount(root: HTMLElement): () => void {
   sendButton?.addEventListener('click', async () => {
     if (!speaker || !ink.some((v) => v)) return;
     sendButton.disabled = true;
+    sendButton.dataset.state = 'sending';
     postNote.textContent = 'Sending...';
     try {
       const res = await fetch('/api/doodles', {
@@ -327,6 +331,7 @@ export function mount(root: HTMLElement): () => void {
       });
       const answer = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !answer.ok) throw new Error(answer.error ?? 'That didn’t send. Try again in a bit.');
+      sendButton.dataset.state = 'sent';
       postNote.textContent = 'Sent! It’ll show once Coburn has had a look.';
       // A clean page for the next one, kept until the overlay is closed.
       remember();
@@ -334,7 +339,11 @@ export function mount(root: HTMLElement): () => void {
       render();
     } catch (err) {
       postNote.textContent = err instanceof Error ? err.message : 'That didn’t send. Try again in a bit.';
+      delete sendButton.dataset.state;
       sendButton.disabled = false;
+      sendButton.classList.remove('is-shaking');
+      void sendButton.offsetWidth;
+      sendButton.classList.add('is-shaking');
     }
   });
   post.addEventListener('click', (e) => {

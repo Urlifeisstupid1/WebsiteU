@@ -41,6 +41,7 @@ While the site is under construction (`UNDER_CONSTRUCTION` in `src/site.ts`), se
 2. Take out any line in `WIP_TALK` and `WIP_WELCOME` that names the section or says it's closed (for example "I came for the blog and found a cone" once the blog opens).
 3. Add two or three lines about the section being open now to `JUST_OPENED`, keyed by its path. They're said under its block and link to it.
 4. Remove the previous opening's lines from `JUST_OPENED`, so only the newest section's are there.
+5. Add a Timeline entry for the opening: `src/content/timeline/opened-<section>/index.md`, kind `opened`, dated when it opens, linking to the section (see the other `opened-` entries).
 
 Then run `pnpm check && pnpm build`, and check the plaza's bubbles in a browser.
 

@@ -14,6 +14,8 @@ export const TIMELINE_KINDS: Record<string, KindMeta> = {
   hardware: { color: '#1f9457', label: 'Hardware' },
   milestone: { color: '#24b3cc', label: 'Milestone' },
   project: { color: '#d6519a', label: 'Project' },
+  /** A page or section of this site opening while it was being built. */
+  opened: { color: '#5fae3e', label: 'Opened' },
 };
 
 /** An item's kinds on the timeline board: an event's own, or `project` for a project listed beside them. */

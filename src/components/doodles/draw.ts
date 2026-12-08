@@ -339,11 +339,13 @@ export function mount(root: HTMLElement): () => void {
       render();
     } catch (err) {
       postNote.textContent = err instanceof Error ? err.message : 'That didn’t send. Try again in a bit.';
-      delete sendButton.dataset.state;
-      sendButton.disabled = false;
-      sendButton.classList.remove('is-shaking');
-      void sendButton.offsetWidth;
-      sendButton.classList.add('is-shaking');
+      // Red with a cross for a second, with a little shake, then back to Send to try again.
+      sendButton.dataset.state = 'failed';
+      setTimeout(() => {
+        if (sendButton.dataset.state !== 'failed') return;
+        delete sendButton.dataset.state;
+        sendButton.disabled = false;
+      }, 1000);
     }
   });
   post.addEventListener('click', (e) => {

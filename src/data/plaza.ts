@@ -375,10 +375,10 @@ export const SHAKING = {
 };
 
 export const JUST_OPENED: Record<string, string[]> = {
-  '/projects/': [
-    "The cones are off the Projects block! Go see what Coburn's built.",
-    "I read about Coburn's home server. It runs more than I do.",
-    'Fifteen services on one tiny PC? I can barely run one plaza.',
+  '/gallery/': [
+    'The tape is off the Gallery! Coburn put photos in there.',
+    'Game photos and real ones. I can never tell which is which.',
+    "I looked through the whole Gallery. I'm not in any of them.",
   ],
 };
 

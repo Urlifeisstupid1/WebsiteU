@@ -29,6 +29,8 @@ export async function drawIcons(cubes: PlazaCube[], size: number): Promise<HTMLC
       const g = canvas.getContext('2d');
       if (!g) throw new Error('2D canvas is unavailable');
       g.drawImage(img, 0, 0, size, size);
+      // A block still shut keeps its own art, taped off. The cones (wip.webp) bring their own tape.
+      if (cube.wip && painted && !cube.art?.endsWith('/wip.webp')) tape(g, size);
       if (painted) return canvas;
       // The name: heavy white letters lifted off the art by a soft shadow. Shrunk only if it would
       // crowd the edges.
@@ -53,6 +55,60 @@ export async function drawIcons(cubes: PlazaCube[], size: number): Promise<HTMLC
       return canvas;
     }),
   );
+}
+
+/**
+ * Two strips of work in progress tape across an icon, as on the cones' own art: one rising to the
+ * right across the top, one falling gently across the bottom. Yellow, edged in black, "WIP" with
+ * hazard stripes between, and a soft shadow under each.
+ */
+function tape(g: CanvasRenderingContext2D, s: number) {
+  const strip = (cy: number, angle: number) => {
+    const h = s * 0.13;
+    const long = s * 1.7;
+    g.save();
+    g.translate(s / 2, cy);
+    g.rotate(angle);
+    g.shadowColor = 'rgba(0, 0, 0, 0.35)';
+    g.shadowBlur = s * 0.03;
+    g.shadowOffsetY = s * 0.012;
+    g.fillStyle = '#1b1b1b';
+    g.fillRect(-long / 2, -h / 2, long, h);
+    g.shadowColor = 'transparent';
+    const border = s * 0.008;
+    const inner = h - border * 2;
+    const shine = g.createLinearGradient(0, -inner / 2, 0, inner / 2);
+    shine.addColorStop(0, '#ffdc3c');
+    shine.addColorStop(0.45, '#f6c711');
+    shine.addColorStop(1, '#e0ad00');
+    g.fillStyle = shine;
+    g.fillRect(-long / 2, -inner / 2, long, inner);
+    g.beginPath();
+    g.rect(-long / 2, -inner / 2, long, inner);
+    g.clip();
+    const step = s * 0.34;
+    g.font = `900 ${Math.round(inner * 0.68)}px ${FONT}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    for (let x = -long / 2; x < long / 2; x += step) {
+      g.fillStyle = '#1b1b1b';
+      g.fillText('WIP', x + step * 0.3, inner * 0.04);
+      // Three hazard stripes, leaning like the tape's own.
+      for (let k = 0; k < 3; k++) {
+        const x0 = x + step * 0.58 + k * inner * 0.32;
+        g.beginPath();
+        g.moveTo(x0, inner / 2);
+        g.lineTo(x0 + inner * 0.16, inner / 2);
+        g.lineTo(x0 + inner * 0.56, -inner / 2);
+        g.lineTo(x0 + inner * 0.4, -inner / 2);
+        g.closePath();
+        g.fill();
+      }
+    }
+    g.restore();
+  };
+  strip(s * 0.3, -0.26);
+  strip(s * 0.76, 0.1);
 }
 
 /** A small copy of an icon as an image URL, for the bubbles. */

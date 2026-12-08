@@ -38,9 +38,14 @@ export async function getPlazaData(): Promise<PlazaData> {
     const file = `${app.href.replace(/^\/|\/$/g, '').replace(/[/#]+/g, '-')}.webp`;
     if (existsSync(`public/plaza/icons/${file}`)) featured.push({ ...CUBES['/apps/'], label: app.label, href: app.href, art: `/plaza/icons/${file}`, feature: true, kind: 'apps' });
   }
-  // Blocks still shut (under construction, or kept in SHUT) wear the work-in-progress art, and the
-  // feature slots turn through only what's already open (a "Coming soon" block if nothing is).
-  for (const c of sections) if (!isOpen(c.href)) c.art = WIP.art;
+  // Blocks still shut (under construction, or kept in SHUT) keep their own art with work in progress
+  // tape across it (plaza/icons.ts), or wear the cones if they have no art yet. The feature slots turn
+  // through only what's already open (a "Coming soon" block if nothing is).
+  for (const c of sections) {
+    if (isOpen(c.href)) continue;
+    c.wip = true;
+    c.art ??= WIP.art;
+  }
   const open = featured.filter((c) => isOpen(c.href));
   featured.splice(0, featured.length, ...(open.length ? open : [{ ...CUBES['/apps/'], label: 'Coming soon', href: WIP.href, art: WIP.art, feature: true, kind: 'apps' }]));
   // Without JavaScript the slots show the first few; the plaza swaps in a random pick on each visit.

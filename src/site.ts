@@ -20,11 +20,12 @@ export const OPEN: string[] = ['/about/', '/contact/', '/cv/', '/privacy/', '/cr
 
 /**
  * Pages kept shut, under construction or not, until they're ready: the hidden apps (`hidden` in
- * data/apps.ts) and the plaza's "Coming soon" block. Their blocks and links wear the work in
- * progress art and lead to /wip/, and the Worker answers them with the /wip/ page. The Worker reads
+ * data/apps.ts) and the plaza's Gallery block until it's built. Their plaza blocks keep their own art
+ * with work in progress tape across it, their links lead to /wip/, and the Worker answers them with
+ * the /wip/ page. The Worker reads
  * this too. Take a page out when it's ready to open.
  */
-export const SHUT: string[] = ['/apps/music/', '/soon/'];
+export const SHUT: string[] = ['/apps/music/', '/gallery/'];
 
 /** Whether a page is open: never while it's in SHUT; otherwise always once the site is, and while it's under construction, if its section is in OPEN. */
 const under = (href: string, path: string) => href === path || href.startsWith(path);

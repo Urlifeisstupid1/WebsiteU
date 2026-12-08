@@ -32,6 +32,8 @@ export interface PlazaCube extends CubeStyle {
   href: string;
   /** Painted title art for the block, if public/plaza/icons/ has one for this section. */
   art?: string;
+  /** Still shut: the block keeps its own art with work in progress tape across it, and leads to /wip/. */
+  wip?: boolean;
   /** A slot that turns through random picks from `PlazaData.featured`, a new one every few seconds. */
   feature?: boolean;
   /** What kind of pick it is (a section, apps): every kind gets an equal share of turns (rotation.ts). */

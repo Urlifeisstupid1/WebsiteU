@@ -1,0 +1,551 @@
+---
+// one album on one screen, as a console menu lays out its icons: a glossy bar with the
+// album's name and Slideshow, then every photo as a glossy square icon, grouped under month tabs.
+// Pointing at a photo shows its caption and date in the Mii info bar, which stays at the bottom.
+// Pressing a photo opens it full screen, where the arrow buttons (or arrow keys, or a swipe) step through.
+import Base from '../../layouts/Base.astro';
+import BackButton from '../../components/ui/BackButton.astro';
+import { ALBUMS, type Album } from '../../lib/gallery';
+
+export const getStaticPaths = () => ALBUMS.map((album) => ({ params: { album: album.slug }, props: { album } }));
+const { album } = Astro.props as { album: Album };
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const SHORT = MONTHS.map((m) => m.slice(0, 3));
+const monthOf = (taken: string) => {
+  const [, mon, year] = taken.split(' ');
+  return mon && year ? `${MONTHS[SHORT.indexOf(mon)]} ${year}` : 'No date';
+};
+const groups: { month: string; items: ({ i: number } & Album['photos'][number])[] }[] = [];
+album.photos.forEach((ph, i) => {
+  const month = monthOf(ph.taken);
+  if (groups.at(-1)?.month !== month) groups.push({ month, items: [] });
+  groups.at(-1)!.items.push({ i, ...ph });
+});
+const first = album.photos[0];
+const hint = first.taken ? `${album.blurb} Newest photo ${first.taken}.` : album.blurb;
+---
+
+<Base title={album.title} description={album.blurb}>
+  <BackButton href="/gallery/" label="Gallery" />
+
+  <div class="album" style={`--accent: ${album.accent}`} data-album>
+    <header class="bar">
+      <span class="icon" aria-hidden="true"><img src={first.thumb} alt="" /></span>
+      <div class="titles">
+        <h1>{album.title}</h1>
+        <span class="count"><b>{album.photos.length}</b> photos</span>
+      </div>
+      <button type="button" class="tool" data-slideshow data-sfx>
+        <span class="disc" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+        </span>
+        Slideshow
+      </button>
+    </header>
+
+    <div class="groups" data-grid>
+      {
+        groups.map((g) => (
+          <section class="group" aria-label={g.month}>
+            <h2 class="month">{g.month}</h2>
+            <ul class="grid">
+              {g.items.map((t) => (
+                <li>
+                  <button type="button" class="ph" data-i={t.i} data-cap={t.caption || album.title} data-when={t.taken} data-sfx>
+                    <span class="frame">
+                      <img src={t.thumb} alt={t.alt} width="480" height="480" loading="lazy" />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+
+    <aside class="mii-note note" aria-live="polite" data-note>
+      <img src="/mii/me-happy.webp" alt="" width="112" height="112" />
+      <div class="bubble">
+        <strong data-note-title>{album.title}</strong>
+        <span data-note-text>{hint}</span>
+      </div>
+    </aside>
+  </div>
+
+  <dialog class="viewer" data-viewer aria-label="Photo">
+    <div class="vtop">
+      <span class="pill" data-vn></span>
+      <span class="pill playing" data-playing hidden>Slideshow</span>
+    </div>
+    <figure>
+      <img data-big alt="" />
+      <figcaption><span data-vcap></span> <span class="when" data-vwhen></span></figcaption>
+    </figure>
+    <div class="vbar">
+      <button type="button" class="pad" data-vprev data-sfx aria-label="Previous photo"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6" /></svg></b> Back one</button>
+      <button type="button" class="pad" data-close data-sfx="back"><b>B</b> Close</button>
+      <button type="button" class="pad" data-vnext data-sfx aria-label="Next photo">Next one <b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6" /></svg></b></button>
+    </div>
+  </dialog>
+  <script type="application/json" data-photos set:html={JSON.stringify(album.photos)} />
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-album]');
+    const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]');
+    if (!root || !viewer || root.dataset.wired) return;
+    root.dataset.wired = '1';
+    const photos = JSON.parse(document.querySelector('[data-photos]')!.textContent!) as { src: string; caption: string; alt: string; taken: string }[];
+    const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector<T>(s)!;
+    const grid = $('[data-grid]', root);
+    const big = $<HTMLImageElement>('[data-big]', viewer);
+    const noteTitle = $('[data-note-title]', root);
+    const noteText = $('[data-note-text]', root);
+    let at = 0;
+    let timer = 0;
+
+    // Pointing at a photo tells you about it in the Mii's bubble.
+    const tell = (e: Event) => {
+      const b = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-i]') : null;
+      if (!b) return;
+      noteTitle.textContent = b.dataset.cap!;
+      noteText.textContent = b.dataset.when ? `Taken ${b.dataset.when}. Press to see it full screen.` : 'Press to see it full screen.';
+    };
+    grid.addEventListener('pointerover', tell);
+    grid.addEventListener('focusin', tell);
+
+    const show = (i: number) => {
+      at = (i + photos.length) % photos.length;
+      const p = photos[at];
+      big.src = p.src;
+      big.alt = p.alt;
+      $('[data-vcap]', viewer).textContent = p.caption;
+      $('[data-vwhen]', viewer).textContent = p.taken;
+      $('[data-vn]', viewer).textContent = `${at + 1} / ${photos.length}`;
+      if (viewer.open && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        big.animate([{ opacity: 0.4, scale: 0.97 }, { opacity: 1, scale: 1 }], { duration: 220, easing: 'ease-out' });
+    };
+    const stop = () => {
+      clearInterval(timer);
+      timer = 0;
+      $('[data-playing]', viewer).hidden = true;
+    };
+
+    grid.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-i]');
+      if (!b) return;
+      show(Number(b.dataset.i));
+      viewer.showModal();
+    });
+    $('[data-slideshow]', root).addEventListener('click', () => {
+      show(0);
+      viewer.showModal();
+      $('[data-playing]', viewer).hidden = false;
+      timer = window.setInterval(() => show(at + 1), 3000);
+    });
+
+    $('[data-vprev]', viewer).addEventListener('click', () => (stop(), show(at - 1)));
+    $('[data-vnext]', viewer).addEventListener('click', () => (stop(), show(at + 1)));
+    $('[data-close]', viewer).addEventListener('click', () => viewer.close());
+    viewer.addEventListener('close', () => {
+      stop();
+      grid.querySelector<HTMLElement>(`[data-i="${at}"]`)?.focus();
+    });
+    viewer.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'arrowleft') (stop(), show(at - 1));
+      else if (k === 'arrowright') (stop(), show(at + 1));
+      else if (k === 'b') viewer.close();
+    });
+    let x0 = 0;
+    viewer.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+    viewer.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) (stop(), show(at + (dx < 0 ? 1 : -1)));
+    });
+  });
+</script>
+
+<style>
+  .album {
+    container-type: inline-size;
+    margin-top: 18px;
+  }
+
+  /* The album's bar: glossy, with its icon, name and count, and Slideshow at the end. */
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 18px 10px 10px;
+    border-radius: 24px;
+    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
+    box-shadow:
+      inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.06)),
+      0 0 0 1px light-dark(rgb(40 60 70 / 0.16), rgb(0 0 0 / 0.6)),
+      0 6px 14px -8px rgb(0 0 0 / 0.35);
+  }
+
+  .icon {
+    flex: none;
+    width: 62px;
+    height: 62px;
+    padding: 3px;
+    border-radius: 17px;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent));
+    box-shadow: 0 3px 8px -3px rgb(0 0 0 / 0.4);
+  }
+
+  .icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    object-fit: cover;
+  }
+
+  .titles {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  h1 {
+    margin: 0;
+    overflow: hidden;
+    font-size: clamp(1.25rem, 1rem + 1.4vw, 1.75rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .count {
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+  }
+
+  .count b {
+    color: color-mix(in srgb, var(--accent) 75%, var(--color-ink));
+  }
+
+  /* A round glossy button with its name under it. */
+  .tool {
+    display: grid;
+    flex: none;
+    justify-items: center;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-ink-mid);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .disc {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
+    box-shadow:
+      inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / 0.1)),
+      0 0 0 1px light-dark(rgb(40 60 70 / 0.2), rgb(0 0 0 / 0.6)),
+      0 3px 7px -3px rgb(0 0 0 / 0.35);
+    color: var(--color-sky);
+    transition:
+      scale 0.3s var(--ease-spring),
+      box-shadow 0.18s ease;
+  }
+
+  .disc svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .tool:hover .disc,
+  .tool:focus-visible .disc {
+    scale: 1.08;
+    box-shadow: var(--glow);
+  }
+
+  .tool:focus-visible {
+    box-shadow: none;
+  }
+
+  .groups {
+    display: grid;
+    gap: 22px;
+    margin-top: 24px;
+  }
+
+  /* Each month on a tab in the album's colour. */
+  .month {
+    display: inline-block;
+    margin: 0 0 12px;
+    padding: 3px 13px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--accent) 85%, #000);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 800;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @container (min-width: 560px) {
+    .grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  .ph {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .ph:focus-visible {
+    box-shadow: none;
+  }
+
+  /* A photo as a glossy square icon, with the sheen over its top half. */
+  .frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    padding: 4px;
+    border-radius: 18px;
+    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
+    box-shadow:
+      inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.08)),
+      0 0 0 1px light-dark(rgb(40 60 70 / 0.16), rgb(0 0 0 / 0.6)),
+      0 4px 10px -5px light-dark(rgb(30 50 60 / 0.3), rgb(0 0 0 / 0.6));
+    transition:
+      box-shadow 0.18s ease,
+      scale 0.35s var(--ease-spring);
+  }
+
+  .frame::after {
+    content: '';
+    position: absolute;
+    inset: 4px 4px 55%;
+    border-radius: 14px 14px 40% 40% / 14px 14px 16% 16%;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.02));
+    pointer-events: none;
+  }
+
+  .frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    object-fit: cover;
+  }
+
+  .ph:hover .frame,
+  .ph:focus-visible .frame {
+    scale: 1.06;
+    box-shadow:
+      var(--glow),
+      0 10px 20px -8px light-dark(rgb(30 50 60 / 0.4), rgb(0 0 0 / 0.6));
+  }
+
+  .ph:active .frame {
+    scale: 0.97;
+    transition-duration: 0.08s;
+  }
+
+  /* The Mii's bar stays in sight at the bottom while the photos scroll. */
+  .note {
+    position: sticky;
+    bottom: calc(var(--bezel-bottom, 0px) + 12px);
+    z-index: 3;
+    margin-top: 26px;
+    box-shadow:
+      var(--rim),
+      0 10px 24px -10px rgb(0 0 0 / 0.35);
+  }
+
+  .note .bubble {
+    display: grid;
+    gap: 2px;
+  }
+
+  .note strong {
+    font-size: 0.9375rem;
+    font-weight: 800;
+  }
+
+  .note span {
+    color: var(--color-ink-mid);
+    font-size: 0.875rem;
+  }
+
+  @container (max-width: 420px) {
+    .bar {
+      gap: 10px;
+      padding-right: 12px;
+    }
+    .icon {
+      width: 50px;
+      height: 50px;
+    }
+    h1 {
+      white-space: normal;
+    }
+  }
+
+  /* Full screen: the photo in a white frame on a dark striped screen, with the buttons below. */
+  .viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: repeating-linear-gradient(to bottom, #161a1d 0 2px, #121518 2px 4px);
+    color: #fff;
+  }
+
+  .viewer::backdrop {
+    background: transparent;
+  }
+
+  .vtop {
+    position: absolute;
+    top: 16px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .pill {
+    padding: 4px 14px;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.92);
+    color: #2c3438;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .playing {
+    background: var(--color-sky);
+    color: #fff;
+  }
+
+  .viewer figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 100%;
+    margin: 0;
+    padding: 60px 24px 96px;
+  }
+
+  .viewer img {
+    max-width: 100%;
+    max-height: calc(100dvh - 210px);
+    padding: 6px;
+    border-radius: 16px;
+    background: linear-gradient(to bottom, #fff, #e3e8ea);
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.6);
+  }
+
+  .viewer figcaption {
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+
+  .when {
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  .vbar {
+    position: absolute;
+    bottom: 22px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 12px;
+  }
+
+  .pad {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px 6px 6px;
+    border: 0;
+    border-radius: 99px;
+    background: linear-gradient(to bottom, #f6f8f9, #d3d9dc);
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.4);
+    color: #3c464b;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  [data-vnext].pad {
+    padding: 6px 6px 6px 16px;
+  }
+
+  .pad b {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #3c464b;
+    color: #fff;
+    font-size: 0.8125rem;
+  }
+
+  .pad svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .pad:hover,
+  .pad:focus-visible {
+    box-shadow: var(--glow);
+  }
+
+  @media (max-width: 520px) {
+    .pad {
+      gap: 0;
+      padding: 6px;
+      font-size: 0;
+    }
+    [data-vnext].pad {
+      padding: 6px;
+    }
+  }
+</style>

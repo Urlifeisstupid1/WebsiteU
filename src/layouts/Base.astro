@@ -94,7 +94,9 @@ const fullscreen = fullscreenProp || embed;
 
 const path = pagePath(Astro.url);
 const isHome = path === '/';
-const fullTitle = isHome ? SITE.title : `${title} | ${SITE.title}`;
+// Just the site's name where the title already is it (the home page, and /x/ and /player/, which use the
+// home page's), rather than "Coburn Staniland | Coburn Staniland".
+const fullTitle = isHome || title === SITE.title ? SITE.title : `${title} | ${SITE.title}`;
 // The page's Markdown twin, for AI agents to read (src/lib/twins.ts), when it has one.
 const twin = !embed && (await hasTwin(path)) ? absUrl(twinOf(path)) : null;
 const pageUrl = absUrl(path);

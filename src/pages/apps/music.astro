@@ -24,5 +24,7 @@ const path = pagePath(Astro.url);
     ]),
   ]}
 >
+  <!-- The app has no title on screen, so screen readers get one here. -->
+  <h1 class="sr-only">{title}</h1>
   <Music />
 </Base>

@@ -215,7 +215,7 @@ export function mount(root: HTMLElement): () => void {
 
   // Submit: the page darkens and the drawing shows as it will on the plaza, in a bubble said by a
   // Mii made at random (as the plaza makes the strangers in its crowd), whose feeling the arrows
-  // change. Send posts it (once posting is built; for now it says so).
+  // change. Send posts it.
   let kit: Awaited<ReturnType<typeof import('../mii/kit').loadMiiKit>> | null = null;
   let rig: typeof import('../mii/rig') | null = null;
   let three: typeof import('three') | null = null;
@@ -229,6 +229,8 @@ export function mount(root: HTMLElement): () => void {
   let speaker: Uint8Array | null = null;
   const miiCanvas = face.querySelector<HTMLCanvasElement>('[data-mii-canvas]')!;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** Set once the page is left, for work that finishes after that (loading the Mii). */
+  let left = false;
   /** The whole Mii, live, as the Mii Studio shows one: a new one each time, made at random. */
   async function newSpeaker() {
     // While it loads, the shining outline of a Mii stands in its place (as in the Mii Studio),
@@ -236,6 +238,7 @@ export function mount(root: HTMLElement): () => void {
     face.dataset.loading = '';
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     [kit, rig, three] = await Promise.all([kit ?? import('../mii/kit').then((m) => m.loadMiiKit()), rig ?? import('../mii/rig'), three ?? import('three')]);
+    if (left) return;
     if (!renderer) {
       renderer = new three.WebGLRenderer({ canvas: miiCanvas, antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -305,7 +308,7 @@ export function mount(root: HTMLElement): () => void {
     root.querySelector<HTMLButtonElement>('[data-send]')?.focus();
     feelingLabel.textContent = FEELINGS[feeling].name;
     if (!set) await newSpeaker();
-    if (!raf) raf = requestAnimationFrame(animate);
+    if (!raf && !left) raf = requestAnimationFrame(animate);
   });
   for (const b of root.querySelectorAll<HTMLButtonElement>('[data-feel]')) {
     b.addEventListener('click', () => {
@@ -428,6 +431,7 @@ export function mount(root: HTMLElement): () => void {
 
   render();
   return () => {
+    left = true;
     removeEventListener('keydown', onEscape);
     cancelAnimationFrame(frame);
     cancelAnimationFrame(raf);

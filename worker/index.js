@@ -116,7 +116,12 @@ const isPage = (path) => path.endsWith('/') || path.endsWith('.html') || !/\.[a-
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const path = decodeURIComponent(url.pathname);
+    let path;
+    try {
+      path = decodeURIComponent(url.pathname);
+    } catch {
+      return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    }
     // Plaza Doodles' posting and review (worker/doodles.js), open or under construction alike.
     if (isDoodles(path)) return handle(request, env, url, path, ctx);
     // The gallery's photos (worker/gallery.js), once the gallery is open, or for the owner's preview.

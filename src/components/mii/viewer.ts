@@ -287,6 +287,8 @@ export async function mount(root: HTMLElement): Promise<() => void> {
 
   // Scan with camera: a live view over the stage, read in the browser until it finds a Mii.
   let scanning: { stream: MediaStream; stop: AbortController } | null = null;
+  /** Set once the page is left, for work that finishes after that (the camera's permission prompt). */
+  let left = false;
   function stopScan() {
     if (!scanning) return;
     scanning.stop.abort();
@@ -315,6 +317,10 @@ export async function mount(root: HTMLElement): Promise<() => void> {
             : 'The camera could not start. You can load a picture of the QR code instead.',
         true,
       );
+      return;
+    }
+    if (left) {
+      for (const track of stream.getTracks()) track.stop();
       return;
     }
     const stop = new AbortController();
@@ -570,6 +576,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   let raf = requestAnimationFrame(frame);
 
   return () => {
+    left = true;
     cancelAnimationFrame(raf);
     stopScan();
     removeEventListener('paste', onPaste);

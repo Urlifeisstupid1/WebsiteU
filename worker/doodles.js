@@ -87,7 +87,7 @@ export async function handle(request, env, url, path, ctx) {
 async function send(request, env, url, ctx) {
   // From the site's own pages only (a browser that says where it's from).
   const origin = request.headers.get('Origin');
-  if (origin && new URL(origin).host !== url.host) return json({ error: 'Not allowed' }, 403);
+  if (origin && origin !== url.origin) return json({ error: 'Not allowed' }, 403);
   let body;
   try {
     const text = await request.text();
@@ -113,30 +113,28 @@ async function send(request, env, url, ctx) {
   // that changes every day.
   const who = await visitor(request);
   const t = now();
+  const full = () => json({ error: 'Lots of doodles are waiting to be looked at already. Try again later!' }, 429);
+  const waiting = await env.DB.prepare("SELECT COUNT(*) AS n FROM doodles WHERE status = 'pending'").first();
+  if ((waiting?.n ?? 0) >= QUEUE) return full();
+  // Counted first and checked after, so many sent at once can't all slip in under the limit.
   for (const [name, span, most] of [
     ['hour', 3600, LIMITS.hour],
     ['day', 86400, LIMITS.day],
   ]) {
-    const key = `${name}:${who}:${Math.floor(t / span)}`;
-    const row = await env.DB.prepare('SELECT count FROM limits WHERE key = ?').bind(key).first();
-    if (row && row.count >= most) return json({ error: name === 'hour' ? 'That’s plenty for now! Try again in a bit.' : 'That’s plenty for today! Come back tomorrow.' }, 429);
+    const row = await env.DB.prepare('INSERT INTO limits (key, count, until) VALUES (?, 1, ?) ON CONFLICT (key) DO UPDATE SET count = count + 1 RETURNING count')
+      .bind(`${name}:${who}:${Math.floor(t / span)}`, (Math.floor(t / span) + 1) * span)
+      .first();
+    if (row.count > most) return json({ error: name === 'hour' ? 'That’s plenty for now! Try again in a bit.' : 'That’s plenty for today! Come back tomorrow.' }, 429);
   }
-  const waiting = await env.DB.prepare("SELECT COUNT(*) AS n FROM doodles WHERE status = 'pending'").first();
-  if ((waiting?.n ?? 0) >= QUEUE) return json({ error: 'Lots of doodles are waiting to be looked at already. Try again later!' }, 429);
 
   const id = crypto.randomUUID();
-  await env.DB.batch([
-    env.DB.prepare("INSERT INTO doodles (id, created, status, ink, mii, feeling) VALUES (?, ?, 'pending', ?, ?, ?)").bind(id, t, ink, mii, feeling),
-    ...[
-      ['hour', 3600],
-      ['day', 86400],
-    ].map(([name, span]) =>
-      env.DB.prepare('INSERT INTO limits (key, count, until) VALUES (?, 1, ?) ON CONFLICT (key) DO UPDATE SET count = count + 1').bind(
-        `${name}:${who}:${Math.floor(t / span)}`,
-        (Math.floor(t / span) + 1) * span,
-      ),
-    ),
-  ]);
+  await env.DB.prepare("INSERT INTO doodles (id, created, status, ink, mii, feeling) VALUES (?, ?, 'pending', ?, ?, ?)").bind(id, t, ink, mii, feeling).run();
+  // The same for the queue: kept, then taken back out if that went over.
+  const after = await env.DB.prepare("SELECT COUNT(*) AS n FROM doodles WHERE status = 'pending'").first();
+  if (after.n > QUEUE) {
+    await env.DB.prepare('DELETE FROM doodles WHERE id = ?').bind(id).run();
+    return full();
+  }
   const tidy = Promise.all([
     env.DB.prepare('DELETE FROM limits WHERE until < ?').bind(t).run(),
     env.DB.prepare("DELETE FROM doodles WHERE status = 'rejected' AND decided < ?").bind(t - KEEP_REJECTED * 86400).run(),

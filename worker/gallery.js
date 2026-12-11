@@ -90,7 +90,10 @@ export async function gallery(request, env, path, ctx) {
   if (!size || !ID.test(id ?? '')) return missing();
   // Kept at Cloudflare for a day, so each photo comes from Immich about once a day at most.
   const cache = globalThis.caches?.default;
-  const kept = await cache?.match(request.url);
+  // Kept by address alone, so a made-up ?query can't skip the cache and reach Immich.
+  const key = new URL(request.url);
+  key.search = '';
+  const kept = await cache?.match(key.href);
   if (kept) return kept;
   try {
     if (!(await photosOf(env, album)).some((p) => p.id === id)) return missing();
@@ -102,7 +105,7 @@ export async function gallery(request, env, path, ctx) {
         'X-Robots-Tag': 'noindex',
       },
     });
-    if (cache) ctx.waitUntil(cache.put(request.url, out.clone()));
+    if (cache) ctx.waitUntil(cache.put(key.href, out.clone()));
     return out;
   } catch (e) {
     console.log(`gallery: ${album.slug}/${id}: ${e.message}`);

@@ -113,11 +113,14 @@ try {
   check('a broken Mii is turned away', res.status === 400, String(res.status));
   res = await send({ ink: ink(), feeling: 'happy' }, { Origin: 'https://elsewhere.example' });
   check('another site can’t send', res.status === 403, String(res.status));
+  res = await send({ ink: ink(), feeling: 'happy' }, { Origin: 'null' });
+  check('a page with no origin can’t send', res.status === 403, String(res.status));
+  res = await fetch(BASE + '/%E0%A4%A');
+  check('a badly written address is not found', res.status === 404, String(res.status));
 
-  // Three an hour: two more go, the fourth doesn't.
-  for (const feeling of ['like', 'puzzled']) await send({ ink: ink(), feeling });
-  res = await send({ ink: ink(), feeling: 'normal' });
-  check('the fourth in an hour waits', res.status === 429, String(res.status));
+  // Three an hour: of three more sent at once, two go and the fourth in the hour doesn't.
+  const codes = (await Promise.all(['like', 'puzzled', 'normal'].map((feeling) => send({ ink: ink(), feeling })))).map((r) => r.status).sort();
+  check('the fourth in an hour waits, even sent at once', codes.join() === '200,200,429', codes.join());
   await pinged(2);
   check('more drawings within five minutes don’t ping again', pings.length === 1, `${pings.length} pings`);
 

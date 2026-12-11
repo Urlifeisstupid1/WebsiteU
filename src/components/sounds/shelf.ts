@@ -21,8 +21,9 @@ export interface Console {
   kind?: Led;
   joycons?: [string, string];
   model?: string;
-  /** The start-up sound, a file in public/ (e.g. '/sounds/ps2.ogg'). Without one the light stays on 3 seconds. */
-  sound?: string;
+  /** The start-up sound, a file in public/ (e.g. '/sounds/ps2.mp3'), or several to pick one at random each
+   *  click. Without one the light stays on 3 seconds. */
+  sound?: string | string[];
 }
 
 const BLACK = '#1d1e21';
@@ -37,7 +38,7 @@ export const CONSOLES: Console[] = [
   { name: 'PSP', year: 2004, family: 'PlayStation', shape: 'handheld', size: [170, 74, 23], body: BLACK, led: GREEN, at: [0.93, 0.25], sound: '/sounds/psp.mp3' },
   { name: 'PS Vita', year: 2011, family: 'PlayStation', shape: 'handheld', size: [182, 84, 19], body: BLACK, led: BLUE, at: [0.1, 0.25] },
   { name: 'Xbox', year: 2001, family: 'Xbox', shape: 'slab', size: [320, 100, 260], body: BLACK, led: GREEN, at: [0.5, 0.55], kind: 'ring', sound: '/sounds/xbox.mp3' },
-  { name: 'Xbox 360', year: 2005, family: 'Xbox', shape: 'slab', size: [309, 83, 258], body: '#121214', led: GREEN, at: [0.86, 0.5], kind: 'ring', sound: '/sounds/xbox-360.mp3' },
+  { name: 'Xbox 360', year: 2005, family: 'Xbox', shape: 'slab', size: [309, 83, 258], body: '#121214', led: GREEN, at: [0.86, 0.5], kind: 'ring', sound: ['/sounds/xbox-360.mp3', '/sounds/xbox-360-2010.mp3'] },
   { name: 'Xbox One', year: 2013, family: 'Xbox', shape: 'slab', size: [295, 63, 230], body: '#eeeff1', led: WHITE, at: [0.9, 0.5], sound: '/sounds/xbox-one.mp3' },
   { name: 'Series X', year: 2020, family: 'Xbox', shape: 'seriesx', size: [151, 301, 151], body: '#141416', led: WHITE, at: [0.2, 0.93], sound: '/sounds/series-x.mp3' },
   { name: 'GameCube', year: 2001, family: 'Nintendo', shape: 'cube', size: [150, 110, 161], body: '#b9bec6', led: GREEN, at: [0.86, 0.15], sound: '/sounds/gamecube.mp3' },
@@ -364,7 +365,8 @@ export function mountShelf(canvas: HTMLCanvasElement, onChange: (i: number) => v
     lamp.color.set(s.c.led);
     lamp.position.copy(s.led.getWorldPosition(new THREE.Vector3())).add(new THREE.Vector3(0, 0, 60));
     if (s.c.sound) {
-      audio.src = s.c.sound;
+      const all = [s.c.sound].flat();
+      audio.src = all[Math.floor(Math.random() * all.length)];
       audio.play().catch(() => {}); // a missing file just leaves the light on until clicked off
     }
     onChange(i);

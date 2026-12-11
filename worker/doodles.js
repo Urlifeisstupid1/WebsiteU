@@ -87,7 +87,7 @@ export async function handle(request, env, url, path, ctx) {
 async function send(request, env, url, ctx) {
   // From the site's own pages only (a browser that says where it's from).
   const origin = request.headers.get('Origin');
-  if (origin && origin !== url.origin) return json({ error: 'Doodles can only be sent from the Plaza Doodles page on this site, and this one came from somewhere else, so it was turned away. Open Plaza Doodles and send it from there.' }, 403);
+  if (origin && origin !== url.origin) return json({ error: 'Doodles can only be sent from the Plaza Doodles page. Open it and try again.' }, 403);
   let body;
   try {
     const text = await request.text();

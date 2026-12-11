@@ -151,11 +151,14 @@ const SIZES = [
   </div>
 
   <div class="mv-qr" data-oops hidden>
-    <div class="mv-qr-card" role="alertdialog" aria-modal="true" aria-labelledby="mv-oops-title" aria-describedby="mv-oops-text">
-      <img src="/plaza/feelings/frustrated.png" alt="" width="64" height="64" />
-      <p class="mv-qr-title" id="mv-oops-title" data-oops-title></p>
+    <div class="mv-qr-card mv-oops" role="alertdialog" aria-modal="true" aria-labelledby="mv-oops-title" aria-describedby="mv-oops-text">
+      <img class="mv-oops-mii" src="/mii/me-cross.webp" alt="" width="275" height="592" />
+      <p class="mv-oops-title" id="mv-oops-title">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19z" fill="currentColor" /><path d="M12 9.5v5M12 17.2v.3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" /></svg>
+        <span data-oops-title></span>
+      </p>
       <p class="mv-oops-text" id="mv-oops-text" data-oops-text></p>
-      <button type="button" class="mv-submit" data-oops-ok data-sfx="back">OK</button>
+      <button type="button" class="mv-submit mv-oops-ok" data-oops-ok data-sfx="back">OK</button>
     </div>
   </div>
 </div>
@@ -632,7 +635,42 @@ const SIZES = [
     line-height: 1.4;
   }
 
-  /* A send that went wrong: its error code, and what it means. */
+  /* A send that went wrong: Coburn's Mii, arms folded, over a red edge, its error code in red, and
+     what it means. */
+  .mv-oops {
+    gap: 10px;
+    border-top: 8px solid #e0453a;
+  }
+
+  .mv-oops-mii {
+    width: auto;
+    height: 170px;
+  }
+
+  .mv-oops-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #d6382d;
+    font-size: 1.375rem;
+    font-weight: 800;
+  }
+
+  .mv-oops-title svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .mv-oops-ok {
+    border-color: rgb(214 56 45 / 0.65);
+    background: linear-gradient(to bottom, #ff7a6e, #d6382d);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.42),
+      inset 0 -2px 0 rgb(0 0 0 / 0.18),
+      0 3px 10px -2px rgb(214 56 45 / 0.48);
+  }
+
   .mv-oops-text {
     margin: 0;
     color: #4a555b;

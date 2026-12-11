@@ -51,6 +51,17 @@ export function photosOf(slug: string): Promise<Photo[]> {
   return p;
 }
 
+/** A photo that fades in over its skeleton (`holder`) once it has arrived. */
+export function picture(src: string, alt: string, holder: HTMLElement) {
+  const img = new Image();
+  img.alt = alt;
+  img.decoding = 'async';
+  img.onload = img.onerror = () => holder.classList.remove('skel');
+  img.src = src;
+  holder.append(img);
+  return img;
+}
+
 /**
  * Resolves once any page change animation has finished. The photos go in only then: the animation
  * works from a picture of the page, and a phone can't take one of a page as tall as a full album

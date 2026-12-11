@@ -6,7 +6,7 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { ICONS } from '../../../lib/tiles';
-import { squareArt } from '../../../lib/tape';
+import { squareArt, withWip } from '../../../lib/tape';
 
 const SIZE = 80;
 const BUILT = 'public/lobby';
@@ -16,12 +16,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
     // A folder with nothing in it is not in git, so it may not exist.
     (await readdir(dir).catch(() => [] as string[]))
       .filter((f) => /\.(webp|png)$/.test(f))
-      .flatMap((f) => {
-        const slug = f.replace(/\.\w+$/, '');
-        const file = path.join(dir, f);
-        // The cones (wip.webp) bring their own tape.
-        return [{ params: { slug }, props: { file, wip: false } }, ...(slug === 'wip' ? [] : [{ params: { slug: `${slug}-wip` }, props: { file, wip: true } }])];
-      });
+      .flatMap((f) => withWip(f.replace(/\.\w+$/, ''), path.join(dir, f)));
   return [...(await from(ICONS)), ...(await from(BUILT))];
 };
 

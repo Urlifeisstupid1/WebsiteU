@@ -45,11 +45,10 @@ const featured = await Promise.all(
           ? (await getImage({ src: e.data.cover, width: 96, height: 96, fit: 'cover', format: 'webp', quality: 80 })).src : '/plaza/icons/projects.webp',
     })),
 );
-const built = [...featured, ...LOBBY_BUILT.map((l) =>
-  !isOpen(l.href)
-    ? { ...l, href: WIP.href, icon: /^\/lobby\/[\w-]+\.\w+$/.test(l.icon) ? l.icon.replace(/^\/lobby\/([\w-]+)\.\w+$/, '/art/lobby/$1-wip.webp') : WIP.lobby }
-    : { ...l, icon: l.icon.replace(/^\/lobby\/([\w-]+)\.\w+$/, '/art/lobby/$1.webp') },
-)];
+const built = [...featured, ...LOBBY_BUILT.map((l) => {
+  const small = /^\/lobby\/([\w-]+)\.\w+$/.exec(l.icon)?.[1];
+  return isOpen(l.href) ? { ...l, icon: small ? `/art/lobby/${small}.webp` : l.icon } : { ...l, href: WIP.href, icon: small ? `/art/lobby/${small}-wip.webp` : WIP.lobby };
+})];
 // Under construction, nothing here leaves for a page that isn't open yet.
 const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform).badge }));
 ---

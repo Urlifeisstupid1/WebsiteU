@@ -45,7 +45,13 @@ function tapeSvg(s: number) {
 
 /** The picture at `file`, square at `size`, with the tape across it when `wip`. */
 export async function squareArt(file: string, size: number, quality: number, wip = false) {
-  const base = sharp(file).resize(size, size, { fit: 'cover' });
-  const out = wip ? sharp(await base.png().toBuffer()).composite([{ input: Buffer.from(tapeSvg(size)) }]) : base;
+  const out = sharp(file).resize(size, size, { fit: 'cover' });
+  if (wip) out.composite([{ input: Buffer.from(tapeSvg(size)) }]);
   return new Uint8Array(await out.webp({ quality }).toBuffer());
 }
+
+/** A picture's two copies to build, plain and taped (`<slug>-wip`); the cones (wip.webp) bring their own tape. */
+export const withWip = (slug: string, file: string) => [
+  { params: { slug }, props: { file, wip: false } },
+  ...(slug === 'wip' ? [] : [{ params: { slug: `${slug}-wip` }, props: { file, wip: true } }]),
+];

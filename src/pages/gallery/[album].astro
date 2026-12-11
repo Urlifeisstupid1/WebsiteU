@@ -66,7 +66,7 @@ const { album } = Astro.props as { album: Album };
 </Base>
 
 <script>
-  import { afterPageChange, bigUrl, dayOf, monthOf, photosOf, smallUrl, type Photo } from '../../lib/gallery';
+  import { afterPageChange, bigUrl, dayOf, monthOf, photosOf, picture, smallUrl, type Photo } from '../../lib/gallery';
 
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-album]');
@@ -84,17 +84,6 @@ const { album } = Astro.props as { album: Album };
     let timer = 0;
 
     const altOf = (p: Photo) => (p.d ? `A photo from ${title}, ${dayOf(p.d)}` : `A photo from ${title}`);
-    // A photo fades in over its skeleton once it has arrived.
-    const picture = (src: string, alt: string, holder: HTMLElement) => {
-      const img = new Image();
-      img.alt = alt;
-      img.decoding = 'async';
-      img.onload = img.onerror = () => holder.classList.remove('skel');
-      img.src = src;
-      holder.append(img);
-      return img;
-    };
-
     const fill = (list: Photo[]) => {
       photos = list;
       $('[data-count]', root).innerHTML = `<b>${list.length}</b> ${list.length === 1 ? 'photo' : 'photos'}`;

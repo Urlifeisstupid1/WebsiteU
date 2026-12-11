@@ -6,18 +6,13 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { ICONS } from '../../../lib/tiles';
-import { squareArt } from '../../../lib/tape';
+import { squareArt, withWip } from '../../../lib/tape';
 
 const SIZE = 192;
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const files = (await readdir(ICONS)).filter((f) => f.endsWith('.webp'));
-  return files.flatMap((f) => {
-    const slug = f.replace(/\.webp$/, '');
-    const file = path.join(ICONS, f);
-    // The cones (wip.webp) bring their own tape.
-    return [{ params: { slug }, props: { file, wip: false } }, ...(slug === 'wip' ? [] : [{ params: { slug: `${slug}-wip` }, props: { file, wip: true } }])];
-  });
+  return files.flatMap((f) => withWip(f.replace(/\.webp$/, ''), path.join(ICONS, f)));
 };
 
 export const GET: APIRoute = async ({ props }) => {

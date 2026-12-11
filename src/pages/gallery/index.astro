@@ -52,7 +52,7 @@ const hello = `${ALBUMS.length} albums. Point at one to see what's in it.`;
 </Page>
 
 <script>
-  import { afterPageChange, photosOf, smallUrl } from '../../lib/gallery';
+  import { afterPageChange, photosOf, picture, smallUrl } from '../../lib/gallery';
 
   document.addEventListener('astro:page-load', () => {
     const grid = document.querySelector<HTMLElement>('[data-albums]');
@@ -78,13 +78,8 @@ const hello = `${ALBUMS.length} albums. Point at one to see what's in it.`;
       const cells = a.querySelectorAll<HTMLElement>('.cell');
       cells.forEach((cell, i) => {
         const p = photos[i];
-        if (!p) return cell.classList.replace('skel', 'gap');
-        const img = new Image();
-        img.alt = '';
-        img.decoding = 'async';
-        img.onload = img.onerror = () => cell.classList.remove('skel');
-        img.src = smallUrl(slug, p.id);
-        cell.append(img);
+        if (p) picture(smallUrl(slug, p.id), '', cell);
+        else cell.classList.replace('skel', 'gap');
       });
       a.dataset.count = String(photos.length);
       const badge = a.querySelector<HTMLElement>('.badge')!;

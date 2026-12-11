@@ -6,7 +6,7 @@ import { channelSvg, iconSvg } from '../components/plaza/glyphs';
 import type { CubeStyle } from '../components/plaza/types';
 import { CUBES, FEATURED } from '../data/plaza';
 import { TILES } from '../data/sections';
-import { FOOTER_NAV, NAV, isOpen } from '../site';
+import { FOOTER_NAV, LOBBY_BUILT, LOBBY_NAV, NAV, isOpen } from '../site';
 import type { Entry } from './content';
 import { sectionOf } from './nav';
 
@@ -27,6 +27,12 @@ const STYLES: Record<string, CubeStyle & { index: number }> = Object.fromEntries
   // On the plaza a drawn block's backdrop pattern follows its slot, so tiles use the same one.
   ...Object.entries(CUBES).map(([href, s], i) => [href, { ...s, index: FEATURED + i }]),
   ...Object.entries(TILES).map(([href, s], i) => [href, { ...s, index: i }]),
+]);
+
+/** The art that may show taped while its page is shut (lib/tape.ts): tiles, lobby links and built things. */
+export const SHUT_ART = new Set([
+  ...[...Object.keys(STYLES), ...LOBBY_NAV.map((l) => l.href)].filter((href) => !isOpen(href)).map(slugOf),
+  ...LOBBY_BUILT.filter((l) => !isOpen(l.href)).flatMap((l) => /^\/lobby\/([\w-]+)\.\w+$/.exec(l.icon)?.[1] ?? []),
 ]);
 
 /** The tile for any path on the site, by its section. */

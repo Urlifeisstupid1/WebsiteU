@@ -4,6 +4,7 @@
 // gently across the bottom. Yellow edged in black, with hazard stripes, and "WIP" where the
 // picture is big enough to read it.
 import sharp from 'sharp';
+import { SHUT_ART } from './tiles';
 
 function tapeSvg(s: number) {
   const h = s * 0.13;
@@ -50,8 +51,8 @@ export async function squareArt(file: string, size: number, quality: number, wip
   return new Uint8Array(await out.webp({ quality }).toBuffer());
 }
 
-/** A picture's two copies to build, plain and taped (`<slug>-wip`); the cones (wip.webp) bring their own tape. */
+/** A picture's copies to build: plain, and taped (`<slug>-wip`) while its page is shut. */
 export const withWip = (slug: string, file: string) => [
   { params: { slug }, props: { file, wip: false } },
-  ...(slug === 'wip' ? [] : [{ params: { slug: `${slug}-wip` }, props: { file, wip: true } }]),
+  ...(SHUT_ART.has(slug) ? [{ params: { slug: `${slug}-wip` }, props: { file, wip: true } }] : []),
 ];

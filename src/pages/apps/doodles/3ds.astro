@@ -243,7 +243,39 @@
         border-top: 1px solid #b9bdbf;
       }
 
-      #feel-foot a {
+      /* A send that went wrong, over the feelings: its error code, what it means, and OK. */
+      #oops {
+        display: none;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 320px;
+        height: 240px;
+        background: #f2f2f2;
+        text-align: center;
+      }
+
+      #oops img {
+        display: block;
+        margin: 10px auto 0;
+      }
+
+      #oops-title {
+        margin: 2px 0 4px;
+        font-size: 16px;
+        font-weight: bold;
+        color: #333;
+      }
+
+      #oops-text {
+        margin: 0 16px;
+        font-size: 12px;
+        line-height: 16px;
+        color: #555;
+      }
+
+      #feel-foot a,
+      #oops-ok {
         float: left;
         width: 159px;
         height: 80px;
@@ -257,6 +289,14 @@
         background: -webkit-gradient(linear, left top, left bottom, from(#ffffff), to(#dadddd));
         background: -webkit-linear-gradient(#ffffff, #dadddd);
         background: linear-gradient(#ffffff, #dadddd);
+      }
+
+      #oops-ok {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 320px;
+        border-top: 1px solid #b9bdbf;
       }
 
       #feel-foot a.right {
@@ -429,6 +469,12 @@
           <a href="#" id="feel-back">Back</a>
           <a href="#" class="right" id="feel-send">Send</a>
         </div>
+      </div>
+      <div id="oops">
+        <img src="/plaza/feelings/frustrated.png" width="48" height="48" alt="" />
+        <p id="oops-title"></p>
+        <p id="oops-text"></p>
+        <a href="#" id="oops-ok">OK</a>
       </div>
     </div>
 
@@ -655,6 +701,10 @@
             return false;
           };
         }
+        document.getElementById('oops-ok').onclick = function () {
+          document.getElementById('oops').style.display = 'none';
+          return false;
+        };
         document.getElementById('feel-back').onclick = function () {
           feelings.style.display = 'none';
           return false;
@@ -700,7 +750,11 @@
               feelings.style.display = 'none';
               render();
             } else {
-              why.innerHTML = answer.error || 'That did not send. Try again in a bit.';
+              // What went wrong, with its error code (0 when the request never got there).
+              why.innerHTML = whyText;
+              document.getElementById('oops-title').innerHTML = xhr.status ? 'Error ' + xhr.status : 'Could not send';
+              document.getElementById('oops-text').innerHTML = (xhr.status && answer.error) || 'The doodle could not get through. Check the 3DS is online, then try again in a bit.';
+              document.getElementById('oops').style.display = 'block';
             }
           };
           xhr.send('{"ink":"' + base64(pack()) + '","feeling":"' + feeling + '"}');

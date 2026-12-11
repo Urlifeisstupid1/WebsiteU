@@ -333,7 +333,7 @@ export function mount(root: HTMLElement): () => void {
         body: JSON.stringify({ ink: toBase64(packInk(ink)), mii: toBase64(speaker), feeling: FEELINGS[feeling].name.toLowerCase() }),
       });
       const answer = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (!res.ok || !answer.ok) throw new Error(answer.error ?? 'That didn’t send. Try again in a bit.');
+      if (!res.ok || !answer.ok) throw Object.assign(new Error(answer.error ?? 'That didn’t send. Try again in a bit.'), { status: res.status });
       sendButton.dataset.state = 'sent';
       postNote.textContent = 'Sent! It’ll show once Coburn has had a look.';
       // A clean page for the next one, kept until the overlay is closed.
@@ -341,7 +341,13 @@ export function mount(root: HTMLElement): () => void {
       ink = new Uint8Array(W * H);
       render();
     } catch (err) {
-      postNote.textContent = err instanceof Error ? err.message : 'That didn’t send. Try again in a bit.';
+      // What went wrong in a popup, with its error code (none when the request never got there).
+      const status = (err as { status?: number }).status;
+      postNote.textContent = '';
+      oopsTitle.textContent = status ? `Error ${status}` : 'Couldn’t send';
+      oopsText.textContent = err instanceof Error && status ? err.message : 'The doodle couldn’t get through. Check you’re online, then try again in a bit.';
+      oops.hidden = false;
+      oopsOk.focus();
       // Red with a cross for a second, with a little shake, then back to Send to try again.
       sendButton.dataset.state = 'failed';
       setTimeout(() => {
@@ -353,6 +359,18 @@ export function mount(root: HTMLElement): () => void {
   });
   post.addEventListener('click', (e) => {
     if (e.target === post) closePost();
+  });
+  const oops = root.querySelector<HTMLElement>('[data-oops]')!;
+  const oopsTitle = root.querySelector<HTMLElement>('[data-oops-title]')!;
+  const oopsText = root.querySelector<HTMLElement>('[data-oops-text]')!;
+  const oopsOk = root.querySelector<HTMLButtonElement>('[data-oops-ok]')!;
+  const closeOops = () => {
+    oops.hidden = true;
+    sendButton?.focus();
+  };
+  oopsOk.addEventListener('click', closeOops);
+  oops.addEventListener('click', (e) => {
+    if (e.target === oops) closeOops();
   });
 
   // Draw on 3DS: a big QR code over everything, for the 3DS's camera to open the 3DS page with.
@@ -376,7 +394,8 @@ export function mount(root: HTMLElement): () => void {
   });
   const onEscape = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
-    if (qrOverlay && !qrOverlay.hidden) closeQr();
+    if (!oops.hidden) closeOops();
+    else if (qrOverlay && !qrOverlay.hidden) closeQr();
     else if (!post.hidden) closePost();
   };
   addEventListener('keydown', onEscape);

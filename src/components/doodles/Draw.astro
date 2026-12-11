@@ -149,6 +149,15 @@ const SIZES = [
       <p class="mv-post-note" data-post-note aria-live="polite"></p>
     </div>
   </div>
+
+  <div class="mv-qr" data-oops hidden>
+    <div class="mv-qr-card" role="alertdialog" aria-modal="true" aria-labelledby="mv-oops-title" aria-describedby="mv-oops-text">
+      <img src="/plaza/feelings/frustrated.png" alt="" width="64" height="64" />
+      <p class="mv-qr-title" id="mv-oops-title" data-oops-title></p>
+      <p class="mv-oops-text" id="mv-oops-text" data-oops-text></p>
+      <button type="button" class="mv-submit" data-oops-ok data-sfx="back">OK</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -621,6 +630,15 @@ const SIZES = [
     color: #4a555b;
     font-size: 0.9375rem;
     line-height: 1.4;
+  }
+
+  /* A send that went wrong: its error code, and what it means. */
+  .mv-oops-text {
+    margin: 0;
+    color: #4a555b;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    text-align: center;
   }
 
   .mv-qr-close {

@@ -341,20 +341,14 @@ export function mount(root: HTMLElement): () => void {
       ink = new Uint8Array(W * H);
       render();
     } catch (err) {
-      // What went wrong in a popup, with its error code (none when the request never got there).
+      // What went wrong in a popup, with its error code (none when the request never got there),
+      // over the drawing, which is kept to try again.
       const status = (err as { status?: number }).status;
-      postNote.textContent = '';
+      closePost();
       oopsTitle.textContent = status ? `Error ${status}` : 'Couldn’t send';
       oopsText.textContent = err instanceof Error && status ? err.message : 'The doodle couldn’t get through. Check you’re online, then try again in a bit.';
       oops.hidden = false;
       oopsOk.focus();
-      // Red with a cross for a second, with a little shake, then back to Send to try again.
-      sendButton.dataset.state = 'failed';
-      setTimeout(() => {
-        if (sendButton.dataset.state !== 'failed') return;
-        delete sendButton.dataset.state;
-        sendButton.disabled = false;
-      }, 1000);
     }
   });
   post.addEventListener('click', (e) => {
@@ -366,7 +360,7 @@ export function mount(root: HTMLElement): () => void {
   const oopsOk = root.querySelector<HTMLButtonElement>('[data-oops-ok]')!;
   const closeOops = () => {
     oops.hidden = true;
-    sendButton?.focus();
+    submit.focus();
   };
   oopsOk.addEventListener('click', closeOops);
   oops.addEventListener('click', (e) => {

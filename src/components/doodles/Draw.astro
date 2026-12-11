@@ -141,9 +141,6 @@ const SIZES = [
           <span class="mv-done" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           </span>
-          <span class="mv-fail" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
-          </span>
         </button>
       </div>
       <p class="mv-post-note" data-post-note aria-live="polite"></p>
@@ -413,8 +410,7 @@ const SIZES = [
   }
 
   .mv-spin,
-  .mv-done,
-  .mv-fail {
+  .mv-done {
     position: absolute;
     inset: 0;
     display: grid;
@@ -438,8 +434,7 @@ const SIZES = [
   }
 
   .mv-send[data-state='sending'] .mv-spin,
-  .mv-send[data-state='sent'] .mv-done,
-  .mv-send[data-state='failed'] .mv-fail {
+  .mv-send[data-state='sent'] .mv-done {
     opacity: 1;
   }
 
@@ -462,16 +457,6 @@ const SIZES = [
     animation: mv-draw 0.32s 0.08s ease-out both;
   }
 
-  .mv-send[data-state='failed'] {
-    border-color: rgb(200 50 50 / 0.7);
-    background: linear-gradient(to bottom, #ff8a80, #d93a3a);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.42),
-      inset 0 -2px 0 rgb(0 0 0 / 0.18),
-      0 3px 10px -2px rgb(217 58 58 / 0.5);
-    animation: mv-shake 0.42s ease-out;
-  }
-
   @keyframes mv-spin {
     to {
       rotate: 1turn;
@@ -490,25 +475,9 @@ const SIZES = [
     }
   }
 
-  @keyframes mv-shake {
-    20% {
-      translate: -6px 0;
-    }
-    40% {
-      translate: 6px 0;
-    }
-    60% {
-      translate: -4px 0;
-    }
-    80% {
-      translate: 3px 0;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .mv-send[data-state='sent'],
-    .mv-send[data-state='sent'] svg,
-    .mv-send[data-state='failed'] {
+    .mv-send[data-state='sent'] svg {
       animation: none;
     }
     .mv-spin::before {

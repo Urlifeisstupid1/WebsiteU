@@ -23,6 +23,7 @@ description: "The open-source software, fonts, and assets behind this site."
 - The famous faces in the plaza crowd are fan-made Miis, most of them shared on [MiiCharacters.com](https://www.miicharacters.com/).
 - The DJ's boombox on the plaza is [Low poly boom box](https://sketchfab.com/3d-models/low-poly-boom-box-d73819d4015e484b8f418ac404cca71d) by Supersiv11 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), recoloured and compressed.
 - The Wii U product photo on the [Welcome](/welcome/) page is Nintendo's; the Wii U screenshots are my own.
+- The console photos on the [Console Collection](/projects/console-collection/) cover are by [Evan-Amos](https://commons.wikimedia.org/wiki/User:Evan-Amos), released into the public domain on Wikimedia Commons; the New 3DS photo is my own.
 - The site is based on Ankush Singh's [personal site](https://github.com/ankushKun/ankushKun.github.io).
 - All trademarks, game titles, and product names mentioned across blog posts and project pages belong to their respective owners.
 

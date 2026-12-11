@@ -56,10 +56,10 @@ export const SITE = {
 export const AUTHOR = {
   name: 'Coburn Staniland',
   alternateName: ['Coburn', 'Urlifeisstupid1'],
-  // No job line yet: with no company, it reads as is (About, CV).
-  jobTitle: 'Under construction',
-  worksFor: { name: '', url: '' },
-  alumniOf: { name: 'Your School' },
+  // From the CV (src/data/resume.ts): the current role and the latest college.
+  jobTitle: 'Front of House Team Member',
+  worksFor: { name: "Nando's", url: 'https://www.nandos.co.uk' },
+  alumniOf: { name: 'Leeds City College' },
   email: 'contact@coburnstaniland.com',
   location: 'Leeds',
   knowsAbout: ['Self-hosting', 'Console modding', 'Minecraft servers', 'Linux', 'Wii U homebrew'],

@@ -12,12 +12,12 @@ const VIDEO = '/media/plaza-preview.mp4';
 const video = existsSync(`public${VIDEO}`) ? { url: VIDEO, width: 1200, height: 630 } : undefined;
 const page = await getPage('home');
 const { title, description, cover, updated } = page.data;
-// Slack's two facts under the link: what I'm building, and how much I've shipped.
+// Slack's two facts under the link: where I work, and how much I've shipped.
 const projects = (await getEntries('projects')).length;
 const facts: [string, string][] = UNDER_CONSTRUCTION
   ? [['Status', 'Under construction']]
   : [
-      ...(AUTHOR.worksFor.name ? [['Building', AUTHOR.worksFor.name] as [string, string]] : []),
+      ...(AUTHOR.worksFor.name ? [['Works at', AUTHOR.worksFor.name] as [string, string]] : []),
       ['Shipped', `${projects} projects`],
     ];
 ---

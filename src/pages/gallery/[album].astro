@@ -152,6 +152,8 @@ const { album } = Astro.props as { album: Album };
     document.addEventListener(
       'astro:before-preparation',
       () => {
+        // The viewer goes with the page without closing, so its slideshow is stopped here.
+        stop();
         if (!grid.isConnected) return;
         grid.style.maxHeight = `${Math.max(0, innerHeight - grid.getBoundingClientRect().top + 40)}px`;
         grid.style.overflow = 'clip';

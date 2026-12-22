@@ -114,13 +114,16 @@ export function mount(root: HTMLElement): () => void {
   }
 
   let last: readonly [number, number] | null = null;
+  /** The pointer drawing it, so another finger resting on the paper isn't joined into the line. */
+  let drawer = -1;
   let frame = 0;
   const redraw = () => {
     if (!frame) frame = requestAnimationFrame(() => ((frame = 0), render()));
   };
   const onDown = (e: PointerEvent) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || last) return;
     e.preventDefault();
+    drawer = e.pointerId;
     paper.setPointerCapture(e.pointerId);
     remember();
     last = at(e);
@@ -128,7 +131,7 @@ export function mount(root: HTMLElement): () => void {
     redraw();
   };
   const onMove = (e: PointerEvent) => {
-    if (!last) return;
+    if (!last || e.pointerId !== drawer) return;
     // Every point the pointer passed through since the last event, for fast strokes.
     for (const p of e.getCoalescedEvents?.() ?? [e]) {
       const next = at(p);
@@ -137,7 +140,9 @@ export function mount(root: HTMLElement): () => void {
     }
     redraw();
   };
-  const onUp = () => (last = null);
+  const onUp = (e: PointerEvent) => {
+    if (e.pointerId === drawer) last = null;
+  };
   paper.addEventListener('pointerdown', onDown);
   paper.addEventListener('pointermove', onMove);
   paper.addEventListener('pointerup', onUp);
@@ -247,7 +252,7 @@ export function mount(root: HTMLElement): () => void {
       camera = new three.PerspectiveCamera(24, miiCanvas.clientWidth / miiCanvas.clientHeight, 0.1, 50);
     }
     const mii = rig.newMii(kit);
-    if (!mii) return;
+    if (!mii) throw new Error('No Mii could be made');
     speaker = mii;
     set?.dispose();
     set = new rig.MiiSet(kit, renderer, [mii], { resolution: 256, happy: true, shadows: true });
@@ -260,6 +265,12 @@ export function mount(root: HTMLElement): () => void {
     feelingLabel.textContent = FEELINGS[feeling].name;
     unloading = true;
   }
+  /** A new Mii, or none if it can't be loaded or drawn: the drawing can still be sent without one. */
+  const loadSpeaker = () =>
+    newSpeaker().catch((err: unknown) => {
+      console.warn(err);
+      delete face.dataset.loading;
+    });
   /** Cleared once the new Mii has been drawn, so its outline goes as it appears. */
   let unloading = false;
   /** Draws the Mii each frame: its feeling's face, straight away when the arrows change it, a
@@ -307,7 +318,7 @@ export function mount(root: HTMLElement): () => void {
     post.hidden = false;
     root.querySelector<HTMLButtonElement>('[data-send]')?.focus();
     feelingLabel.textContent = FEELINGS[feeling].name;
-    if (!set) await newSpeaker();
+    if (!set) await loadSpeaker();
     if (!raf && !left) raf = requestAnimationFrame(animate);
   });
   for (const b of root.querySelectorAll<HTMLButtonElement>('[data-feel]')) {
@@ -316,13 +327,13 @@ export function mount(root: HTMLElement): () => void {
       feelingLabel.textContent = FEELINGS[feeling].name;
     });
   }
-  root.querySelector('[data-reroll]')?.addEventListener('click', () => void newSpeaker());
+  root.querySelector('[data-reroll]')?.addEventListener('click', () => void loadSpeaker());
   root.querySelector('[data-keep-drawing]')?.addEventListener('click', closePost);
   // Send: the drawing (its pixels, one bit each), the Mii and the feeling, to the Worker
   // (worker/doodles.js), which keeps it for Coburn to look at.
   const sendButton = root.querySelector<HTMLButtonElement>('[data-send]');
   sendButton?.addEventListener('click', async () => {
-    if (!speaker || !ink.some((v) => v)) return;
+    if (!ink.some((v) => v)) return;
     sendButton.disabled = true;
     sendButton.dataset.state = 'sending';
     postNote.textContent = 'Sending...';
@@ -330,7 +341,7 @@ export function mount(root: HTMLElement): () => void {
       const res = await fetch('/api/doodles', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ink: toBase64(packInk(ink)), mii: toBase64(speaker), feeling: FEELINGS[feeling].name.toLowerCase() }),
+        body: JSON.stringify({ ink: toBase64(packInk(ink)), mii: speaker && toBase64(speaker), feeling: FEELINGS[feeling].name.toLowerCase() }),
       });
       const answer = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !answer.ok) throw Object.assign(new Error(answer.error ?? 'That didn’t send. Try again in a bit.'), { status: res.status });

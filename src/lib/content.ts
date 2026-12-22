@@ -91,10 +91,6 @@ export const readingMinutes = (entry: Entry) => Math.max(1, Math.round((entry.bo
 export const formatDate = (d: Date, month: 'short' | 'long' = 'short') =>
   d.toLocaleDateString('en-US', { year: 'numeric', month, day: 'numeric', timeZone: 'UTC' });
 
-/** Formats a "YYYY-MM" string, or "Present" when empty. */
-export const formatMonth = (ym?: string) =>
-  ym ? new Date(`${ym}-01T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' }) : 'Present';
-
 function seedHash(input: string): number {
   let h = 2166136261;
   for (let i = 0; i < input.length; i++) {

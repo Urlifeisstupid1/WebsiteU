@@ -1015,32 +1015,6 @@ html:has(.col-app) .tv-menu {
   display: none;
 }
 
-/* A live embed (src/scripts/embeds.ts): the link shows until the page inside says it's ready. */
-.prose :where(figure[data-embed]) {
-  align-items: stretch;
-}
-
-.prose :where(figure[data-embed] iframe) {
-  width: 100%;
-  height: 0;
-  border: 0;
-  margin: 0;
-  background: var(--color-surface);
-}
-
-.prose :where(figure[data-embed][data-ready] iframe) {
-  height: 560px;
-}
-
-.prose :where(figure[data-embed][data-ready] > a) {
-  display: none;
-}
-
-.prose :where(figure[data-embed]:not([data-ready]) iframe) {
-  position: absolute;
-  visibility: hidden;
-}
-
 .prose :where(pre) {
   border-radius: 14px;
   padding: 1.1em 1.3em;

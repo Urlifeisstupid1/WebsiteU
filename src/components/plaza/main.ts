@@ -357,7 +357,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     } catch {}
   };
   void doodles();
-  setInterval(doodles, 5 * 60_000);
+  setInterval(() => active && document.visibilityState === 'visible' && void doodles(), 5 * 60_000);
 
   bubbles.onSay = (post) => {
     announcementSaid(post);
@@ -1817,7 +1817,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     music.duck(false, 0.6);
     hearVoices(0.6);
     last = performance.now();
-    const from = (navigation as unknown as { activation?: { from?: { url?: string } } } | undefined)?.activation?.from?.url;
+    const from = (window as unknown as { navigation?: { activation?: { from?: { url?: string } } } }).navigation?.activation?.from?.url;
     // The switch back to the plaza fades it in over about half a second (global.css): held till then.
     stepOut(sameSite(from ?? document.referrer), 0.4);
     resume();

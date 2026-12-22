@@ -10,16 +10,3 @@ export const TILES: Record<string, CubeStyle> = {
   '/mii/': { icon: 'smile', colors: ['#ffd23f', '#f29a12'] },
   '/apps/doodles/': { icon: 'pencil', colors: ['#6fe0d6', '#1aa39a'] },
 };
-
-/** Colors for art made for entries without a cover, picked per entry so a grid of them varies. */
-export const PALETTE: [string, string][] = [
-  ['#ff9d52', '#ee4a4f'],
-  ['#45d3c6', '#1c6fd0'],
-  ['#5fd16f', '#1f9457'],
-  ['#ffd23f', '#f29a12'],
-  ['#b184ff', '#6a3fd6'],
-  ['#62c4ff', '#2380dc'],
-  ['#ff8fc4', '#dd3f85'],
-  ['#ff6464', '#cf2238'],
-  ['#7fd8ff', '#2f8fe0'],
-];

@@ -8,7 +8,7 @@ Written 7 December 2026; tick things off or delete them as they're done.
 - [ ] **Blog:** `src/content/pages/blog.md` still says "Placeholder: what you write about.", and the
       only post (`src/content/blog/hello-world/`) is a placeholder too. Write a real first post and
       description, or keep the blog shut (it's not in `OPEN` yet).
-- [ ] **Timeline:** one entry so far (`src/content/timeline/website-launch/`). Fine for a launch, or add more.
+- [x] **Timeline:** open, with ten entries (`src/content/timeline/`).
 - [ ] **The "Coming soon" block** on the plaza links to `/soon/`, which doesn't exist yet. It's in
       `SHUT`, so it wears the cones and shows the work in progress page, before and after launch,
       until it's given something real (ideas and mockups in `docs/planned-features.md`). Then take
@@ -24,7 +24,7 @@ For each section, follow "Opening a section" in `AGENTS.md`: add it to `OPEN` in
 its closed lines out of `WIP_TALK` and `WIP_WELCOME`, add two or three `JUST_OPENED` lines for it, and
 remove the previous ones.
 
-Shut today: `/blogs/`, `/timeline/`, `/apps/music/`, and the "Coming soon" block.
+Shut today: `/blogs/`, `/sounds/`, `/apps/music/`, and the "Coming soon" block.
 
 ## Opening the whole site (one change)
 
@@ -51,7 +51,7 @@ art, and `pnpm test:doodles` passes. These need sorting first:
 - [x] **"Coming soon" block** was a 404 once open. Fixed: `/soon/` is in `SHUT`, so it shows the
       work in progress page, open or not.
 - [x] **"We're open" lines never showed.** Fixed: `JUST_OPENED` is said after opening too.
-- [ ] **The blog's placeholder post and the timeline go public** with everything else (see Decide first).
+- [ ] **The blog's placeholder post goes public** with everything else (see Decide first).
 - [x] The Xbox 360 page stays hidden until its `hiddenUntil` (25 December 2026), then opens by itself.
 - [x] The review and 3DS pages were in the sitemap; fixed (`baae4c9`).
 

@@ -27,7 +27,6 @@ export const damp = (a: number, b: number, lambda: number, dt: number) => lerp(a
 export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 export const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
-export const easeIn = (t: number) => t * t * t;
 
 /** Shortest signed difference between two angles. */
 export function angleDelta(from: number, to: number) {

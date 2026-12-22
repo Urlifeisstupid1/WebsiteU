@@ -87,6 +87,6 @@ document.addEventListener('click', (e) => {
 
 addEventListener('keydown', (e) => {
   if (e.key !== 'm' && e.key !== 'M') return;
-  if (e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]'))) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]'))) return;
   muted = !muted;
 });

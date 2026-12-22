@@ -301,6 +301,8 @@ export function mount(root: HTMLElement): () => void {
     }
   }
   const closePost = () => {
+    // Not while it's sending: once sent, the page is cleared, along with anything drawn meanwhile.
+    if (sendButton?.dataset.state === 'sending') return;
     post.hidden = true;
     if (sendButton) {
       sendButton.disabled = false;
@@ -342,6 +344,8 @@ export function mount(root: HTMLElement): () => void {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ink: toBase64(packInk(ink)), mii: speaker && toBase64(speaker), feeling: FEELINGS[feeling].name.toLowerCase() }),
+        // The overlay can't be closed meanwhile, so it never waits longer than this.
+        signal: AbortSignal.timeout(20000),
       });
       const answer = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !answer.ok) throw Object.assign(new Error(answer.error ?? 'That didn’t send. Try again in a bit.'), { status: res.status });
@@ -355,6 +359,7 @@ export function mount(root: HTMLElement): () => void {
       // What went wrong in a popup, with its error code (none when the request never got there),
       // over the drawing, which is kept to try again.
       const status = (err as { status?: number }).status;
+      delete sendButton.dataset.state;
       closePost();
       oopsTitle.textContent = status ? `Error ${status}` : 'Couldn’t send';
       oopsText.textContent = err instanceof Error && status ? err.message : 'The doodle couldn’t get through. Check you’re online, then try again in a bit.';

@@ -30,8 +30,6 @@ function clean(body: string, file: string) {
       const img = IMAGES[`/${dir}${rel}`];
       return img ? `![${alt}](${absUrl(img.src)}${title})` : alt ? `*${alt}*` : '';
     })
-    // A live embed (<figure data-embed>, src/scripts/embeds.ts) is its plain link.
-    .replace(/<figure data-embed="[^"]*">\s*<a href="([^"]+)"[^>]*>([^<]+)<\/a>\s*<\/figure>/g, (_all, href: string, label: string) => `[${label}](${href})`)
     .replace(/\]\((\/[^)\s]*)/g, (_all, path: string) => `](${absUrl(path)}`)
     .replace(/\n{3,}/g, '\n\n')
     .trim();
@@ -91,7 +89,7 @@ async function homeTwin() {
     `${AUTHOR.name} (also known as ${AUTHOR.alternateName.join(', ')}) ${AUTHOR.worksFor.name ? `is ${AUTHOR.jobTitle} at [${AUTHOR.worksFor.name}](${AUTHOR.worksFor.url})` : `is from ${AUTHOR.location}`}. This is ${SITE.title}, their personal site: a Wii U style plaza of Miis on the home page, with their writing, projects, a timeline of their work, and small apps.`,
     `## Sections\n\n${list([
       linkTo('About', '/about/', 'who they are and what they have worked on'),
-      linkTo('Blog', '/blogs/', 'posts on AI agents, developer tools and Nintendo 3DS homebrew'),
+      linkTo('Blog', '/blogs/', (await getPage('blog')).data.description),
       linkTo('Projects', '/projects/', 'things they have built'),
       linkTo('Timeline', '/timeline/', 'wins, launches, projects and milestones by date'),
       linkTo('CV', '/cv/', 'experience, education and skills'),

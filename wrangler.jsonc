@@ -1,6 +1,7 @@
 // Cloudflare Workers settings: the site is static files, built into dist/ by `pnpm build` and
 // served as the Worker's assets. Cloudflare's Git integration runs `npx wrangler deploy`.
-// worker/index.js runs first for every request, so it can keep pages shut while `WIP` is "true".
+// worker/index.js runs first for everything but the files below that are always public, so it can
+// keep pages shut while `WIP` is "true".
 {
   "name": "websiteu",
   "main": "worker/index.js",
@@ -8,7 +9,23 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": true,
+    // These skip the Worker, so they don't count towards its daily requests. Only files that anyone may
+    // see belong here (FILES in worker/index.js), never pages: nothing here can be kept shut.
+    "run_worker_first": [
+      "/*",
+      "!/_astro/*",
+      "!/media/*",
+      "!/ffl/*",
+      "!/fonts/*",
+      "!/plaza/*",
+      "!/ui/*",
+      "!/mii/*.webp",
+      "!/mii/*.svg",
+      "!/art/lobby/*",
+      "!/art/icon/*",
+      "!/art/tile/*",
+      "!/art/channel/*"
+    ],
     // Unknown paths get the site's own 404 page.
     "not_found_handling": "404-page"
   },
@@ -30,9 +47,6 @@
     // is a secret set in the dashboard (Settings, Variables and Secrets), so it stays out of here.
     "ACCESS_TEAM": "coburn",
     "ACCESS_AUD": "4828f8623e11a86b4a651da6393d416bb7da567ec693c4d5c31e71008ae3991a",
-    // Where a new doodle pings Coburn (worker/doodles.js). MATRIX_ROOM, the room's ID, goes here
-    // too once it's made; MATRIX_TOKEN, the bot's sign in, is a secret set in the dashboard.
-    "MATRIX_HOMESERVER": "https://matrix.coburnstaniland.com",
     // The gallery (worker/gallery.js): where Coburn's Immich is. Each album's share key is a secret
     // set in the dashboard (IMMICH_SHARE_GAMES and IMMICH_SHARE_IRL), named in src/data/gallery.config.mjs.
     "IMMICH_URL": "https://immich.coburnstaniland.com"

@@ -9,7 +9,8 @@ check there when something here looks out of date.
 - **Cloudflare Workers.** `pnpm build` (Astro) writes the static site into `dist/`. Cloudflare's Git
   integration deploys every push to `main` with `npx wrangler deploy`. `wrangler.jsonc` holds the
   settings, and the Worker serves `dist/` as its assets (the `ASSETS` binding).
-- **`worker/index.js` runs first for every request** (`run_worker_first`). It sends Plaza Doodles'
+- **`worker/index.js` runs first for every request** but the always public files listed in
+  `run_worker_first` (`wrangler.jsonc`), which skip it so they don't use up its daily requests. It sends Plaza Doodles'
   addresses to `worker/doodles.js` and serves everything else from the built files.
 - **Under construction.** While `WIP` is `"true"` in `wrangler.jsonc` (and `UNDER_CONSTRUCTION` is
   `true` in `src/site.ts`), only the plaza, `/wip/` and `/player/` are open, plus the sections in
@@ -24,7 +25,7 @@ check there when something here looks out of date.
   of the whole site, unlocked with the `PREVIEW_WORD` and `PREVIEW_KEY` secrets. It comes out when
   the site opens (`AGENTS.md`, "Opening the whole site", and `docs/launch-checklist.md`).
 - **Settings and secrets.** Plain settings live in `wrangler.jsonc` `vars`, since each deploy
-  replaces the dashboard's plain text ones with these. Secrets (`OWNER_EMAIL`, `MATRIX_TOKEN`, the
+  replaces the dashboard's plain text ones with these. Secrets (`OWNER_EMAIL`, the
   preview ones, the gallery's `IMMICH_SHARE_GAMES` and `IMMICH_SHARE_IRL`) are set in the Cloudflare
   dashboard and never in the repo.
 - **The gallery.** Its photos aren't part of the build. Each gallery page asks the Worker
@@ -136,8 +137,8 @@ turns up as a picture bubble on the plaza.
   tables made on first use):
   - `POST /api/doodles` sends one. It checks the drawing, the feeling and the Mii, turns away other
     sites, allows 3 an hour and 10 a day per visitor, and holds at most 50 waiting at once. Visitors
-    are told apart by a scrambled code of their IP that changes daily and is deleted after its hour
-    or day.
+    are told apart by a scrambled code of their IP (for IPv6, its /64) that changes daily and is
+    deleted after its hour or day.
   - `GET /api/doodles` lists the approved ones, and `/api/doodles/<id>.png` is an approved one's
     picture. Waiting ones can't be seen.
   - Rejected drawings are deleted after 7 days.
@@ -148,9 +149,6 @@ turns up as a picture bubble on the plaza.
   the first waiting one. Only Coburn gets in: Cloudflare Access guards the page, and the Worker checks
   the Access sign in itself (`ACCESS_TEAM`, `ACCESS_AUD`, and the `OWNER_EMAIL` secret) before any
   review action. The Doodles page shows a Review button, with the count waiting, only to Coburn.
-- **Matrix pings** (`MATRIX_HOMESERVER`, `MATRIX_ROOM`, the `MATRIX_TOKEN` secret): a message to
-  Coburn's room when drawings come in, at most every 5 minutes. They stay off until the room and the
-  token are set up (`docs/launch-checklist.md`).
 - **Privacy:** the Privacy page's Plaza Doodles section says what's kept and for how long. Keep it in
   step with `worker/doodles.js`.
 
@@ -197,7 +195,7 @@ added since the last visit, and your Mii's greeting says what's new.
 
 - `pnpm check && pnpm build` before every change. `AGENTS.md` has the rest of the rules.
 - `pnpm test:doodles` (`scripts/test-doodles.mjs`): after `pnpm build`, it starts the site on a fresh
-  local database and runs 25 checks on Plaza Doodles' sending, limits, hiding, review lock and Matrix ping (to a stand-in Matrix server).
+  local database and runs 28 checks on Plaza Doodles' sending, limits, hiding and review lock.
 - `pnpm test:review` (`scripts/test-review.mjs`): after `pnpm build`, it opens the doodle review page
   in a browser against a stand-in review API and runs 29 checks on its buttons: approving and
   rejecting one or several, Undo (and the Z key), and that actions reach the server only once the

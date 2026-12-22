@@ -26,13 +26,19 @@ const FILES = [
   /^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml|open\.json|search\.json|llms\.txt|site\.webmanifest|icon-(192|512)\.png)$/,
 ];
 
-/** The sections already open (OPEN in src/site.ts) and the pages under them kept shut (SHUT), read once from /open.json. */
+/** The sections already open (OPEN in src/site.ts) and the pages under them kept shut (SHUT), read from /open.json and kept once that works. */
 let opened = null;
 function openList(env, url) {
   opened ??= env.ASSETS.fetch(new Request(new URL('/open.json', url)))
-    .then((res) => (res.ok ? res.json() : { open: [] }))
+    .then((res) => {
+      if (!res.ok) throw new Error(`/open.json answered ${res.status}`);
+      return res.json();
+    })
     .then((data) => ({ open: data.open ?? [], shut: data.shut ?? [] }))
-    .catch(() => ({ open: [], shut: [] }));
+    .catch(() => {
+      opened = null; // not kept, so the next request tries again
+      return { open: [], shut: [] };
+    });
   return opened;
 }
 

@@ -5,8 +5,7 @@ Known good builds to go back to if a later change breaks the site.
 ## Before the overnight batch (7 December 2026)
 
 - Commit: `c4dc2a6` (Privacy: what Plaza Doodles keeps, who sees it, how long, and the send limits)
-- Everything after it on `main` was pushed overnight, one fix per commit, each listed in
-  `docs/overnight-2026-12-07.md`.
+- Everything after it on `main` was pushed overnight, one fix per commit (`git log c4dc2a6..`).
 
 To go back:
 

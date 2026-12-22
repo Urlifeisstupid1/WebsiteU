@@ -3,34 +3,15 @@
 // the pages do, and checks what comes back. Run `pnpm build` first, then `pnpm test:doodles`.
 //
 // What it can't check is Coburn's own sign in: Cloudflare Access signs that, so here the review
-// side is only checked to turn everyone else away. The Matrix ping goes to a stand-in Matrix
-// server here, with a made-up room and token, so no real message is sent.
+// side is only checked to turn everyone else away.
 import { spawn, execFileSync } from 'node:child_process';
-import { createServer } from 'node:http';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { network } from '../worker/doodles.js';
 
 const PORT = 8799;
 const BASE = `http://localhost:${PORT}`;
-const MATRIX_PORT = 8798;
-const ROOM = '!doodles:test.example';
-const TOKEN = 'not-a-real-token';
-/** What the stand-in Matrix server was sent. */
-const pings = [];
-const matrix = createServer((req, res) => {
-  let body = '';
-  req.on('data', (c) => (body += c));
-  req.on('end', () => {
-    pings.push({ method: req.method, path: req.url, auth: req.headers.authorization, body });
-    res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"event_id":"$test"}');
-  });
-});
-await new Promise((r) => matrix.listen(MATRIX_PORT, r));
-const pinged = async (n) => {
-  for (let i = 0; i < 20 && pings.length < n; i++) await new Promise((r) => setTimeout(r, 250));
-  return pings.length;
-};
 const store = mkdtempSync(join(tmpdir(), 'doodles-test-'));
 let server = null;
 let failed = 0;
@@ -41,8 +22,7 @@ function check(what, ok, detail = '') {
 }
 
 async function start() {
-  const vars = [`MATRIX_HOMESERVER:http://localhost:${MATRIX_PORT}`, `MATRIX_ROOM:${ROOM}`, `MATRIX_TOKEN:${TOKEN}`].flatMap((v) => ['--var', v]);
-  server = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', store, ...vars], { stdio: 'ignore', detached: true });
+  server = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', store], { stdio: 'ignore', detached: true });
   for (let i = 0; i < 60; i++) {
     try {
       await fetch(BASE + '/');
@@ -75,6 +55,12 @@ function ink(pixels = 40) {
 const send = (body, headers = {}) =>
   fetch(BASE + '/api/doodles', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: BASE, ...headers }, body: JSON.stringify(body) });
 
+// Who counts as one visitor: a whole IPv4 address, the first half of an IPv6 one.
+check('an IPv4 address is one visitor', network('203.0.113.7') === '203.0.113.7');
+check('one home’s IPv6 addresses are one visitor', network('2001:db8:1:2:aaaa:bbbb:cccc:dddd') === network('2001:0db8:1:2::9'));
+check('a shortened IPv6 address is filled in first', network('2001:db8::1') === '2001:db8:0:0');
+check('two homes’ IPv6 addresses are two visitors', network('2001:db8:1:2::1') !== network('2001:db8:1:3::1'));
+
 try {
   await start();
 
@@ -88,25 +74,12 @@ try {
   let res = await send({ ink: ink(), feeling: 'happy' });
   check('a drawing sends', res.status === 200 && (await res.json()).ok === true, String(res.status));
 
-  // It pings Coburn on Matrix: into the room, signed in as the bot, with a link to the review page.
-  check('a new drawing pings Matrix', (await pinged(1)) === 1, `${pings.length} pings`);
-  const ping = pings[0] ?? {};
-  check(
-    'the ping goes to the room',
-    ping.method === 'PUT' && new RegExp(`^/_matrix/client/v3/rooms/${encodeURIComponent(ROOM)}/send/m\\.room\\.message/doodles-\\d+$`).test(ping.path ?? ''),
-    `${ping.method} ${ping.path}`,
-  );
-  check('the ping is signed in as the bot', ping.auth === `Bearer ${TOKEN}`);
-  const message = JSON.parse(ping.body || '{}');
-  check(
-    'the ping says a doodle is waiting, with the review link',
-    message.msgtype === 'm.text' && message.body === `A new doodle is waiting for you: ${BASE}/apps/doodles/review/`,
-    message.body,
-  );
   res = await send({ ink: ink(0), feeling: 'happy' });
   check('a blank drawing is turned away', res.status === 400, String(res.status));
   res = await send({ ink: 'not a drawing', feeling: 'happy' });
   check('junk is turned away', res.status === 400, String(res.status));
+  res = await send({ ink: 'A'.repeat(30000), feeling: 'happy' });
+  check('one that’s too big is turned away', res.status === 413, String(res.status));
   res = await send({ ink: ink(), feeling: 'smug' });
   check('an unknown feeling is turned away', res.status === 400, String(res.status));
   res = await send({ ink: ink(), feeling: 'happy', mii: Buffer.alloc(96, 7).toString('base64') });
@@ -121,8 +94,6 @@ try {
   // Three an hour: of three more sent at once, two go and the fourth in the hour doesn't.
   const codes = (await Promise.all(['like', 'puzzled', 'normal'].map((feeling) => send({ ink: ink(), feeling })))).map((r) => r.status).sort();
   check('the fourth in an hour waits, even sent at once', codes.join() === '200,200,429', codes.join());
-  await pinged(2);
-  check('more drawings within five minutes don’t ping again', pings.length === 1, `${pings.length} pings`);
 
   // Waiting drawings stay hidden.
   const waiting = sql("SELECT id FROM doodles WHERE status = 'pending'");
@@ -144,8 +115,15 @@ try {
 
   // Approved (as the review page's button does), it shows.
   sql(`UPDATE doodles SET status = 'approved', decided = strftime('%s', 'now') WHERE id = '${waiting[0].id}'`);
-  list = await (await fetch(BASE + '/api/doodles')).json();
-  check('an approved drawing is on the board', list.some((d) => d.id === waiting[0].id));
+  // The board is kept for a minute, so it can take that long to turn up.
+  const listed = async () => (await (await fetch(BASE + '/api/doodles')).json()).some((d) => d.id === waiting[0].id);
+  check('the board is kept for a minute', !(await listed()));
+  let there = false;
+  for (let i = 0; i < 70 && !there; i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    there = await listed();
+  }
+  check('an approved drawing is on the board', there);
   res = await fetch(`${BASE}/api/doodles/${waiting[0].id}.png`);
   check('and its picture can be seen', res.status === 200);
 
@@ -159,7 +137,6 @@ try {
   check('the run finished', false, err.message);
 } finally {
   stop();
-  matrix.close();
   rmSync(store, { recursive: true, force: true });
 }
 

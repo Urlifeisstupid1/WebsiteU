@@ -38,13 +38,12 @@ Only the Mii code is sent (the 96 bytes of Mii data), not the QR photo.
    - uses **Cloudflare Turnstile** (Cloudflare's free, mostly invisible CAPTCHA) and a limit of a few
      submissions per hour per visitor
 2. **Storage in Cloudflare** (KV or D1, free tier). Nothing goes live automatically.
-3. **A notification** for each new submission: a message on Coburn's Matrix server, or an email.
-4. **Approval**, either:
+3. **Approval**, either:
    - **Simple:** Coburn says which to add, and a small script (`pnpm mii:add`) turns each code into a
      file in `src/data/miis/` and commits it. The next deploy puts them in the plaza.
    - **Fancier:** a private review page showing pending Miis in 3D with Approve and Reject buttons.
      Needs a login, so more work.
-5. **Clean-up:** rejected or old submissions are deleted after about 30 days, and the Privacy page
+4. **Clean-up:** rejected or old submissions are deleted after about 30 days, and the Privacy page
    says what is kept and for how long.
 
 ### Still to decide

@@ -69,7 +69,7 @@ import Base from '../../../layouts/Base.astro';
   };
   const icon = (name: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
   const EMPTY: Record<Status, string> = {
-    pending: 'Nothing waiting. New ones ping you on Matrix.',
+    pending: 'Nothing waiting.',
     approved: 'Nothing approved yet.',
   };
   const DONE: Record<Action, string> = { approve: 'approved', reject: 'rejected', remove: 'taken down' };

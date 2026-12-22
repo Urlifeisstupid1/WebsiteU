@@ -44,12 +44,10 @@ If there's a drawing you sent that you'd like taken down, ask through the [conta
 
 **Limits on sending:**
 
-- **What's limited:** up to 3 drawings an hour and 10 a day. To count those, the site keeps a scrambled code made from your IP address, which can't be turned back into the address.
-- **Changes daily:** the code changes every day, so one day's sending can't be linked to the next.
+- **What's limited:** up to 3 drawings an hour and 10 a day. To count those, the site keeps a scrambled code made from your IP address, not the address itself.
+- **Changes daily:** the code changes every day, so one day's code doesn't match the next day's.
 - **How long it's kept:** only for the hour or day it counts. It's deleted after that, the next time anyone sends a drawing.
 - **Separate from drawings:** it's never stored with your drawing.
-
-When a drawing comes in, Coburn gets a notification on Coburn's own Matrix server. It only says that drawings are waiting, with a link to the review page. The drawing itself isn't in it.
 
 Drawings are stored in Cloudflare's database, with the rest of the site (see Hosting).
 

@@ -9,8 +9,7 @@
 //                                           reject, remove (behind Cloudflare Access)
 //
 // No CAPTCHA: nothing shows anywhere until the owner approves it, so instead the queue is kept tidy
-// by a limit per visitor, strict checks on what's sent, a cap on how many wait at once, and Matrix
-// messages at most every few minutes.
+// by a limit per visitor, strict checks on what's sent and a cap on how many wait at once.
 import { SEED } from './seed.js';
 
 const W = 320;
@@ -20,10 +19,10 @@ const INK_BYTES = (W * H) / 8;
 const MII_BYTES = 96;
 const FEELINGS = ['normal', 'happy', 'like', 'surprised', 'frustrated', 'puzzled'];
 const LIMITS = { hour: 3, day: 10 };
+/** The most a sent drawing can take up, in bytes (one with a Mii is about 6,600). */
+const MOST = 20000;
 /** At most this many waiting for the owner at once; more are turned away until he's been through them. */
 const QUEUE = 50;
-/** Seconds between Matrix messages, however many come in. */
-const NOTIFY_EVERY = 5 * 60;
 /** Rejected drawings are deleted after this many days. */
 const KEEP_REJECTED = 7;
 
@@ -77,7 +76,7 @@ export async function handle(request, env, url, path, ctx) {
   await setUp(env);
   if (path.startsWith('/apps/doodles/review/api/')) return review(request, env, path.slice('/apps/doodles/review/api/'.length));
   if (path === '/api/doodles' && request.method === 'POST') return send(request, env, url, ctx);
-  if (path === '/api/doodles' && request.method === 'GET') return approved(env);
+  if (path === '/api/doodles' && request.method === 'GET') return approved(env, url, ctx);
   const png = /^\/api\/doodles\/([\w-]+)\.png$/.exec(path);
   if (png && request.method === 'GET') return picture(env, png[1], 'approved');
   return json({ error: 'Not found' }, 404);
@@ -88,10 +87,13 @@ async function send(request, env, url, ctx) {
   // From the site's own pages only (a browser that says where it's from).
   const origin = request.headers.get('Origin');
   if (origin && origin !== url.origin) return json({ error: 'Doodles can only be sent from the Plaza Doodles page. Open it and try again.' }, 403);
+  const tooBig = () => json({ error: 'That’s too big.' }, 413);
+  // Turned away by its stated size before any of it is read; checked again after, since that can be left out.
+  if (Number(request.headers.get('Content-Length')) > MOST) return tooBig();
   let body;
   try {
     const text = await request.text();
-    if (text.length > 20000) return json({ error: 'That’s too big.' }, 413);
+    if (text.length > MOST) return tooBig();
     body = JSON.parse(text);
   } catch {
     return json({ error: 'That didn’t come through right.' }, 400);
@@ -138,7 +140,6 @@ async function send(request, env, url, ctx) {
   const tidy = Promise.all([
     env.DB.prepare('DELETE FROM limits WHERE until < ?').bind(t).run(),
     env.DB.prepare("DELETE FROM doodles WHERE status = 'rejected' AND decided < ?").bind(t - KEEP_REJECTED * 86400).run(),
-    notify(env, url),
   ]).catch(() => {});
   if (ctx?.waitUntil) ctx.waitUntil(tidy);
   else await tidy;
@@ -146,9 +147,16 @@ async function send(request, env, url, ctx) {
 }
 
 /** The approved drawings, newest first, for the board and the plaza. */
-async function approved(env) {
+async function approved(env, url, ctx) {
+  // Kept at Cloudflare for the same minute as in browsers, so a busy plaza asks the database once a minute.
+  const cache = globalThis.caches?.default;
+  const key = new URL('/api/doodles', url).href;
+  const kept = await cache?.match(key);
+  if (kept) return kept;
   const { results } = await env.DB.prepare("SELECT id, created, mii, feeling FROM doodles WHERE status = 'approved' ORDER BY decided DESC LIMIT 200").all();
-  return json(results, 200, { 'Cache-Control': 'public, max-age=60' });
+  const res = json(results, 200, { 'Cache-Control': 'public, max-age=60' });
+  if (cache) ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
 }
 
 /** A drawing as a PNG: its black, the rest transparent. */
@@ -210,29 +218,19 @@ async function isOwner(request, env) {
 }
 
 /**
- * Tells the owner on Matrix that doodles are waiting, at most every NOTIFY_EVERY seconds, so a
- * flood of them can't bury the room. Needs MATRIX_HOMESERVER, MATRIX_ROOM and MATRIX_TOKEN.
+ * The part of an address one visitor keeps: all of an IPv4 one, the first half (/64) of an IPv6 one,
+ * since a home gets a whole /64 and could send from a new address in it every time.
  */
-async function notify(env, url) {
-  if (!env.MATRIX_HOMESERVER || !env.MATRIX_ROOM || !env.MATRIX_TOKEN) return;
-  const t = now();
-  const last = await env.DB.prepare("SELECT value FROM meta WHERE key = 'notified'").first();
-  if (last && t - Number(last.value) < NOTIFY_EVERY) return;
-  await env.DB.prepare("INSERT INTO meta (key, value) VALUES ('notified', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").bind(String(t)).run();
-  const waiting = (await env.DB.prepare("SELECT COUNT(*) AS n FROM doodles WHERE status = 'pending'").first())?.n ?? 0;
-  const link = new URL('/apps/doodles/review/', url).href;
-  const body = `${waiting === 1 ? 'A new doodle is' : `${waiting} doodles are`} waiting for you: ${link}`;
-  const room = encodeURIComponent(env.MATRIX_ROOM);
-  await fetch(`${env.MATRIX_HOMESERVER.replace(/\/$/, '')}/_matrix/client/v3/rooms/${room}/send/m.room.message/doodles-${t}`, {
-    method: 'PUT',
-    headers: { Authorization: `Bearer ${env.MATRIX_TOKEN}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ msgtype: 'm.text', body }),
-  });
+export function network(ip) {
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [left, right] = ip.split('::').map((s) => (s ? s.split(':') : []));
+  const groups = right ? [...left, ...Array(8 - left.length - right.length).fill('0'), ...right] : left;
+  return groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(':');
 }
 
 /** A scrambled form of the visitor's address, different every day, so nothing about them is kept. */
 async function visitor(request) {
-  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+  const ip = network(request.headers.get('CF-Connecting-IP') ?? 'unknown');
   const day = Math.floor(now() / 86400);
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`plaza-doodles|${day}|${ip}`));
   return [...new Uint8Array(hash).slice(0, 12)].map((b) => b.toString(16).padStart(2, '0')).join('');

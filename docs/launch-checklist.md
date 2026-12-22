@@ -58,8 +58,6 @@ art, and `pnpm test:doodles` passes. These need sorting first:
 ## Plaza Doodles (already live)
 
 - [x] Access app for `/apps/doodles/review`, `ACCESS_TEAM`, `ACCESS_AUD`, `OWNER_EMAIL`.
-- [ ] Matrix pings: the bot account and room, `MATRIX_ROOM` in `wrangler.jsonc`, the `MATRIX_TOKEN`
-      secret in Cloudflare.
 
 ## Docs to refresh
 

@@ -16,3 +16,7 @@
 
 /ffl/*
   Cache-Control: public, max-age=604800
+
+# The Sound Board's clips, kept for a day only, since one may still be swapped for a better one.
+/sounds/*
+  Cache-Control: public, max-age=86400

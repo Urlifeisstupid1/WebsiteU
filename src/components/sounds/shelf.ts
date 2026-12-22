@@ -324,6 +324,7 @@ export function mountShelf(canvas: HTMLCanvasElement, onChange: (i: number) => v
   const LENGTH = 3200; // how long the light stays on for a console with no sound yet
   const audio = new Audio(); // one player for all, so two sounds can never overlap
   audio.addEventListener('ended', () => off());
+  audio.addEventListener('error', () => off()); // a missing or broken file
 
   function light(s: Slot, on: number) {
     (s.led.material as THREE.MeshBasicMaterial).color.set(on > 0 ? s.c.led : LED_OFF);
@@ -344,7 +345,8 @@ export function mountShelf(canvas: HTMLCanvasElement, onChange: (i: number) => v
     light(s, on);
     lamp.intensity = on * 4000;
     draw();
-    raf = requestAnimationFrame(frame);
+    // Steady now: nothing more to draw, unless it's one with no sound that has to time itself out.
+    if (t < 600 || !s.c.sound) raf = requestAnimationFrame(frame);
   }
   function off() {
     audio.pause();
@@ -367,7 +369,8 @@ export function mountShelf(canvas: HTMLCanvasElement, onChange: (i: number) => v
     if (s.c.sound) {
       const all = [s.c.sound].flat();
       audio.src = all[Math.floor(Math.random() * all.length)];
-      audio.play().catch(() => {}); // a missing file just leaves the light on until clicked off
+      // AbortError is only another console taking over, whose light has to stay on.
+      audio.play().catch((err) => err.name !== 'AbortError' && off());
     }
     onChange(i);
     if (!raf) raf = requestAnimationFrame(frame);

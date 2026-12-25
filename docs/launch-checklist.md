@@ -52,7 +52,6 @@ art, and `pnpm test:doodles` passes. These need sorting first:
       work in progress page, open or not.
 - [x] **"We're open" lines never showed.** Fixed: `JUST_OPENED` is said after opening too.
 - [ ] **The blog's placeholder post goes public** with everything else (see Decide first).
-- [x] The Xbox 360 page stays hidden until its `hiddenUntil` (25 December 2026), then opens by itself.
 - [x] The review and 3DS pages were in the sitemap; fixed (`baae4c9`).
 
 ## Plaza Doodles (already live)

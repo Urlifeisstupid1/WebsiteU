@@ -13,31 +13,9 @@ export const SECTION_PATH: Record<Section, string> = {
 };
 
 /** Entries of a section, newest first. Drafts show in dev and are left out of builds. */
-/** Whether an entry's `hiddenUntil` day is still to come (London time, where the site's owner is). */
-function hiddenNow(until: Date | undefined) {
-  if (!until) return false;
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
-  return until.toISOString().slice(0, 10) > today;
-}
-
 export async function getEntries<S extends Section>(section: S): Promise<CollectionEntry<S>[]> {
-  const entries = await getCollection(section, ({ data }) => import.meta.env.DEV || (!data.draft && !hiddenNow(data.hiddenUntil)));
-  return entries.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-}
-
-/**
- * Every entry that gets a page of its own: those listed, and those hidden until a day still to come
- * (`hiddenUntil`), whose page is built but listed nowhere, and kept shut by the Worker until then
- * except to the owner's preview. Only for building the pages themselves; lists use `getEntries`.
- */
-export async function getEntryPages<S extends Section>(section: S): Promise<CollectionEntry<S>[]> {
   const entries = await getCollection(section, ({ data }) => import.meta.env.DEV || !data.draft);
   return entries.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-}
-
-/** The day an entry is hidden until (YYYY-MM-DD), while that's still to come; otherwise undefined. */
-export function hiddenDay(entry: Entry): string | undefined {
-  return hiddenNow(entry.data.hiddenUntil) ? entry.data.hiddenUntil!.toISOString().slice(0, 10) : undefined;
 }
 
 export async function getAllEntries(): Promise<Entry[]> {

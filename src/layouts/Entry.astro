@@ -25,6 +25,7 @@ const { entry } = Astro.props;
 const { data } = entry;
 const post = entry.collection === 'blog';
 const hero = entry.collection !== 'timeline' || Boolean(data.cover);
+const ended = entry.collection === 'projects' ? entry.data.ended : undefined;
 const archived = entry.collection === 'projects' && entry.data.status === 'archived';
 // A short entry with no picture above or in its text has Related in view as the page opens, so its
 // first row (two across) loads at once; anywhere else Related is further down and its pictures wait.
@@ -94,7 +95,14 @@ const schemaNodes = [
     <p class="byline">
       <img src="/mii/me.webp" alt="" width="64" height="64" />
       <span class="who">{AUTHOR.name.split(' ')[0]}</span>
-      <time datetime={isoDate(data.date)}>{formatDate(data.date)}</time>
+      <span>
+        <time datetime={isoDate(data.date)}>{formatDate(data.date)}</time>
+        {ended && (
+          <>
+            {' '}to <time datetime={isoDate(ended)}>{formatDate(ended)}</time>
+          </>
+        )}
+      </span>
       {post && <span>{readingMinutes(entry)} min read</span>}
       {
         data.updated && (

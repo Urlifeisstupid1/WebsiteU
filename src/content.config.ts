@@ -47,6 +47,8 @@ const projects = defineCollection({
       /** A featured project's name in the plaza's corner (the lobby): `label` on a big screen, `short` under its icon on a phone. Its title otherwise. */
       lobby: z.object({ label: z.string(), short: z.string() }).optional(),
       status: z.enum(['active', 'archived']).default('active'),
+      /** The day it was finished: the byline then reads `date` to `ended`. */
+      ended: z.coerce.date().optional(),
       stack: z.array(z.string()).default([]),
     }),
 });

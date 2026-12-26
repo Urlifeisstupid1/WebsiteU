@@ -6,6 +6,7 @@ import { decodeMii } from '../mii/data';
 import type { MiiKit } from '../mii/kit';
 import { MiiSet, randomMii, restPose, withLook, type Pose } from '../mii/rig';
 import { MIRRORED } from './floor';
+import { HEAD_WIDTH } from './heads';
 import type { Layout } from './layout';
 import type { Track } from '../../data/music';
 import { BeatClock } from './beat';
@@ -156,6 +157,10 @@ function scatter(n: number) {
   return placed.slice(1);
 }
 const PERSONAL = 0.7;
+/** Sharper faces up close (`sharpen`): one head every so many seconds, and how many are kept that are out of the picture. */
+const SHARPEN = { every: 0.1, most: 12 };
+/** How sharp a face to draw for a head `px` wide on screen. */
+const faceFor = (px: number) => (px > 400 ? 1024 : px > 110 ? 512 : 128);
 /** Full faces after a throw (`toLiven`): one on any frame quicker than `fast` seconds, and one every `most` seconds at least. */
 const LIVEN = { fast: 1 / 50, most: 0.25 };
 /** How hard everyone is thrown (`scatter`): 0 is a quick throw, `launch` sends them flying and `cap` is ten times that. */
@@ -365,6 +370,9 @@ const _c = new THREE.Vector3();
 /** Where a walker heads this frame: its target, or a point round something in the way (`around`). */
 const _goal = { x: 0, z: 0 };
 const _up = new THREE.Vector3();
+const _ball = new THREE.Sphere();
+const _frame = new THREE.Frustum();
+const _view = new THREE.Matrix4();
 const _e = new THREE.Euler();
 const _q = new THREE.Quaternion();
 /** Which way is up the body of a Mii turned to `yaw` and tipped by `pitch` and `roll`, as a Pose is. */
@@ -883,6 +891,11 @@ export class Crowd {
     this.applause.to = -Infinity;
     this.gazing.to = -Infinity;
     for (const m of this.miis) {
+      if (m.reserve) {
+        // Out of sight until called: their bodies aren't drawn yet, so they'd be floating heads.
+        m.act = 'away';
+        m.at = Infinity;
+      }
       if (m.gone || m.reserve) continue;
       m.lift = 0;
       if (m.friend) {
@@ -1234,6 +1247,103 @@ export class Crowd {
     _b.x = clamp(_b.x, -far.halfWidth * 1.1, far.halfWidth * 1.1);
     _b.z = Math.max(_b.z, far.z - 4);
     m.grip.copy(_b);
+  }
+
+  // Photo Mode (photo.ts), where the camera can be anywhere, so a Mii is carried to a point of its choosing.
+
+  /** How high Mii `i`'s collar is, standing. */
+  collarHeight(i: number) {
+    const m = this.miis[i];
+    return m.set.collar(m.slot) * SIZE;
+  }
+
+  /** Where Mii `i` is held by: its collar, or the hand that has it. */
+  collarOf(i: number, out: THREE.Vector3) {
+    const m = this.miis[i];
+    return m.act === 'held' ? out.copy(m.hand) : out.set(m.x, m.lift + this.collarHeight(i), m.z);
+  }
+
+  /** Miis moved while time is frozen, to come back down when it starts again (`thaw`). */
+  private moved = new Set<Mii>();
+
+  /** Takes hold of Mii `i` while time is frozen, just as it stands. */
+  take(i: number) {
+    const m = this.miis[i];
+    if (m.stage) return false;
+    if (m.spot) m.spot.owner = null;
+    m.spot = null;
+    this.moved.add(m);
+    return true;
+  }
+
+  /** Moves the hand holding Mii `i`, or the frozen Mii itself, so its collar is at `to`. */
+  carryTo(i: number, to: THREE.Vector3) {
+    const m = this.miis[i];
+    const { far } = this.layout;
+    to.x = clamp(to.x, -far.halfWidth * 1.1, far.halfWidth * 1.1);
+    to.z = Math.max(to.z, far.z - 4);
+    if (m.act === 'held') return void m.grip.copy(to);
+    const by = to.sub(this.collarOf(i, _b));
+    m.x += by.x;
+    m.z += by.z;
+    m.lift += by.y;
+    m.body.com.add(by);
+  }
+
+  /** Draws everyone where they are, with no time passing. */
+  freeze(time: number, calm: boolean) {
+    for (const m of this.miis) this.draw(m, time, calm);
+    for (const set of this.sets) set.commit();
+  }
+
+  /**
+   * Photo Mode can fly right up to anyone, so a face is drawn as sharp as it looks big to `camera`, and
+   * goes back to the crowd's small one once far off. One head is remade at a time, the biggest first.
+   * `pxPerUnit` is device pixels per world unit at distance 1.
+   */
+  sharpen(camera: THREE.Camera, pxPerUnit: number, time: number) {
+    if (time - this.sharpAt < SHARPEN.every) return;
+    _frame.setFromProjectionMatrix(_view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    let grow: { m: Mii; px: number } | null = null;
+    let shrink: { m: Mii; px: number } | null = null;
+    /** Sharp ones out of the picture, kept for when you turn back until there are too many. */
+    const unseen: { m: Mii; px: number }[] = [];
+    for (const m of this.miis) {
+      const at = m.set.headMatrix(m.slot);
+      if (!at || m.gone || m.set.isHidden(m.slot)) continue;
+      const wide = HEAD_WIDTH * at.getMaxScaleOnAxis();
+      _ball.center.setFromMatrixPosition(at);
+      _ball.radius = wide;
+      const px = (wide * pxPerUnit) / Math.max(0.1, _ball.center.distanceTo(camera.position));
+      const seen = _frame.intersectsSphere(_ball);
+      const detail = m.set.detail(m.slot);
+      if (seen && faceFor(px) > detail && px > (grow?.px ?? 0)) grow = { m, px };
+      if (detail <= m.set.least || HANDLED.has(m.act)) continue;
+      if (!seen) unseen.push({ m, px });
+      // Only once well under the size it grew at, so nobody goes back and forth.
+      if (faceFor(px / 0.6) < detail) shrink = { m, px: px / 0.6 };
+    }
+    if (unseen.length > SHARPEN.most) shrink = { m: unseen.reduce((a, b) => (b.px < a.px ? b : a)).m, px: 0 };
+    const next = grow ?? shrink;
+    if (!next) return;
+    next.m.set.redraw(next.m.slot, faceFor(next.px));
+    this.sharpAt = time;
+  }
+  private sharpAt = 0;
+
+  /** Time starts again: whoever was moved drops from there; those already in the air fly on. */
+  thaw(time: number) {
+    for (const m of this.moved) {
+      if (this.loose(m, time)) continue;
+      toss.stand(m.body, m.x, m.lift, m.z, m.yaw, m.tipX, m.tipZ, m.set.headTop(m.slot) * SIZE);
+      m.body.vel.set(0, 0, 0);
+      m.body.omega.set(0, 0, 0);
+      m.vel = 0;
+      m.act = 'flung';
+      m.at = time;
+      this.play(m, motion.dangle, time);
+    }
+    this.moved.clear();
   }
 
   /**

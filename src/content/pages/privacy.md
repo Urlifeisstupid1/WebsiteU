@@ -18,7 +18,7 @@ The site keeps a few settings in your browser's storage so it remembers them nex
 - **Announcements:** which ones you've already seen, so each shows only once.
 - **Buyer's Check:** the console you picked and what you've ticked off.
 
-Pictures from the **Mii Photo Booth**, and any Mii you add to it, stay on your device too.
+Pictures from the **Mii Photo Booth** and **Photo Mode**, and any Mii you add to the booth, stay on your device too.
 
 ## Plaza Doodles
 

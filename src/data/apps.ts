@@ -27,6 +27,7 @@ const ALL: App[] = [
   { id: 'music', label: 'Music', description: 'An iTunes-style radio with Cover Flow that keeps playing as you move around the site.', href: '/apps/music/', hidden: true },
   { id: 'doodles', label: 'Plaza Doodles', description: 'Draw in black and white pixels, as on Miiverse, on your screen or a 3DS, and save it.', href: '/apps/doodles/' },
   { id: 'booth', label: 'Mii Photo Booth', description: 'Put up to three plaza Miis in front of a backdrop and take their picture.', href: '/booth/' },
+  { id: 'photo', label: 'Photo Mode', description: 'Fly a camera round the plaza, freeze time, move the Miis and take a photo.', href: '/photo/' },
   { id: 'checker', label: "Buyer's Check", description: 'What to check before you buy a used console.', href: '/checker/' },
 ];
 

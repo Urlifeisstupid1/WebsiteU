@@ -114,7 +114,9 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
     // Other pages hold an empty place for it: the visitor left before this script arrived. It starts when they come back.
     const json = root?.querySelector('[data-plaza-data]')?.textContent;
     if (begun || !root || !json) return;
-    if (saveData) {
+    // Asking for Photo Mode is asking for the plaza, whatever it weighs.
+    const photo = document.documentElement.hasAttribute('data-photo');
+    if (saveData && !photo) {
       root.dataset.state = 'static';
       return;
     }
@@ -127,7 +129,7 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
       .then((started) => {
         plaza = started;
         // Left before it was ready (a framed plaza, /player/, is never left).
-        if (location.pathname !== '/' && !document.documentElement.hasAttribute('data-embed')) started.sleep();
+        if (location.pathname !== '/' && !photo && !document.documentElement.hasAttribute('data-embed')) started.sleep();
       })
       .catch((err: unknown) => {
         console.error('Plaza failed to start', err);
@@ -737,6 +739,11 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
     .plaza-social:nth-child(-n + 2):hover .plaza-social-tag {
       translate: 0 0;
     }
+  }
+
+  /* Photo Mode is only the scene: nothing of the page over it but its own controls. */
+  html[data-photo] .plaza > :is(.plaza-links, .plaza-dj, .plaza-bubbles, .plaza-corner, .plaza-start) {
+    display: none;
   }
 
   html[data-embed] .plaza-socials {

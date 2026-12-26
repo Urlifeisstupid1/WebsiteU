@@ -376,9 +376,9 @@ export const SHAKING = {
 
 export const JUST_OPENED: Record<string, string[]> = {
   '/apps/': [
-    'Two new apps just opened! I only came here for the Mii Studio.',
-    "The Photo Booth is open. I've been practising my best side.",
-    "Buying an old console? Take the Buyer's Check with you.",
+    'Photo Mode is open! Someone keeps freezing us mid-jump.',
+    "There's a camera flying about the plaza. Act natural.",
+    'Freeze time, pick me up, take a photo. I never felt a thing.',
   ],
 };
 

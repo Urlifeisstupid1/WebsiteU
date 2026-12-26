@@ -113,8 +113,10 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   const links = [...root.querySelectorAll<HTMLAnchorElement>('a[data-cube]')];
   /** In a frame on another site (the X player, /player/, Base.astro `embed`): settled from the start, and links open the site in a new tab. */
   const embedded = document.documentElement.hasAttribute('data-embed');
+  /** Photo Mode (/photo/, photo.ts): settled from the start, with a camera of its own. */
+  const photographing = document.documentElement.hasAttribute('data-photo');
   /** On the plaza now, rather than asleep behind another page. */
-  let active = location.pathname === '/' || embedded;
+  let active = location.pathname === '/' || embedded || photographing;
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let w = root.clientWidth;
@@ -403,7 +405,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   // page before is the one the router came from; on a fresh load, the referrer.
   const routed = previousPath() !== location.pathname ? previousPath() : null;
   const cameFrom = routed ?? sameSite(document.referrer);
-  const returning = embedded || location.hash === '#0' || (traversed && cameFrom !== null);
+  const returning = embedded || photographing || location.hash === '#0' || (traversed && cameFrom !== null);
   if (location.hash === '#0') whenShown(() => history.replaceState(history.state, '', location.pathname + location.search));
   /** No opening and no waiting: reduced motion, or coming back. */
   const quiet = calm || returning;
@@ -731,6 +733,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     return shown;
   }
 
+  let photo: ReturnType<typeof import('./photo').photoMode> | null = null;
+
   // Input ----------------------------------------------------------------------------------------
 
   // The first click anywhere starts it all; once it is running, a click skips the opening.
@@ -755,7 +759,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   // thrown. Once a second at most. The power runs from 0 up to 1000 (THROW in crowd.ts).
   let scattered = -Infinity;
   const throwAll = (how: 'key' | 'shake', power: number, aim: { x: number; z: number } | null = null) => {
-    if (!active || waiting || document.hidden || time - scattered < 1) return false;
+    if (!active || waiting || photo?.frozen || document.hidden || time - scattered < 1) return false;
     scattered = time;
     endOpening();
     crowd.scatter(time, power, aim);
@@ -847,7 +851,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   // into the plaza asks, once.
   let askedMotion = false;
   const askMotion = () => {
-    if (askedMotion) return;
+    if (askedMotion || photo) return;
     askedMotion = true;
     const ask = (globalThis.DeviceMotionEvent as unknown as { requestPermission?: () => Promise<string> } | undefined)?.requestPermission;
     if (typeof ask === 'function') void ask.call(DeviceMotionEvent).catch(() => {});
@@ -992,6 +996,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     return Math.hypot(a.x - b.x, a.y - b.y);
   };
   const point = (x: number, y: number) => {
+    // The blocks don't turn to a pointer that is turning the camera.
+    if (photo) return;
     pointer.set((x / w) * 2 - 1, 1 - (y / h) * 2);
     cubes.setMouse(pointer);
   };
@@ -1053,14 +1059,15 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   let press: { id: number; mii: number; x: number; y: number; at: number; holding: boolean } | null = null;
   function liftMii() {
     if (!press || press.holding) return;
-    press.holding = crowd.grab(press.mii, time, rayAt(press.x, press.y));
+    const ray = rayAt(press.x, press.y);
+    press.holding = photo ? photo.lift(press.mii, ray) : crowd.grab(press.mii, time, ray);
     if (press.holding) root.dataset.holding = 'true';
   }
   /** Ends a press: a tap pokes (when `tap`), a hold lets go. */
   function letGoMii(tap: boolean) {
     if (!press) return;
     if (press.holding) crowd.release(press.mii, time);
-    else if (tap) {
+    else if (tap && !photo?.frozen) {
       // A tap on the DJ is a press of their button: it opens the music player.
       if (press.mii === crowd.dj) djButton.click();
       else crowd.poke(press.mii, time, camera.position);
@@ -1289,23 +1296,26 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
 
   // Loop -----------------------------------------------------------------------------------------
 
-  function tick(dt: number) {
+  function tick(real: number) {
+    // Frozen, only the camera and the lights move on.
+    const dt = photo?.frozen ? 0 : real;
     time += dt;
     if (night !== nightTo) {
-      night = calm || Math.abs(nightTo - night) < 0.002 ? nightTo : damp(night, nightTo, 4.5, dt);
+      night = calm || Math.abs(nightTo - night) < 0.002 ? nightTo : damp(night, nightTo, 4.5, real);
       floor.setNight(night);
       renderer.setClearColor(HAZE, 1);
     }
-    const v = lean(aim(dt), dt);
-    applyView(camera, v);
+    const v = photo ? photo.view(real) : lean(aim(dt), dt);
+    if (!photo) applyView(camera, v);
     floor.setHaze(v.haze[0], v.haze[1]);
     cubes.setHaze(v.haze[0], v.haze[1]);
     // The camera drifts with the pointer, so the hand is placed again every step, not only when it moves.
-    if (press?.holding) crowd.carry(press.mii, rayAt(press.x, press.y));
+    if (press?.holding) (photo ?? crowd).carry(press.mii, rayAt(press.x, press.y));
     // The stage keeps the beat of whatever the radio plays, wherever it is in the track.
     const playing = radio.snapshot();
     crowd.listen(dt, heard && playing.index >= 0 ? playing.tracks[playing.index] : null, radio.playhead());
-    crowd.update(dt, time, camera.position, calm);
+    if (photo?.frozen) crowd.freeze(time, calm);
+    else crowd.update(dt, time, camera.position, calm);
     for (const { i, worn } of gear) worn.place(crowd.headOf(i));
     if (boombox) {
       const { yaw, scale } = crowd.djFrame();
@@ -1314,7 +1324,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     // Blocks belong to the wide views. Closer in than about two thirds of the standard view they fade.
     const open = (v.dist * Math.tan(THREE.MathUtils.degToRad(v.fov / 2))) / (layout.views[1].dist * Math.tan(THREE.MathUtils.degToRad(layout.views[1].fov / 2)));
     const showing = (opening && time < INTRO.wide) || stepping || diving ? 1 : smoothstep(0.55, 0.78, open);
-    blocksShown = calm || dt === 0 ? showing : damp(blocksShown, showing, 4, dt);
+    blocksShown = photo ? Number(photo.blocks) : calm || dt === 0 ? showing : damp(blocksShown, showing, 4, dt);
     cubes.update(time, dt, calm, camera, v.dist, blocksShown);
     film?.tick(dt, active && !root.dataset.leaving && blocksShown > 0.98);
     coverArt?.update();
@@ -1365,7 +1375,9 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     renderer.getDrawingBufferSize(size);
     const shook = shake(target);
     if (shook) target = shook;
-    cards.update(camera, size.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))), true);
+    const pxPerUnit = size.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    if (photo) crowd.sharpen(camera, pxPerUnit, performance.now() / 1000);
+    cards.update(camera, pxPerUnit, true);
     floor.mirror(renderer, scene, camera, target, time);
     renderer.render(scene, camera);
     opaque();
@@ -1377,6 +1389,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
       renderer.render(glass, camera);
       renderer.autoClear = true;
     } else film?.release();
+    photo?.finish(renderer);
     // Back where it was before anything on the page is lined up with the scene.
     if (shook) {
       camera.position.sub(shaken);
@@ -1391,7 +1404,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     const charge = charged();
     bubbles.shaking(charge > 0 ? SHAKING : null, charge, nowFps);
     const talk = bubbles.greeting ? INTRO.greet : INTRO.talk;
-    bubbles.update(time, crowd, camera, w, h, !opening && !close && !stepping && !diving && (calm || since() > talk), blocks);
+    bubbles.update(time, crowd, camera, w, h, !photo && !opening && !close && !stepping && !diving && (calm || since() > talk), blocks);
     if (waiting) pointAt();
   }
 
@@ -1535,7 +1548,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   const THROWN_CALM = 20;
   let heldRatio: number | null = null;
   let calmUntil = 0;
-  const throwing = () => heldRatio !== null || performance.now() < calmUntil;
+  const throwing = () => heldRatio !== null || !!photo?.frozen || performance.now() < calmUntil;
   function holdStart() {
     heldRatio = ratioLevel;
   }
@@ -1707,10 +1720,28 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     floor.resize(renderer);
     sizeBehind();
     film?.measure();
-    arrange(true);
+    arrange(!photo?.frozen);
     // Bubbles follow their speakers anyway; only a switch between wide and tall clears them.
     if (flipped) bubbles.clear();
     if (!opening) zoomView(zoom, now);
+  }
+
+  /** Photo Mode's picture: this very frame again, at least twice as sharp, with no page over it. */
+  function shoot() {
+    return new Promise<Blob | null>((done) => {
+      renderer.setPixelRatio(Math.max(2, ratios[0]));
+      renderer.setSize(w, h, false);
+      floor.resize(renderer);
+      sizeBehind();
+      draw(tick(0).target);
+      canvas.toBlob(done, 'image/png');
+      setRatio(ratioLevel);
+      draw(tick(0).target);
+    });
+  }
+  if (photographing) {
+    const { photoMode } = await import('./photo');
+    photo = photoMode({ root, camera, crowd, hero: layout.hero, calm, busy: () => !!press, letGo: () => letGoMii(false), now: () => time, shoot });
   }
 
   // Compile every shader before the first frame, so the drop plays without a hitch.

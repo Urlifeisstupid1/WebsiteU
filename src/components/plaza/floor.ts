@@ -112,6 +112,8 @@ const fragment = /* glsl */ `
   }
 `;
 
+const FLIP = new THREE.Vector3(-1, 1, -1);
+
 export class Floor {
   private target: THREE.WebGLRenderTarget;
   private eye = new THREE.PerspectiveCamera();
@@ -174,6 +176,8 @@ export class Floor {
     eye.far = camera.far;
     eye.updateProjectionMatrix();
     eye.position.set(camera.position.x, -camera.position.y, camera.position.z);
+    // The camera's own up, mirrored, so the reflection tilts with it.
+    eye.up.setFromMatrixColumn(camera.matrixWorld, 1).multiply(FLIP);
     eye.lookAt(this.look.set(target.x, -target.y, target.z));
     eye.updateMatrixWorld();
 

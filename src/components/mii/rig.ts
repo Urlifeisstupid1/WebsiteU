@@ -149,6 +149,8 @@ interface Slot {
   expr: number;
   /** Has every expression, not just neutral and blink. */
   full: boolean;
+  /** Face texture size its head was made with. */
+  detail: number;
   hidden: boolean;
   /** A flat stand-in is drawing this head, so the real one stays hidden. */
   card: boolean;
@@ -497,6 +499,7 @@ export class MiiSet {
         head: null,
         expr: -1,
         full: !!opts.happy,
+        detail: opts.resolution,
         hidden: false, // hidden for real straight after (the constructor hides every slot)
         card: false,
         tracks: [],
@@ -577,19 +580,19 @@ export class MiiSet {
   }
 
   private buildHead(s: Slot) {
-    const model = this.makeModel(s, s.full ? EXPRESSIONS : EXPRESSIONS.slice(0, 2), this.opts.resolution);
+    const model = this.makeModel(s);
     if (!model) return;
     this.mount(s, model);
   }
 
-  private makeModel(s: Slot, expressions: number[], resolution: number) {
+  private makeModel(s: Slot, full = s.full, resolution = s.detail) {
     let model: CharModel;
     try {
       model = createCharModel(
         s.data,
         {
           resolution,
-          allExpressionFlag: makeExpressionFlag(expressions),
+          allExpressionFlag: makeExpressionFlag(full ? EXPRESSIONS : EXPRESSIONS.slice(0, 2)),
           modelFlag: FFLModelFlag.NORMAL,
           resourceType: FFLResourceType.HIGH,
         },
@@ -642,14 +645,40 @@ export class MiiSet {
    */
   liven(i: number) {
     const s = this.slots[i];
-    if (s.full || !s.head || !s.model) return;
-    const model = this.makeModel(s, EXPRESSIONS, Math.max(256, this.opts.resolution));
+    if (!s.full) this.remake(s, true, Math.max(256, s.detail));
+  }
+
+  /** The face texture size the set began with, and never goes under. */
+  get least() {
+    return this.opts.resolution;
+  }
+
+  /** The face texture size of Mii `i`'s head now. */
+  detail(i: number) {
+    return this.slots[i].detail;
+  }
+
+  /**
+   * Rebuilds Mii `i`'s head with its face drawn at `resolution`, but never under `least`: back there, it
+   * has only the expressions it began with too (undoing `liven`), so a flat picture can stand in again.
+   */
+  redraw(i: number, resolution: number) {
+    const s = this.slots[i];
+    const to = Math.max(this.least, resolution);
+    if (to !== s.detail) this.remake(s, s.full && (to > this.least || !!this.opts.happy), to);
+  }
+
+  /** Swaps Mii `s`'s head for a new one in the same place. */
+  private remake(s: Slot, full: boolean, resolution: number) {
+    if (!s.head || !s.model) return;
+    const model = this.makeModel(s, full, resolution);
     if (!model) return;
     const old = s.model;
     const matrix = s.head.matrix.clone();
     s.head.removeFromParent();
     old.dispose();
-    s.full = true;
+    s.full = full;
+    s.detail = resolution;
     this.mount(s, model);
     s.head!.matrix.copy(matrix);
     s.head!.matrixWorldNeedsUpdate = true;

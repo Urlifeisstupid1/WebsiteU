@@ -65,6 +65,8 @@ interface Props {
    * link opens the site in a new tab rather than inside the frame.
    */
   embed?: boolean;
+  /** Photo Mode (/photo/): the plaza with the page's own controls over it. Loaded afresh, not through the router, so it never shares the home page's plaza. */
+  photo?: boolean;
 }
 
 const {
@@ -86,8 +88,9 @@ const {
   fullscreen: fullscreenProp = false,
   app = false,
   embed = false,
+  photo = false,
 } = Astro.props;
-const fullscreen = fullscreenProp || embed;
+const fullscreen = fullscreenProp || embed || photo;
 
 const path = pagePath(Astro.url);
 const isHome = path === '/';
@@ -125,7 +128,7 @@ const updates = embed || UNDER_CONSTRUCTION ? undefined : (await getUpdates()).h
 ---
 
 <!doctype html>
-<html lang={SITE.lang} data-home={fullscreen ? '' : undefined} data-embed={embed ? '' : undefined} data-updates={updates}>
+<html lang={SITE.lang} data-home={fullscreen ? '' : undefined} data-embed={embed ? '' : undefined} data-photo={photo ? '' : undefined} data-updates={updates}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -244,11 +247,18 @@ const updates = embed || UNDER_CONSTRUCTION ? undefined : (await getUpdates()).h
         });
       })();
     </script>
-    <ClientRouter fallback="swap" />
+    {!photo && <ClientRouter fallback="swap" />}
   </head>
   <body class:list={[fullscreen && 'm-0 h-svh overflow-hidden']} style={accent}>
     {
-      fullscreen ? (
+      photo ? (
+        <>
+          <Plaza />
+          <ThemeToggle />
+          <VolumeSlider />
+          <slot />
+        </>
+      ) : fullscreen ? (
         <>
           <Plaza />
           <ThemeToggle />
@@ -294,8 +304,8 @@ const updates = embed || UNDER_CONSTRUCTION ? undefined : (await getUpdates()).h
         </>
       )
     }
-    {!embed && <Search />}
-    {!embed && <Announcement />}
+    {!embed && !photo && <Search />}
+    {!embed && !photo && <Announcement />}
     <script>
       import '../scripts/sfx';
       import '../scripts/motion';

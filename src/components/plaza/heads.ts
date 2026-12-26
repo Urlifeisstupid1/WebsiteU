@@ -16,6 +16,8 @@ import { MIRRORED } from './floor';
 const ANGLES = 12;
 /** Square framing for a head, in its own units (FFL units): half its size, and its centre height. */
 const FRAME = { half: 56, mid: 35 };
+/** How wide that is, hair and all. */
+export const HEAD_WIDTH = FRAME.half * 2;
 /**
  * A head's frame larger on screen than this many times its photograph is drawn for real, as the
  * picture would look soft; with a little give either way so it doesn't flicker at the line.

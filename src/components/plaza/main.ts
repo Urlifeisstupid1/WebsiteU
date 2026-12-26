@@ -861,7 +861,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   addEventListener('keydown', (e) => {
     if (!active) return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    konami = key === KONAMI[konami] ? konami + 1 : key === KONAMI[0] ? 1 : 0;
+    // A third Up in a row still leaves the two it starts with.
+    konami = key === KONAMI[konami] ? konami + 1 : key !== KONAMI[0] ? 0 : konami === 2 ? 2 : 1;
     if (konami < KONAMI.length) return;
     konami = 0;
     if (waiting) return;

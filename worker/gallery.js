@@ -118,10 +118,8 @@ export async function gallery(request, env, path, ctx) {
   if (kept) return kept;
   try {
     const { albumId, months } = await albumOf(env, album);
-    // A page from before photos named their month gets the newest ones looked through.
     const month = query.get('m');
-    const look = months.includes(month) ? [month] : months.slice(0, MONTHS);
-    if (!(await photosOf(env, album, albumId, look)).some((p) => p.id === id)) return missing();
+    if (!months.includes(month) || !(await photosOf(env, album, albumId, [month])).some((p) => p.id === id)) return missing();
     const res = await immich(env, album, `/assets/${id}/thumbnail`, { size });
     const out = new Response(res.body, {
       headers: {

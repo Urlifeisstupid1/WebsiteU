@@ -61,7 +61,8 @@ assert.deepEqual(photos.map((p) => p.d), months.map((m) => `${m}T00:30:00`), 'da
 const oldest = photos.at(-1);
 assert.equal((await ask(`/${oldest.id}/small.webp?m=${oldest.m}`)).status, 200, 'the oldest photo');
 assert.equal(asks, 4, 'a photo only looks in its own month');
-assert.equal((await ask(`/${photos[0].id}/big.jpg`)).status, 200, 'a photo with no month named');
+assert.equal((await ask(`/${photos[0].id}/big.jpg`)).status, 404, 'a photo with no month named');
+assert.equal(asks, 2, 'which does not look through the album');
 assert.equal((await ask(`/${idOf(99, 1)}/small.webp?m=${oldest.m}`)).status, 404, 'a binned photo');
 assert.equal((await ask(`/${oldest.id}/small.webp?m=${months[0]}`)).status, 404, 'the wrong month');
 console.log(`ok   ${photos.length} months in ${parts} parts, never over ${LIMIT} requests`);

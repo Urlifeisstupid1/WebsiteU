@@ -2,9 +2,8 @@
 // Markdown copy beside it for AI agents to read and cite, at its path with `.md` instead of the
 // trailing slash (`/` is `/index.md`, `/blogs/x/` is `/blogs/x.md`). Built with the site by
 // pages/[...twin].md.ts from the same content the pages are, and named on each page's <head>
-// (Base.astro) so agents find them. The site is GitHub Pages only, which can't set response
-// headers or answer by Accept, so the twins are plain files: the spec's header and negotiation
-// checks are out of reach here by design.
+// (Base.astro) so agents find them. They're plain files, without the spec's
+// headers or negotiation.
 import { APPS } from '../data/apps';
 import { resume } from '../data/resume';
 import { HEADLINE } from '../data/profile';

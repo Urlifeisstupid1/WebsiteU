@@ -123,12 +123,5 @@ export const FOOTER_NAV = [
   { label: 'RSS', href: '/blogs/index.xml' },
 ];
 
-/**
- * Other repos served under this domain whose names have capitals. GitHub Pages matches addresses
- * exactly, so the 404 page sends one in the wrong case on to the right spelling: one of these, or
- * else lowercase, as every page here and every other repo is.
- */
-export const CASED_SITES: string[] = [];
-
 export const BOOKING_URL = '';
 

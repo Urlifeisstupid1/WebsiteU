@@ -1741,7 +1741,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   }
   if (photographing) {
     const { photoMode } = await import('./photo');
-    photo = photoMode({ root, camera, crowd, hero: layout.hero, calm, busy: () => !!press, letGo: () => letGoMii(false), now: () => time, shoot });
+    photo = photoMode({ root, camera, crowd, hero: layout.hero, calm, holder: () => press?.id ?? null, letGo: () => letGoMii(false), now: () => time, shoot });
   }
 
   // Compile every shader before the first frame, so the drop plays without a hitch.

@@ -16,7 +16,7 @@ import * as motion from './motion';
 import * as toss from './toss';
 import type { PlazaMii } from './types';
 import type { Cue, Speaker } from './voices';
-import { angleDelta, clamp, clamp01, type Rng } from './util';
+import { angleDelta, clamp, clamp01, damp, type Rng } from './util';
 
 /**
  * The floor the middle group stands on, from you: this far across either way, and from `back`
@@ -157,6 +157,9 @@ function scatter(n: number) {
   return placed.slice(1);
 }
 const PERSONAL = 0.7;
+/** Looking at the lens (`smile`): how far a head turns before the body has to, and who can turn it. */
+const NECK = 0.6;
+const standing = (m: Mii) => !m.stage && m.vel < 0.05 && m.act !== 'fan';
 /** Sharper faces up close (`sharpen`): one head every so many seconds, and how many are kept that are out of the picture. */
 const SHARPEN = { every: 0.1, most: 12 };
 /** How sharp a face to draw for a head `px` wide on screen. */
@@ -279,6 +282,8 @@ interface Mii {
   exprAt: number;
   /** The face it wears while it speaks, if its line has one (a Plaza Doodle's feeling), else -1. */
   feel: number;
+  /** How far it has turned to face the lens (`smile`), added to its own way of standing. */
+  gaze: number;
   /** Turning speed while spinning on the spot. */
   spinning: number;
   blink: number;
@@ -580,6 +585,7 @@ export class Crowd {
         exprShown: 0,
         exprAt: -1,
         feel: -1,
+        gaze: 0,
         spinning: 0,
         blink: 1 + r() * 4,
         gone: false,
@@ -1276,6 +1282,41 @@ export class Crowd {
     return true;
   }
 
+  /** Turns Mii `i`, held while time is frozen, on the spot. */
+  turnBy(i: number, by: number) {
+    const m = this.miis[i];
+    if (by && !this.turned.has(m)) {
+      // From how it stands now, if it had turned to the lens; from here on only its head does.
+      this.turned.add(m);
+      const body = m.gaze - clamp(m.gaze, -NECK, NECK);
+      if (standing(m)) m.yaw += body;
+      m.gaze -= body;
+    }
+    m.yaw += by;
+  }
+  /** Those turned by hand, who keep the way they were put. */
+  private turned = new Set<Mii>();
+
+  /**
+   * Has everyone look at the lens and smile, or stop: whoever is standing turns to it, and whoever is
+   * going somewhere or dancing only looks round. `dt` is real time, so it works while time is frozen.
+   */
+  smile(lens: THREE.Vector3 | null, dt: number, calm: boolean) {
+    this.lens = lens ?? this.lens;
+    this.smiling = calm ? Number(!!lens) : clamp01(this.smiling + (lens ? dt : -dt) * 3);
+    if (!this.smiling) return;
+    for (const m of this.miis) {
+      let want = lens && !HANDLED.has(m.act) ? angleDelta(m.yaw, Math.atan2(lens.x - m.x, lens.z - m.z)) : 0;
+      // Not all the way round over a shoulder.
+      const looks = this.turned.has(m) || !standing(m);
+      if (looks) want = Math.abs(want) > 1.9 ? 0 : clamp(want, -NECK, NECK);
+      m.gaze = calm ? want : damp(m.gaze, want, 7, dt);
+    }
+  }
+  /** Kept once they stop, to look away from. */
+  private lens = new THREE.Vector3();
+  private smiling = 0;
+
   /** Moves the hand holding Mii `i`, or the frozen Mii itself, so its collar is at `to`. */
   carryTo(i: number, to: THREE.Vector3) {
     const m = this.miis[i];
@@ -1344,6 +1385,7 @@ export class Crowd {
       this.play(m, motion.dangle, time);
     }
     this.moved.clear();
+    this.turned.clear();
   }
 
   /**
@@ -2670,6 +2712,16 @@ export class Crowd {
     if (m.feel >= 0 && m.act === 'speak' && time < m.until && pose.expr === 0) pose.expr = m.feel as Pose['expr'];
     if (pose.expr === 0 && time > m.blink) pose.expr = 1;
     pose.expr = this.face(m, pose.expr, time);
+    if (this.smiling && !HANDLED.has(m.act)) {
+      const head = clamp(m.gaze, -NECK, NECK);
+      pose.headYaw += (head - pose.headYaw) * this.smiling;
+      if (standing(m)) pose.yaw += (m.gaze - head) * this.smiling;
+      const [dx, dz] = [this.lens.x - m.x, this.lens.z - m.z];
+      // Up or down to it, unless it is behind them.
+      const up = Math.abs(angleDelta(m.yaw + m.gaze, Math.atan2(dx, dz))) < 1 ? Math.atan2(this.lens.y - m.lift - m.set.headTop(m.slot) * SIZE * 0.8, Math.hypot(dx, dz)) : 0;
+      pose.nod += (clamp(-up, -0.5, 0.4) - pose.nod) * this.smiling;
+      if (this.smiling > 0.5) pose.expr = 2;
+    }
     pose.x = m.x;
     pose.z = m.z;
     if (m.clip === motion.moonwalk) {

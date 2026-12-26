@@ -74,8 +74,11 @@ export async function handle(request, env, url, path, ctx) {
   if (path === '/review' || path === '/review/') return Response.redirect(new URL('/apps/doodles/review/', url).href, 302);
   if (!env.DB) return json({ error: 'Posting isn’t set up yet.' }, 503);
   await setUp(env);
+  // From the site's own pages only (a browser that says where it's from), or another site could press the review's buttons as Coburn.
+  const origin = request.headers.get('Origin');
+  if (request.method === 'POST' && origin && origin !== url.origin) return json({ error: 'Doodles can only be sent from the Plaza Doodles page. Open it and try again.' }, 403);
   if (path.startsWith('/apps/doodles/review/api/')) return review(request, env, path.slice('/apps/doodles/review/api/'.length));
-  if (path === '/api/doodles' && request.method === 'POST') return send(request, env, url, ctx);
+  if (path === '/api/doodles' && request.method === 'POST') return send(request, env, ctx);
   if (path === '/api/doodles' && request.method === 'GET') return approved(env, url, ctx);
   const png = /^\/api\/doodles\/([\w-]+)\.png$/.exec(path);
   if (png && request.method === 'GET') return picture(env, png[1], 'approved');
@@ -83,10 +86,7 @@ export async function handle(request, env, url, path, ctx) {
 }
 
 /** Someone sending a drawing. */
-async function send(request, env, url, ctx) {
-  // From the site's own pages only (a browser that says where it's from).
-  const origin = request.headers.get('Origin');
-  if (origin && origin !== url.origin) return json({ error: 'Doodles can only be sent from the Plaza Doodles page. Open it and try again.' }, 403);
+async function send(request, env, ctx) {
   const tooBig = () => json({ error: 'That’s too big.' }, 413);
   // Turned away by its stated size before any of it is read; checked again after, since that can be left out.
   if (Number(request.headers.get('Content-Length')) > MOST) return tooBig();

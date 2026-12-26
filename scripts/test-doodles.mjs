@@ -110,6 +110,8 @@ try {
   }
   res = await fetch(`${BASE}/apps/doodles/review/api/${waiting[0].id}/approve`, { method: 'POST', headers: { 'Cf-Access-Jwt-Assertion': 'e30.e30.e30' } });
   check('a made-up sign in can’t approve', res.status === 403, String(res.status));
+  res = await fetch(`${BASE}/apps/doodles/review/api/${waiting[0].id}/approve`, { method: 'POST', headers: { Origin: 'https://elsewhere.example' } });
+  check('another site can’t press the review’s buttons', res.status === 403 && /only be sent from/.test((await res.json()).error), String(res.status));
   res = await fetch(BASE + '/review', { redirect: 'manual' });
   check('/review leads to the review page', res.status === 302 && res.headers.get('Location')?.endsWith('/apps/doodles/review/'));
 

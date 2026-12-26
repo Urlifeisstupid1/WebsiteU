@@ -1,7 +1,7 @@
 ---
 // Photo Mode: the plaza itself with a camera to fly (src/components/plaza/photo.ts), and these controls
 // over it: a dock with the shutter in the middle, and a panel for the lens and the colours.
-import { ArrowDown01Icon, ArrowLeft01Icon, ArrowReloadHorizontalIcon, ArrowUp01Icon, Cancel01Icon, CubeIcon, FilterHorizontalIcon, SnowIcon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, ArrowLeft01Icon, ArrowReloadHorizontalIcon, ArrowUp01Icon, Cancel01Icon, CubeIcon, FilterHorizontalIcon, SmileIcon, SnowIcon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../components/ui/HugeIcon.astro';
 import { COLOURS, LOOKS } from '../components/plaza/photo';
 import Base from '../layouts/Base.astro';
@@ -32,6 +32,7 @@ const { title, description } = (await getPage('photo')).data;
     <section class="panel-card" data-panel aria-label="Adjust the picture" hidden>
       <header>
         <h2>Adjust</h2>
+        <button type="button" class="reset" data-reset aria-keyshortcuts="R" data-sfx><HugeIcon icon={ArrowReloadHorizontalIcon} size={16} strokeWidth={2} />Reset camera <kbd>R</kbd></button>
         <button type="button" class="shut" data-panel-close aria-label="Close"><HugeIcon icon={Cancel01Icon} size={18} strokeWidth={2} /></button>
       </header>
       <div class="looks" role="group" aria-label="Looks">
@@ -48,7 +49,7 @@ const { title, description } = (await getPage('photo')).data;
         Object.entries(COLOURS).map(([key, label]) => (
           <label>
             {label}
-            <input type="range" min={key === 'edges' ? 0 : -100} max="100" step="1" value="0" data-colour={key} />
+            <input type="range" min={key === 'edges' || key === 'blur' ? 0 : -100} max="100" step="1" value="0" data-colour={key} />
           </label>
         ))
       }
@@ -59,10 +60,10 @@ const { title, description } = (await getPage('photo')).data;
 
     <div class="dock" role="group" aria-label="Camera">
       <button type="button" class="act" data-freeze aria-pressed="false" aria-keyshortcuts="F"><HugeIcon icon={SnowIcon} size={24} strokeWidth={1.8} /><span>Freeze <kbd>F</kbd></span></button>
-      <button type="button" class="act" data-blocks aria-pressed="true"><HugeIcon icon={CubeIcon} size={24} strokeWidth={1.8} /><span>Blocks</span></button>
+      <button type="button" class="act" data-smile aria-pressed="false" aria-keyshortcuts="V"><HugeIcon icon={SmileIcon} size={24} strokeWidth={1.8} /><span>Smile <kbd>V</kbd></span></button>
       <button type="button" class="shutter" data-shoot aria-label="Take photo" title="Take photo (P)" aria-keyshortcuts="P"></button>
+      <button type="button" class="act" data-blocks aria-pressed="true"><HugeIcon icon={CubeIcon} size={24} strokeWidth={1.8} /><span>Blocks</span></button>
       <button type="button" class="act" data-adjust aria-expanded="false" aria-keyshortcuts="C"><HugeIcon icon={FilterHorizontalIcon} size={24} strokeWidth={1.8} /><span>Adjust <kbd>C</kbd></span></button>
-      <button type="button" class="act" data-reset aria-label="Reset camera" aria-keyshortcuts="R" data-sfx><HugeIcon icon={ArrowReloadHorizontalIcon} size={24} strokeWidth={1.8} /><span>Reset <kbd>R</kbd></span></button>
     </div>
 
     <figure class="print" data-print hidden>
@@ -297,6 +298,20 @@ const { title, description } = (await getPage('photo')).data;
     font-weight: 700;
   }
 
+  .reset {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: 32px;
+    margin-left: auto;
+    padding: 0 0.7em;
+    border: 0;
+    border-radius: 99px;
+    background: light-dark(rgb(30 60 80 / 0.06), rgb(255 255 255 / 0.07));
+    color: inherit;
+    font-size: 0.75rem;
+  }
+
   .shut {
     display: grid;
     place-items: center;
@@ -479,6 +494,23 @@ const { title, description } = (await getPage('photo')).data;
       border-radius: 18px;
     }
 
+    .panel-card:has([data-sliding]) {
+      background: none;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    .panel-card:has([data-sliding]) > :not([data-sliding]) {
+      opacity: 0;
+    }
+
+    [data-sliding] {
+      margin: 0 -0.6rem;
+      padding: 0 0.6rem;
+      border-radius: 99px;
+      background: var(--glass);
+    }
+
     .keys:not(.touch),
     kbd {
       display: none;
@@ -514,7 +546,7 @@ const { title, description } = (await getPage('photo')).data;
       left: 10px;
       gap: 0.25rem;
       width: auto;
-      max-height: 52%;
+      max-height: 60%;
       translate: none;
     }
 

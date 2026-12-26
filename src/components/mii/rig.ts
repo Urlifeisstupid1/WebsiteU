@@ -114,6 +114,8 @@ const EXPRESSIONS = [
   FFLExpression.SORROW_OPEN_MOUTH,
   FFLExpression.LIKE_WINK_LEFT,
 ];
+/** How many of those a head is made with: all of them, or just neutral and blink, and a smile if it is sharp enough to be seen. */
+const facesOf = (full: boolean, sharp: boolean) => (full ? EXPRESSIONS.length : sharp ? 3 : 2);
 /** Thigh and shin length, in body units. */
 const LEG = 2.2;
 
@@ -592,7 +594,7 @@ export class MiiSet {
         s.data,
         {
           resolution,
-          allExpressionFlag: makeExpressionFlag(full ? EXPRESSIONS : EXPRESSIONS.slice(0, 2)),
+          allExpressionFlag: makeExpressionFlag(EXPRESSIONS.slice(0, facesOf(full, resolution > this.least))),
           modelFlag: FFLModelFlag.NORMAL,
           resourceType: FFLResourceType.HIGH,
         },
@@ -880,7 +882,7 @@ export class MiiSet {
     s.head.matrix.compose(_p.add(_s), _q, _s.setScalar(this.headScale * k));
     s.head.matrixWorldNeedsUpdate = true;
 
-    const expr = EXPRESSIONS[p.expr >= 2 && !s.full ? 0 : p.expr];
+    const expr = EXPRESSIONS[p.expr < facesOf(s.full, s.detail > this.least) ? p.expr : 0];
     if (expr !== s.expr && s.model) {
       s.model.setExpression(expr);
       s.expr = expr;

@@ -41,10 +41,10 @@ function openList(env, url) {
   return opened;
 }
 
-/** A page under an open section, or that page's own file (/about.md is /about/'s, /cv.pdf /cv/'s). */
 /** Where each collection's entries live, for their drawn cards (/art/<collection>/<id>.svg) and link previews (/og/...). */
 const ENTRY_PATH = { blog: '/blogs/', projects: '/projects/', timeline: '/timeline/' };
 
+/** A page under an open section, or that page's own file (/about.md is /about/'s, /cv.pdf /cv/'s). */
 const isOpen = (path, { open, shut }) => {
   const own = path.match(/^(\/[\w-]+)\.(md|pdf)$/);
   // An entry's drawn card and link preview open with the entry's own page.

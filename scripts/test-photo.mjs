@@ -71,6 +71,14 @@ async function desktop() {
   for (const key of ['w', 'd', 'e', 'ArrowLeft']) check(`${key} moves the camera while frozen`, await changes(() => hold(key)));
   await page.keyboard.press('r');
   await page.waitForTimeout(800);
+  await still();
+  const miis = async () => (await page.screenshot({ clip: { x: 0, y: height * 0.4, width, height: height * 0.3 } })).toString('base64');
+  const before = await miis();
+  await page.waitForTimeout(500);
+  const unmoved = (await miis()) === before;
+  await page.keyboard.press('v');
+  await page.waitForTimeout(1500);
+  check('Smile turns everyone to the camera', unmoved && (await miis()) !== before);
   // Somewhere the pointer is over a Mii.
   let at = null;
   for (let y = height * 0.57; y < height * 0.72 && !at; y += 24)
@@ -85,6 +93,8 @@ async function desktop() {
     await page.mouse.move(at[0] + 40, at[1] - 120, { steps: 6 });
     await page.waitForTimeout(300);
     check('it is in hand', (await page.locator('.plaza[data-holding]').count()) === 1);
+    const [spot, turned] = [await page.screenshot(), await hold('ArrowRight').then(() => page.screenshot())];
+    check('the arrows turn the one in hand', !spot.equals(turned));
     await page.mouse.up();
   });
   check('dragging moves a frozen Mii', carried);

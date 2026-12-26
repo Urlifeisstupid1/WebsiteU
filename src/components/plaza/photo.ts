@@ -26,8 +26,8 @@ const KEYS: Record<string, readonly number[]> = {
   ArrowDown: [0, 0, 0, 0, -1],
 };
 
-/** The picture's colours, each -100 to 100 (`edges`, the darker corners, from 0), and the ready made looks. */
-export const COLOURS = { light: 'Brightness', contrast: 'Contrast', colour: 'Saturation', warmth: 'Warmth', edges: 'Vignette' };
+/** The picture's colours, each -100 to 100 (`edges`, the darker corners, and `blur`, softer above and below, from 0), and the ready made looks. */
+export const COLOURS = { light: 'Brightness', contrast: 'Contrast', colour: 'Saturation', warmth: 'Warmth', edges: 'Vignette', blur: 'Edge blur' };
 type Colours = Partial<Record<keyof typeof COLOURS, number>>;
 export const LOOKS: Record<string, Colours> = {
   Normal: {},
@@ -47,10 +47,19 @@ const vertex = /* glsl */ `
 `;
 const fragment = /* glsl */ `
   uniform sampler2D uPicture;
-  uniform float light, contrast, colour, warmth, edges;
+  uniform float light, contrast, colour, warmth, edges, blur, uAspect;
   varying vec2 vAt;
   void main() {
     vec3 c = texture2D(uPicture, vAt).rgb;
+    // Sharp across the middle and soft towards the top and bottom, as a photo of a model is.
+    float soft = 0.022 * blur * smoothstep(0.1, 0.5, abs(vAt.y - 0.5));
+    if (soft > 0.0) {
+      for (int i = 1; i < 32; i++) {
+        float a = float(i) * 2.4;
+        c += texture2D(uPicture, vAt + soft * sqrt(float(i) / 32.0) * vec2(cos(a) / uAspect, sin(a))).rgb;
+      }
+      c /= 32.0;
+    }
     c *= vec3(1.0 + 0.22 * warmth, 1.0 + 0.03 * warmth, 1.0 - 0.25 * warmth);
     c = (c * (1.0 + 0.5 * light) - 0.5) * (1.0 + 0.6 * contrast) + 0.5;
     c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.0 + colour);
@@ -66,20 +75,21 @@ interface Host {
   /** Where your Mii stands. */
   hero: THREE.Vector3;
   calm: boolean;
-  /** Whether a Mii is under the pointer or in hand, so a drag isn't the camera's. */
-  busy(): boolean;
+  /** The pointer on a Mii, or holding it, whose drag isn't the camera's; null for none. */
+  holder(): number | null;
   /** Time stops or starts: whoever is in hand is let go first. */
   letGo(): void;
   now(): number;
   shoot(): Promise<Blob | null>;
 }
 
-export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, shoot }: Host) {
+export function photoMode({ root, camera, crowd, hero, calm, holder, letGo, now, shoot }: Host) {
   const ui = document.querySelector<HTMLElement>('[data-photo-ui]')!;
   const $ = <E extends HTMLElement>(q: string) => ui.querySelector<E>(q)!;
   const zoom = $<HTMLInputElement>('[data-zoom]');
   const tilt = $<HTMLInputElement>('[data-tilt]');
   const said = $('[data-said]');
+  const coarse = matchMedia('(pointer: coarse)').matches;
 
   const view = blankView();
   view.haze = [...HAZE];
@@ -94,6 +104,9 @@ export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, s
   let fast = false;
   /** How far in front of the camera the Mii in hand is, and where on it the pointer took hold. */
   let depth = 0;
+  let inHand = -1;
+  /** A frozen Mii in hand can be turned: the arrows, or a second finger. */
+  const turning = () => state.frozen && !!root.dataset.holding;
   const grip = new THREE.Vector3();
   const spot = new THREE.Vector3();
 
@@ -102,7 +115,7 @@ export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, s
 
   // The colours are the last thing drawn, over a copy of the finished frame, so the saved photo has them too.
   const colours = (Object.keys(COLOURS) as (keyof typeof COLOURS)[]).map((key) => ({ key, input: $<HTMLInputElement>(`[data-colour="${key}"]`) }));
-  const uniforms: Record<string, THREE.IUniform> = { uPicture: { value: null } };
+  const uniforms: Record<string, THREE.IUniform> = { uPicture: { value: null }, uAspect: { value: 1 } };
   for (const { key } of colours) uniforms[key] = { value: 0 };
   const cover = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
@@ -139,6 +152,7 @@ export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, s
   const state = {
     frozen: false,
     blocks: true,
+    smile: false,
     /** Moves the camera on by `dt` seconds of real time, puts it there, and says what it sees. */
     view(dt: number) {
       const go = [stick.x, 0, stick.y, 0, 0];
@@ -147,6 +161,10 @@ export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, s
       view.fov = LENS.wide * (LENS.close / LENS.wide) ** (Number(zoom.value) / 100);
       // Zoomed in, turning slows with the lens so it stays easy to aim.
       const slow = Math.min(1, view.fov / 45);
+      if (turning()) {
+        crowd.turnBy(inHand, go[3] * 2.5 * dt);
+        go[3] = 0;
+      }
       turn.y -= go[3] * 1.3 * slow * dt;
       turn.x = clamp(turn.x + go[4] * slow * dt, -1.5, 1.5);
       turn.z = THREE.MathUtils.degToRad(-Number(tilt.value));
@@ -168,6 +186,7 @@ export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, s
         camera.updateProjectionMatrix();
       }
       camera.updateMatrixWorld();
+      crowd.smile(state.smile ? at : null, dt, calm);
       view.target.copy(at).add(ahead);
       return view;
     },
@@ -179,6 +198,7 @@ export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, s
         copy?.dispose();
         uniforms.uPicture.value = copy = new THREE.FramebufferTexture(size.x, size.y);
       }
+      uniforms.uAspect.value = size.x / size.y;
       renderer.copyFramebufferToTexture(copy);
       renderer.autoClear = false;
       renderer.render(cover, camera);
@@ -187,6 +207,7 @@ export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, s
     /** Takes hold of Mii `i`: picked up as usual, or, frozen, moved as it stands. */
     lift(i: number, ray: THREE.Ray) {
       if (!(state.frozen ? crowd.take(i) : crowd.grab(i, now(), ray))) return false;
+      inHand = i;
       crowd.collarOf(i, spot);
       depth = spot.sub(camera.position).dot(ahead);
       crowd.collarOf(i, spot);
@@ -217,13 +238,19 @@ export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, s
     hush = window.setTimeout(() => (said.textContent = ''), 4000);
   }
 
+  function smile() {
+    state.smile = !state.smile;
+    $('[data-smile]').setAttribute('aria-pressed', String(state.smile));
+    say(state.smile ? 'Say cheese!' : 'As you were.');
+  }
+
   function freeze(on = !state.frozen) {
     letGo();
     state.frozen = on;
     if (!on) crowd.thaw(now());
     $('[data-freeze]').setAttribute('aria-pressed', String(on));
     ui.toggleAttribute('data-frozen', on);
-    say(on ? 'Time is frozen. You can still fly, and move the Miis.' : 'Time is moving again.');
+    say(on ? 'Time is frozen. Drag a Mii to move it, and turn it with ' + (coarse ? 'a second finger.' : 'the arrow keys.') : 'Time is moving again.');
   }
 
   // Two fingers pinch the lens.
@@ -238,7 +265,8 @@ export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, s
   root.addEventListener('pointermove', (e) => {
     const f = fingers.get(e.pointerId);
     if (!f) return;
-    const was = fingers.size === 2 ? spread() : 0;
+    if (turning() && e.pointerId !== holder()) crowd.turnBy(inHand, (e.clientX - f.x) * 0.012);
+    const was = fingers.size === 2 && !root.dataset.holding ? spread() : 0;
     f.x = e.clientX;
     f.y = e.clientY;
     if (was) zoom.value = String(Number(zoom.value) + Math.log(spread() / was) * 45);
@@ -247,7 +275,7 @@ export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, s
   // Dragging anywhere but on a Mii turns the camera.
   let look: { id: number; x: number; y: number } | null = null;
   root.addEventListener('pointerdown', (e) => {
-    if (e.button > 0 || look || busy()) return;
+    if (e.button > 0 || look || holder() !== null) return;
     look = { id: e.pointerId, x: e.clientX, y: e.clientY };
     root.setPointerCapture(e.pointerId);
     root.dataset.panning = '';
@@ -294,6 +322,7 @@ export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, s
       e.preventDefault();
     } else if (e.repeat) return;
     else if (e.code === 'KeyF') freeze();
+    else if (e.code === 'KeyV') smile();
     else if (e.code === 'KeyR') reset();
     else if (e.code === 'KeyP') void take();
     else if (e.code === 'KeyC') adjust();
@@ -344,6 +373,12 @@ export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, s
     for (const end of ['pointerup', 'pointercancel']) b.addEventListener(end, () => held.delete(key));
   }
 
+  // On a phone the panel covers the picture, so it clears away but for the slider being moved.
+  for (const row of ui.querySelectorAll('label')) {
+    row.addEventListener('pointerdown', () => row.setAttribute('data-sliding', ''));
+    for (const end of ['pointerup', 'pointercancel']) row.addEventListener(end, () => row.removeAttribute('data-sliding'));
+  }
+
   function adjust(on = $('[data-panel]').hidden) {
     $('[data-panel]').hidden = !on;
     $('[data-adjust]').setAttribute('aria-expanded', String(on));
@@ -354,6 +389,7 @@ export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, s
     $('[data-adjust]').focus();
   });
   $('[data-freeze]').addEventListener('click', () => freeze());
+  $('[data-smile]').addEventListener('click', smile);
   $('[data-reset]').addEventListener('click', reset);
   $('[data-blocks]').addEventListener('click', (e) => {
     state.blocks = !state.blocks;
@@ -384,7 +420,7 @@ export function photoMode({ root, camera, crowd, hero, calm, busy, letGo, now, s
   $('[data-shoot]').addEventListener('click', () => void take());
   // A phone's share sheet is how a picture gets into its photos.
   $('[data-save]').addEventListener('click', (e) => {
-    if (!photo || !matchMedia('(pointer: coarse)').matches || !navigator.canShare?.({ files: [photo] })) return;
+    if (!photo || !coarse || !navigator.canShare?.({ files: [photo] })) return;
     e.preventDefault();
     void navigator.share({ files: [photo] }).catch(() => {});
   });

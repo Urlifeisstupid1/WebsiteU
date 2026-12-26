@@ -47,16 +47,6 @@ No name, email, account or IP address is stored with it, so a drawing can't be t
 
 If there's a drawing you sent that you'd like taken down, ask through the [contact page](/contact/) and describe it.
 
-### Doodle rules and reports
-
-**Not allowed:** anything illegal, hateful, threatening, sexual or cruel, anything that encourages people to hurt themselves or others, and anyone's personal details. Children use this site, so keep it fit for everyone.
-
-**How it's kept safe:** Coburn checks every drawing by hand before anyone else can see it, and turns down any that break these rules. Nothing is approved automatically.
-
-**To report a drawing:** press **Report** under it on the [Doodles page](/apps/doodles/), or email [contact@coburnstaniland.com](mailto:contact@coburnstaniland.com) and describe it. Coburn will look at it as soon as possible, and take it down if it breaks the rules.
-
-**If you think it was the wrong call,** such as your drawing being turned down or a report not being acted on, email the same address and Coburn will look again.
-
 **Limits on sending:**
 
 - **What's limited:** up to 3 drawings an hour and 10 a day. To count those, the site keeps a scrambled code made from your IP address, not the address itself.
@@ -65,6 +55,16 @@ If there's a drawing you sent that you'd like taken down, ask through the [conta
 - **Separate from drawings:** it's never stored with your drawing.
 
 Drawings are stored in Cloudflare's database, with the rest of the site (see Hosting).
+
+### Doodle rules and reports
+
+**Not allowed:** anything illegal, hateful, threatening, sexual or cruel, anything that encourages people to hurt themselves or others, and anyone's personal details. Children may use this site, so keep it fit for everyone.
+
+**How it's kept safe:** Coburn checks every drawing by hand before anyone else can see it, and turns down any that break these rules. Nothing is approved automatically.
+
+**To report a drawing:** press **Report** under it on the [Doodles page](/apps/doodles/), or email [contact@coburnstaniland.com](mailto:contact@coburnstaniland.com) and describe it. Coburn will look at it as soon as possible, and take it down if it breaks the rules.
+
+**If you think it was the wrong call,** such as your drawing being turned down or a report not being acted on, email the same address and Coburn will look again.
 
 ## Emails you send
 

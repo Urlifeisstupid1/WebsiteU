@@ -9,7 +9,7 @@ interface Props {
   items: TimelineItem[];
 }
 
-const month = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+const month = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
 
 const counts = new Map<string, number>();
 for (const e of Astro.props.items) {

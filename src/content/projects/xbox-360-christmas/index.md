@@ -15,7 +15,7 @@ coverAlt: "Before and after: putting the fan back into the opened Xbox 360 Slim,
 
 ## The restoration
 
-- A full teardown and clean, inside and out, then fresh thermal paste on the processors before putting it all back together.
+- A full teardown and clean, inside and out, then fresh thermal paste on the SoC (the main chip) before putting it all back together.
 
 ![Reassembling the Xbox 360 Slim after cleaning it, its case and parts laid out on the table.](./reassembly.webp)
 ![The Xbox 360 Slim's motherboard and fan, back in the metal frame after the clean.](./inside.webp)
@@ -23,7 +23,7 @@ coverAlt: "Before and after: putting the fan back into the opened Xbox 360 Slim,
 - Bought an original Kinect bundle box for it, cleaned it up, and worked out how everything fits inside, Kinect included.
 - New thumbsticks to replace the worn rubber on the controller.
 - A 250 GB hard drive.
-- The games we got him: *Midnight Club: Los Angeles*, *Call of Duty: Black Ops II* and *Sonic Generations*.
+- The games we got him: *Midnight Club: Los Angeles*, *Call of Duty: Black Ops II*, *Call of Duty: Modern Warfare 3* and *Sonic Generations*.
 
 ![The finished set: the Kinect bundle box with Midnight Club: Los Angeles, Call of Duty: Black Ops II and Sonic Generations.](./final-box.webp)
 

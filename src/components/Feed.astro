@@ -1,6 +1,6 @@
 ---
 // The blog: every post as a row to read down the column, newest first, under its year,
-// with thumbnail, title, 1-line summary, date, reading time and topic filter support.
+// with thumbnail, title, 1-line summary, date and reading time.
 import Thumb from './ui/Thumb.astro';
 import { byYear, formatDate, isoDate, readingMinutes, urlOf, type Entry } from '../lib/content';
 
@@ -12,27 +12,17 @@ interface Props {
 const EAGER = 6;
 let row = 0;
 
-const day = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-
-function topicFor(entry: Entry): string[] {
-  const t = new Set(entry.data.tags);
-  const out = new Set<string>();
-  if (t.has('ai-agents') || t.has('machine-learning') || t.has('construct') || t.has('cloudflare') || t.has('product-hunt')) out.add('ai');
-  if (t.has('game-dev') || t.has('handheld') || t.has('pokemon') || t.has('doom') || t.has('hardware')) out.add('games');
-  if (t.has('developer-tools') || t.has('web') || t.has('tutorial') || t.has('productivity') || t.has('graphics')) out.add('craft');
-  if (out.size === 0) out.add('craft');
-  return [...out];
-}
+const day = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 ---
 
-<div class="feed" data-blog-feed>
+<div class="feed">
   {
     byYear(Astro.props.items).map(([year, posts]) => (
-      <section data-year-group>
+      <section>
         <h2 class="year">{year}</h2>
         <ol>
           {posts.map((post) => (
-            <li data-topics={topicFor(post).join(' ')}>
+            <li>
               <a href={urlOf(post)} class="row" data-sfx>
                 <Thumb entry={post} width={360} class="art" eager={row++ < EAGER} />
                 <span class="text">
@@ -68,11 +58,6 @@ function topicFor(entry: Entry): string[] {
 
   section:first-child .year {
     margin-top: 0;
-  }
-
-  section[hidden],
-  li[hidden] {
-    display: none;
   }
 
   .row {

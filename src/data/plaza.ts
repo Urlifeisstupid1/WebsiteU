@@ -375,10 +375,10 @@ export const SHAKING = {
 };
 
 export const JUST_OPENED: Record<string, string[]> = {
-  '/timeline/': [
-    'The Timeline is open! Consoles, servers and this very plaza, in order.',
-    'From a pile of consoles to a plaza full of Miis. Busy couple of years.',
-    'I tried to add myself to the Timeline. Apparently that is not how it works.',
+  '/blogs/': [
+    'The blog is open! First up: a dusty Xbox 360 and a Christmas present.',
+    'I came for the blog and found a whole Xbox 360.',
+    'Have you read the blog? The LEGO man has a trophy and everything.',
   ],
 };
 
@@ -389,7 +389,6 @@ export const WIP_TALK: string[] = [
   'Do you think the pages will be done this week?',
   "Pretty sure it's traffic cones all the way down.",
   'Under construction. Again.',
-  'I came for the blog and found a cone.',
   'At least the plaza works!',
   "Don't touch the tape. It's load-bearing.",
   "Coburn says it'll be worth the wait.",

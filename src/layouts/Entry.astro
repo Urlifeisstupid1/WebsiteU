@@ -140,7 +140,7 @@ const schemaNodes = [
       )
     }
 
-    <div class="prose">
+    <div class:list={['prose', post && 'post']}>
       <Content />
     </div>
 
@@ -266,6 +266,66 @@ const schemaNodes = [
 
   .prose {
     margin-top: 30px;
+  }
+
+  /* A post's photos: small on a computer, with the text around them on alternating sides (two
+     together stay a row); on a phone, right to the edges of the screen. */
+  .post :global(p:has(> img) > img) {
+    width: 100%;
+    max-height: none;
+    margin: 0;
+  }
+
+  .post :global(p:has(> img) > em) {
+    display: block;
+    margin-top: 8px;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  @media (min-width: 880px) {
+    .post :global(p:has(> img + img)) {
+      max-width: 34rem;
+      margin-inline: auto;
+      clear: both;
+    }
+
+    .post :global(p:has(> img):not(:has(> img + img))) {
+      float: right;
+      clear: both;
+      width: 44%;
+      margin: 0.45rem 0 1rem 1.75rem;
+    }
+
+    .post :global(:nth-child(even of p:has(> img):not(:has(> img + img)))) {
+      float: left;
+      margin-inline: 0 1.75rem;
+    }
+
+    .post :global(h2) {
+      clear: both;
+    }
+
+    .post::after {
+      display: block;
+      clear: both;
+      content: '';
+    }
+  }
+
+  @media (max-width: 879px) {
+    .post :global(p:has(> img)) {
+      margin-inline: calc(-1 * var(--col-pad));
+    }
+
+    .post :global(p:has(> img) > img) {
+      border-radius: 0;
+    }
+
+    .post :global(p:has(> img) > em) {
+      padding-inline: var(--col-pad);
+    }
   }
 
   .tags {

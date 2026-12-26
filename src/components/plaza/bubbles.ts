@@ -558,7 +558,7 @@ function calendar({ iso, color }: { iso: string; color: string }) {
   el.dateTime = iso;
   el.style.setProperty('--k', color);
   const month = document.createElement('span');
-  month.textContent = d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+  month.textContent = d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
   const day = document.createElement('b');
   day.textContent = String(d.getUTCDate());
   const year = document.createElement('small');

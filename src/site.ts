@@ -16,7 +16,7 @@ export const WIP = { href: '/wip/', art: '/plaza/icons/wip.webp', lobby: '/art/l
  * everything under them), and their plaza block, lobby link and menu tile get their own art back.
  * Add a section's path here when it's ready. The Worker reads this list too, from /open.json.
  */
-export const OPEN: string[] = ['/about/', '/contact/', '/cv/', '/privacy/', '/credits/', '/welcome/', '/apps/', '/mii/', '/projects/', '/gallery/', '/timeline/'];
+export const OPEN: string[] = ['/about/', '/contact/', '/cv/', '/privacy/', '/credits/', '/welcome/', '/apps/', '/mii/', '/projects/', '/gallery/', '/timeline/', '/blogs/'];
 
 /**
  * Pages kept shut, under construction or not, until they're ready: the hidden apps (`hidden` in
@@ -49,7 +49,7 @@ export const SITE = {
   url: 'https://www.coburnstaniland.com',
   title: 'Coburn Staniland',
   description: "I'm Coburn from Leeds. I work at Nando's, and outside of work I'm self-hosting things, modding and collecting consoles, and making and hosting modded Minecraft servers.",
-  locale: 'en_US',
+  locale: 'en_GB',
   lang: 'en',
 };
 

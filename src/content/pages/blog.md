@@ -1,6 +1,6 @@
 ---
 title: "Blog"
-description: "Placeholder: what you write about."
+description: "Things I've made, fixed and broken, and whatever else I feel like writing about."
 ---
 
-Things I've built, learned and broken along the way.
+Things I've made, fixed and broken, and whatever else I feel like writing about.

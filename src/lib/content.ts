@@ -67,7 +67,7 @@ export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 export const readingMinutes = (entry: Entry) => Math.max(1, Math.round((entry.body ?? '').split(/\s+/).length / 230));
 
 export const formatDate = (d: Date, month: 'short' | 'long' = 'short') =>
-  d.toLocaleDateString('en-US', { year: 'numeric', month, day: 'numeric', timeZone: 'UTC' });
+  d.toLocaleDateString('en-GB', { year: 'numeric', month, day: 'numeric', timeZone: 'UTC' });
 
 function seedHash(input: string): number {
   let h = 2166136261;

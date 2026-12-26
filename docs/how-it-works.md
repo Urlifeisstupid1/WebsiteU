@@ -200,6 +200,9 @@ added since the last visit, and your Mii's greeting says what's new.
   in a browser against a stand-in review API and runs 29 checks on its buttons: approving and
   rejecting one or several, Undo (and the Z key), and that actions reach the server only once the
   Undo runs out, or at once when something else is done or the page is left.
+- `pnpm test:gallery` (`scripts/test-gallery.mjs`): checks the gallery's Worker on a made-up album of
+  100 months: every photo comes, on the right day, within Cloudflare's 50 requests. GitHub runs it on
+  every push.
 - `pnpm test:miis` (`scripts/test-miis.mjs`): with the site running locally, it loads every plaza Mii
   in the Mii Studio and checks its QR code reads back as the same Mii.
 

@@ -14,6 +14,7 @@ pnpm check    # type check
 pnpm build    # the site, in dist/
 pnpm test:doodles   # after a build: Plaza Doodles' Worker, on a throwaway local database
 pnpm test:review    # after a build: the doodle review page's buttons, in a browser
+pnpm test:gallery   # the gallery's Worker, on a made-up album of 100 months
 ```
 
 Every push to `main` goes live in about two minutes: Cloudflare builds it (`pnpm run build`) and deploys it as a Worker (`npx wrangler deploy`, `wrangler.jsonc`). GitHub Actions checks each push builds.

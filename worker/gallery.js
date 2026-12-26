@@ -65,6 +65,9 @@ const albumOf = (env, album) =>
     return { albumId, months: buckets.map((b) => b.timeBucket).sort().reverse() };
   });
 
+/** Immich's UTC time as the clock read where the photo was taken, "2026-07-01T00:30:00", or empty. */
+const localTime = (utc, hours = 0) => (utc ? new Date(Date.parse(`${utc.slice(0, 19)}Z`) + hours * 3600000).toISOString().slice(0, 19) : '');
+
 /** The photos of some of its months. Immich hands each month out as columns of values. */
 const photosOf = async (env, album, albumId, months) =>
   (
@@ -76,7 +79,7 @@ const photosOf = async (env, album, albumId, months) =>
           return m.id.flatMap((id, i) =>
             !m.isImage[i] || m.isTrashed[i] || m.visibility[i] === 'hidden' || m.visibility[i] === 'locked'
               ? []
-              : [{ id, r: Number(m.ratio[i]) || 1, d: String(m.fileCreatedAt[i] ?? '').slice(0, 19), m: month }],
+              : [{ id, r: Number(m.ratio[i]) || 1, d: localTime(m.fileCreatedAt[i], m.localOffsetHours?.[i]), m: month }],
           );
         }),
       ),

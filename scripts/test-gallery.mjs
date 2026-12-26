@@ -15,7 +15,8 @@ globalThis.fetch = async (url) => {
   if (pathname === '/api/shared-links/me') return Response.json({ album: { id: 'a' } });
   if (pathname === '/api/timeline/buckets') return Response.json(months.map((timeBucket) => ({ timeBucket })));
   if (pathname === '/api/timeline/bucket') {
-    // Each month: a photo, a binned photo and a video.
+    // Each month: a photo, a binned photo and a video, taken half an hour into the month in British
+    // summer time, so still the month before in UTC.
     const month = searchParams.get('timeBucket');
     const i = months.indexOf(month);
     return Response.json({
@@ -24,7 +25,8 @@ globalThis.fetch = async (url) => {
       isTrashed: [false, true, false],
       visibility: ['timeline', 'timeline', 'timeline'],
       ratio: [1.5, 1, 1],
-      fileCreatedAt: [0, 1, 2].map(() => `${month.slice(0, 8)}15T12:00:00.000Z`),
+      fileCreatedAt: [0, 1, 2].map(() => new Date(Date.parse(month) - 1800000).toISOString()),
+      localOffsetHours: [1, 1, 1],
     });
   }
   return new Response('photo', { headers: { 'Content-Type': 'image/webp' } });
@@ -54,6 +56,7 @@ do {
 } while (next && parts < 10);
 assert.equal(parts, 3);
 assert.deepEqual(photos.map((p) => p.id), months.map((_, i) => idOf(i, 0)), 'every photo once, newest first, no video or binned one');
+assert.deepEqual(photos.map((p) => p.d), months.map((m) => `${m}T00:30:00`), 'dated by the clock where it was taken');
 
 const oldest = photos.at(-1);
 assert.equal((await ask(`/${oldest.id}/small.webp?m=${oldest.m}`)).status, 200, 'the oldest photo');

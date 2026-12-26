@@ -1473,6 +1473,17 @@ html[data-plaza-move]::view-transition-new(root) {
 }
 
 @media print {
+  /* Paper is white, whatever the theme. */
+  :root[data-theme] {
+    color-scheme: light;
+  }
+
+  /* Never a heading left alone at the foot of a page. */
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
   .skip-link,
   .site-foot {
     display: none !important;

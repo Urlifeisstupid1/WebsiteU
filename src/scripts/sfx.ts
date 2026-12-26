@@ -7,6 +7,8 @@ type Sound = 'tick' | 'select' | 'back' | 'flip' | 'nope' | 'letter';
 let ctx: AudioContext | null = null;
 let out: GainNode | null = null;
 let muted = false;
+/** Whether M has muted everything: the music follows it (music/engine.ts). */
+export const isMuted = () => muted;
 
 function wake() {
   if (typeof AudioContext === 'undefined') return;
@@ -87,6 +89,6 @@ document.addEventListener('click', (e) => {
 
 addEventListener('keydown', (e) => {
   if (e.key !== 'm' && e.key !== 'M') return;
-  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]'))) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]'))) return;
   muted = !muted;
 });

@@ -11,6 +11,7 @@
 // - One tab plays at a time. M mutes it, along with the UI sounds (sfx.ts).
 import { MUSIC, type Track } from '../../data/music';
 import { isOpen } from '../../site';
+import { isMuted } from '../sfx';
 import { storedVolume } from '../volume';
 import { STATE, createPlayer, type Player } from './youtube';
 export { FRAME, stage } from './youtube';
@@ -56,7 +57,7 @@ const state: MusicState = {
   position: 0,
   duration: 0,
   volume: VOLUME,
-  muted: false,
+  muted: isMuted(),
   shuffle: true,
   repeat: 'all',
   blocked: false,
@@ -609,12 +610,12 @@ for (const type of ['pointerdown', 'keydown'] as const) {
   );
 }
 
-// M mutes the music (sfx.ts mutes the UI sounds on the same key).
+// M mutes the music with the UI sounds. sfx.ts, imported above, hears the key first and settles which way.
 addEventListener('keydown', (e) => {
   if (e.key !== 'm' && e.key !== 'M') return;
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]')) return;
-  setMuted(!state.muted);
+  setMuted(isMuted());
 });
 
 // A video or sound on the page holds the radio while it plays.

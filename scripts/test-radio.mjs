@@ -32,11 +32,13 @@ const element = () => {
   const el = { setAttribute() {}, append() {}, dataset: {}, style: {}, remove: () => frames.delete(el) };
   return el;
 };
+const keys = [];
+const pressM = () => keys.forEach((fn) => fn({ key: 'm', target: null }));
 globalThis.window = globalThis;
 Object.assign(globalThis, {
   location: { origin: 'https://site.test', href: 'https://site.test/', pathname: '/' },
   devicePixelRatio: 1,
-  addEventListener() {},
+  addEventListener: (type, fn) => type === 'keydown' && keys.push(fn),
   dispatchEvent() {},
   document: Object.assign(new EventTarget(), { documentElement: html, createElement: element }),
   MediaMetadata: class {},
@@ -81,8 +83,19 @@ mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
 const settled = async () => {
   for (let i = 0; i < 20; i++) await Promise.resolve();
 };
+// M pressed on a page without the radio, before it loads: it arrives muted.
+const sounds = await vite.ssrLoadModule('/src/scripts/sfx.ts');
+pressM();
 const radio = await vite.ssrLoadModule('/src/scripts/music/engine.ts');
 const state = radio.snapshot();
+assert.equal(state.muted, true, 'M from the page before still holds');
+pressM();
+assert.equal(state.muted, false, 'M again lets the music back');
+// Muted with its own button, then M: the music and the little sounds never end up opposite.
+radio.setMuted(true);
+pressM();
+assert.deepEqual([state.muted, sounds.isMuted()], [true, true], 'M mutes both');
+pressM();
 
 // A player that takes too long is taken away before the next try makes another.
 ready = false;

@@ -27,7 +27,10 @@ const code = `<a href="${SITE.url}"><img src="${SITE.url}/button.png" width="88"
   <h2 class="panel-head swap">Link to me</h2>
   <div class="button-swap">
     <img src="/button.png" width="176" height="62" alt="Coburn's plaza, a small web button" />
-    <MenuButton label="Copy the button's code" copy={code} />
+    <div class="say">
+      <p><strong>Got your own site?</strong> Put this button on it to link to mine.</p>
+      <MenuButton label="Copy the code" icon="code" copy={code} />
+    </div>
   </div>
 </Page>
 
@@ -51,6 +54,46 @@ const code = `<a href="${SITE.url}"><img src="${SITE.url}/button.png" width="88"
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1.25rem;
+    justify-content: center;
+    gap: 18px 28px;
+    padding: 22px 24px;
+    border-radius: 20px;
+    background: light-dark(#f6fafc, #262e33);
+    box-shadow:
+      var(--rim),
+      inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / 0.06));
+  }
+
+  .button-swap img {
+    filter: drop-shadow(0 3px 5px rgb(30 50 60 / 0.25));
+  }
+
+  .say {
+    display: grid;
+    flex: 1 1 220px;
+    gap: 14px;
+  }
+
+  .say p {
+    margin: 0;
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    text-wrap: balance;
+  }
+
+  .say strong {
+    color: var(--color-ink-strong);
+  }
+
+  /* On a phone the words sit under the button, so they centre with it. */
+  @media (max-width: 559px) {
+    .button-swap {
+      padding: 20px 16px 16px;
+    }
+
+    .say p {
+      text-align: center;
+    }
   }
 </style>

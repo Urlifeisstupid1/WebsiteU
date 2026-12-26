@@ -8,7 +8,7 @@ import { isExternal } from './external';
 import { platformFor } from './platforms';
 import { tileFor } from './tiles';
 
-export type Glyph = 'mail' | 'rss' | 'globe' | 'download' | 'file' | 'print' | 'chart';
+export type Glyph = 'mail' | 'rss' | 'globe' | 'download' | 'file' | 'print' | 'chart' | 'code';
 
 export type Badge =
   | { type: 'brand'; path: string; bg: string; ink?: string; bleed?: boolean }
@@ -34,6 +34,7 @@ const GLYPH_BG: Record<Glyph, string> = {
   file: SLATE,
   print: SLATE,
   chart: SLATE,
+  code: '#1c8fcb',
 };
 
 const glyph = (g: Glyph): Badge => ({ type: 'glyph', glyph: g, bg: GLYPH_BG[g] });

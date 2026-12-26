@@ -106,14 +106,22 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
   // Starts the plaza, unless the visitor saves data: then the lobby's links are the page.
   // Once started it is kept for the rest of the visit (data-plaza-boot tells the router to carry it
   // over, src/scripts/motion.ts): going to another page puts it to sleep, coming back wakes it.
-  const root = document.querySelector<HTMLElement>('[data-plaza]');
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   let plaza: PlazaControl | null = null;
-  if (root && saveData) root.dataset.state = 'static';
-  else if (root) {
+  let begun = false;
+  function boot() {
+    const root = document.querySelector<HTMLElement>('[data-plaza]');
+    // Other pages hold an empty place for it: the visitor left before this script arrived. It starts when they come back.
+    const json = root?.querySelector('[data-plaza-data]')?.textContent;
+    if (begun || !root || !json) return;
+    if (saveData) {
+      root.dataset.state = 'static';
+      return;
+    }
+    begun = true;
     root.setAttribute('data-plaza-boot', '');
     if (root.dataset.state === 'static') root.dataset.state = 'loading';
-    const data: PlazaData = JSON.parse(root.querySelector('[data-plaza-data]')?.textContent ?? '{}');
+    const data: PlazaData = JSON.parse(json);
     import('./main')
       .then(({ start }) => start(root, data))
       .then((started) => {
@@ -127,11 +135,14 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
         root.removeAttribute('data-plaza-boot');
       });
   }
+  boot();
   document.addEventListener('astro:before-swap', (e) => {
     if ((e as TransitionBeforeSwapEvent).to.pathname !== '/') plaza?.sleep();
   });
   document.addEventListener('astro:after-swap', () => {
-    if (location.pathname === '/') plaza?.wake(previousPath());
+    if (location.pathname !== '/') return;
+    if (begun) plaza?.wake(previousPath());
+    else boot();
   });
 </script>
 

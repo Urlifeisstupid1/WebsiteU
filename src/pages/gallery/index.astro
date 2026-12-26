@@ -78,7 +78,7 @@ const hello = `${ALBUMS.length} albums. Point at one to see what's in it.`;
       const cells = a.querySelectorAll<HTMLElement>('.cell');
       cells.forEach((cell, i) => {
         const p = photos[i];
-        if (p) picture(smallUrl(slug, p.id), '', cell);
+        if (p) picture(smallUrl(slug, p), '', cell);
         else cell.classList.replace('skel', 'gap');
       });
       a.dataset.count = String(photos.length);

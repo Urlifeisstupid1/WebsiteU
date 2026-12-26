@@ -2,8 +2,9 @@
 // link while the page loads, so a photo added to a shared album shows up without a rebuild.
 // Visitors never talk to Immich itself: the page asks here, and this asks Immich.
 //
-//   GET /api/gallery/<album>.json             the album's photos, newest first: id, shape and day
-//   GET /api/gallery/<album>/<id>/small.webp  a photo, small, for the grid
+//   GET /api/gallery/<album>.json             the album's photos: id, shape, day and month. A long
+//                                             album comes in parts: `next` is the ?before= to ask for
+//   GET /api/gallery/<album>/<id>/small.webp  a photo, small, for the grid (?m= is its month)
 //   GET /api/gallery/<album>/<id>/big.jpg     a photo, screen sized, for full screen
 //
 // IMMICH_URL (wrangler.jsonc) is where Immich is, and each album's share key is a secret named in
@@ -18,6 +19,8 @@ export const isGallery = (path) => path.startsWith(ROOT);
 const LIST_FOR = 300;
 /** How long a photo is kept, here and in the visitor's browser, in seconds. */
 const PHOTO_FOR = 86400;
+/** Months asked for at once: Cloudflare's free plan stops a Worker at 50 requests a visit. */
+const MONTHS = 40;
 const SIZES = { 'small.webp': 'thumbnail', 'big.jpg': 'preview' };
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -40,35 +43,45 @@ async function immich(env, album, path, params = {}) {
   return res;
 }
 
-/** Each album's photos, kept for a few minutes in this Worker so a page and its photos ask Immich once. */
-const lists = new Map();
-function photosOf(env, album) {
-  const kept = lists.get(album.slug);
-  if (kept && kept.until > Date.now()) return kept.photos;
-  const photos = (async () => {
+/** What Immich answered, kept for a few minutes in this Worker so a page and its photos ask it once. */
+const answers = new Map();
+function kept(key, ask) {
+  const had = answers.get(key);
+  if (had && had.until > Date.now()) return had.answer;
+  const answer = ask();
+  answers.set(key, { until: Date.now() + LIST_FOR * 1000, answer });
+  // A failed ask isn't kept, so the next visitor tries again.
+  answer.catch(() => answers.delete(key));
+  return answer;
+}
+
+/** The album's id and the months it has photos in, newest first. */
+const albumOf = (env, album) =>
+  kept(album.slug, async () => {
     const link = await (await immich(env, album, '/shared-links/me')).json();
     const albumId = link.album?.id;
     if (!albumId) throw new Error('the share link is not for an album');
-    // Immich hands an album out a month at a time, each month as columns of values.
-    const months = await (await immich(env, album, '/timeline/buckets', { albumId })).json();
-    const out = [];
+    const buckets = await (await immich(env, album, '/timeline/buckets', { albumId })).json();
+    return { albumId, months: buckets.map((b) => b.timeBucket).sort().reverse() };
+  });
+
+/** The photos of some of its months. Immich hands each month out as columns of values. */
+const photosOf = async (env, album, albumId, months) =>
+  (
     await Promise.all(
-      months.map(async ({ timeBucket }) => {
-        const m = await (await immich(env, album, '/timeline/bucket', { albumId, timeBucket })).json();
-        m.id.forEach((id, i) => {
+      months.map((month) =>
+        kept(`${album.slug} ${month}`, async () => {
+          const m = await (await immich(env, album, '/timeline/bucket', { albumId, timeBucket: month })).json();
           // Photos only: no videos, nothing binned, and not the hidden video half of a live photo.
-          if (!m.isImage[i] || m.isTrashed[i] || m.visibility[i] === 'hidden' || m.visibility[i] === 'locked') return;
-          out.push({ id, r: Number(m.ratio[i]) || 1, d: String(m.fileCreatedAt[i] ?? '').slice(0, 19) });
-        });
-      }),
-    );
-    return out.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
-  })();
-  lists.set(album.slug, { until: Date.now() + LIST_FOR * 1000, photos });
-  // A failed ask isn't kept, so the next visitor tries again.
-  photos.catch(() => lists.delete(album.slug));
-  return photos;
-}
+          return m.id.flatMap((id, i) =>
+            !m.isImage[i] || m.isTrashed[i] || m.visibility[i] === 'hidden' || m.visibility[i] === 'locked'
+              ? []
+              : [{ id, r: Number(m.ratio[i]) || 1, d: String(m.fileCreatedAt[i] ?? '').slice(0, 19), m: month }],
+          );
+        }),
+      ),
+    )
+  ).flat();
 
 export async function gallery(request, env, path, ctx) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
@@ -76,10 +89,15 @@ export async function gallery(request, env, path, ctx) {
   const list = !id && slug?.endsWith('.json');
   const album = ALBUMS.find((a) => a.slug === (list ? slug.slice(0, -5) : slug));
   if (!album) return missing();
+  const query = new URL(request.url).searchParams;
 
   if (list) {
     try {
-      return json({ photos: await photosOf(env, album) });
+      const { albumId, months } = await albumOf(env, album);
+      const before = query.get('before');
+      const left = before ? months.filter((m) => m < before) : months;
+      const part = left.slice(0, MONTHS);
+      return json({ photos: await photosOf(env, album, albumId, part), next: left.length > MONTHS ? part.at(-1) : undefined });
     } catch (e) {
       console.log(`gallery: ${album.slug}: ${e.message}`);
       return json({ error: 'The photos could not be fetched just now.' }, 502);
@@ -96,7 +114,11 @@ export async function gallery(request, env, path, ctx) {
   const kept = await cache?.match(key.href);
   if (kept) return kept;
   try {
-    if (!(await photosOf(env, album)).some((p) => p.id === id)) return missing();
+    const { albumId, months } = await albumOf(env, album);
+    // A page from before photos named their month gets the newest ones looked through.
+    const month = query.get('m');
+    const look = months.includes(month) ? [month] : months.slice(0, MONTHS);
+    if (!(await photosOf(env, album, albumId, look)).some((p) => p.id === id)) return missing();
     const res = await immich(env, album, `/assets/${id}/thumbnail`, { size });
     const out = new Response(res.body, {
       headers: {

@@ -1,17 +1,14 @@
 // pnpm music [playlist URL] [--limit N] [--extra]
 //
 // Syncs the radio's mix (src/data/music.json) from a YouTube playlist: titles, artists, lengths and
-// a square cover for each track (public/music/covers/<videoId>.jpg). Tracks added by hand in
+// the address of each track's thumbnail on YouTube. Tracks added by hand in
 // src/data/music-extra.json ({ videoId, title, artist }) follow the playlist's, whatever its length.
 // Songs listed in src/data/music-skip.json are left out even though they're on the playlist.
 // Songs listed in src/data/music-videos.json play from another upload of the same song, one with
-// real video (the plaza shows it in the Music block), rather than the playlist's. Its cover is still
-// the playlist upload's, which for an auto-generated track is the album's art. A hand-added track
-// can name where its cover comes from as `art`: another upload's id, or an image's https URL (a
-// release's artwork, where no upload carries it).
+// real video (the plaza shows it in the Music block), rather than the playlist's.
 // --extra only brings those up to date, keeping the playlist's tracks as they are in music.json
-// (hand-added tracks are marked `byHand` there, so one taken out of the file goes too). Metadata and thumbnail stills
-// only: no audio is ever downloaded, and the run fails if any turns up. Every track plays through
+// (hand-added tracks are marked `byHand` there, so one taken out of the file goes too). Metadata
+// only: no audio or artwork is ever downloaded, and the run fails if any link to media turns up. Every track plays through
 // YouTube's own player (src/scripts/music/). Each track's beat (`bpm`, `beats`) is measured by
 // `pnpm bpm` and kept here from run to run.
 //
@@ -20,16 +17,14 @@
 // by hand stay fixed (YouTube's auto-generated "Artist - Topic" channels are often wrong).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import sharp from 'sharp';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const OUT = join(ROOT, 'src/data/music.json');
 const EXTRA = join(ROOT, 'src/data/music-extra.json');
 const SKIP = join(ROOT, 'src/data/music-skip.json');
 const VIDEOS = join(ROOT, 'src/data/music-videos.json');
-const COVERS = join(ROOT, 'public/music/covers');
 const DEFAULT_URL = 'https://www.youtube.com/playlist?list=PLGYjQsvvGQYQ';
 const MAX = 30;
 
@@ -71,41 +66,12 @@ if (!extraOnly) {
   playlist = yt('--flat-playlist', '--playlist-end', String(limit), url);
 }
 
-/** The biggest real still YouTube has (a missing size comes back as a 120x90 placeholder), or the image at an https URL. */
-async function still(id) {
-  if (id.startsWith('https://')) {
-    const res = await fetch(id).catch(() => null);
-    return res?.ok ? Buffer.from(await res.arrayBuffer()) : null;
-  }
-  for (const name of ['maxresdefault.jpg', 'hq720.jpg', 'sddefault.jpg', 'hqdefault.jpg']) {
-    const res = await fetch(`https://i.ytimg.com/vi/${id}/${name}`).catch(() => null);
-    if (!res?.ok) continue;
-    const buf = Buffer.from(await res.arrayBuffer());
-    const { width = 0, height = 0 } = await sharp(buf).metadata();
-    if (width > 120 && height > 90) return buf;
-  }
-  return null;
-}
-
-/** Track `id`'s square cover, from upload `from`'s still: the still with its black bars trimmed, cropped to the middle, 640px. */
-async function cover(id, from = id) {
-  const buf = await still(from);
-  if (!buf) return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-  const trimmed = await sharp(buf).trim({ background: '#000', threshold: 30 }).toBuffer().catch(() => buf);
-  const { width = 0, height = 0 } = await sharp(trimmed).metadata();
-  const side = Math.min(width, height);
-  await sharp(trimmed)
-    .extract({ left: Math.floor((width - side) / 2), top: Math.floor((height - side) / 2), width: side, height: side })
-    .resize(640, 640)
-    .jpeg({ quality: 82, mozjpeg: true })
-    .toFile(join(COVERS, `${id}.jpg`));
-  return `/music/covers/${id}.jpg`;
-}
+/** Upload `id`'s thumbnail, straight from YouTube: no artwork is copied here. */
+const thumb = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 
 /** A track's measured beat, carried over as it was (`pnpm bpm`). */
 const beatOf = (before) => (before && 'bpm' in before ? { bpm: before.bpm, beats: before.beats } : {});
 
-mkdirSync(COVERS, { recursive: true });
 const tracks = [];
 // With --extra, the playlist's tracks stay exactly as they are.
 const extraIds = new Set(extras.map((x) => x.videoId));
@@ -133,7 +99,7 @@ for (const entry of playlist.entries ?? []) {
     title: named?.title ?? title,
     artist: named?.artist ?? artist,
     durationSec: Math.max(0, Math.round(length || before?.durationSec || 0)),
-    thumb: await cover(id, listed),
+    thumb: thumb(id),
     ...beatOf(before),
   });
   console.error(`  ${tracks.at(-1).title} by ${tracks.at(-1).artist}`);
@@ -151,16 +117,12 @@ for (const extra of extras) {
     title: clean(extra.title, 80) || before?.title || 'Unknown',
     artist: clean(extra.artist, 60) || before?.artist || '',
     durationSec: duration,
-    thumb: await cover(id, String(extra.art ?? '').match(/^(?:[\w-]{11}|https:\/\/\S+)$/)?.[0] ?? id),
+    thumb: thumb(id),
     byHand: true,
     ...beatOf(before),
   });
   console.error(`  ${tracks.at(-1).title} by ${tracks.at(-1).artist} (added by hand)`);
 }
-
-// Covers of tracks no longer in the mix go.
-const keep = new Set(tracks.map((t) => t.videoId));
-for (const file of readdirSync(COVERS)) if (!keep.has(file.replace(/\.jpg$/, ''))) unlinkSync(join(COVERS, file));
 
 const json = {
   version: 1,
@@ -172,8 +134,7 @@ const json = {
 // Each stretch of a beat map stays on one line, as `pnpm bpm` writes them.
 const text = `${JSON.stringify(json, null, 2).replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]/g, '[$1, $2]')}\n`;
 
-// Nothing but metadata and stills: no media files, no links to media.
-if (readdirSync(COVERS).some((f) => !f.endsWith('.jpg'))) throw new Error('Something other than a cover is in public/music/covers');
+// Nothing but metadata: no links to media.
 if (/googlevideo|\.(mp3|m4a|webm|opus|mp4)\b|youtube\.com\/watch|youtu\.be\//i.test(text)) throw new Error('music.json links to media');
 
 writeFileSync(OUT, text);

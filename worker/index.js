@@ -18,7 +18,6 @@ const FILES = [
   /^\/ffl\//,
   /^\/fonts\//,
   /^\/media\//,
-  /^\/music\/covers\//,
   /^\/ui\//,
   /^\/art\/(lobby|icon|tile|channel)\//,
   /^\/og\/pages\/[\w-]+\.jpg$/,

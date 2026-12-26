@@ -228,7 +228,7 @@ src/data/          apps, plaza (the plaza's words and settings), miis/, mii-grou
 src/lib/           content, links, og cards, search, twins, updates
 src/scripts/       menu, motion, theme, volume, sfx, music, updates, analytics
 src/styles/        global.css
-public/            ffl/ (Mii drawing), plaza/, music/ (covers), fonts/, cv.pdf, icons
+public/            ffl/ (Mii drawing), plaza/, fonts/, cv.pdf, icons
 scripts/           og-capture, favicons, music tools, test-doodles, test-miis
 docs/              this file, planned-features, launch-checklist, rollback, nightly reports
 ```

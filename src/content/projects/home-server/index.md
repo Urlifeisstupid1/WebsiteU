@@ -17,7 +17,7 @@ stack: ["Docker", "Komodo", "Caddy", "Cloudflare", "VirtualBox", "Windows"]
 - HP Pro Mini 400 G9 with a 12th-gen Intel Core i5-12500T
 - 40 GB of RAM
 - About 6 TB of storage: three SSDs for the system and services, three hard drives for media and data
-- Tiny10, a stripped-down Windows 10 LTSC
+- Windows 10
 
 ## What it runs
 

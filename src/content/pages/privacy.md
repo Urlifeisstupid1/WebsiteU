@@ -4,7 +4,9 @@ description: "What this site keeps when you visit: what stays in your browser, t
 updated: 2026-12-26
 ---
 
-This is a personal website. There are no accounts, no ads and no forms that ask for your details. The only thing you can send it is a drawing, through Plaza Doodles (below). Questions go through the [contact page](/contact/).
+This is a personal website. There are no accounts, no ads and no forms that ask for your details. The only thing you can send it is a drawing, through Plaza Doodles (below).
+
+Coburn Staniland runs this site and is responsible for any personal details it handles (the "data controller"). For anything about privacy, email [contact@coburnstaniland.com](mailto:contact@coburnstaniland.com).
 
 ## What stays in your browser
 
@@ -45,6 +47,16 @@ No name, email, account or IP address is stored with it, so a drawing can't be t
 
 If there's a drawing you sent that you'd like taken down, ask through the [contact page](/contact/) and describe it.
 
+### Doodle rules and reports
+
+**Not allowed:** anything illegal, hateful, threatening, sexual or cruel, anything that encourages people to hurt themselves or others, and anyone's personal details. Children use this site, so keep it fit for everyone.
+
+**How it's kept safe:** Coburn checks every drawing by hand before anyone else can see it, and turns down any that break these rules. Nothing is approved automatically.
+
+**To report a drawing:** press **Report** under it on the [Doodles page](/apps/doodles/), or email [contact@coburnstaniland.com](mailto:contact@coburnstaniland.com) and describe it. Coburn will look at it as soon as possible, and take it down if it breaks the rules.
+
+**If you think it was the wrong call,** such as your drawing being turned down or a report not being acted on, email the same address and Coburn will look again.
+
 **Limits on sending:**
 
 - **What's limited:** up to 3 drawings an hour and 10 a day. To count those, the site keeps a scrambled code made from your IP address, not the address itself.
@@ -53,6 +65,10 @@ If there's a drawing you sent that you'd like taken down, ask through the [conta
 - **Separate from drawings:** it's never stored with your drawing.
 
 Drawings are stored in Cloudflare's database, with the rest of the site (see Hosting).
+
+## Emails you send
+
+If you email Coburn, your address and message are used to read it, reply and sort out what you asked. They're kept only as long as they're needed for that, and you can ask for them to be deleted.
 
 ## Camera
 
@@ -64,13 +80,29 @@ On a phone, shaking it throws the plaza's Miis. To notice the shake, the plaza r
 
 ## Hosting
 
-The site is hosted on [Cloudflare](https://www.cloudflare.com/privacypolicy/), which handles every visit. Like any web host, Cloudflare processes your IP address and request details to deliver the site and protect it from attacks.
+The site is hosted on [Cloudflare](https://www.cloudflare.com/privacypolicy/), which handles every visit. Like any web host, Cloudflare processes your IP address and request details to deliver the site and protect it from attacks. It's a US company with servers around the world, so this can happen outside the UK.
 
 ## Third parties
 
 - **Fonts and icons** are served from this site itself, not from Google Fonts or another service.
-- **Music:** while the site is under construction, the radio is off and nothing loads from YouTube. Once it's on, the radio plays through YouTube's own player, which loads only after you interact with the page and sets YouTube's cookies.
+- **Music:** while the site is under construction, the radio is off and nothing loads from YouTube. Once it's on, the radio plays through YouTube's own player, which loads only after you interact with the page and sets YouTube's cookies. The songs' pictures come from YouTube too.
 - **Links to other sites** (YouTube, Instagram, LinkedIn, GitHub, Matrix and others) take you to those services under their own privacy policies.
+
+## Why this is allowed
+
+UK law asks for a reason to use personal details. Here it's **legitimate interests**: running the site, keeping it safe, stopping people flooding Plaza Doodles, and answering emails. Nothing is sold or used for ads, and no computer makes decisions about you beyond the limits on sending drawings.
+
+## Your rights
+
+You can ask Coburn to:
+
+- tell you what the site holds about you, and give you a copy
+- correct it or delete it
+- limit how it's used, or stop using it
+
+You can object at any time to your details being used for the reasons above. It's free: email [contact@coburnstaniland.com](mailto:contact@coburnstaniland.com), and you'll get an answer within a month. As drawings are kept without a name or address, Coburn may not be able to tell which are yours, so describe the one you mean.
+
+**To complain** about how your details are used, email the same address. You'll hear back within 30 days to say it's been received, then what was done about it. You can also complain to the [Information Commissioner's Office](https://ico.org.uk/make-a-complaint/) (ICO), the UK's privacy regulator, on 0303 123 1113.
 
 ## Analytics
 

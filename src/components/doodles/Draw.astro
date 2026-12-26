@@ -89,6 +89,7 @@ const SIZES = [
   <section class="mv-board" data-board hidden aria-labelledby="mv-board-title">
     <h2 id="mv-board-title">Doodles from the plaza</h2>
     <div class="mv-board-grid" data-board-grid></div>
+    <p class="mv-rules">Seen something that shouldn't be here? Press <strong>Report</strong> under it. <a href="/privacy/#doodle-rules-and-reports">Doodle rules</a></p>
   </section>
 
   <div class="mv-qr" data-qr-overlay data-url={threeDs} hidden>
@@ -123,6 +124,7 @@ const SIZES = [
         </button>
       </div>
       <p class="mv-feeling" data-feeling aria-live="polite">Normal</p>
+      <p class="mv-rules">Nothing hateful, sexual or illegal, and no personal details. <a href="/privacy/#doodle-rules-and-reports" target="_blank">Doodle rules<span class="sr-only"> (opens in a new tab)</span></a></p>
       <div class="mv-post-actions">
         <button type="button" class="mv-3ds" data-reroll data-sfx>
           <HugeIcon icon={DiceIcon} size={18} strokeWidth={2.1} />
@@ -923,6 +925,37 @@ const SIZES = [
   .mv-doodle figcaption img {
     width: 22px;
     height: 22px;
+  }
+
+  .mv-report {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    padding: 6px 4px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .mv-rules {
+    margin: 14px 0 0;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  /* On the dark behind Send, in light mode too. */
+  .mv-post-card .mv-rules {
+    margin: 0 0 6px;
+    color: #fff;
+  }
+
+  .mv-rules a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   /* On a phone the toolbar goes under undo and clear. */

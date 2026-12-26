@@ -47,4 +47,8 @@ The site is at `www.coburnstaniland.com`. The bare `coburnstaniland.com` stays o
 
 How everything works in detail, from the plaza to Plaza Doodles: [docs/how-it-works.md](docs/how-it-works.md).
 
+## Licence
+
+My own code is under the [AGPL-3.0](LICENSE), the same licence as [FFL.js](https://github.com/ariankordi/FFL.js) (`src/components/mii/vendor/`), which draws the Miis. The licence doesn't cover what isn't mine to license: the parts that come from [Ankush Singh's site](https://github.com/ankushKun/ankushKun.github.io) and [Mii Creator](https://github.com/ankushKun/mii-creator), Nintendo's files (`public/ffl/`, `public/media/`), the console sounds (`public/sounds/`), and other people's Miis, photos and logos. My writing, photos and Mii aren't covered either: ask first.
+
 Mii, the Mii voices, and the plaza and Wii U Menu music belong to Nintendo. Full credits: [/credits/](https://www.coburnstaniland.com/credits/).

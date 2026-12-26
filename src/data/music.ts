@@ -1,5 +1,5 @@
 // The radio's mix: a YouTube playlist's metadata, synced by `pnpm music` (scripts/music.mjs) into
-// music.json beside this file, with square covers in public/music/covers/. No audio is stored here;
+// music.json beside this file. No audio or artwork is stored here;
 // every track plays through YouTube's own player (src/scripts/music/).
 import catalog from './music.json';
 
@@ -12,7 +12,7 @@ export interface Track {
   title: string;
   artist: string;
   durationSec: number;
-  /** Square cover, a path under /music/covers/ (or YouTube's thumbnail when none could be made). */
+  /** Its picture: YouTube's own thumbnail, from YouTube, so no artwork is copied here. */
   thumb: string;
   /** Added by hand in music-extra.json rather than from the playlist. */
   byHand?: boolean;

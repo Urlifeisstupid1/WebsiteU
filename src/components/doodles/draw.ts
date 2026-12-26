@@ -2,6 +2,9 @@
 // with three pens and three erasers of the same widths, as on the Wii U. Every pixel is black or
 // white, nothing in between, so lines are plotted pixel by pixel and never smoothed.
 
+import '../../scripts/copy';
+import { AUTHOR } from '../../site';
+
 const W = 320;
 const H = 120;
 /** The feelings a post can have, as Miiverse had, and the face each gives its Mii (FFLExpression). */
@@ -451,6 +454,18 @@ export function mount(root: HTMLElement): () => void {
         face.alt = '';
         const name = FEELINGS.find((f) => f.name.toLowerCase() === d.feeling)?.name ?? d.feeling;
         caption.append(face, `${name} · ${new Date(d.created * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`);
+        // Opens an email naming the drawing, and copies the same for where there's no mail app.
+        const report = document.createElement('a');
+        report.className = 'mv-report';
+        report.href = `mailto:${AUTHOR.email}?subject=${encodeURIComponent(`Report a doodle: ${d.id}`)}`;
+        report.dataset.copy = `${AUTHOR.email} (report a doodle: ${d.id})`;
+        report.dataset.copied = 'Address copied';
+        report.setAttribute('aria-label', `Report ${img.alt.toLowerCase()}, by email`);
+        const label = document.createElement('span');
+        label.className = 'label';
+        label.textContent = 'Report';
+        report.append(label);
+        caption.append(report);
         card.append(img, caption);
         return card;
       }),

@@ -174,29 +174,33 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     const gap = Math.round(W * QR_GAP);
     ctx.fillStyle = '#fff';
     ctx.fillRect((W - gap) / 2, (W - gap) / 2, gap, gap);
-    const word = await qrWord;
+    const word = await qrWord();
     const wide = gap * 0.86;
     const tall = (wide * word.height) / word.width;
     ctx.drawImage(word, (W - wide) / 2, (W - tall) / 2, wide, tall);
   }
-  /** The traced Mii lettering, loaded once. */
-  const qrWord = new Promise<HTMLImageElement>((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = '/mii/qr-mii.svg';
-  });
+  /** The traced Mii lettering (the browser keeps it, so asking again is free, and a failed load can be tried again). */
+  const qrWord = () =>
+    new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("The QR code couldn't load. Check your connection and try again."));
+      img.src = '/mii/qr-mii.svg';
+    });
   /** The square gap in the code's middle, as a share of its width: as on Mii Maker's own codes, within what the error correction covers. */
   const QR_GAP = 0.33;
   /** The Mii's favourite colour, as #rrggbb. */
   const favourite = (mii: Uint8Array) => `#${FAVORITE_COLORS[miiDetails(mii).favoriteColor].toString(16).padStart(6, '0')}`;
   makeQr?.addEventListener('click', async () => {
-    if (!current || !qrPanel) return;
+    const mii = current;
+    if (!mii || !qrPanel) return;
     try {
       if (qrCopy) qrCopy.checked = false;
-      const look = crowd.find((c) => c.code === encodeMii(current!));
-      qrFacePicture = miiPortrait(kit, portraits(), withLook(kit, current, look), 160);
+      const look = crowd.find((c) => c.code === encodeMii(mii));
+      qrFacePicture = miiPortrait(kit, portraits(), withLook(kit, mii, look), 160);
       await drawQr();
+      // Another Mii came on while the code was being made: this card would mix the two up.
+      if (current !== mii) return;
       if (qrTitle) qrTitle.textContent = `Take ${currentName} home`;
       if (qrName) qrName.textContent = currentName;
       if (qrFacePicture) {
@@ -206,7 +210,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
         qrFace?.replaceChildren(small);
       } else qrFace?.replaceChildren();
       // The card's band in the Mii's favourite colour, as Mii Maker colours everything of theirs.
-      qrPanel.style.setProperty('--fav', favourite(current));
+      qrPanel.style.setProperty('--fav', favourite(mii));
       qrPanel.hidden = false;
       if (pickPanel) setPicker(false);
       qrPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -289,6 +293,8 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   let scanning: { stream: MediaStream; stop: AbortController } | null = null;
   /** Set once the page is left, for work that finishes after that (the camera's permission prompt). */
   let left = false;
+  /** Set while the browser asks for the camera, so a second press doesn't start another. */
+  let asking = false;
   function stopScan() {
     if (!scanning) return;
     scanning.stop.abort();
@@ -299,7 +305,8 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     scanButton?.focus({ preventScroll: true });
   }
   async function startScan() {
-    if (scanning || !video || !scanView) return;
+    if (scanning || asking || !video || !scanView) return;
+    asking = true;
     say('Asking to use your camera...');
     let stream: MediaStream;
     try {
@@ -318,6 +325,8 @@ export async function mount(root: HTMLElement): Promise<() => void> {
         true,
       );
       return;
+    } finally {
+      asking = false;
     }
     if (left) {
       for (const track of stream.getTracks()) track.stop();
@@ -379,8 +388,13 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     else say(code.value.trim() ? 'That is not a Mii code' : '', Boolean(code.value.trim()));
   });
   copy.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(code.value);
-    say('Mii code copied to clipboard!');
+    try {
+      await navigator.clipboard.writeText(code.value);
+      say('Mii code copied to clipboard!');
+    } catch {
+      code.select();
+      say('Your browser blocked the copy. The code is selected, so you can copy it yourself.', true);
+    }
   });
   // A brand new Mii, made the way the plaza makes the strangers who fill its crowd.
   make?.addEventListener('click', () => {
@@ -526,7 +540,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     yaw += spin;
     dragX = e.clientX;
   });
-  canvas.addEventListener('pointerup', () => (dragX = null));
+  for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => (dragX = null));
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pose = restPose();

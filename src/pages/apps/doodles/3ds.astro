@@ -734,6 +734,7 @@
         document.getElementById('feel-send').onclick = function () {
           if (sending || !anyInk()) return false;
           sending = true;
+          var sent = base64(pack());
           why.innerHTML = 'Sending...';
           var xhr = new XMLHttpRequest();
           xhr.open('POST', '/api/doodles', true);
@@ -746,7 +747,8 @@
             // Only a drawing kept answers 200, so that's enough even where JSON can't be read.
             if (xhr.status === 200) {
               why.innerHTML = 'Sent! It will show once Coburn has had a look.';
-              history = []; undone = []; for (var j = 0; j < ink.length; j++) ink[j] = 0;
+              // Back and drawn on meanwhile: what's there now wasn't sent, so it stays.
+              if (base64(pack()) === sent) { history = []; undone = []; for (var j = 0; j < ink.length; j++) ink[j] = 0; }
               feelings.style.display = 'none';
               render();
             } else {
@@ -757,7 +759,7 @@
               document.getElementById('oops').style.display = 'block';
             }
           };
-          xhr.send('{"ink":"' + base64(pack()) + '","feeling":"' + feeling + '"}');
+          xhr.send('{"ink":"' + sent + '","feeling":"' + feeling + '"}');
           return false;
         };
 

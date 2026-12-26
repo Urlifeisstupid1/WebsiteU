@@ -66,6 +66,13 @@ const mat = (color: string, rough = 0.45) => {
   if (!mats.has(key)) mats.set(key, new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.05 }));
   return mats.get(key)!;
 };
+/** Lets go of the shared paint and glow when a scene stops: each one holds on to every renderer that drew it. */
+function freeShared() {
+  for (const m of mats.values()) m.dispose();
+  mats.clear();
+  glowTex?.dispose();
+  glowTex = null;
+}
 const box = (w: number, h: number, d: number, color: string, r = Math.min(w, h, d) * 0.12) => {
   const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, Math.min(w, h, d) / 2 - 0.01)), mat(color));
   m.castShadow = m.receiveShadow = true;
@@ -429,6 +436,7 @@ export function mountShelf(canvas: HTMLCanvasElement, onChange: (i: number) => v
       themed.disconnect();
       canvas.removeEventListener('click', onClick as EventListener);
       canvas.removeEventListener('pointermove', onMove);
+      freeShared();
       renderer.dispose();
       renderer.forceContextLoss();
     },

@@ -5,6 +5,7 @@ import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { APPS } from '../data/apps';
 import { getAllEntries, getPage, urlOf, type Section } from '../lib/content';
+import { ALBUMS } from '../lib/gallery';
 import type { SearchItem, SearchKind } from '../lib/search';
 import { artPath, tileFor } from '../lib/tiles';
 import { isOpen } from '../site';
@@ -33,6 +34,7 @@ export async function GET() {
     ['blog', '/blogs/'],
     ['projects', '/projects/'],
     ['timeline', '/timeline/'],
+    ['gallery', '/gallery/'],
     ['apps', '/apps/'],
     ['about', '/about/'],
     ['welcome', '/welcome/'],
@@ -45,6 +47,7 @@ export async function GET() {
     const page = await getPage(id);
     add({ title: page.data.title, href, kind: 'Page', icon: tile(href), words: page.data.description });
   }
+  for (const a of ALBUMS) add({ title: a.title, href: `/gallery/${a.slug}/`, kind: 'Page', icon: tile('/gallery/'), words: a.blurb });
   add({ title: 'Home', href: '/#0', kind: 'Page', icon: '/apple-touch-icon.png?v=2', words: 'plaza start' });
 
   for (const entry of await getAllEntries()) {

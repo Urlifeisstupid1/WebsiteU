@@ -119,6 +119,9 @@ and its page is in `SHUT` in `src/site.ts`, which keeps it shut after the site o
   drawing is the FFL library in WebAssembly (`public/ffl/`), loaded by `kit.ts`. `data.ts` reads and
   writes Mii data and `qr.ts` the QR codes.
 - **Plaza Doodles** (`/apps/doodles/`). See the next section.
+- **Mii Photo Booth** (`/booth/`, `src/components/booth/booth.ts`) and **Buyer's Check** (`/checker/`,
+  `src/data/checks.ts`): one page each, everything done in the browser. They share the `.tool` styles
+  in `src/styles/global.css`.
 - **Music** (`/apps/music/`, hidden): an iTunes style radio with Cover Flow that keeps playing across
   pages (`src/components/music/`, `src/scripts/music/`, `src/data/music*.json`). It waits for a
   playlist of Coburn's own.
@@ -206,7 +209,8 @@ added since the last visit, and your Mii's greeting says what's new.
   shut, and that only the word opens the owner's preview.
 - `pnpm test:radio` (`scripts/test-radio.mjs`): checks the Music app's radio against a made-up YouTube:
   pausing, broken videos, the end of the mix and a slow connection.
-- GitHub runs the doodle, gallery, shut pages and radio tests on every push (`.github/workflows/check.yml`).
+- `pnpm test:nearest` (`scripts/test-nearest.mjs`): checks what the 404 page suggests (`src/lib/nearest.ts`).
+- GitHub runs the doodle, gallery, shut pages, radio and 404 tests on every push (`.github/workflows/check.yml`).
 - `pnpm test:miis` (`scripts/test-miis.mjs`): with the site running locally, it loads every plaza Mii
   in the Mii Studio and checks its QR code reads back as the same Mii.
 

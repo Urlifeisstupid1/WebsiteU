@@ -138,6 +138,83 @@
 }
 
 @layer components {
+  /* The small tools' shared furniture (/booth/, /checker/): a stack of rows, pill chips that press in, and a
+     white card. */
+  .tool {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .tool label {
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .tool :is(select, input:not([type='checkbox'], [type='file'])) {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-surface);
+    color: var(--color-ink-strong);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  /* The one button that does the thing. */
+  .tool-go {
+    justify-self: center;
+    height: 52px;
+    padding: 0 2rem;
+    border-radius: 16px;
+    background: #1f74c9;
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .tool-go:disabled {
+    opacity: 0.5;
+  }
+
+  .tool-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tool-chip {
+    min-height: 40px;
+    padding: 0.35rem 0.95rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
+    color: var(--color-ink-strong);
+    font-size: 0.875rem;
+  }
+
+  .tool-chip[aria-pressed='true'] {
+    border-color: #2b9af3;
+    box-shadow: 0 0 0 2px #2b9af3;
+    font-weight: 700;
+  }
+
+  .tool-chip:focus-visible {
+    box-shadow: var(--glow);
+  }
+
+  .tool-card {
+    padding: 0.9rem 1rem;
+    border-radius: 18px;
+    background: var(--color-surface);
+    box-shadow: var(--ring);
+  }
+
   .skip-link {
     position: fixed;
     z-index: 60;

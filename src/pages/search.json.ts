@@ -27,7 +27,7 @@ export async function GET() {
 
   for (const app of APPS) {
     if (!app.href || app.soon) continue;
-    add({ title: app.label, href: app.href, kind: app.href.startsWith('/apps/') || app.href === '/mii/' ? 'App' : 'Page', icon: tile(app.href), words: app.description });
+    add({ title: app.label, href: app.href, kind: 'App', icon: tile(app.href), words: app.description });
   }
 
   const pages: [string, string][] = [

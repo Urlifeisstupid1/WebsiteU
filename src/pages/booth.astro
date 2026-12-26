@@ -1,0 +1,300 @@
+---
+// The Mii Photo Booth (src/components/booth/booth.ts): the plaza's Miis and moves, a backdrop, and a
+// picture to save.
+import Page from '../layouts/Page.astro';
+import { BACKDROPS, POSES } from '../components/booth/booth';
+import { MII_GROUPS } from '../data/mii-groups';
+import { LOOKS, ME } from '../data/plaza';
+import { folderMiis } from '../lib/miis';
+import { SITE } from '../site';
+
+const people = Object.fromEntries(
+  [...(await folderMiis())].map(([file, code]) => [file.replace(/\.[^.]+$/, ''), { code, parts: LOOKS[file]?.parts, leftEye: LOOKS[file]?.leftEye }]),
+);
+const grouped = new Set(MII_GROUPS.flatMap((g) => g.names));
+const groups = [...MII_GROUPS, { label: 'Everyone else', names: Object.keys(people).filter((n) => !grouped.has(n)) }]
+  .map((g) => ({ ...g, names: g.names.filter((n) => people[n]) }))
+  .filter((g) => g.names.length);
+const me = ME.replace(/\.[^.]+$/, '');
+---
+
+<Page id="booth" centered>
+  <div class="tool" data-booth>
+    <script type="application/json" data-people set:html={JSON.stringify(people)} />
+    <div class="stage">
+      <canvas data-back aria-hidden="true"></canvas>
+      <canvas data-stage role="img" aria-label="Your Miis in front of the backdrop"></canvas>
+      <span class="flash" aria-hidden="true"></span>
+      <p class="wait" data-wait>Getting the Miis ready...</p>
+    </div>
+    <div class="who">
+      {
+        ['First Mii', 'Second Mii', 'Third Mii'].map((label, i) => (
+          <label>
+            {label}
+            <select data-who>
+              {i > 0 && <option value="">Nobody</option>}
+              {groups.map((g) => (
+                <optgroup label={g.label}>
+                  {g.names.map((n) => (
+                    <option value={n} selected={i === 0 && n === me}>
+                      {n}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+        ))
+      }
+    </div>
+    <details class="own">
+      <summary>Use your own Mii</summary>
+      <div class="own-row">
+        <label>
+          Mii code, from the Mii Studio
+          <input type="text" data-code autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="tool-chip file">
+          Or a QR code picture
+          <input type="file" accept="image/*" class="sr-only" data-file />
+        </label>
+      </div>
+      <p class="own-said" data-own-said role="status"></p>
+    </details>
+    <h2 id="booth-pose">Pose</h2>
+    <div class="tool-row" role="group" aria-labelledby="booth-pose">
+      {
+        Object.entries(POSES).map(([id, p]) => (
+          <button type="button" class="tool-chip" data-pose={id} aria-pressed={id === 'wave'} data-sfx>
+            {p.label}
+          </button>
+        ))
+      }
+    </div>
+    <h2 id="booth-back">Backdrop</h2>
+    <div class="tool-row" role="group" aria-labelledby="booth-back">
+      {
+        Object.entries(BACKDROPS).map(([id, b]) => (
+          <button type="button" class="tool-chip" data-backdrop={id} aria-pressed={id === 'plaza'} data-sfx>
+            {b.label}
+          </button>
+        ))
+      }
+    </div>
+    <label class="words">
+      Words on the frame
+      <input type="text" data-words maxlength="40" value={new URL(SITE.url).host.replace(/^www\./, '')} autocomplete="off" />
+    </label>
+    <button type="button" class="tool-go" data-snap disabled data-sfx>Take the picture</button>
+    <p class="said" data-said role="status"></p>
+    <figure class="tool-card" data-print hidden>
+      <img alt="Your picture" />
+      <a class="tool-chip" data-save download="mii-photo.png" data-sfx>Save picture</a>
+    </figure>
+  </div>
+</Page>
+
+<script>
+  import type { Person } from '../components/booth/booth';
+  import { decodeMii, encodeMii, miiInfo } from '../components/mii/data';
+
+  let stop: (() => void) | null = null;
+  let url = '';
+  document.addEventListener('astro:page-load', async () => {
+    const root = document.querySelector<HTMLElement>('[data-booth]');
+    if (!root) return;
+    const $ = <E extends HTMLElement>(q: string) => root.querySelector<E>(q)!;
+    const people = JSON.parse($('[data-people]').textContent!) as Record<string, Person>;
+    const who = [...root.querySelectorAll<HTMLSelectElement>('[data-who]')];
+    const snap = $<HTMLButtonElement>('[data-snap]');
+    const said = $('[data-said]');
+    const { mountBooth } = await import('../components/booth/booth');
+    const booth = await mountBooth($<HTMLCanvasElement>('[data-stage]'), $<HTMLCanvasElement>('[data-back]')).catch(() => null);
+    if (!booth) {
+      $('[data-wait]').textContent = "The booth couldn't start here. Try another browser?";
+      return;
+    }
+    // Left while it was loading.
+    if (!root.isConnected) return booth.stop();
+    stop = booth.stop;
+    const seat = () => booth.people(who.flatMap((s) => people[s.value] ?? []));
+    for (const s of who) s.addEventListener('change', seat);
+    // Your own Mii joins every list under its name, and takes the first place.
+    const ownSaid = $('[data-own-said]');
+    const join = (mii: Uint8Array) => {
+      const name = `${miiInfo(mii).name || 'My Mii'} (yours)`;
+      people[name] = { code: encodeMii(mii) };
+      for (const s of who) if (![...s.options].some((o) => o.value === name)) s.append(new Option(name));
+      who[0].value = name;
+      seat();
+      ownSaid.textContent = `${name} is in the first place. You can pick it in the others too.`;
+    };
+    $<HTMLInputElement>('[data-code]').addEventListener('input', (e) => {
+      const code = (e.target as HTMLInputElement).value;
+      const mii = decodeMii(code);
+      if (mii) join(mii);
+      else ownSaid.textContent = code.trim() ? "That isn't a Mii code. Copy it with Copy code in the Mii Studio." : '';
+    });
+    $<HTMLInputElement>('[data-file]').addEventListener('change', async (e) => {
+      const input = e.target as HTMLInputElement;
+      const file = input.files?.[0];
+      input.value = '';
+      if (!file) return;
+      const { miiFromQrImage } = await import('../components/mii/qr');
+      await miiFromQrImage(file).then(join, () => (ownSaid.textContent = "Couldn't find a Mii QR code in that picture."));
+    });
+    seat();
+    $('[data-wait]').hidden = true;
+    snap.disabled = false;
+
+    const choose = (kind: 'pose' | 'backdrop') => {
+      const all = [...root.querySelectorAll<HTMLButtonElement>(`[data-${kind}]`)];
+      for (const b of all)
+        b.addEventListener('click', () => {
+          for (const o of all) o.setAttribute('aria-pressed', String(o === b));
+          booth[kind](b.dataset[kind]!);
+        });
+    };
+    choose('pose');
+    choose('backdrop');
+
+    snap.addEventListener('click', () => {
+      const picture = booth.photo($<HTMLInputElement>('[data-words]').value.trim());
+      const flash = $('.flash');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) flash.animate([{ opacity: 0.9 }, { opacity: 0 }], 450);
+      picture.toBlob((blob) => {
+        if (!blob) {
+          said.textContent = 'That picture came out wrong. Try again?';
+          return;
+        }
+        URL.revokeObjectURL(url);
+        url = URL.createObjectURL(blob);
+        $<HTMLImageElement>('[data-print] img').src = url;
+        $<HTMLAnchorElement>('[data-save]').href = url;
+        $('[data-print]').hidden = false;
+        said.textContent = 'Got it! Your picture is below.';
+      }, 'image/png');
+    });
+  });
+  document.addEventListener('astro:before-swap', () => {
+    stop?.();
+    stop = null;
+    URL.revokeObjectURL(url);
+    url = '';
+  });
+</script>
+
+<style>
+  .stage {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border: 8px solid #fff;
+    border-radius: 18px;
+    background: #dfeaec;
+    box-shadow: var(--rim), var(--lift);
+  }
+
+  .stage canvas,
+  .flash {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .flash {
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .wait {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: #3d4245;
+  }
+
+  .wait[hidden] {
+    display: none;
+  }
+
+  .who {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+
+  .own summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .own-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .file {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .file:focus-within {
+    box-shadow: var(--glow);
+  }
+
+  .own-said {
+    min-height: 1.5em;
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+  }
+
+  h2 {
+    margin-bottom: -0.5rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .said {
+    min-height: 1.5em;
+    margin: 0;
+    text-align: center;
+  }
+
+  figure {
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+  }
+
+  figure[hidden] {
+    display: none;
+  }
+
+  figure img {
+    width: min(100%, 480px);
+    box-shadow: var(--lift);
+  }
+
+  .tool-chip[data-save] {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  @media (max-width: 560px) {
+    .who,
+    .own-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

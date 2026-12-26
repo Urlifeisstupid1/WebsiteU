@@ -1,0 +1,135 @@
+---
+// The Buyer's Check: a list to tick off per console (src/data/checks.ts), kept in this browser.
+import Page from '../layouts/Page.astro';
+import { CHECKS, EVERY } from '../data/checks';
+---
+
+<Page id="checker" centered>
+  <form class="tool" data-checker>
+    <label>
+      Console
+      <select data-console>
+        {CHECKS.map((c) => <option>{c.name}</option>)}
+      </select>
+    </label>
+    {
+      CHECKS.map((c, i) => (
+        <div class="tool-card" data-list={c.name} hidden={i > 0}>
+          {[
+            ['Any console', EVERY],
+            [`Just for the ${c.name}`, c.checks],
+          ].map(([title, checks]) => (
+            <fieldset>
+              <legend>{title}</legend>
+              {(checks as string[]).map((text) => (
+                <label>
+                  <input type="checkbox" value={text} />
+                  <span>{text}</span>
+                </label>
+              ))}
+            </fieldset>
+          ))}
+        </div>
+      ))
+    }
+    <div class="tool-row foot">
+      <p role="status" data-count></p>
+      <button type="reset" class="tool-chip" data-sfx="back">Start again</button>
+    </div>
+  </form>
+</Page>
+
+<script>
+  const KEY = 'checker';
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLFormElement>('[data-checker]');
+    if (!root) return;
+    const pick = root.querySelector('select')!;
+    const lists = [...root.querySelectorAll<HTMLElement>('[data-list]')];
+    const boxes = (list: HTMLElement) => [...list.querySelectorAll<HTMLInputElement>('input')];
+    let saved: { console?: string; ticks?: Record<string, string[]> } = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {};
+    } catch {
+      // Storage blocked or unreadable: start with nothing ticked.
+    }
+    if (lists.some((l) => l.dataset.list === saved.console)) pick.value = saved.console!;
+    for (const l of lists) for (const b of boxes(l)) b.checked = !!saved.ticks?.[l.dataset.list!]?.includes(b.value);
+
+    function show() {
+      const on = lists.find((l) => l.dataset.list === pick.value)!;
+      for (const l of lists) l.hidden = l !== on;
+      const all = boxes(on);
+      const done = all.filter((b) => b.checked).length;
+      root!.querySelector('[data-count]')!.textContent = done === all.length ? 'All checked. Looks like a good one.' : `${done} of ${all.length} checked`;
+      const ticks = Object.fromEntries(lists.map((l) => [l.dataset.list, boxes(l).filter((b) => b.checked).map((b) => b.value)]));
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ console: pick.value, ticks }));
+      } catch {
+        // Storage blocked: the ticks last until the page is left.
+      }
+    }
+    root.addEventListener('change', show);
+    // Only the console on show is cleared, not the others.
+    root.addEventListener('reset', (e) => {
+      e.preventDefault();
+      for (const b of boxes(lists.find((l) => !l.hidden)!)) b.checked = false;
+      show();
+    });
+    show();
+  });
+</script>
+
+<style>
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  fieldset + fieldset {
+    margin-top: 1.1rem;
+  }
+
+  legend {
+    padding: 0;
+    color: var(--color-ink-strong);
+    font-weight: 700;
+  }
+
+  fieldset label {
+    font-size: 1rem;
+    font-weight: 400;
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--color-line);
+    cursor: pointer;
+  }
+
+  fieldset label:last-child {
+    border-bottom: 0;
+  }
+
+  input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    accent-color: #1f74c9;
+  }
+
+  input:checked + span {
+    color: var(--color-ink-soft);
+    text-decoration: line-through;
+  }
+
+  .foot {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .foot p {
+    margin: 0;
+    font-weight: 700;
+  }
+</style>

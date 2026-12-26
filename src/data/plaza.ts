@@ -375,10 +375,10 @@ export const SHAKING = {
 };
 
 export const JUST_OPENED: Record<string, string[]> = {
-  '/blogs/': [
-    'The blog is open! First up: a dusty Xbox 360 and a Christmas present.',
-    'I came for the blog and found a whole Xbox 360.',
-    'Have you read the blog? The LEGO man has a trophy and everything.',
+  '/apps/': [
+    'Two new apps just opened! I only came here for the Mii Studio.',
+    "The Photo Booth is open. I've been practising my best side.",
+    "Buying an old console? Take the Buyer's Check with you.",
   ],
 };
 

@@ -1,7 +1,7 @@
 ---
 title: "Privacy"
 description: "What this site keeps when you visit: what stays in your browser, the drawings you send, who hosts it, and the third parties involved."
-updated: 2026-12-08
+updated: 2026-12-26
 ---
 
 This is a personal website. There are no accounts, no ads and no forms that ask for your details. The only thing you can send it is a drawing, through Plaza Doodles (below). Questions go through the [contact page](/contact/).
@@ -14,6 +14,9 @@ The site keeps a few settings in your browser's storage so it remembers them nex
 - **Music volume:** where you left the plaza's volume slider.
 - **Plaza opening:** whether you've already seen the opening this visit, so it can be skipped (kept only until you close the tab).
 - **Announcements:** which ones you've already seen, so each shows only once.
+- **Buyer's Check:** the console you picked and what you've ticked off.
+
+Pictures from the **Mii Photo Booth**, and any Mii you add to it, stay on your device too.
 
 ## Plaza Doodles
 

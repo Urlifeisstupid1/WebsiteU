@@ -37,6 +37,8 @@ jobs:
 
       - run: pnpm test:radio
 
+      - run: pnpm test:nearest
+
       - run: pnpm build
 
       # Fetched first, so the test's server starts in time.

@@ -18,9 +18,32 @@ import BackButton from '../components/ui/BackButton.astro';
       <h1>This page wandered off</h1>
     </div>
     <img src="/mii/me-lost.webp" alt="" width="303" height="475" class="mii" />
+    <nav class="meant" aria-label="Did you mean" data-meant hidden>
+      <p>Did you mean</p>
+      <div data-list></div>
+    </nav>
     <BackButton href="/" label="Plaza" />
   </div>
 </Base>
+
+<script>
+  import { nearest } from '../lib/nearest';
+  import type { SearchItem } from '../lib/search';
+
+  const nav = document.querySelector<HTMLElement>('[data-meant]');
+  if (nav) {
+    fetch('/search.json')
+      .then((r) => r.json())
+      .then((items: SearchItem[]) => {
+        const found = nearest(location.pathname, items);
+        nav.querySelector('[data-list]')!.replaceChildren(
+          ...found.map((f) => Object.assign(document.createElement('a'), { href: f.href, textContent: f.title, className: 'tool-chip' })),
+        );
+        nav.hidden = !found.length;
+      })
+      .catch(() => {}); // Without the list, the page is as it was.
+  }
+</script>
 
 <style>
   .lost {
@@ -85,6 +108,35 @@ import BackButton from '../components/ui/BackButton.astro';
     filter: drop-shadow(0 18px 10px rgb(30 50 60 / 0.18));
     animation: wobble 3.2s ease-in-out infinite;
     transform-origin: 50% 100%;
+  }
+
+  /* Room for the suggestions without scrolling. */
+  .lost:has(.meant:not([hidden])) .mii {
+    height: min(300px, 30vh);
+  }
+
+  .meant {
+    max-width: 560px;
+    margin-bottom: 12px;
+  }
+
+  .meant p {
+    margin: 0 0 0.5rem;
+    font-weight: 700;
+  }
+
+  .meant div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .meant :global(a) {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    text-decoration: none;
   }
 
   @keyframes say {

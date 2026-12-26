@@ -17,6 +17,7 @@ pnpm test:review    # after a build: the doodle review page's buttons, in a brow
 pnpm test:gallery   # the gallery's Worker, on a made-up album of 100 months
 pnpm test:shut      # the Worker keeps shut pages shut, on a made-up site
 pnpm test:radio     # the Music app's radio, against a made-up YouTube
+pnpm test:nearest   # what the 404 page suggests
 ```
 
 Every push to `main` goes live in about two minutes: Cloudflare builds it (`pnpm run build`) and deploys it as a Worker (`npx wrangler deploy`, `wrangler.jsonc`). GitHub Actions checks each push builds.

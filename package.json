@@ -20,7 +20,9 @@
     "test:doodles": "node scripts/test-doodles.mjs",
     "test:review": "node scripts/test-review.mjs",
     "test:miis": "node scripts/test-miis.mjs",
-    "test:gallery": "node scripts/test-gallery.mjs"
+    "test:gallery": "node scripts/test-gallery.mjs",
+    "test:shut": "node scripts/test-shut.mjs",
+    "test:radio": "node scripts/test-radio.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.7",

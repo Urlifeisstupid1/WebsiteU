@@ -33,4 +33,13 @@ jobs:
 
       - run: pnpm test:gallery
 
+      - run: pnpm test:shut
+
+      - run: pnpm test:radio
+
       - run: pnpm build
+
+      # Fetched first, so the test's server starts in time.
+      - run: npx --yes wrangler --version
+
+      - run: pnpm test:doodles

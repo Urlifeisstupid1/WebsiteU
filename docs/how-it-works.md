@@ -201,8 +201,12 @@ added since the last visit, and your Mii's greeting says what's new.
   rejecting one or several, Undo (and the Z key), and that actions reach the server only once the
   Undo runs out, or at once when something else is done or the page is left.
 - `pnpm test:gallery` (`scripts/test-gallery.mjs`): checks the gallery's Worker on a made-up album of
-  100 months: every photo comes, on the right day, within Cloudflare's 50 requests. GitHub runs it on
-  every push.
+  100 months: every photo comes, on the right day, within Cloudflare's 50 requests.
+- `pnpm test:shut` (`scripts/test-shut.mjs`): checks the Worker on a made-up site: what's open, what's
+  shut, and that only the word opens the owner's preview.
+- `pnpm test:radio` (`scripts/test-radio.mjs`): checks the Music app's radio against a made-up YouTube:
+  pausing, broken videos, the end of the mix and a slow connection.
+- GitHub runs the doodle, gallery, shut pages and radio tests on every push (`.github/workflows/check.yml`).
 - `pnpm test:miis` (`scripts/test-miis.mjs`): with the site running locally, it loads every plaza Mii
   in the Mii Studio and checks its QR code reads back as the same Mii.
 

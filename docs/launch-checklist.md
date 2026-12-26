@@ -6,7 +6,7 @@ Written 7 December 2026; tick things off or delete them as they're done.
 ## Decide first (Coburn)
 
 - [x] **Blog:** open, with its first post (the Xbox 360).
-- [x] **Timeline:** open, with ten entries (`src/content/timeline/`).
+- [x] **Timeline:** open, with an entry for each section as it opens (`src/content/timeline/`).
 - [ ] **The "Coming soon" block** on the plaza links to `/soon/`, which doesn't exist yet. It's in
       `SHUT`, so it wears the cones and shows the work in progress page, before and after launch,
       until it's given something real (ideas and mockups in `docs/planned-features.md`). Then take
@@ -14,7 +14,7 @@ Written 7 December 2026; tick things off or delete them as they're done.
 - [ ] **Project pages still to write:** Minecraft, YouTube, the smart home.
 - [ ] **Hidden app:** Music (needs your own playlist). It stays shut after launch too, radio and all,
       until it's taken out of `SHUT` in `src/site.ts` (and `hidden` in `src/data/apps.ts`). The Terminal was removed (7 December 2026).
-- [ ] **Xbox 360 project page** is hidden (noindex). Decide whether it opens.
+- [x] **Xbox 360 project page:** open since 25 December 2026.
 
 ## Opening sections one at a time
 
@@ -35,7 +35,7 @@ Shut today: `/sounds/`, `/apps/music/`, and the "Coming soon" block.
 5. [ ] Clear the cone lines the crowd says about building the site (`WIP_TALK` and `WIP_WELCOME`
        stop being said by themselves once it's open), and write a few "we're open" lines for
        `JUST_OPENED`. Those keep being said after opening, so empty it again when the news is old.
-6. [ ] `pnpm check && pnpm build`, `pnpm test:doodles`, `pnpm test:review`, then look round the plaza and every page.
+6. [ ] `pnpm check && pnpm build`, `pnpm test:doodles`, `pnpm test:review`, `pnpm test:gallery`, `pnpm test:shut`, `pnpm test:radio`, then look round the plaza and every page.
 
 ## Found in the dry run (7 December 2026)
 

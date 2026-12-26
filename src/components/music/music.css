@@ -11,6 +11,8 @@
   --mu-panel: light-dark(#fff, #1d2225);
   --mu-stripe: light-dark(#f4f7f8, #22282b);
   --mu-lcd: light-dark(#f3f6ef, #14181a);
+  /* The site's soft grey, a touch darker by day: the LCD and the stripes aren't white. */
+  --color-ink-soft: light-dark(#667074, #9ba6ab);
   position: absolute;
   inset: 0;
   display: grid;
@@ -476,7 +478,7 @@
 }
 
 .mu-n {
-  color: var(--color-ink-faint);
+  color: var(--color-ink-soft);
   font-variant-numeric: tabular-nums;
 }
 

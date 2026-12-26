@@ -42,14 +42,14 @@ const hours = (total / 3600).toFixed(1);
       </label>
     </div>
 
-    <div class="mu-lcd" aria-live="polite">
+    <div class="mu-lcd">
       <span class="mu-lcd-art">
         <HugeIcon icon={MusicNote01Icon} size={22} strokeWidth={1.8} />
         <img alt="" width="52" height="52" decoding="async" hidden />
       </span>
       <div class="mu-lcd-main">
         <div class="mu-lcd-line">
-          <span class="mu-lcd-text">
+          <span class="mu-lcd-text" aria-live="polite">
             <span class="mu-lcd-title">{MUSIC.title}</span>
             <span class="mu-lcd-artist">{tracks.length} songs</span>
           </span>

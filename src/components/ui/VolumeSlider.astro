@@ -7,14 +7,14 @@
 // to the menu button once the plaza is up.
 ---
 
-<label class="volume" data-volume>
+<section class="volume" aria-label="Volume">
   <span class="volume-name">Volume</span>
   <span class="volume-row">
     <span class="volume-end" aria-hidden="true">&minus;</span>
     <input type="range" min="0" max="100" value="100" step="1" aria-label="Music volume" data-volume-input />
     <span class="volume-end" aria-hidden="true">+</span>
   </span>
-</label>
+</section>
 
 <script>
   import { storeVolume, storedVolume } from '../../scripts/volume';

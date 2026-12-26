@@ -7,6 +7,9 @@ import { paintRange } from './widget';
 /** Cover Flow's geometry, in covers: how far the side covers sit and how many show each way. */
 const SIDE = 6;
 
+/** Marks the current one of a set for screen readers and the stylesheet. */
+const current = (el: Element, on: boolean) => (on ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current'));
+
 function mount(root: HTMLElement) {
   const ac = new AbortController();
   const on = <K extends keyof HTMLElementEventMap>(el: EventTarget, type: K, fn: (e: HTMLElementEventMap[K]) => void, opts: AddEventListenerOptions = {}) =>
@@ -116,7 +119,7 @@ function mount(root: HTMLElement) {
       c.style.transform = d === 0 ? 'translateZ(60px)' : `translateX(${x}px) rotateY(${-side * 58}deg)`;
       c.style.zIndex = String(SIDE + 1 - Math.abs(d));
       c.style.filter = d === 0 ? '' : `brightness(${1 - Math.min(0.55, Math.abs(d) * 0.1)})`;
-      c.toggleAttribute('aria-current', d === 0);
+      current(c, d === 0);
     });
     const t = music.snapshot().tracks[center];
     if (t) {
@@ -204,7 +207,7 @@ function mount(root: HTMLElement) {
 
     if (s.index !== lastIndex) {
       lastIndex = s.index;
-      for (const row of rows) row.toggleAttribute('aria-current', +row.dataset.i! === s.index);
+      for (const row of rows) current(row, +row.dataset.i! === s.index);
       // The flow comes back to what is playing, unless you were just looking through it.
       if (s.index >= 0 && performance.now() - browsedAt > 4000) {
         center = s.index;

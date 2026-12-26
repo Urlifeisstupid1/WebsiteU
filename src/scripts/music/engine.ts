@@ -76,6 +76,8 @@ let fadeIn = 0;
 const holds = new Set<string>();
 /** Tracks played before this one, latest last, for Previous and to keep shuffle from repeating. */
 const history: number[] = [];
+/** Tracks started since repeat was turned off, so shuffle knows when the whole mix has been through. */
+let heard = new Set<number>();
 let failures = 0;
 
 // Telling everyone -----------------------------------------------------------------------------
@@ -275,6 +277,17 @@ function onError(code: number) {
     state.error = 'None of these tracks would play';
     return emit();
   }
+  if (primed) {
+    primed = false;
+    primedIndex = -1;
+    player?.unMute();
+  }
+  if (!state.playing) {
+    // Paused (or only being readied for iOS) while it loaded: skipped at the next play instead.
+    loaded = '';
+    state.loading = false;
+    return emit();
+  }
   select(following(true));
 }
 
@@ -304,17 +317,21 @@ function load(i: number) {
 
 // The queue ------------------------------------------------------------------------------------
 
-/** A track picked at random, never one of the last few heard. */
-function random() {
-  const recent = new Set([state.index, ...history.slice(-Math.min(8, tracks.length - 2))]);
-  const pool = tracks.map((_, i) => i).filter((i) => !recent.has(i));
+/** A track picked at random, never one of the last few heard, or none `but` for these. */
+function random(but = new Set([state.index, ...history.slice(-Math.min(8, tracks.length - 2))])) {
+  const pool = tracks.map((_, i) => i).filter((i) => !but.has(i));
   const from = pool.length ? pool : tracks.map((_, i) => i);
   return from[Math.floor(Math.random() * from.length)];
 }
 
 /** The track after this one, or -1 at the end of the mix with repeat off. */
 function following(force = false) {
-  if (state.shuffle) return random();
+  if (state.shuffle) {
+    if (state.repeat !== 'off' || force) return random();
+    if (tracks.some((_, i) => !heard.has(i))) return random(heard);
+    heard = new Set([state.index]);
+    return -1;
+  }
   const n = state.index + 1;
   if (n < tracks.length) return n;
   return state.repeat === 'all' || force ? 0 : -1;
@@ -347,6 +364,7 @@ function select(i: number, { fade: fadeSeconds = 0, remembered = true } = {}) {
     if (history.length > 50) history.shift();
   }
   state.index = i;
+  heard.add(i);
   state.position = 0;
   state.duration = tracks[i].durationSec;
   state.playing = true;
@@ -466,6 +484,7 @@ export function setShuffle(on: boolean) {
 
 export function cycleRepeat() {
   state.repeat = state.repeat === 'all' ? 'one' : state.repeat === 'one' ? 'off' : 'all';
+  heard = new Set([state.index]);
   emit();
 }
 

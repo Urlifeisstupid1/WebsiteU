@@ -323,6 +323,7 @@ export function mountShelf(canvas: HTMLCanvasElement, onChange: (i: number) => v
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const LENGTH = 3200; // how long the light stays on for a console with no sound yet
   const audio = new Audio(); // one player for all, so two sounds can never overlap
+  canvas.after(audio); // in the page, so the radio hears it and waits (scripts/music/engine.ts)
   audio.addEventListener('ended', () => off());
   audio.addEventListener('error', () => off()); // a missing or broken file
 

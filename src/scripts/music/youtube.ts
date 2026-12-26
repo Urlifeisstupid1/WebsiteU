@@ -101,7 +101,12 @@ export async function createPlayer(handlers: Handlers): Promise<Player> {
   document.documentElement.append(frame);
   host = frame;
   return new Promise<Player>((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error('YouTube player timed out')), 15000);
+    const timeout = setTimeout(() => {
+      // Taken away, so the next try doesn't leave two players running.
+      frame.remove();
+      host = null;
+      reject(new Error('YouTube player timed out'));
+    }, 15000);
     const player = new YT.Player(mount, {
       width: String(FRAME.width),
       height: String(FRAME.height),

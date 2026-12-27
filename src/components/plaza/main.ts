@@ -1586,7 +1586,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
       sizeBehind();
       draw(tick(0).target);
       canvas.toBlob(done, 'image/png');
-      setRatio(governor.step);
+      governor.setStep(governor.step);
       draw(tick(0).target);
     });
   }

@@ -68,4 +68,17 @@ assert.equal(p.did.grown, 2, 'a fast one grows while there are Miis ready');
 p = plaza(5);
 p.run(100, 20, false);
 assert.equal(p.did.shed, 0, 'nothing counts behind another tab');
+
+p = plaza(0);
+p.governor.thrown();
+stutter(p, 45);
+assert.equal(p.governor.step, 0, 'nothing is judged while everyone flies');
+
+p = plaza(5);
+for (let i = 0; i < 40; i++) p.run(8, 20), p.governor.blurred();
+assert.equal(p.did.shed, 0, 'a window left behind starts the count again');
+
+p = plaza(5);
+for (let i = 0; i < 400; i++) p.governor.crowd((now += 3100), 3100, true);
+assert.equal(p.did.shed, 0, 'a pause is not a slow frame rate');
 console.log('ok   the plaza keeps up on slow machines');

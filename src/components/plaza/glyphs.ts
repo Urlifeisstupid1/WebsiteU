@@ -83,30 +83,6 @@ export const GLYPHS: Record<IconName, (c: string) => string> = {
     <rect x="29" y="19" width="42" height="42" rx="7"/>
     ${[0, 1, 2].map((i) => `<rect x="${38.5 + i * 9}" y="11" width="5" height="10" rx="2.5"/><rect x="${38.5 + i * 9}" y="59" width="5" height="10" rx="2.5"/><rect x="21" y="${28.5 + i * 9}" width="10" height="5" rx="2.5"/><rect x="69" y="${28.5 + i * 9}" width="10" height="5" rx="2.5"/>`).join('')}
     <rect x="39" y="29" width="22" height="22" rx="4" fill="${c}" opacity=".5"/>`,
-  clipboard: (c) => `
-    <rect x="28" y="17" width="44" height="50" rx="7"/>
-    <rect x="39" y="11" width="22" height="12" rx="4" fill="${c}"/>
-    <g fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M35.500 34.500l3.500 3.500 6-7M35.500 50.500l3.500 3.500 6-7"/><path d="M52.500 35h12M52.500 51h12" opacity=".5"/></g>`,
-  magnifier: (c) => `
-    <path d="M61 51l15 15" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
-    <circle cx="46" cy="36" r="24"/>
-    <circle cx="46" cy="36" r="17" fill="${c}" opacity=".7"/>
-    <path d="M40 31.500a6 6 0 1 1 8.500 5.500q-2.500 1.200-2.500 4" fill="none" stroke="#fff" stroke-width="4.200" stroke-linecap="round"/>
-    <circle cx="46" cy="47" r="2.500"/>`,
-  card: (c) => `
-    <path d="M30 18a6 6 0 0 1 6-6h21l13 13v36a6 6 0 0 1-6 6H36a6 6 0 0 1-6-6z"/>
-    <g fill="${c}" opacity=".7"><rect x="36.500" y="17" width="4.500" height="11" rx="1.500"/><rect x="44" y="17" width="4.500" height="11" rx="1.500"/><rect x="51.500" y="17" width="4.500" height="11" rx="1.500"/></g>
-    <rect x="36.500" y="37" width="27" height="23" rx="3.500" fill="${c}" opacity=".6"/>
-    <path d="M42 45h16M42 52h9" stroke="#fff" stroke-width="3.400" stroke-linecap="round"/>`,
-  plug: (c) => `
-    <rect x="38" y="10" width="6" height="17" rx="3"/><rect x="56" y="10" width="6" height="17" rx="3"/>
-    <path d="M30 25h40v10a20 20 0 0 1-40 0z"/>
-    <path d="M50 54c0 9 15 3 15 13" fill="none" stroke="#fff" stroke-width="5.500" stroke-linecap="round"/>
-    <path d="M52.500 30.500l-9 10h6l-2 8 9-10.500h-6z" fill="${c}" opacity=".75"/>`,
-  warning: (c) => `
-    <path d="M50 17L76 62H24z" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>
-    <path d="M50 31v14" stroke="${c}" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="50" cy="55.500" r="3.600" fill="${c}"/>`,
   trophy: (c) => `
     <path d="M27 18h9v5h-5a7 7 0 0 0 7 7v5a12 12 0 0 1-11-12zM73 18h-9v5h5a7 7 0 0 1-7 7v5a12 12 0 0 0 11-12z"/>
     <path d="M34 13h32v17a16 16 0 0 1-32 0z"/>

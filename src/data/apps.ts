@@ -30,6 +30,7 @@ const ALL: App[] = [
   { id: 'photo', label: 'Photo Mode', description: 'Fly a camera round the plaza, freeze time, move the Miis and take a photo.', href: '/photo/' },
   { id: 'checker', label: "Buyer's Check", description: 'What to check before you buy a used console.', href: '/checker/' },
   { id: 'which', label: 'Which Model Is It?', description: 'Tell which version of a console it is without opening it.', href: '/which/' },
+  { id: 'cards', label: 'Right Card', description: 'Which memory card or USB drive a console takes, and how to format it.', href: '/cards/' },
 ];
 
 /** The apps on show: everything not `hidden`. */

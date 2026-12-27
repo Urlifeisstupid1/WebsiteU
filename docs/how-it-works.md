@@ -129,6 +129,8 @@ and its page is in `SHUT` in `src/site.ts`, which keeps it shut after the site o
 - **Which Model Is It?** (`/which/`, `src/pages/which.astro`): questions that narrow down a console's
   revision, from the data in `src/data/models.ts`; the answers are kept in the address. The Switch
   serial check (`src/lib/switch-serial.ts`) stays on the page. `pnpm test:models` checks both.
+- **Right Card** (`/cards/`, `src/data/cards.ts`): which memory card or USB drive each console takes and how
+  to format it. Every console is in the page; the script shows the one picked, and nothing is kept.
 - **Photo Mode** (`/photo/`, `src/pages/photo.astro`, `src/components/plaza/photo.ts`): the plaza itself
   with a camera to fly. `Base.astro`'s `photo` leaves the router out, so it always loads afresh and never
   shares the home page's plaza. `main.ts` takes its view from it, and passes no time to the crowd while

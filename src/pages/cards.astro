@@ -1,0 +1,125 @@
+---
+// Right Card: what storage each console takes (src/data/cards.ts). Without scripts, every console is listed.
+import Page from '../layouts/Page.astro';
+import { CARDS } from '../data/cards';
+---
+
+<Page id="cards" centered>
+  <div class="tool" data-cards>
+    <div class="tool-row" role="group" aria-label="Console" data-picks hidden>
+      {CARDS.map((c, i) => <button type="button" class="tool-chip" aria-pressed={i === 0 ? 'true' : 'false'}>{c.name}</button>)}
+    </div>
+    <div class="list" aria-live="polite">
+      {
+        CARDS.map((c) => (
+          <section class="tool-card">
+            <h2>{c.name}</h2>
+            <dl>
+              <dt>Takes</dt>
+              <dd>{c.takes}</dd>
+              <dt>Biggest</dt>
+              <dd>{c.biggest}</dd>
+              {c.practice && (
+                <>
+                  <dt>In practice</dt>
+                  <dd>{c.practice}</dd>
+                </>
+              )}
+              <dt>Format</dt>
+              <dd>{c.format}</dd>
+            </dl>
+            <h3>Watch out</h3>
+            {c.watch.map((line) => <p>{line}</p>)}
+          </section>
+        ))
+      }
+    </div>
+    <section class="how">
+      <h2>How do I format it?</h2>
+      <ul>
+        <li><strong>Formatting wipes the card.</strong> Copy everything off it first.</li>
+        <li>If the console can format it, let it.</li>
+        <li>The usual Format window in Windows, even Windows 11, only offers FAT32 up to 32 GB. A 2026 update lets the format command in a terminal go up to 2 TB, or use a tool such as guiformat.</li>
+        <li>The SD Association's SD Memory Card Formatter follows the card standard, so a card over 32 GB comes out as exFAT, not FAT32.</li>
+        <li>Some cheap cards are fakes that hold less than they say. Test the full size before you trust one, with H2testw on Windows or F3 on Linux or a Mac.</li>
+      </ul>
+    </section>
+  </div>
+</Page>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector('[data-cards]');
+    if (!root) return;
+    const picks = root.querySelector<HTMLElement>('[data-picks]')!;
+    const buttons = [...picks.querySelectorAll('button')];
+    const cards = [...root.querySelectorAll<HTMLElement>('.tool-card')];
+    function show(on: number) {
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === on)));
+      cards.forEach((c, i) => (c.hidden = i !== on));
+    }
+    buttons.forEach((b, i) => b.addEventListener('click', () => show(i)));
+    picks.hidden = false;
+    show(0);
+  });
+</script>
+
+<style>
+  .tool-row[hidden] {
+    display: none;
+  }
+
+  .list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  h2 {
+    margin: 0 0 0.6rem;
+    color: var(--color-ink-strong);
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  dt {
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0 0 0.7rem;
+    color: var(--color-ink-strong);
+  }
+
+  h3 {
+    margin: 1rem 0 0;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--color-line);
+    color: var(--color-ink-strong);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0.4rem 0 0;
+  }
+
+  .how {
+    margin-top: 1rem;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    list-style: disc;
+  }
+
+  li + li {
+    margin-top: 0.5rem;
+  }
+</style>

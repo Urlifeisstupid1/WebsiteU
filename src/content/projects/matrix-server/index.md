@@ -14,7 +14,7 @@ stack: ["Matrix", "Synapse", "PostgreSQL", "Element Call", "LiveKit", "Docker", 
 
 ## Why I built it
 
-Discord went through waves of bans driven by AI moderation that was left unchecked, and accounts disappeared overnight with no way back. I didn't want my messages and memories to vanish in a moment because one company won't fix its own moderation. So I moved to a platform I run myself.
+From May to July 2026, Discord's AI moderation [wrongly banned over 8,000 people](https://techcrunch.com/2026/07/07/discord-admits-ai-moderation-bug-wrongfully-banned-users-over-harmless-images/) for harmless pictures of grids, like chessboards and spreadsheets. Discord said everyone got their account back, but [people were still saying they were suspended](https://vibegraveyard.ai/story/discord-ai-moderation-wrongful-bans/) after that, and in October someone started [a petition](https://www.change.org/p/demand-human-support-accountability-and-compensation-from-discord) asking for a real person to look at appeals. I didn't want my messages and memories to vanish in a moment because one company's moderation got it wrong. So I moved to a platform I run myself.
 
 ## What it is
 

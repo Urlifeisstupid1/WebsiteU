@@ -1,6 +1,7 @@
 // /search.json: everything the quick search (src/components/ui/Search.astro) can open, built with
 // the site and fetched the first time the search is opened. Each item is a page with its title,
-// what kind of thing it is, a small picture, and the words it answers to beyond its title.
+// what kind of thing it is, a small picture, and the words it answers to beyond its title. The rest
+// of the words on each page are added once they're built (src/lib/search-words.ts).
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { APPS } from '../data/apps';
@@ -21,11 +22,6 @@ const KIND: Record<Section, SearchKind> = { blog: 'Blog', projects: 'Project', t
 
 const thumb = async (image: ImageMetadata) => (await getImage({ src: image, width: 80, height: 80, fit: 'cover', format: 'webp' })).src;
 const tile = (href: string) => tileFor(href)?.src ?? '';
-
-/** All the text in a tool's data, as its words, each once. */
-const text = (v: unknown): string =>
-  typeof v === 'string' ? v : v && typeof v === 'object' ? Object.entries(v).map(([key, part]) => (key === 'id' ? '' : text(part))).join(' ') : '';
-const wordsIn = (data: unknown) => [...new Set(text(data).toLowerCase().replace(/['’]/g, '').match(/[\p{L}\p{N}]+/gu))].join(' ');
 
 export async function GET() {
   const items: SearchItem[] = [];
@@ -48,18 +44,11 @@ export async function GET() {
     // RROD and the rest are what people call them.
     wrong: `RROD YLOD BLOD won't ${FAULTS.map((c) => `${c.name} ${c.faults.flatMap((f) => [f.sign, ...f.codes]).join(' ')}`).join(' ')}`,
   };
-  const data: Record<string, unknown> = {
-    checker: CHECKS,
-    which: CONSOLES,
-    cards: CARDS,
-    care: CARE,
-    wipe: WIPE,
-    parts: PARTS,
-    wrong: FAULTS,
-  };
+  // What Which Model Is It? only shows once a console is picked.
+  const picked = CONSOLES.flatMap((c) => c.models.flatMap((m) => [m.sure, ...m.why])).join(' ');
   for (const app of APPS) {
     if (!app.href || app.soon) continue;
-    add({ title: app.label, href: app.href, kind: 'App', icon: tile(app.href), words: `${app.description} ${inside[app.id] ?? ''}`, more: wordsIn(data[app.id]) });
+    add({ title: app.label, href: app.href, kind: 'App', icon: tile(app.href), words: `${app.description} ${inside[app.id] ?? ''}`, more: app.id === 'which' ? picked : undefined });
   }
 
   const pages: [string, string][] = [

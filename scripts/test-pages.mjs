@@ -190,6 +190,10 @@ for (const [typed, first] of [
   ['doodls', '/apps/doodles/'],
   ['WUP-012', '/parts/'],
   ['wi-fi', '/which/'],
+  // Only in the text of a page.
+  ['jellyfin', '/projects/home-server/'],
+  ['einstein', '/booth/'],
+  ['AGS-101', '/which/'],
 ]) {
   await page.fill('[data-search-input]', typed);
   const hit = page.locator('[data-search-list] a').first();

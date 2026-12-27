@@ -132,10 +132,13 @@ try {
   // Taken down, Nando's stays down, even after the Worker starts again.
   sql("DELETE FROM doodles WHERE id = 'nandos'");
   sql("INSERT INTO meta (key, value) VALUES ('salt:1', 'old'); INSERT INTO limits (key, count, until) VALUES ('day:old:1', 1, 1)");
+  sql("UPDATE doodles SET mii = 'a Mii' WHERE id = (SELECT id FROM doodles LIMIT 1)");
+  const kept = sql('SELECT COUNT(*) AS n, SUM(LENGTH(ink)) AS ink FROM doodles');
   stop();
   await start();
   await fetch(BASE + '/api/doodles');
   check('Nando’s doesn’t come back once taken down', sql("SELECT id FROM doodles WHERE id = 'nandos'").length === 0);
+  check('an old drawing loses its Mii and nothing else', sql('SELECT id FROM doodles WHERE mii IS NOT NULL').length === 0 && JSON.stringify(sql('SELECT COUNT(*) AS n, SUM(LENGTH(ink)) AS ink FROM doodles')) === JSON.stringify(kept));
   check('an old day’s secret and counts are gone', sql("SELECT key FROM meta WHERE key LIKE 'salt:%'").length === 1 && sql("SELECT key FROM limits WHERE key = 'day:old:1'").length === 0);
 } catch (err) {
   check('the run finished', false, err.message);

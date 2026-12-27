@@ -9,7 +9,7 @@ interface Item extends SearchItem {
   /** Title and words, lowercased without accents or apostrophes, to match against. */
   t: string;
   w: string;
-  /** The rest of the page's words, with a space before each. */
+  /** The rest of the page's words, with a space either side of each. */
   m: string;
 }
 
@@ -35,7 +35,7 @@ function load() {
   loading ??= fetch('/search.json')
     .then((r) => (r.ok ? (r.json() as Promise<SearchItem[]>) : Promise.reject(new Error(String(r.status)))))
     .then((list) => {
-      items = list.map((i) => ({ ...i, t: plain(i.title), w: plain(`${i.words} ${i.kind}`), m: plain(` ${i.more ?? ''}`) }));
+      items = list.map((i) => ({ ...i, t: plain(i.title), w: plain(`${i.words} ${i.kind}`), m: plain(` ${i.more ?? ''} `) }));
       failed = false;
     })
     .catch(() => {
@@ -62,7 +62,8 @@ function fit(item: Item, word: string) {
   if (item.w.includes(word)) return 25;
   // Inside a word ("ring" in Restoring) says less than a word of the summary.
   if (at > 0) return 20;
-  if (item.m.includes(` ${word}`)) return 12;
+  // One or two letters start too many words to say anything (the "wi" of wi-fi, in with).
+  if (item.m.includes(word.length < 3 ? ` ${word} ` : ` ${word}`)) return 12;
   // Letters in order inside one word, for a slip or a shorthand ("doodls" for Doodles, "mstd").
   if (word.length >= 3)
     for (const part of t.split(/[^a-z0-9]+/)) {

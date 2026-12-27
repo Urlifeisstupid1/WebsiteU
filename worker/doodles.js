@@ -50,7 +50,7 @@ async function seed(env) {
     env.DB.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES ('seeded', '1')"),
   ]);
 }
-/** The tables, made the first time they're needed. A doodle's `mii` is no longer filled in or read: only old ones have it. */
+/** The tables, made the first time they're needed. A doodle's `mii` is no longer filled in or read, and old ones are blanked below. */
 export function setUp(env) {
   ready ??= env.DB.batch([
     env.DB.prepare(
@@ -70,6 +70,7 @@ export function setUp(env) {
       // Yesterday's counts and the secret behind them (`visitor`), gone even if nobody sends anything
       // today. The board still shows if this fails.
       env.DB.batch([
+        env.DB.prepare('UPDATE doodles SET mii = NULL WHERE mii IS NOT NULL'),
         env.DB.prepare('DELETE FROM limits WHERE until < ?').bind(now()),
         env.DB.prepare("DELETE FROM meta WHERE key LIKE 'salt:%' AND key < ?").bind(saltKey()),
       ]).catch((err) => console.error('old counts not cleared', err)),

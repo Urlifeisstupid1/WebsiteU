@@ -50,4 +50,4 @@ The app doesn't come with the HOME Menu's layout, text or font files. It reads t
 
 Menu Tweaks is built on [R-YaTian's 3ds-battery-patches](https://github.com/R-YaTian/3ds-battery-patches), which includes the battery percentage next to the clock and the font with a `%` sign. The original battery patches are by [nowrep](https://github.com/nowrep), with work by [LittleFIve233](https://github.com/LittleFIve233), [Trademarked69](https://github.com/Trademarked69) and [James-Makoto](https://github.com/James-Makoto). The repository carries their [MIT licence](https://github.com/Urlifeisstupid1/3ds-menu-patches/blob/master/LICENSE.md) (copyright David Rosca).
 
-The full credits are in the [README](https://github.com/Urlifeisstupid1/3ds-menu-patches#readme). The in-app updates in 0.4.0 use [curl](https://curl.se/) and [Mbed TLS](https://github.com/Mbed-TLS/mbedtls).
+The full credits are in the [README](https://github.com/Urlifeisstupid1/3ds-menu-patches#readme). The in-app updates in the unreleased 0.4.0 use [curl](https://curl.se/) and [Mbed TLS](https://github.com/Mbed-TLS/mbedtls).

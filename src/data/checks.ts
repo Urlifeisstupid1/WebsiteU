@@ -10,11 +10,16 @@ export const EVERY = [
 
 /** Consoles with no accounts to sign out of or be banned from. */
 const NO_ACCOUNTS = ['PS1', 'PS2', 'Xbox', 'NES', 'SNES', 'Nintendo 64', 'GameCube', 'Wii', 'Game Boy', 'Game Boy Advance', 'DS', 'Mega Drive', 'Saturn', 'Dreamcast'];
-/** Handhelds that play any region's games; what powers them is on their own list. */
-const ANY_REGION = ['Game Boy', 'Game Boy Advance', 'DS'];
+/** Consoles that play any region's games. */
+const ANY_REGION = ['Game Boy', 'Game Boy Advance', 'DS', 'PSP', 'PS Vita', 'Steam Deck'];
+/** What powers these is on their own list. */
+const OWN_POWER = ['Game Boy', 'Game Boy Advance', 'DS'];
 
 export const everyFor = (name: string) =>
-  EVERY.filter((line) => !(NO_ACCOUNTS.includes(name) && /account|banned/.test(line)) && !(ANY_REGION.includes(name) && /region|power supply/.test(line)));
+  EVERY.filter(
+    (line) =>
+      !(NO_ACCOUNTS.includes(name) && /account|banned/.test(line)) && !(ANY_REGION.includes(name) && /region/.test(line)) && !(OWN_POWER.includes(name) && /power supply/.test(line)),
+  );
 
 /** The lines above that are written to the buyer, as the buyer would put them to the seller. */
 export const ASK: Record<string, string> = {
@@ -27,9 +32,10 @@ export const ASK: Record<string, string> = {
   'If you want to mod it, ask for the model number and the system version first.': 'What are the model number and system version?',
   'If you want to mod it, ask for the system version first.': 'Which system version is it on?',
   'Check whether it has a disc drive, and that it reads a disc.': 'Does it have a disc drive? If so, does it read a disc?',
-  'The stand and its screw are there.': 'The stand and its screw come with it.',
+  'If it is the first model, the stand and its screw are there. The Slim and Pro come without an upright stand.': "Is it the first model? If so, do the stand and its screw come with it?",
   "The battery is flat. If it's swollen or the cover won't sit right, it needs replacing.": "The battery isn't swollen, and its cover sits flat.",
   'Ask which model it is. The 1000 has the OLED screen, the 2000 has an LCD one.': 'Is it the 1000 (OLED) or the 2000 (LCD)?',
+  'It reads a UMD, and the UMD door shuts. The PSP Go has no UMD drive.': 'It reads a UMD, and the UMD door shuts (unless it is a PSP Go).',
   'A memory card comes with it. They only fit the Vita and cost a lot by themselves.': 'A memory card comes with it.',
   'It charges with the cable it comes with. The 1000 has its own plug, the 2000 uses micro USB.': 'It charges, and the cable comes with it.',
   'Ask if the clock capacitor has been taken out. It leaks onto the board. Only the last version, 1.6, needs it left in.': 'Has the clock capacitor been removed? (A 1.6 keeps it.)',
@@ -42,9 +48,11 @@ export const ASK: Record<string, string> = {
   "It reads more than one disc. A tired laser often manages one and not the next.": 'It reads more than one disc.',
   "Check for the digital video socket on the back if you want HDMI later. Later models don't have it.": 'Does it have the digital video socket on the back?',
   'The GamePad comes with it, pairs and charges. It is hard to replace, and has to be the same region.': 'The GamePad comes with it, pairs and charges.',
-  'It starts up with no error 160-0103. That one usually means its storage is failing.': 'It starts up without error 160-0103.',
+  'It starts up with no error 160-0103. That one can mean its storage is failing, or only that it needs an update.': 'It starts up without error 160-0103.',
   'Open and shut it slowly. The hinge has no cracks and holds where you leave it.': 'The hinge has no cracks and holds where you leave it.',
   'The L and R buttons work every press. They often go first.': 'The L and R buttons work on every press.',
+  'The Joy-Cons click in, charge and stay connected on both sides. On a Lite they are built in.': "The Joy-Cons click in, charge and stay connected on both sides (unless it's a Lite).",
+  'It charges, and shows a picture on the TV from its dock. A Lite has no dock and never plays on a TV.': "It charges, and shows a picture on the TV from its dock (unless it's a Lite).",
   "It opens the eShop. A banned console can't.": 'It opens the eShop.',
   'If you want to mod it, check the serial number. Only the early ones can be done without a chip.': 'Could you tell me the start of the serial number?',
   'Ask if the screen is LCD or OLED, and how much storage it has.': 'Is the screen LCD or OLED, and how much storage does it have?',
@@ -77,7 +85,7 @@ export const ASK: Record<string, string> = {
   'It reads a DS game, and a Game Boy Advance game in the bottom slot.': 'It reads DS games and Game Boy Advance games.',
   'The hinge has no cracks and holds where you leave it.': 'The hinge has no cracks.',
   'A game starts and the picture and sound are clean.': 'A game starts with clean picture and sound.',
-  'The power adapter and video lead come with it. The first and second models use different video leads.': 'The power adapter and video lead come with it.',
+  'The power adapter and video lead come with it. The first and second models need different power adapters and video leads.': 'The power adapter and video lead come with it.',
   'It reads a game disc and plays for a while.': 'It reads a game disc and plays.',
   'It remembers the date after being unplugged. If not, the battery needs replacing and saves in it are lost.': 'Does it remember the date after being unplugged?',
   'The lid shuts properly and the video lead comes with it.': 'The lid shuts and the video lead comes with it.',
@@ -99,13 +107,13 @@ export const CHECKS: { name: string; checks: string[] }[] = [
   { name: 'PS2', checks: ['It reads a DVD game and a CD game (the ones with a blue disc). The laser can lose one and keep the other.', 'Both controller ports and both memory card slots work.', 'The disc tray opens and shuts by itself, or the lid clicks shut on a slim.'] },
   { name: 'PS3', checks: ['It runs a game for a while without going off or flashing a yellow light.', 'It reads a game disc, not only games on the hard drive.', 'Ask which model it is. Only some early ones play PS2 games.', 'If you want to mod it, ask for the model number and the system version first.'] },
   { name: 'PS4', checks: ['The HDMI plug sits firmly and the picture never cuts out.', 'It takes a disc, reads it and gives it back.', 'The fan is not roaring on the menu.', 'If you want to mod it, ask for the system version first.'] },
-  { name: 'PS5', checks: ['The HDMI plug sits firmly and the picture never cuts out.', 'Check whether it has a disc drive, and that it reads a disc.', 'The stand and its screw are there.', 'The sticks on the controller stay still when nobody touches them.'] },
-  { name: 'PSP', checks: ["The battery is flat. If it's swollen or the cover won't sit right, it needs replacing.", 'It reads a UMD, and the UMD door shuts.', "The stick doesn't drift.", 'It reads a memory card.'] },
+  { name: 'PS5', checks: ['The HDMI plug sits firmly and the picture never cuts out.', 'Check whether it has a disc drive, and that it reads a disc.', 'If it is the first model, the stand and its screw are there. The Slim and Pro come without an upright stand.', 'The sticks on the controller stay still when nobody touches them.'] },
+  { name: 'PSP', checks: ["The battery is flat. If it's swollen or the cover won't sit right, it needs replacing.", 'It reads a UMD, and the UMD door shuts. The PSP Go has no UMD drive.', "The stick doesn't drift.", 'It reads a memory card.'] },
   { name: 'PS Vita', checks: ['Ask which model it is. The 1000 has the OLED screen, the 2000 has an LCD one.', 'A memory card comes with it. They only fit the Vita and cost a lot by themselves.', 'The front touch screen and the back touch pad both work.', 'It charges with the cable it comes with. The 1000 has its own plug, the 2000 uses micro USB.'] },
   { name: 'Xbox', checks: ['Ask if the clock capacitor has been taken out. It leaks onto the board. Only the last version, 1.6, needs it left in.', 'It reads a game disc and the tray opens every time.', "The hard drive works. It's locked to the console, so you can't just swap in another.", 'The controller plugs still have their breakaway ends.'] },
   { name: 'Xbox 360', checks: ['It runs a game for a while with no red lights.', 'The tray opens and it reads a game disc.', 'Check if a hard drive or memory unit comes with it. Some models have very little storage.', 'If you want to mod it, find out which board it has first.'] },
   { name: 'Xbox One', checks: ['The HDMI plug sits firmly in the OUT socket, not the IN one.', 'It reads a disc.', 'The first model needs its big power brick.', 'It gets to the home screen. It has to go online the first time after a reset.'] },
-  { name: 'Series X', checks: ['The HDMI plug sits firmly and the picture never cuts out.', 'It reads a disc.', 'The fan on top is not rattling.', 'It gets to the home screen. It has to go online the first time after a reset.'] },
+  { name: 'Series X', checks: ['The HDMI plug sits firmly and the picture never cuts out.', 'Check whether it has a disc drive, and that it reads a disc.', 'The fan on top is not rattling.', 'It gets to the home screen. It has to go online the first time after a reset.'] },
   // en.wikipedia.org/wiki/Xbox_Series_X_and_Series_S
   { name: 'Series S', checks: ['It has no disc drive, so check the games you want can be downloaded.', 'Ask how much storage it has: 512 GB or 1 TB.', 'The HDMI plug sits firmly and the picture never cuts out.', 'It gets to the home screen. It has to go online the first time after a reset.'] },
   // iFixit NES troubleshooting
@@ -117,7 +125,7 @@ export const CHECKS: { name: string; checks: string[] }[] = [
   { name: 'GameCube', checks: ["It reads more than one disc. A tired laser often manages one and not the next.", 'All four controller ports work, and both memory card slots.', "Check for the digital video socket on the back if you want HDMI later. Later models don't have it.", 'The controller sticks go back to the middle.'] },
   // Nintendo support for the Wii, Which Model Is It?
   { name: 'Wii', checks: ['It reads a disc. Nintendo no longer repairs the Wii.', 'A Wii Remote pairs, and the sensor bar comes with it.', 'If you want GameCube games, it has controller ports under the flap.', 'Its power adapter and video lead come with it.'] },
-  { name: 'Wii U', checks: ['The GamePad comes with it, pairs and charges. It is hard to replace, and has to be the same region.', 'It starts up with no error 160-0103. That one usually means its storage is failing.', 'It reads a disc.', "The GamePad's touch screen, sticks and speakers all work."] },
+  { name: 'Wii U', checks: ['The GamePad comes with it, pairs and charges. It is hard to replace, and has to be the same region.', 'It starts up with no error 160-0103. That one can mean its storage is failing, or only that it needs an update.', 'It reads a disc.', "The GamePad's touch screen, sticks and speakers all work."] },
   // iFixit Game Boy and Game Boy Color troubleshooting
   { name: 'Game Boy', checks: ['With a game running, the screen has no missing lines or bars.', 'The battery contacts have no white or green crust, and the cover is there.', 'Sound comes from the speaker and the headphone socket.', 'Every button works each time.'] },
   // iFixit Game Boy Advance troubleshooting, en.wikipedia.org/wiki/Game_Boy_Advance_SP
@@ -125,10 +133,10 @@ export const CHECKS: { name: string; checks: string[] }[] = [
   // iFixit DS and DS Lite troubleshooting
   { name: 'DS', checks: ['The hinge has no cracks and holds where you leave it.', 'Both screens light up with no lines, and the touch screen lines up.', 'It reads a DS game, and a Game Boy Advance game in the bottom slot.', 'It charges, the charger comes with it and the battery is not swollen.'] },
   { name: 'DSi or 3DS', checks: ['Open and shut it slowly. The hinge has no cracks and holds where you leave it.', 'The L and R buttons work every press. They often go first.', 'The touch screen lines up in every corner.', 'Neither screen is yellow, scratched or marked by the other one.', 'It reads a game card and an SD card.'] },
-  { name: 'Switch', checks: ['The sticks stay still in the controller test in System Settings.', 'The Joy-Cons click in, charge and stay connected on both sides.', 'It charges, and shows a picture on the TV from its dock.', "It opens the eShop. A banned console can't.", 'If you want to mod it, check the serial number. Only the early ones can be done without a chip.'] },
+  { name: 'Switch', checks: ['The sticks stay still in the controller test in System Settings.', 'The Joy-Cons click in, charge and stay connected on both sides. On a Lite they are built in.', 'It charges, and shows a picture on the TV from its dock. A Lite has no dock and never plays on a TV.', "It opens the eShop. A banned console can't.", 'If you want to mod it, check the serial number. Only the early ones can be done without a chip.'] },
   { name: 'Switch 2', checks: ["It opens the eShop. A banned console can't.", 'Both Joy-Con 2 hold on firmly and come off with the button.', 'The sticks stay still in the controller test in System Settings.', 'It shows a picture on the TV from its own dock.'] },
   // iFixit Genesis troubleshooting, en.wikipedia.org/wiki/Sega_Genesis
-  { name: 'Mega Drive', checks: ['A game starts and the picture and sound are clean.', 'Both controller ports work, with a pad you know is good.', 'The power adapter and video lead come with it. The first and second models use different video leads.'] },
+  { name: 'Mega Drive', checks: ['A game starts and the picture and sound are clean.', 'Both controller ports work, with a pad you know is good.', 'The power adapter and video lead come with it. The first and second models need different power adapters and video leads.'] },
   // iFixit Saturn troubleshooting; the console battery is in cards.ts too
   { name: 'Saturn', checks: ['It reads a game disc and plays for a while.', 'It remembers the date after being unplugged. If not, the battery needs replacing and saves in it are lost.', 'Both controller ports work, with a pad you know is good.', 'The lid shuts properly and the video lead comes with it.'] },
   // iFixit Dreamcast troubleshooting

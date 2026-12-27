@@ -361,7 +361,7 @@ const ps5: Model[] = [
 
 // en.wikipedia.org/wiki/Xbox_technical_specifications, the Buyer's Check's capacitor line
 const xbox: Model[] = [
-  { id: 'any', name: 'Original Xbox (all versions, 1.0 to 1.6)', sold: 'From March 2002 in Europe', sure: 'The big black one with a green jewel. The versions cannot be told apart for certain from outside: the date on the label only hints.', why: ['Versions before 1.6 have a clock capacitor that can leak onto the board, so ask if it has been removed.', 'The hard drive is locked to the console.', 'Version 1.6 changes how modding is done, and only opening it shows which you have.'] },
+  { id: 'any', name: 'Original Xbox (all versions, 1.0 to 1.6)', sold: 'From March 2002 in Europe', sure: 'The big black one with a green jewel. The versions cannot be told apart for certain from outside: the date on the label only hints.', why: ['Versions before 1.6 have a clock capacitor that can leak onto the board, so ask if it has been removed.', 'The hard drive is locked to the console.', 'Version 1.6 changes how modding is done. System Info in Settings helps: a kernel (K) number of 5838 usually means 1.6.'] },
 ];
 
 // en.wikipedia.org/wiki/Xbox_One
@@ -405,7 +405,7 @@ const gb: Model[] = [
 const gba: Model[] = [
   { id: 'agb', name: 'Game Boy Advance (AGB-001)', sold: 'From June 2001 in Europe', sure: 'Wide, with a screen in the middle, and two AA batteries.', why: ['No screen light, so it is hard to see indoors.', 'Also plays Game Boy and Game Boy Color games.'] },
   { id: 'ags001', name: 'Game Boy Advance SP, front lit (AGS-001)', sold: 'From early 2003', sure: 'Folding. AGS-001 on the label, and the light button turns the light on and off.', why: ['The dimmer of the two SPs.', 'Rechargeable, with no headphone socket.'] },
-  { id: 'ags101', name: 'Game Boy Advance SP, backlit (AGS-101)', sold: 'From late 2005', sure: 'Folding. AGS-101 on the label, and the light button swaps between two brightness levels.', why: ['A much brighter screen, so it usually costs more.', 'Sellers sometimes call a front lit one AGS-101, so check the label and the screen.'] },
+  { id: 'ags101', name: 'Game Boy Advance SP, backlit (AGS-101)', sold: 'From 2006 in Europe, in small numbers', sure: 'Folding. AGS-101 on the label, and the light button swaps between two brightness levels.', why: ['A much brighter screen, so it usually costs more.', 'Sellers sometimes call a front lit one AGS-101, so check the label and the screen.'] },
   { id: 'micro', name: 'Game Boy Micro (OXY-001)', sold: 'From late 2005', sure: 'Tiny, with a removable faceplate.', why: ['Backlit, with a headphone socket.', 'It will not play Game Boy or Game Boy Color games.'] },
 ];
 

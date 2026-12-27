@@ -34,6 +34,7 @@ for (const name of ['PS1', 'PS2', 'Xbox', 'GameCube', 'Wii', 'DS', 'Game Boy', '
   assert.ok(!/account|banned/.test(everyFor(name).join()), `${name} has no accounts`);
 }
 assert.equal(everyFor('Game Boy').length, EVERY.length - 4, 'no region or power supply line for a Game Boy');
+assert.equal(everyFor('PSP').length, EVERY.length - 1, 'no region line for a PSP, which still needs its power supply');
 assert.deepEqual(everyFor('Wii U'), EVERY);
 
 const browser = await chromium.launch();

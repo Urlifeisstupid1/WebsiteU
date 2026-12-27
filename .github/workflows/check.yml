@@ -68,7 +68,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Photo Mode's takes as long as the rest together.
+        # Photo Mode's test takes as long as the rest together.
         tests: [photo, pages review checker suggest]
     steps:
       - uses: actions/checkout@v7

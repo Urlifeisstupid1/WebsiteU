@@ -19,13 +19,13 @@ const presentKinds = Object.entries(TIMELINE_KINDS).filter(([k]) => (counts.get(
 ---
 
 <div class="filter-bar" role="toolbar" aria-label="Filter timeline by kind" data-timeline-filters>
-  <button type="button" class="filter-pill" data-kind="all" aria-pressed="true" style="--dot:#2fb2e6" data-sfx>
+  <button type="button" class="filter-pill" data-filter="all" aria-pressed="true" style="--dot:#2fb2e6" data-sfx>
     <span class="dot" aria-hidden="true" />
     All <span class="count">{Astro.props.items.length}</span>
   </button>
   {
     presentKinds.map(([key, meta]) => (
-      <button type="button" class="filter-pill" data-kind={key} aria-pressed="false" style={`--dot:${meta.color}`} data-sfx>
+      <button type="button" class="filter-pill" data-filter={key} aria-pressed="false" style={`--dot:${meta.color}`} data-sfx>
         <span class="dot" aria-hidden="true" />
         {meta.label} <span class="count">{counts.get(key)}</span>
       </button>
@@ -78,19 +78,16 @@ const presentKinds = Object.entries(TIMELINE_KINDS).filter(([k]) => (counts.get(
 </div>
 
 <script>
+  import { filterBar } from '../scripts/filter-bar';
+
   function wireTimelineFilters() {
     const bar = document.querySelector<HTMLElement>('[data-timeline-filters]');
     const board = document.querySelector<HTMLElement>('[data-timeline-board]');
     if (!bar || !board || bar.dataset.wired) return;
     bar.dataset.wired = '1';
-    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-kind]')];
     const groups = [...board.querySelectorAll<HTMLElement>('[data-year-group]')];
 
-    bar.addEventListener('click', (e) => {
-      const btn = e.target instanceof Element ? e.target.closest<HTMLButtonElement>('[data-kind]') : null;
-      if (!btn) return;
-      const picked = btn.dataset.kind ?? 'all';
-      for (const b of buttons) b.setAttribute('aria-pressed', String(b === btn));
+    filterBar(bar, (picked) => {
       for (const group of groups) {
         const items = [...group.querySelectorAll<HTMLElement>('li[data-kinds]')];
         let visible = 0;

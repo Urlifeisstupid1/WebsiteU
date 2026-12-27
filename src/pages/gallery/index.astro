@@ -8,7 +8,7 @@ import { ALBUMS } from '../../lib/gallery';
 
 const PAGE = 4;
 const empty = Math.ceil(ALBUMS.length / PAGE) * PAGE - ALBUMS.length;
-const hello = `${ALBUMS.length} albums. Point at one to see what's in it.`;
+const hello = `${ALBUMS.length} albums. Pick one to look inside.`;
 ---
 
 <Page id="gallery" pageType="CollectionPage" layout="menu">
@@ -97,7 +97,7 @@ const hello = `${ALBUMS.length} albums. Point at one to see what's in it.`;
       if (done.every((d) => d.status === 'rejected')) {
         title.textContent = 'Photos are taking a nap!';
         text.textContent = "They couldn't be fetched just now. Try again in a little while.";
-      } else text.textContent = `${albums.length} albums and ${total} photos. Point at one to see what's in it.`;
+      } else text.textContent = `${albums.length} albums and ${total} photos. Pick one to look inside.`;
     });
   });
 </script>

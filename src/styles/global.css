@@ -795,6 +795,11 @@
     margin-bottom: 24px;
   }
 
+  /* Back returns you to your place in the filtered list: hiding the rest then mustn't move it. */
+  html:has([data-proj-filters], [data-timeline-filters]) {
+    overflow-anchor: none;
+  }
+
   .filter-pill {
     display: inline-flex;
     align-items: center;

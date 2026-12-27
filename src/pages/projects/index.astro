@@ -46,19 +46,16 @@ const FILTERS = [{ id: 'all', label: 'All', dot: '#2fb2e6' }, ...PROJECT_FILTERS
 </Page>
 
 <script>
+  import { filterBar } from '../../scripts/filter-bar';
+
   function wireProjectsFilter() {
     const bar = document.querySelector<HTMLElement>('[data-proj-filters]');
     const grid = document.querySelector<HTMLElement>('[data-proj-grid]');
     if (!bar || !grid || bar.dataset.wired) return;
     bar.dataset.wired = '1';
-    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter]')];
     const items = [...grid.querySelectorAll<HTMLElement>('li[data-cats]')];
 
-    bar.addEventListener('click', (e) => {
-      const btn = e.target instanceof Element ? e.target.closest<HTMLButtonElement>('[data-filter]') : null;
-      if (!btn) return;
-      const picked = btn.dataset.filter ?? 'all';
-      for (const b of buttons) b.setAttribute('aria-pressed', String(b === btn));
+    filterBar(bar, (picked) => {
       for (const li of items) {
         const cats = (li.dataset.cats ?? '').split(' ');
         li.hidden = picked !== 'all' && !cats.includes(picked);

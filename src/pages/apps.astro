@@ -17,7 +17,7 @@ const listed = live.length > 1 ? `${live.slice(0, -1).join(', ')} and ${live.at(
     {channels}
     hint={{
       title: 'Pick a channel!',
-      text: `${live.length === APPS.length ? '' : `${listed} ${live.length > 1 ? 'are' : 'is'} live right now. `}Point at any channel to see what it does.`,
+      text: `${live.length === APPS.length ? '' : `${listed} ${live.length > 1 ? 'are' : 'is'} live right now. `}Press one to open it, or point a mouse at it to see what it does.`,
     }}
   />
 </Page>

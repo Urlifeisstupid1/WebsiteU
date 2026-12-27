@@ -37,7 +37,7 @@ export const isOpen = (href: string) => !SHUT.some((path) => under(href, path)) 
  */
 export const INTRO = {
   title: "Hi, I'm Coburn!",
-  text: "This is my personal site: a Wii U style plaza full of Miis. I share what I'm up to here, from self-hosting and console modding to modded Minecraft servers. Tap anywhere to jump in, or pick a page from the menu.",
+  text: "This is my personal site: a Wii U style plaza full of Miis. I share what I'm up to here, from self-hosting and console modding to modded Minecraft servers. Tap anywhere else to jump in, or pick a page from the menu.",
   /** Where the bubble leads, to read more about the site, and what a screen reader hears it as. */
   href: '/welcome/',
   more: 'Find out more about the site',

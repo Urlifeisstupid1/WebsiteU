@@ -193,6 +193,34 @@ await page.locator('[data-more-tools] a[href^="/cards/"]').click();
 const cube = await page.waitForFunction((sel) => location.pathname === '/cards/' && document.querySelector(sel)?.textContent.trim() === 'GameCube', onShow, { timeout: 5000 }).catch(() => null);
 check('and so is one picked before a code was typed', cube !== null);
 
+// A filter is still on after a reload, and after opening something and coming back.
+for (const [path, filter, item] of [
+  ['/projects/', 'homebrew', '[data-proj-grid] li'],
+  ['/timeline/', 'project', '[data-timeline-board] li'],
+]) {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto(`${BASE}${path}`);
+  const pill = page.locator(`[data-filter="${filter}"]`);
+  await pill.click();
+  const some = await page.locator(`${item}:visible`).count();
+  const on = async () => (await pill.getAttribute('aria-pressed')) === 'true' && (await page.locator(`${item}:visible`).count()) === some;
+  await page.reload();
+  const reloaded = await on();
+  // Near the end of the list, as filtering after Back must not shift it.
+  const last = page.locator(`${item}:visible a`).last();
+  await last.scrollIntoViewIfNeeded();
+  const place = await page.evaluate(() => scrollY);
+  await last.click();
+  await page.waitForURL((url) => url.pathname !== path);
+  await page.goBack();
+  await page.waitForURL((url) => url.pathname === path);
+  await page.waitForTimeout(600);
+  check(`${path} keeps its filter`, some > 0 && some < (await page.locator(item).count()) && reloaded && (await on()));
+  const back = await page.evaluate(() => scrollY);
+  check(`${path} and your place in it (${place}, ${back})`, place > 0 && Math.abs(place - back) < 5);
+}
+await page.setViewportSize({ width: 1100, height: 760 });
+
 // The 404 page.
 const meant = () => document.querySelectorAll('[data-meant]:not([hidden]) a').length > 0;
 await page.goto(`${BASE}/projcts/`);

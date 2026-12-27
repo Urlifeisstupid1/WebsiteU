@@ -235,7 +235,8 @@ addEventListener('keydown', (e) => {
 // B goes back, as on the console: the page's own back button if it has one, else history.
 addEventListener('keydown', (e) => {
   if (e.key !== 'b' && e.key !== 'B') return;
-  if (e.metaKey || e.ctrlKey || e.altKey || document.documentElement.hasAttribute('data-home')) return;
+  // Held down, it still goes back once.
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || document.documentElement.hasAttribute('data-home')) return;
   if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]')) return;
   // A sheet open over the page (a modal dialog) is what B closes first.
   const sheet = document.querySelector<HTMLDialogElement>('dialog[open]');

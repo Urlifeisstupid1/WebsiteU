@@ -889,7 +889,9 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     music.duck(true, DIVE);
     hearVoices(DIVE * 0.5);
     handOver(DIVE);
-    setTimeout(() => travel(link.href), calm ? 0 : DIVE * 1000);
+    const t = setTimeout(() => travel(link.href), calm ? 0 : DIVE * 1000);
+    // Back, or another link, pressed on the way in wins, unless it's to the plaza itself: it's already up, so nothing would undo the zoom.
+    document.addEventListener('astro:before-preparation', (e) => e.to.pathname !== '/' && clearTimeout(t), { once: true });
   }
 
   /** To another page of the site through the router, which keeps this document (and the music); anywhere else, a plain load. */

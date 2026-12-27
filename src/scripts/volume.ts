@@ -3,7 +3,11 @@
 // (scripts/music/engine.ts) start from it, then follow the slider's `plaza-loop-volume` events.
 const KEY = 'plaza_volume';
 
+/** This visit's, for when nothing can be stored. */
+let set: number | undefined;
+
 export function storedVolume(): number {
+  if (set !== undefined) return set;
   try {
     const v = localStorage.getItem(KEY);
     if (v === null) return 1;
@@ -15,9 +19,10 @@ export function storedVolume(): number {
 }
 
 export function storeVolume(v: number) {
+  set = v;
   try {
     localStorage.setItem(KEY, String(v));
   } catch {
-    // Private windows and blocked storage: it just isn't remembered.
+    // Private windows and blocked storage: it's only remembered for this visit.
   }
 }

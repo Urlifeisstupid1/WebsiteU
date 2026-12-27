@@ -132,7 +132,10 @@ async function desktop() {
   });
   check('the saved photo has the look too', grey);
   check('the photo is twice the screen', size[0] >= 1250 && size[1] >= 1040);
-  await page.click('[data-close]');
+  const focused = () => page.evaluate(() => document.activeElement?.getAttributeNames().find((n) => n.startsWith('data-')));
+  await page.focus('[data-close]');
+  await page.keyboard.press('Escape');
+  check('Escape shuts the photo and keeps the keyboard’s place', (await page.isHidden('[data-print]')) && (await focused()) === 'data-shoot');
   await page.keyboard.press('f');
   check('F starts time again', await changes(() => {}));
 }

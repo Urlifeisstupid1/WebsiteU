@@ -339,8 +339,9 @@ export function photoMode({ root, camera, crowd, hero, calm, holder, letGo, now,
     else if (e.code === 'KeyP') void take();
     else if (e.code === 'KeyC') adjust();
     else if (e.code === 'Escape') {
-      if ($('[data-print]').hidden) adjust(false);
-      $('[data-print]').hidden = true;
+      // Its own Close button, which also puts the focus somewhere useful.
+      if (!$('[data-print]').hidden) $('[data-close]').click();
+      else if (!$('[data-panel]').hidden) $('[data-panel-close]').click();
     }
   });
   addEventListener('keyup', (e) => {

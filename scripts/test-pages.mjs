@@ -237,6 +237,49 @@ for (const [path, filter, item] of [
 }
 await page.setViewportSize({ width: 1100, height: 760 });
 
+// B held down goes back once, not all the way out of the site.
+/** Follows a link to `path`, as a visitor would. */
+const follow = async (on, path) => {
+  await on.evaluate((href) => document.querySelector('main').appendChild(Object.assign(document.createElement('a'), { href })).click(), path);
+  await on.waitForURL((url) => url.pathname === path.replace(/#.*/, ''));
+};
+await page.goto(`${BASE}/about/`);
+await page.waitForTimeout(600);
+for (const path of ['/projects/', '/credits/']) {
+  await follow(page, path);
+  await page.waitForTimeout(1000);
+}
+await page.keyboard.down('b');
+await page.keyboard.down('b');
+await page.keyboard.down('b');
+await page.keyboard.up('b');
+await page.waitForTimeout(1200);
+check('B held down goes back once', new URL(page.url()).pathname === '/projects/');
+
+// Going back while the plaza zooms into a block stays back; the volume holds with nothing stored.
+const start = await browser.newContext({ viewport: { width: 640, height: 520 } });
+await start.addInitScript(() => Object.defineProperty(window, 'localStorage', { get: () => { throw new DOMException('no', 'SecurityError'); } }));
+const plaza = await start.newPage();
+await plaza.goto(`${BASE}/about/`);
+await plaza.waitForTimeout(600);
+await follow(plaza, '/#0');
+await plaza.waitForSelector('.plaza[data-state="live"]', { timeout: 60000 });
+await plaza.$eval('[data-volume-input]', (i) => { i.value = '20'; i.dispatchEvent(new Event('input')); });
+await plaza.evaluate(() => document.querySelector('.plaza-links a[href="/apps/"]').click());
+await plaza.waitForSelector('.plaza[data-leaving]', { timeout: 5000 }).catch(() => {});
+await plaza.goBack();
+await plaza.waitForTimeout(4000);
+check(`Back during the zoom into a block wins (${plaza.url()})`, new URL(plaza.url()).pathname === '/about/');
+await follow(plaza, '/#0');
+check('the volume holds on the way back, with nothing stored', await soon(plaza, () => document.querySelector('[data-volume-input]')?.value === '20'));
+// To an earlier visit to the plaza itself, the zoom carries on rather than sticking halfway.
+await plaza.waitForSelector('.plaza[data-state="live"]:not([data-leaving])', { timeout: 60000 });
+await plaza.evaluate(() => document.querySelector('.plaza-links a[href="/apps/"]').click());
+await plaza.waitForSelector('.plaza[data-leaving]', { timeout: 5000 }).catch(() => {});
+await plaza.evaluate(() => document.dispatchEvent(Object.assign(new Event('astro:before-preparation'), { to: new URL('/', location.href) })));
+check("a jump to the plaza itself doesn't stick the zoom", await plaza.waitForURL((url) => url.pathname === '/apps/', { timeout: 15000 }).then(() => true, () => false));
+await start.close();
+
 // The 404 page.
 const meant = () => document.querySelectorAll('[data-meant]:not([hidden]) a').length > 0;
 await page.goto(`${BASE}/projcts/`);

@@ -31,7 +31,7 @@ Pictures from the **Mii Photo Booth** and **Photo Mode**, and any Mii you add to
 - the feeling you picked
 - when it was sent
 
-Older drawings may still have the Mii shown saying it, which was made up at random and isn't your own Mii. It's no longer made public, and new drawings don't keep one.
+Until 27 December 2026 a drawing also kept the Mii shown saying it, which was made up at random and wasn't your own Mii. Those Miis have been deleted, and new drawings don't keep one.
 
 No name, email, account or IP address is stored with it, so a drawing can't be traced back to you by this site. Please don't draw anything personal, like your name, address or phone number.
 

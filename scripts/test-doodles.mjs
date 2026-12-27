@@ -82,8 +82,6 @@ try {
   check('one that’s too big is turned away', res.status === 413, String(res.status));
   res = await send({ ink: ink(), feeling: 'smug' });
   check('an unknown feeling is turned away', res.status === 400, String(res.status));
-  res = await send({ ink: ink(), feeling: 'happy', mii: Buffer.alloc(96, 7).toString('base64') });
-  check('a broken Mii is turned away', res.status === 400, String(res.status));
   res = await send({ ink: ink(), feeling: 'happy' }, { Origin: 'https://elsewhere.example' });
   check('another site can’t send', res.status === 403, String(res.status));
   res = await send({ ink: ink(), feeling: 'happy' }, { Origin: 'null' });
@@ -116,7 +114,8 @@ try {
   check('/review leads to the review page', res.status === 302 && res.headers.get('Location')?.endsWith('/apps/doodles/review/'));
 
   // Approved (as the review page's button does), it shows.
-  sql(`UPDATE doodles SET status = 'approved', decided = strftime('%s', 'now') WHERE id = '${waiting[0].id}'`);
+  // Older doodles still have a Mii stored, which must stay out of the list.
+  sql(`UPDATE doodles SET mii = 'a Mii', status = 'approved', decided = strftime('%s', 'now') WHERE id = '${waiting[0].id}'`);
   // The board is kept for a minute, so it can take that long to turn up.
   const listed = async () => (await (await fetch(BASE + '/api/doodles')).json()).some((d) => d.id === waiting[0].id);
   check('the board is kept for a minute', !(await listed()));
@@ -126,6 +125,7 @@ try {
     there = await listed();
   }
   check('an approved drawing is on the board', there);
+  check('without the Mii an older one has', !(await (await fetch(BASE + '/api/doodles')).text()).includes('a Mii'));
   res = await fetch(`${BASE}/api/doodles/${waiting[0].id}.png`);
   check('and its picture can be seen', res.status === 200);
 

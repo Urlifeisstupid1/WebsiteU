@@ -234,8 +234,6 @@ export function mount(root: HTMLElement): () => void {
   let set: import('../mii/rig').MiiSet | null = null;
   let feeling = 0;
   let raf = 0;
-  /** The random Mii saying it, as the 96 bytes a QR code carries: sent with the drawing. */
-  let speaker: Uint8Array | null = null;
   const miiCanvas = face.querySelector<HTMLCanvasElement>('[data-mii-canvas]')!;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** Set once the page is left, for work that finishes after that (loading the Mii). */
@@ -256,7 +254,6 @@ export function mount(root: HTMLElement): () => void {
     }
     const mii = rig.newMii(kit);
     if (!mii) throw new Error('No Mii could be made');
-    speaker = mii;
     set?.dispose();
     set = new rig.MiiSet(kit, renderer, [mii], { resolution: 256, happy: true, shadows: true });
     set.build();
@@ -348,7 +345,7 @@ export function mount(root: HTMLElement): () => void {
   }
   root.querySelector('[data-reroll]')?.addEventListener('click', () => void loadSpeaker());
   root.querySelector('[data-keep-drawing]')?.addEventListener('click', closePost);
-  // Send: the drawing (its pixels, one bit each), the Mii and the feeling, to the Worker
+  // Send: the drawing (its pixels, one bit each) and the feeling, to the Worker
   // (worker/doodles.js), which keeps it for Coburn to look at.
   const sendButton = root.querySelector<HTMLButtonElement>('[data-send]');
   sendButton?.addEventListener('click', async () => {
@@ -360,7 +357,7 @@ export function mount(root: HTMLElement): () => void {
       const res = await fetch('/api/doodles', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ink: toBase64(packInk(ink)), mii: speaker && toBase64(speaker), feeling: FEELINGS[feeling].name.toLowerCase() }),
+        body: JSON.stringify({ ink: toBase64(packInk(ink)), feeling: FEELINGS[feeling].name.toLowerCase() }),
         // The overlay can't be closed meanwhile, so it never waits longer than this.
         signal: AbortSignal.timeout(20000),
       });

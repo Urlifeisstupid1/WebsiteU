@@ -192,8 +192,12 @@ try {
   // Three an hour, the duplicate being one of them.
   const codes = (await Promise.all([1, 2].map((i) => send(encodeMii(plaza[i]))))).map((r) => r.status).sort();
   check('the fourth in an hour waits', codes.join() === '200,429', codes.join());
-  res = await fetch(BASE + '/api/doodles', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: BASE }, body: JSON.stringify({ ink: Buffer.alloc(4800, 1).toString('base64'), feeling: 'happy' }) });
+  res = await fetch(BASE + '/api/doodles', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: BASE }, body: JSON.stringify({ ink: Buffer.alloc(4800, 1).toString('base64'), feeling: 'happy', mii: encodeMii(full) }) });
   check('which doesn’t use up the doodle limit', res.status === 200, String(res.status));
+  // Miis have a `mii` and doodles don't: that's how the review page tells which to draw (review.astro).
+  const [doodle] = await (await fetch(`${BASE}/apps/doodles/review/api/pending`, { headers: { 'Cf-Access-Jwt-Assertion': TOKEN } })).json();
+  check('a doodle is reviewed as a doodle, even one sent with a Mii', doodle?.feeling === 'happy' && !('mii' in doodle), JSON.stringify(doodle));
+  check('and no Mii is kept with it', sql('SELECT id FROM doodles WHERE mii IS NOT NULL').length === 0);
 
   check('nothing waiting is public', (await (await fetch(BASE + '/api/miis')).json()).length === 0);
   for (const path of ['pending', 'approved']) {

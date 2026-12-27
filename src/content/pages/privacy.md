@@ -29,8 +29,9 @@ Pictures from the **Mii Photo Booth** and **Photo Mode**, and any Mii you add to
 
 - the drawing itself, 320 by 120 black and white pixels
 - the feeling you picked
-- the Mii shown saying it, which is made up at random, not your own Mii
 - when it was sent
+
+Older drawings may still have the Mii shown saying it, which was made up at random and isn't your own Mii. It's no longer made public, and new drawings don't keep one.
 
 No name, email, account or IP address is stored with it, so a drawing can't be traced back to you by this site. Please don't draw anything personal, like your name, address or phone number.
 

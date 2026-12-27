@@ -167,7 +167,7 @@ turns up as a picture bubble on the plaza.
   browser. It stands alone in plain ES5 with no site scripts or styles, since that browser is old.
 - **The Worker** (`worker/doodles.js`), on the `doodles` D1 database (`DB` in `wrangler.jsonc`, its
   tables made on first use):
-  - `POST /api/doodles` sends one. It checks the drawing, the feeling and the Mii, turns away other
+  - `POST /api/doodles` sends one. It checks the drawing and the feeling, turns away other
     sites, allows 3 an hour and 10 a day per visitor, and holds at most 50 waiting at once. Visitors
     are told apart by a scrambled code of their IP (for IPv6, its /64) that changes daily and is
     deleted after its hour or day.

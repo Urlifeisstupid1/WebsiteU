@@ -2,7 +2,7 @@
 // its 3DS page, kept in the `doodles` D1 database (env.DB, wrangler.jsonc) until the owner approves
 // or rejects them on /apps/doodles/review/.
 //
-//   POST /api/doodles                       send one: { ink, mii?, feeling }
+//   POST /api/doodles                       send one: { ink, feeling }
 //   GET  /api/doodles                       the approved ones, newest first
 //   GET  /api/doodles/<id>.png              an approved one's picture
 //   /apps/doodles/review/api/...            the owner's: pending ones, their pictures, approve,
@@ -16,10 +16,9 @@ const W = 320;
 const H = 120;
 /** A drawing's pixels, one bit each, rows left to right, top to bottom, the first pixel the top bit. */
 const INK_BYTES = (W * H) / 8;
-const MII_BYTES = 96;
 const FEELINGS = ['normal', 'happy', 'like', 'surprised', 'frustrated', 'puzzled'];
 const LIMITS = { hour: 3, day: 10 };
-/** The most a sent drawing can take up, in bytes (one with a Mii is about 6,600). */
+/** The most a sent drawing can take up, in bytes (about 6,500). */
 const MOST = 20000;
 /** At most this many waiting for the owner at once; more are turned away until he's been through them. */
 const QUEUE = 50;
@@ -51,7 +50,7 @@ async function seed(env) {
     env.DB.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES ('seeded', '1')"),
   ]);
 }
-/** The tables, made the first time they're needed. */
+/** The tables, made the first time they're needed. A doodle's `mii` is no longer filled in or read: only old ones have it. */
 export function setUp(env) {
   ready ??= env.DB.batch([
     env.DB.prepare(
@@ -127,15 +126,8 @@ async function send(request, env, ctx) {
   if (inked < 4 || inked > W * H - 4) return json({ error: 'There’s nothing to see in that drawing.' }, 400);
   const feeling = String(body?.feeling ?? '').toLowerCase();
   if (!FEELINGS.includes(feeling)) return json({ error: 'Pick a feeling first.' }, 400);
-  let mii = null;
-  if (body?.mii != null) {
-    const bytes = fromBase64(body.mii);
-    if (!bytes || bytes.length !== MII_BYTES || !miiChecksumOk(bytes)) return json({ error: 'That Mii didn’t come through right.' }, 400);
-    mii = body.mii;
-  }
-
   return queueUp(request, env, ctx, 'doodles', '', (id, t) =>
-    env.DB.prepare("INSERT INTO doodles (id, created, status, ink, mii, feeling) VALUES (?, ?, 'pending', ?, ?, ?)").bind(id, t, ink, mii, feeling).run(),
+    env.DB.prepare("INSERT INTO doodles (id, created, status, ink, feeling) VALUES (?, ?, 'pending', ?, ?)").bind(id, t, ink, feeling).run(),
   );
 }
 
@@ -183,7 +175,7 @@ export async function queueUp(request, env, ctx, table, prefix, insert) {
 /** The approved drawings, newest first, for the board and the plaza. */
 async function approved(env, url, ctx) {
   return keptAMinute(url, '/api/doodles', ctx, async () => {
-    const { results } = await env.DB.prepare("SELECT id, created, mii, feeling FROM doodles WHERE status = 'approved' ORDER BY decided DESC LIMIT 200").all();
+    const { results } = await env.DB.prepare("SELECT id, created, feeling FROM doodles WHERE status = 'approved' ORDER BY decided DESC LIMIT 200").all();
     return results;
   });
 }
@@ -217,7 +209,7 @@ async function review(request, env, rest) {
     if (!row) return new Response('Not found', { status: 404 });
     return new Response(await inkPng(new Uint8Array(row.ink)), { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'private, no-store' } });
   }
-  return (await listOrDecide(request, env, rest, 'doodles', 'id, created, decided, mii, feeling')) ?? json({ error: 'Not found' }, 404);
+  return (await listOrDecide(request, env, rest, 'doodles', 'id, created, decided, feeling')) ?? json({ error: 'Not found' }, 404);
 }
 
 /** The review's lists (waiting, approved) and its buttons, for one table; null if `rest` is neither. */
@@ -344,16 +336,6 @@ function crc32(bytes) {
   let c = 0xffffffff;
   for (const b of bytes) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
-}
-
-/** A Mii's own check (CRC-16/XMODEM over its first 94 bytes, kept in the last two), as src/components/mii/data.ts. */
-function miiChecksumOk(mii) {
-  let crc = 0;
-  for (const byte of mii.subarray(0, MII_BYTES - 2)) {
-    crc ^= byte << 8;
-    for (let i = 0; i < 8; i++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
-  }
-  return crc === ((mii[94] << 8) | mii[95]);
 }
 
 function bitCount(b) {

@@ -51,8 +51,12 @@ async function open(options) {
   const changes = async (act) => {
     const before = await see();
     await act();
-    await page.waitForTimeout(1200);
-    return (await see()) !== before;
+    // Looked at a few times: a slow machine can take a while to draw it.
+    for (let i = 0; i < 4; i++) {
+      await page.waitForTimeout(1200);
+      if ((await see()) !== before) return true;
+    }
+    return false;
   };
   return { page, changes, still, width, height };
 }
@@ -62,16 +66,21 @@ async function desktop() {
   const hold = async (key, ms = 500) => {
     await page.keyboard.down(key);
     await page.waitForTimeout(ms);
+    // A slow machine can take longer than that over one frame, and the key counts only as frames are drawn.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
     await page.keyboard.up(key);
   };
   check('everyone moves at first', await changes(() => {}));
   await page.keyboard.press('f');
   await still();
   check('F freezes everyone', !(await changes(() => {})));
-  for (const key of ['w', 'd', 'e', 'ArrowLeft']) check(`${key} moves the camera while frozen`, await changes(() => hold(key)));
-  await page.keyboard.press('r');
-  await page.waitForTimeout(800);
-  await still();
+  for (const key of ['w', 'd', 'e', 'ArrowLeft']) {
+    check(`${key} moves the camera while frozen`, await changes(() => hold(key)));
+    // Back to the start each time, or a slow machine flies past everyone, where every way looks the same.
+    await page.keyboard.press('r');
+    await page.waitForTimeout(800);
+    await still();
+  }
   const miis = async () => (await page.screenshot({ clip: { x: 0, y: height * 0.4, width, height: height * 0.3 } })).toString('base64');
   const before = await miis();
   await page.waitForTimeout(500);

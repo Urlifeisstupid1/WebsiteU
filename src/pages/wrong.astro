@@ -14,7 +14,7 @@ import { CONSOLES } from '../data/faults';
         <input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="E74 or CE-34878-0" data-code />
       </label>
     </div>
-    <div class="tool-row" role="group" aria-label="Console" data-js data-consoles hidden>
+    <div class="tool-row consoles" role="group" aria-label="Console" data-js data-consoles hidden>
       {CONSOLES.map((c) => <button type="button" class="tool-chip" data-pick={c.id} aria-pressed="false">{c.name}</button>)}
     </div>
     <p class="status" role="status" data-status></p>

@@ -2,9 +2,6 @@
 // The Buyer's Check: a list to tick off per console (src/data/checks.ts), kept in this browser.
 import Page from '../layouts/Page.astro';
 import { CHECKS, everyFor } from '../data/checks';
-import { absUrl } from '../lib/content';
-
-const test = absUrl('/apps/test/');
 ---
 
 <Page id="checker" centered>
@@ -35,7 +32,6 @@ const test = absUrl('/apps/test/');
         </div>
       ))
     }
-    <p class="test">On the console already? Open Console Test in its browser: <a href="/apps/test/">{test.replace('https://', '')}</a></p>
     <div class="tool-row foot">
       <p role="status" data-count></p>
       <button type="button" class="tool-chip" data-seller hidden>Copy for the seller</button>
@@ -163,15 +159,6 @@ const test = absUrl('/apps/test/');
   input:checked + span {
     color: var(--color-ink-soft);
     text-decoration: line-through;
-  }
-
-  .test {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .test a {
-    text-decoration: underline;
   }
 
   .foot {

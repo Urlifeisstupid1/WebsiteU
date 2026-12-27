@@ -7,10 +7,6 @@ Written 7 December 2026; tick things off or delete them as they're done.
 
 - [x] **Blog:** open, with its first post (the Xbox 360).
 - [x] **Timeline:** open, with an entry for each section as it opens (`src/content/timeline/`).
-- [ ] **The "Coming soon" block** on the plaza links to `/soon/`, which doesn't exist yet. It's in
-      `SHUT`, so it wears the cones and shows the work in progress page, before and after launch,
-      until it's given something real (ideas and mockups in `docs/planned-features.md`). Then take
-      `/soon/` out of `SHUT`, or give the block its new path.
 - [ ] **Project pages still to write:** Minecraft, YouTube, the smart home.
 - [ ] **Hidden app:** Music (needs your own playlist). It stays shut after launch too, radio and all,
       until it's taken out of `SHUT` in `src/site.ts` (and `hidden` in `src/data/apps.ts`). The Terminal was removed (7 December 2026).
@@ -22,7 +18,7 @@ For each section, follow "Opening a section" in `AGENTS.md`: add it to `OPEN` in
 its closed lines out of `WIP_TALK` and `WIP_WELCOME`, add two or three `JUST_OPENED` lines for it, and
 remove the previous ones.
 
-Shut today: `/sounds/`, `/apps/music/`, and the "Coming soon" block.
+Shut today: `/sounds/` and `/apps/music/`.
 
 ## Opening the whole site (one change)
 
@@ -46,8 +42,6 @@ art, and `pnpm test:doodles` passes. These need sorting first:
 - [x] **Music went public.** Fixed: `SHUT` now keeps a page shut after opening too. Its page
       shows the work in progress page, it's out of the sitemap, search and `llms.txt`, its plaza
       block keeps the cones, and the radio stays off (tried on an opened copy, 7 December 2026).
-- [x] **"Coming soon" block** was a 404 once open. Fixed: `/soon/` is in `SHUT`, so it shows the
-      work in progress page, open or not.
 - [x] **"We're open" lines never showed.** Fixed: `JUST_OPENED` is said after opening too.
 - [x] The blog's placeholder post is gone.
 - [x] The review and 3DS pages were in the sitemap; fixed (`baae4c9`).

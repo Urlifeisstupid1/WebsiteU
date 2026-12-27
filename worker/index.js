@@ -171,9 +171,10 @@ async function serve(request, env, url, path) {
   if (isShut(path, await openList(env, url))) return wipAt(request, env, url);
   if (!isPage(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   // An address that isn't a page at all gets the 404 page, and one that needs its slash is sent
-  // on to it (both as the files answer them); only a real page gets the work in progress page.
+  // on to it (both as the files answer them, as they turn away a POST); only a real page gets the
+  // work in progress page.
   const page = await env.ASSETS.fetch(request);
-  if (page.status === 404 || (page.status >= 300 && page.status < 400)) return page;
+  if (!page.ok) return page;
   // An old address that only sends visitors on (astro.config.mjs redirects) goes on as usual:
   // where it leads is open or shut by itself.
   if (/http-equiv="refresh"/i.test((await page.clone().text()).slice(0, 2000))) return page;

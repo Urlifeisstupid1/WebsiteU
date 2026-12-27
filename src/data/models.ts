@@ -381,8 +381,8 @@ const series: Model[] = [
 
 // en.wikipedia.org/wiki/Wii_U, ifixit.com/Device/Nintendo_Wii_U
 const wiiu: Model[] = [
-  { id: 'basic', name: 'Wii U Basic (WUP-001)', sold: 'From November 2012', sure: 'White console and GamePad. WUP-001 on the label.', why: ['8 GB built in, so it needs a USB drive for downloads.'] },
-  { id: 'premium', name: 'Wii U Premium (WUP-101)', sold: 'From November 2012', sure: 'Black console and GamePad. WUP-101 on the label.', why: ['32 GB built in.', 'Came with stands and a sensor bar in Europe.'] },
+  { id: 'basic', name: 'Wii U Basic (WUP-001)', sold: 'From November 2012', sure: 'WUP-001 on the label. Usually white.', why: ['8 GB built in, so it needs a USB drive for downloads.'] },
+  { id: 'premium', name: 'Wii U Premium (WUP-101)', sold: 'From November 2012', sure: 'WUP-101 on the label. Usually black.', why: ['32 GB built in.', 'Came with stands and a sensor bar in Europe.'] },
 ];
 
 // en.wikipedia.org/wiki/Nintendo_DS, /Nintendo_DS_Lite and /Nintendo_DSi
@@ -427,7 +427,7 @@ const numbers = (ask: string, where: string, list: [string, string][]): Question
 export const CONSOLES: Console[] = [
   {
     id: 'ps1',
-    name: 'PlayStation',
+    name: 'PS1',
     models: ps1,
     questions: [
       {
@@ -458,7 +458,7 @@ export const CONSOLES: Console[] = [
   },
   {
     id: 'ps2',
-    name: 'PlayStation 2',
+    name: 'PS2',
     models: ps2,
     questions: [
       {
@@ -498,7 +498,7 @@ export const CONSOLES: Console[] = [
   },
   {
     id: 'ps3',
-    name: 'PlayStation 3',
+    name: 'PS3',
     models: ps3,
     questions: [
       {
@@ -549,7 +549,7 @@ export const CONSOLES: Console[] = [
   },
   {
     id: 'ps4',
-    name: 'PlayStation 4',
+    name: 'PS4',
     models: ps4,
     questions: [
       {
@@ -580,7 +580,7 @@ export const CONSOLES: Console[] = [
   },
   {
     id: 'ps5',
-    name: 'PlayStation 5',
+    name: 'PS5',
     models: ps5,
     questions: [
       {
@@ -832,9 +832,9 @@ export const CONSOLES: Console[] = [
       {
         id: 'colour',
         ask: 'What colour is it?',
-        where: 'The console and its GamePad.',
+        where: 'A few white ones are the 32 GB kind, so check the model number too.',
         answers: [
-          { id: 'white', label: 'White', models: ['basic'] },
+          { id: 'white', label: 'White', models: ['basic', 'premium'] },
           { id: 'black', label: 'Black', models: ['premium'] },
         ],
       },
@@ -846,7 +846,7 @@ export const CONSOLES: Console[] = [
   },
   {
     id: 'switch',
-    name: 'Nintendo Switch',
+    name: 'Switch',
     models: nswitch,
     questions: [
       {

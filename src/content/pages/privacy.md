@@ -15,6 +15,7 @@ The site keeps a few settings in your browser's storage so it remembers them nex
 - **Theme:** light or dark, once you pick one.
 - **Music volume:** where you left the plaza's volume slider.
 - **Plaza opening:** whether you've already seen the opening this visit, so it can be skipped (kept only until you close the tab).
+- **Plaza bubbles:** which lines the Miis have already said this visit, so they don't repeat (kept only until you close the tab).
 - **Announcements:** which ones you've already seen, so each shows only once.
 - **Buyer's Check:** the console you picked and what you've ticked off.
 
@@ -28,7 +29,7 @@ Pictures from the **Mii Photo Booth** and **Photo Mode**, and any Mii you add to
 
 - the drawing itself, 320 by 120 black and white pixels
 - the feeling you picked
-- the plaza Mii shown saying it, which is made up at random, not your own Mii
+- the Mii shown saying it, which is made up at random, not your own Mii
 - when it was sent
 
 No name, email, account or IP address is stored with it, so a drawing can't be traced back to you by this site. Please don't draw anything personal, like your name, address or phone number.
@@ -85,7 +86,7 @@ The site is hosted on [Cloudflare](https://www.cloudflare.com/privacypolicy/), w
 ## Third parties
 
 - **Fonts and icons** are served from this site itself, not from Google Fonts or another service.
-- **Music:** while the site is under construction, the radio is off and nothing loads from YouTube. Once it's on, the radio plays through YouTube's own player, which loads only after you interact with the page and sets YouTube's cookies. The songs' pictures come from YouTube too.
+- **Music:** while Music is still shut, the radio is off and nothing loads from YouTube. Once it's on, the radio plays through YouTube's own player, which loads only after you interact with the page and sets YouTube's cookies. The songs' pictures come from YouTube too.
 - **Links to other sites** (YouTube, Instagram, LinkedIn, GitHub, Matrix and others) take you to those services under their own privacy policies.
 
 ## Why this is allowed

@@ -10,8 +10,11 @@ export const EVERY = [
 
 /** Consoles with no accounts to sign out of or be banned from. */
 const NO_ACCOUNTS = ['PS1', 'PS2', 'Xbox', 'NES', 'SNES', 'Nintendo 64', 'GameCube', 'Wii', 'Game Boy', 'Game Boy Advance', 'DS', 'Mega Drive', 'Saturn', 'Dreamcast'];
+/** Handhelds that play any region's games; what powers them is on their own list. */
+const ANY_REGION = ['Game Boy', 'Game Boy Advance', 'DS'];
 
-export const everyFor = (name: string) => EVERY.filter((line) => !NO_ACCOUNTS.includes(name) || !/account|banned/.test(line));
+export const everyFor = (name: string) =>
+  EVERY.filter((line) => !(NO_ACCOUNTS.includes(name) && /account|banned/.test(line)) && !(ANY_REGION.includes(name) && /region|power supply/.test(line)));
 
 /** The lines above that are written to the buyer, as the buyer would put them to the seller. */
 export const ASK: Record<string, string> = {
@@ -50,7 +53,7 @@ export const ASK: Record<string, string> = {
   'A memory card saves and loads in both slots.': 'A memory card works in both slots.',
   'Both controller ports work, with a pad you know is good.': 'Both controller ports work.',
   'If it is the small PS one, its own power adapter comes with it.': 'If it is a PS one, its power adapter comes with it.',
-  'It has no disc drive, so check the games you want can be downloaded.': 'I know it has no disc drive. What comes with it?',
+  'It has no disc drive, so check the games you want can be downloaded.': 'Is it the one with no disc drive?',
   'Ask how much storage it has: 512 GB or 1 TB.': 'Is it the 512 GB or the 1 TB one?',
   'A game starts without a flashing red light or a blinking screen.': 'A game starts without a flashing light or blinking screen.',
   'The cartridge tray pushes down, stays down and springs back up.': 'The cartridge tray stays down and springs back up.',

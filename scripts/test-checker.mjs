@@ -31,8 +31,9 @@ assert.match(sellerMessage('Series X', []), /\(Xbox Series X\):$/);
 console.log('ok   every rewording belongs to a real line');
 for (const name of ['PS1', 'PS2', 'Xbox', 'GameCube', 'Wii', 'DS', 'Game Boy', 'Game Boy Advance', 'Nintendo 64', 'SNES', 'NES', 'Mega Drive', 'Saturn', 'Dreamcast']) {
   assert.ok(CHECKS.some((c) => c.name === name), name);
-  assert.equal(everyFor(name).length, EVERY.length - 2, `${name} has no accounts`);
+  assert.ok(!/account|banned/.test(everyFor(name).join()), `${name} has no accounts`);
 }
+assert.equal(everyFor('Game Boy').length, EVERY.length - 4, 'no region or power supply line for a Game Boy');
 assert.deepEqual(everyFor('Wii U'), EVERY);
 
 const browser = await chromium.launch();

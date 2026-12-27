@@ -188,6 +188,21 @@
     gap: 0.5rem;
   }
 
+  /* The consoles on a phone: three rows to swipe sideways, or they'd fill the screen. The padding
+     leaves room for the ring round the one picked. */
+  @media (max-width: 639px) {
+    .tool-row.consoles {
+      display: grid;
+      grid-template-rows: repeat(3, auto);
+      grid-auto-flow: column;
+      justify-content: start;
+      margin: -6px;
+      padding: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+  }
+
   .tool-chip {
     min-height: 40px;
     padding: 0.35rem 0.95rem;

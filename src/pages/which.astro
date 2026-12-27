@@ -7,7 +7,7 @@ import { CONSOLES } from '../data/models';
 
 <Page id="which" centered>
   <div class="tool" data-which>
-    <div class="tool-row" role="group" aria-label="Console" data-js hidden>
+    <div class="tool-row consoles" role="group" aria-label="Console" data-js hidden>
       {CONSOLES.map((c) => <button type="button" class="tool-chip" data-pick={c.id}>{c.name}</button>)}
     </div>
     {

@@ -6,7 +6,7 @@ import { CARDS } from '../data/cards';
 
 <Page id="cards" centered>
   <div class="tool" data-cards>
-    <div class="tool-row" role="group" aria-label="Console" data-picks hidden>
+    <div class="tool-row consoles" role="group" aria-label="Console" data-picks hidden>
       {CARDS.map((c, i) => <button type="button" class="tool-chip" aria-pressed={i === 0 ? 'true' : 'false'}>{c.name}</button>)}
     </div>
     <div class="list" aria-live="polite">

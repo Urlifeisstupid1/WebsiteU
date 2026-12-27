@@ -7,7 +7,7 @@ status: active
 featured: true
 lobby: { label: "Matrix server", short: "Matrix" }
 cover: ./cover.webp
-coverAlt: "A dark card reading My own Matrix chat server, with the Matrix logo and Matrix, Synapse and Element Call along the bottom."
+coverAlt: "A drawing of a small PC with the Matrix [m] logo, linked to a phone showing a chat and a video call with Coburn's Mii."
 stack: ["Matrix", "Synapse", "PostgreSQL", "Element Call", "LiveKit", "Docker", "Komodo", "Caddy"]
 ---
 **My own chat server for family and friends: our messages live on my hardware, and my username is on my own domain, @urlifeisstupid:coburnstaniland.com.**
@@ -21,6 +21,8 @@ Discord went through waves of bans driven by AI moderation that was left uncheck
 - **Matrix** is an open chat network that works a bit like email: anyone can run a server, and every server can talk to every other one. So from my own server I can still chat with people on matrix.org or anywhere else.
 - It runs on [my home server](/projects/home-server/), alongside everything else there.
 
+![A diagram: Coburn, family and friends connect to my server, which talks to matrix.org and any other Matrix server.](./network.webp)
+
 ## How it's set up
 
 - **Synapse**, the main Matrix server software, runs in Docker with a **PostgreSQL** database behind it, deployed and managed with Komodo.
@@ -33,6 +35,8 @@ Discord went through waves of bans driven by AI moderation that was left uncheck
 My website and my Matrix server share the same domain, which is what lets my Matrix ID be just @urlifeisstupid:coburnstaniland.com. Getting the website to load on the bare domain without breaking Matrix took some work.
 
 The trick is two small files that Matrix looks for on the bare domain, under `/.well-known/matrix/`. One tells other Matrix servers where my server really lives, for federation. The other tells chat apps where to log in, and where to send voice and video calls. My home server answers those two requests, and everything else on the bare domain is sent on to the website.
+
+![A diagram: visits to coburnstaniland.com reach the home server, which answers requests for the two Matrix files and sends everything else on to the website.](./domain.webp)
 
 ## Why bother
 

@@ -9,7 +9,7 @@ links:
   - { label: "Source on GitHub", url: "https://github.com/Urlifeisstupid1/3ds-menu-patches" }
   - { label: "Downloads", url: "https://github.com/Urlifeisstupid1/3ds-menu-patches/releases" }
 cover: ./cover.webp
-coverAlt: "A drawing of the 3DS HOME Menu before and after: the status bar gains the battery percentage and an am/pm clock, and loses the weekday."
+coverAlt: "A drawing of a blue 3DS beside its status bar before and after: the date loses its weekday, the clock changes from 15:45 to 3:45pm, and the battery shows 75%."
 ---
 **A homebrew app for modded 3DS consoles that changes the status bar at the top of the HOME Menu: the one with the clock and battery.**
 
@@ -22,6 +22,8 @@ coverAlt: "A drawing of the 3DS HOME Menu before and after: the status bar gains
 - **Date:** drop the weekday, show only the weekday, or hide it
 - **Steps and Play Coins:** show one, both in turn or neither, and set how often they swap
 
+![Drawings of the choices: the battery icon alone or with 75%, the clock as 15:45, 03:45 or 3:45pm, the date as 13/12 (Sun), 13/12 or Sun, and a count of steps or Play Coins.](./choices.webp)
+
 The am/pm clock needs a shorter date or none, to make room. A preview on the top screen shows how the bar will look.
 
 ## How to use it
@@ -31,6 +33,8 @@ The am/pm clock needs a shorter date or none, to make room. A preview on the top
 3. Pick the changes, then tap **Save & restart**.
 
 The latest download is 0.3.0. Its release notes call it a pre-release that has had little testing on real hardware. The source code has moved on to 0.4.0, which is not released yet.
+
+![A drawing of the app: the top screen previews the status bar, and the bottom screen lists the options with a Save & restart button.](./app.webp)
 
 ## How to undo it
 

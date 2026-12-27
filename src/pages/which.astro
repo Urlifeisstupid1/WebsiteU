@@ -72,6 +72,7 @@ import { CONSOLES } from '../data/models';
 <script>
   import { CONSOLES, narrow } from '../data/models';
   import { switchSerial } from '../lib/switch-serial';
+  import { loopRow } from '../scripts/loop-row';
 
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-which]');
@@ -79,6 +80,7 @@ import { CONSOLES } from '../data/models';
     const all = <T extends HTMLElement = HTMLElement>(sel: string, from: HTMLElement = root) => [...from.querySelectorAll<T>(sel)];
     let current = CONSOLES[0];
     let picks: Record<string, string> = {};
+    loopRow(root.querySelector<HTMLElement>('.consoles')!);
 
     /** The console and answers in the address. Anything it doesn't know is dropped. */
     function read() {

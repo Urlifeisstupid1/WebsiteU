@@ -21,6 +21,7 @@ pnpm test:radio     # the Music app's radio, against a made-up YouTube
 pnpm test:nearest   # what the 404 page suggests
 pnpm test:governor  # the plaza keeps up on slow machines, on made-up frame rates
 pnpm test:models    # Which Model Is It?: every model can be found, and the Switch serial bands
+pnpm test:loop      # The row of consoles that loops on a phone
 pnpm test:parts     # Lost Parts: no number twice, and what typed numbers answer
 pnpm test:faults    # What's Wrong?: every entry is whole, and what typed codes find
 pnpm test:photo     # after a build: Photo Mode's camera, freezing and photos, in a browser

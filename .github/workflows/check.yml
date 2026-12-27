@@ -42,6 +42,7 @@ jobs:
       - run: pnpm test:governor
 
       - run: pnpm test:models
+      - run: pnpm test:loop
 
       - run: pnpm test:parts
 

@@ -188,18 +188,27 @@
     gap: 0.5rem;
   }
 
-  /* The consoles on a phone: three rows to swipe sideways, or they'd fill the screen. The padding
-     leaves room for the ring round the one picked. */
+  /* The consoles on a phone: one row to swipe, which loops (scripts/loop-row.ts). The padding leaves room
+     for the ring round the one picked. */
   @media (max-width: 639px) {
     .tool-row.consoles {
-      display: grid;
-      grid-template-rows: repeat(3, auto);
-      grid-auto-flow: column;
-      justify-content: start;
+      flex-wrap: nowrap;
       margin: -6px;
       padding: 6px;
       overflow-x: auto;
+      overscroll-behavior-x: contain;
       white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .tool-row.consoles .tool-chip {
+      flex: none;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .tool-row.consoles [aria-hidden] {
+      display: none;
     }
   }
 

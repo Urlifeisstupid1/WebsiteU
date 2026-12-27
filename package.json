@@ -26,6 +26,7 @@
     "test:safe": "node scripts/test-safe.mjs",
     "test:governor": "node scripts/test-governor.mjs",
     "test:models": "node scripts/test-models.mjs",
+    "test:loop": "node scripts/test-loop-row.mjs",
     "test:parts": "node scripts/test-parts.mjs",
     "test:faults": "node scripts/test-faults.mjs",
     "test:shut": "node scripts/test-shut.mjs",

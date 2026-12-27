@@ -54,6 +54,7 @@ import { CONSOLES } from '../data/faults';
 
 <script>
   import { CONSOLES, look } from '../data/faults';
+  import { loopRow } from '../scripts/loop-row';
 
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-wrong]');
@@ -63,6 +64,7 @@ import { CONSOLES } from '../data/faults';
     const status = root.querySelector<HTMLElement>('[data-status]')!;
     let console = '';
     let sign = '';
+    loopRow(root.querySelector<HTMLElement>('.consoles')!);
 
     /** The console and sign in the address. Anything it doesn't know is dropped. */
     function read() {

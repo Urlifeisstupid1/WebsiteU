@@ -1,7 +1,7 @@
 ---
 title: "My smart home: Home Assistant"
 description: "Home Assistant runs my smart home from a virtual machine on my home server, with a dashboard, automations and a few quirks."
-date: 2023-11-01
+date: 2025-06-01
 tags: ["self-hosting", "server"]
 status: active
 stack: ["Home Assistant", "VirtualBox", "Frigate"]
@@ -9,9 +9,12 @@ links:
   - { label: "Home Assistant", url: "https://www.home-assistant.io/" }
 cover: ./cover.webp
 coverAlt: "A drawing of a control panel with switches for lights, TV, Xbox and cameras, beside a house cut open to show a lamp, a TV, an Xbox and the server."
-draft: true
 ---
 **[Home Assistant](https://www.home-assistant.io/) gives me one dashboard for controlling my smart devices, and it runs automations, which are jobs that happen by themselves.**
+
+## Why I switched
+
+I was using Google Home before, and I wanted more freedom and flexibility, and way more privacy. I moved over around the middle of 2025.
 
 ## Where it lives
 
@@ -23,7 +26,7 @@ Home Assistant also works with Frigate, which records my security cameras and de
 
 ## The quirks
 
-The IKEA integration (an integration is the bit that lets Home Assistant talk to a particular brand or device) may fail to load the first time, because the server itself powers it over USB.
+My IKEA lights go through a little puck that the server itself powers over USB. That means the IKEA integration (an integration is the bit that lets Home Assistant talk to a particular brand or device) may fail to load the first time.
 
 If the TV box is unplugged, the Android TV integration throws errors. That one's fine.
 

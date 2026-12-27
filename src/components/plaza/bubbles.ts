@@ -102,6 +102,8 @@ export class Bubbles {
   /** Said ahead of the queue, in order, alongside whatever is up: the first of a kind just mixed in. */
   private soon: PlazaPost[] = [];
   private soonTries = 0;
+  /** One at a time, with a long quiet between (the settings' Few). */
+  few = false;
   /** Told about each post as its bubble goes up. */
   onSay: ((post: PlazaPost) => void) | null = null;
   private last = -Infinity;
@@ -251,14 +253,14 @@ export class Bubbles {
       }
     }
 
-    const most = w < DESKTOP ? MOST.phone : MOST.desktop;
+    const most = this.few || w < DESKTOP ? MOST.phone : MOST.desktop;
     if (this.shake) {
       if (open) this.shakeTalk(time, crowd, camera, w, h, avoid);
       return;
     }
     if (this.alone && this.active.includes(this.alone)) return;
     // At least EVERY between bubbles, and spaced to the screen's room (one at a time on a phone).
-    const every = Math.max(EVERY, LIFE / most);
+    const every = Math.max(EVERY, LIFE / most) * (this.few ? 3 : 1);
     const queued = !this.first && !this.soon.length;
     const due = this.pictured ? time - this.pictureAt >= PICTURE_EVERY - PICTURE_EARLY.seconds : this.bubbled >= PICTURE_WITHIN - 1 - PICTURE_EARLY.bubbles;
     if (queued && due && time >= this.pictureRetry) {

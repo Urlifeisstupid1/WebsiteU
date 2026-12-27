@@ -84,6 +84,9 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
         </nav>
       )
     }
+    <button type="button" class="plaza-gear" popovertarget="site-settings" aria-label="Settings" data-sfx>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.200 2h3.600l.5 2.700 1.900.8 2.300-1.600 2.500 2.500-1.500 2.300.8 1.900 2.700.6v3.600l-2.700.5-.8 1.900 1.500 2.300-2.500 2.500-2.300-1.500-1.900.8-.5 2.700h-3.600l-.6-2.700-1.900-.8-2.300 1.500L3 19.500l1.500-2.300-.8-1.900L1 14.800v-3.600l2.700-.6.8-1.900L3 6.400l2.400-2.500 2.300 1.600 1.900-.8zM12 8.300a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400z"/></svg>
+    </button>
     <output class="plaza-fps" aria-hidden="true" hidden><span data-fps-val></span><small>FPS</small></output>
   </div>
   <button type="button" class="plaza-start" aria-label="Start">
@@ -228,6 +231,7 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
     pointer-events: auto;
     cursor: grab;
     -webkit-user-drag: none;
+    -webkit-touch-callout: none;
   }
 
   .plaza[data-state='live'] .plaza-links a:active {
@@ -260,6 +264,27 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
       translate 0.2s cubic-bezier(0.3, 1.4, 0.5, 1),
       scale 0.22s cubic-bezier(0.3, 1.4, 0.5, 1);
     pointer-events: none;
+  }
+
+  /* Held by a finger, over the block instead, clear of the hand, and gone once it lifts. */
+  .plaza-links:has(.is-held) {
+    z-index: 3;
+  }
+
+  .plaza[data-state='live'] .plaza-links a.is-held span {
+    top: auto;
+    bottom: calc(100% + 6px);
+    transform-origin: 50% calc(100% + 4px);
+    font-size: 16px;
+    opacity: 1;
+    translate: -50% 0;
+    scale: 1;
+  }
+
+  @media (hover: none) {
+    .plaza[data-state='live'] .plaza-links a:hover:not(.is-held, :focus-visible) span {
+      opacity: 0;
+    }
   }
 
   /* What's new behind a block, on its corner, sized with the plaza. */
@@ -741,6 +766,56 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
   /* Photo Mode is only the scene: nothing of the page over it but its own controls. */
   html[data-photo] .plaza > :is(.plaza-links, .plaza-dj, .plaza-bubbles, .plaza-corner, .plaza-start) {
     display: none;
+  }
+
+  /* The settings (Settings.astro): there once the plaza has been started. */
+  .plaza-gear {
+    position: relative;
+    display: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-inline: 8px 6px;
+    border-radius: 50%;
+    background: linear-gradient(light-dark(#fdfefe, #4d565b), light-dark(#dfe4e7, #343b3f));
+    box-shadow:
+      0 0 0 1px light-dark(rgb(55 70 78 / 0.13), rgb(255 255 255 / 0.16)),
+      0 2px 6px -2px rgb(25 50 65 / 0.3);
+    color: light-dark(#6b7479, #dbe2e5);
+    pointer-events: auto;
+    transition: box-shadow 0.2s ease;
+  }
+
+  /* Room for a finger. */
+  .plaza-gear::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+
+  .plaza-gear svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .plaza-gear:hover,
+  :root:has(#site-settings:popover-open) .plaza-gear {
+    box-shadow: var(--glow);
+  }
+
+  :root[data-home] .plaza[data-state='live'][data-waiting='false'] .plaza-gear {
+    display: grid;
+  }
+
+  /* While they're open, a press on the plaza only closes them. */
+  :root:has(#site-settings:popover-open) .plaza,
+  :root:has(#site-settings:popover-open) .plaza :not(.plaza-gear, .plaza-gear *) {
+    pointer-events: none !important;
+  }
+
+  html[data-embed] .plaza-gear {
+    display: none !important;
   }
 
   html[data-embed] .plaza-socials {

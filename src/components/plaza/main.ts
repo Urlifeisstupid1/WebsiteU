@@ -7,7 +7,7 @@ import { navigate } from 'astro:transitions/client';
 import { sectionOf } from '../../lib/nav';
 import { previousPath } from '../../scripts/motion';
 import * as radio from '../../scripts/music/engine';
-import { storedVolume } from '../../scripts/volume';
+import { lessMovement, settings } from '../../scripts/settings';
 import { closeOver, followPlayer, openOver, playerOpen, showOver, type Spot } from '../../scripts/music/widget';
 import { decodeMii, encodeMii, lookOnly } from '../mii/data';
 import { loadMiiKit } from '../mii/kit';
@@ -122,6 +122,11 @@ async function suggestedMiis(): Promise<PlazaMii[]> {
   }
 }
 
+/** Milliseconds a finger rests on a block before its name shows. */
+const HOLD = 350;
+/** The settings' Battery saver: how many Miis stay, and the fewest milliseconds between frames (30 a second). */
+const SAVER = { crowd: 30, frame: 30 };
+
 /** Starts the plaza. Its first frame is drawn once the page is shown. */
 export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaControl> {
   const need = <E extends Element>(el: E | null): E => {
@@ -132,7 +137,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   const bubbleLayer = need(root.querySelector<HTMLElement>('.plaza-bubbles'));
   const begin = need(root.querySelector<HTMLButtonElement>('.plaza-start'));
   const card = need(root.querySelector<HTMLElement>('.plaza-who'));
-  // Frames a second, counted over each half second, always shown in the corner.
+  // Frames a second, counted over each half second, shown in the corner if the settings say so.
   const fps = root.querySelector<HTMLElement>('.plaza-fps');
   const fpsVal = fps?.querySelector<HTMLElement>('[data-fps-val]') ?? fps;
   /** Frames a second right now, smoothed over the last few frames (the shaking bubbles back off by it). */
@@ -147,7 +152,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   /** On the plaza now, rather than asleep behind another page. */
   let active = location.pathname === '/' || embedded || photographing;
 
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let calm = lessMovement();
   let w = root.clientWidth;
   let h = root.clientHeight;
   const small = matchMedia('(pointer: coarse)').matches || Math.min(w, h) < 640;
@@ -274,7 +279,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     // A phone (or a slow device) starts with the smaller crowd, the rest waiting in reserve to join
     // if it shows it has room (`thin` below); a computer starts with all of them.
     count: data.crowd.desktop,
-    start: small || weak ? data.crowd.mobile : data.crowd.desktop,
+    start: settings.saver ? SAVER.crowd : small || weak ? data.crowd.mobile : data.crowd.desktop,
     cubes: data.cubes.length,
     // No DJ while Music is shut: the radio is off, and pressing them would open its player.
     djCube: musicShut ? -1 : musicCube,
@@ -313,21 +318,19 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   }
   /**
    * How loud the voices and Mii SFX are: a little under the theme, the radio and the UI
-   * sounds, following the radio's volume (scaled down below 33) and the volume slider (between
+   * sounds, following the radio's volume (scaled down below 33) and the settings (between
    * `VOICES.low` and `VOICES.high`), a little under
    * that while a track plays, and silent when muted, diving out or away from the plaza.
    */
   const VOICES = { low: 0.2, high: 0.4 };
-  // The volume slider (VolumeSlider.astro) sets them between their old level (all the way down) and
-  // their full level (all the way up), never quieter or louder; the bubble pop the same way.
-  let slider = storedVolume();
-  const voiceLevel = () => VOICES.low + (VOICES.high - VOICES.low) * slider * slider;
-  voice?.setBubbles(slider * slider);
-  addEventListener('plaza-loop-volume', (e) => {
-    slider = Math.min(1, Math.max(0, Number((e as CustomEvent<number>).detail) || 0));
-    voice?.setBubbles(slider * slider);
-    hearVoices(0.08);
-  });
+  // The settings' Everything (scripts/settings.ts) sets them between their old level and their full
+  // level, the bubble pop the same way, but for the last stretch of it, down to silence.
+  const voiceLevel = () => (VOICES.low + (VOICES.high - VOICES.low) * settings.volume ** 2) * Math.min(1, settings.volume * 10);
+  const mixVoices = () => {
+    voice?.setBubbles(settings.volume ** 2);
+    voice?.setMix(settings.voices, settings.pops);
+  };
+  mixVoices();
   function hearVoices(seconds = 0.4) {
     const s = radio.snapshot();
     voice?.setLevel(active && !root.dataset.leaving && !s.muted ? voiceLevel() * Math.min(1, s.volume / 33) * (heard ? 0.8 : 1) : 0, seconds);
@@ -775,7 +778,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   // The first click anywhere starts it all; once it is running, a click skips the opening.
   root.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
-    if (e.target instanceof Element && e.target.closest('.plaza-socials')) return;
+    if (e.target instanceof Element && e.target.closest('.plaza-corner')) return;
     if (waiting) go();
     else skip();
   });
@@ -784,7 +787,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (!active || e.metaKey || e.ctrlKey || e.altKey) return;
     // Keys pressed on the light switch, the music widget and the lobby's links are their own. M
     // mutes the music everywhere (src/scripts/music/engine.ts); the theme follows it.
-    if (e.target instanceof Element && e.target.closest('[data-theme-toggle], [data-music-widget], [data-lobby], .plaza-socials')) return;
+    if (e.target instanceof Element && e.target.closest('[data-theme-toggle], [data-music-widget], [data-lobby], .plaza-corner')) return;
     if (e.key === '+' || e.key === '=') zoomBy(0.5);
     else if (e.key === '-' || e.key === '_') zoomBy(-0.5);
     else if (waiting && (e.key === 'Enter' || e.key === ' ')) go();
@@ -1090,7 +1093,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (e.pointerType === 'mouse') {
       mouse = { x, y };
       // A Mii behind a speech bubble, a block or a button is out of reach; so is its name.
-      overUi = e.target instanceof Element && !!e.target.closest('.plaza-bubble, a[data-cube], button, .plaza-socials');
+      overUi = e.target instanceof Element && !!e.target.closest('.plaza-bubble, a[data-cube], button, .plaza-corner');
     }
     if (!press || e.pointerId !== press.id) return;
     const moved = Math.hypot(x - press.x, y - press.y);
@@ -1180,13 +1183,28 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
 
   links.forEach((link, i) => {
     // Drag a block to spin it; it springs back when let go. A drag is not a click.
-    let grip: { id: number; x: number; y: number; moved: number } | null = null;
+    let grip: { id: number; x: number; y: number; moved: number; touch: boolean } | null = null;
     let spun = false;
+    // A finger can't point at a block to see its name, so it holds it: the name shows over it, and
+    // letting go doesn't open it.
+    let holding = 0;
+    const unhold = () => {
+      clearTimeout(holding);
+      link.classList.remove('is-held');
+    };
+    // The phone's own menu for a held link would cover it.
+    link.addEventListener('contextmenu', (e) => grip?.touch && e.preventDefault());
     link.draggable = false;
     link.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
-      grip = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 };
+      const touch = e.pointerType !== 'mouse';
+      grip = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0, touch };
       spun = false;
+      if (touch)
+        holding = window.setTimeout(() => {
+          spun = true;
+          link.classList.add('is-held');
+        }, HOLD);
       link.setPointerCapture(e.pointerId);
       cubes.grab(i);
     });
@@ -1198,6 +1216,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
       grip.y = e.clientY;
       grip.moved += Math.abs(dx) + Math.abs(dy);
       if (grip.moved > 6) spun = true;
+      if (grip.moved > 10) unhold();
       // About a half turn for a drag across the block.
       const size = Math.max(40, link.offsetWidth);
       cubes.twist(i, (dx / size) * Math.PI * 0.9, (dy / size) * Math.PI * 0.9);
@@ -1205,12 +1224,14 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     const letGo = (e: PointerEvent) => {
       if (!grip || e.pointerId !== grip.id) return;
       grip = null;
+      unhold();
       cubes.release(i);
     };
     dropSpins.push(() => {
       if (!grip) return;
       if (link.hasPointerCapture(grip.id)) link.releasePointerCapture(grip.id);
       grip = null;
+      unhold();
       spun = true;
       cubes.release(i);
     });
@@ -1408,7 +1429,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     const charge = charged();
     bubbles.shaking(charge > 0 ? SHAKING : null, charge, nowFps);
     const talk = bubbles.greeting ? INTRO.greet : INTRO.talk;
-    bubbles.update(time, crowd, camera, w, h, !photo && !opening && !close && !stepping && !diving && (calm || since() > talk), blocks);
+    bubbles.update(time, crowd, camera, w, h, settings.bubbles !== 'off' && !photo && !opening && !close && !stepping && !diving && (calm || since() > talk), blocks);
     if (waiting) pointAt();
   }
 
@@ -1501,6 +1522,17 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     },
   });
   const away = () => document.hidden || !document.hasFocus();
+  bubbles.few = settings.bubbles === 'few';
+  addEventListener('site-setting', (e) => {
+    mixVoices();
+    hearVoices(0.08);
+    calm = lessMovement();
+    if (boombox) boombox.calm = calm;
+    if (fps) fps.hidden = !settings.fps;
+    bubbles.few = settings.bubbles === 'few';
+    if (settings.bubbles === 'off') bubbles.dismiss();
+    if ((e as CustomEvent<string>).detail === 'saver' && !settings.saver) crowd.recall(time);
+  });
   addEventListener('blur', () => governor.blurred());
 
   /**
@@ -1529,6 +1561,10 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
       raf = 0;
       return;
     }
+    if (settings.saver && t - last < SAVER.frame) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     if (resized) applyResize();
     const real = Math.max(0, (t - last) / 1000);
     if (stepping && time >= stepAt) stepRun += Math.min(real, 1 / 30);
@@ -1538,13 +1574,15 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
       counted.frames++;
       if (t - counted.from >= 500) {
         fpsVal.textContent = String(Math.round((counted.frames * 1000) / (t - counted.from)));
-        fps.hidden = false;
+        fps.hidden = !settings.fps;
         counted.frames = 0;
         counted.from = t;
       }
     }
     governor.sharpness(real);
-    governor.crowd(t, t - last, built && since() >= SCORE.settled && !away() && !photo?.frozen);
+    governor.crowd(t, t - last, built && since() >= SCORE.settled && !away() && !photo?.frozen && !settings.saver);
+    // Whoever isn't free to go yet (in hand, mid sentence) goes once they are.
+    if (settings.saver && !opening && crowd.present() > SAVER.crowd) crowd.shed(Infinity, SAVER.crowd, time, true);
     last = t;
     // Crowd heads are made a few per frame, so the opening never stalls on them.
     if (!built) built = crowd.build(performance.now() + 5);

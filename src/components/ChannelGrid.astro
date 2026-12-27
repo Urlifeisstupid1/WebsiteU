@@ -85,6 +85,7 @@ const empty = Math.ceil(Math.max(channels.length, 1) / PAGE) * PAGE - channels.l
   </div>
 
 <script>
+  import { lessMovement } from '../scripts/settings';
   function wireAppsMenu() {
     const grid = document.querySelector<HTMLElement>('[data-app-grid]');
     const bar = document.querySelector<HTMLElement>('[data-channel-bar]');
@@ -117,7 +118,7 @@ const empty = Math.ceil(Math.max(channels.length, 1) / PAGE) * PAGE - channels.l
       const app = e.target instanceof Element ? e.target.closest<HTMLElement>('.channel[aria-disabled="true"]') : null;
       if (!app) return;
       preview(app, true);
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (lessMovement()) return;
       app.animate(
         [{ translate: '0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '-5px 0' }, { translate: '4px 0' }, { translate: '0' }],
         { duration: 420, easing: 'ease-out' },

@@ -4,7 +4,7 @@
 // to circle, it can hand over to tracks of your own instead, one while the site's tab is in front
 // and one while it isn't (PLAZA_MUSIC in src/data/plaza.ts).
 import { PLAZA_MUSIC, type PlazaTrack } from '../../data/plaza';
-import { storedVolume } from '../../scripts/volume';
+import { musicLevel, settings } from '../../scripts/settings';
 
 const SRC = '/media/warawara-plaza.mp3';
 /** Seconds the two loops take to cross as the tab comes to the front or goes behind. */
@@ -87,54 +87,22 @@ export function soundtrack(): Soundtrack {
   const loops: (PlazaTrack | null)[] = [...new Set([PLAZA_MUSIC.focused, PLAZA_MUSIC.away ?? PLAZA_MUSIC.focused])];
   const trackFor = (front: boolean) => (front ? PLAZA_MUSIC.focused : (PLAZA_MUSIC.away ?? PLAZA_MUSIC.focused));
   const bus = ctx.createGain();
-  // The looping music's own volume (and the opening's, down to half), from the plaza's volume slider
-  // (VolumeSlider.astro), which sends
-  // it as a `plaza-loop-volume` event (0 to 1), starting from where it was left on this device.
+  // The looping music's own volume, and the opening's, which follows it down to half before the last
+  // stretch to silence. Both from the settings (scripts/settings.ts).
   const loopVolume = ctx.createGain();
   bus.connect(loopVolume);
   loopVolume.connect(out);
-  let loopLevel = storedVolume();
-  loopVolume.gain.value = loopLevel * loopLevel;
-  // The opening follows the slider too, but never below half its own level.
   const introLevel = ctx.createGain();
   introLevel.connect(out);
-  const introScale = (v: number) => 0.5 + 0.5 * v * v;
-  introLevel.gain.value = introScale(loopLevel);
-  addEventListener('plaza-loop-volume', (e) => {
-    const v = Math.min(1, Math.max(0, Number((e as CustomEvent<number>).detail) || 0));
-    const now = ctx.currentTime;
-    loopVolume.gain.cancelScheduledValues(now);
-    loopVolume.gain.setTargetAtTime(v * v, now, 0.03);
-    introLevel.gain.cancelScheduledValues(now);
-    introLevel.gain.setTargetAtTime(introScale(v), now, 0.03);
-    const was = loopLevel;
-    loopLevel = v;
-    if ((was === 0) !== (v === 0)) shapeIntro();
+  const loopGain = () => musicLevel() ** 2;
+  const introGainNow = () => (0.5 + 0.5 * loopGain()) * Math.min(1, musicLevel() * 10);
+  loopVolume.gain.value = loopGain();
+  introLevel.gain.value = introGainNow();
+  addEventListener('site-setting', () => {
+    loopVolume.gain.setTargetAtTime(loopGain(), ctx.currentTime, 0.03);
+    introLevel.gain.setTargetAtTime(introGainNow(), ctx.currentTime, 0.03);
   });
 
-  /** The opening's own fade into the loops, while it's still sounding. */
-  let opener: { gain: GainNode; handover: number; blend: number } | null = null;
-  /**
-   * How the opening fades: into the loops from the handover as usual, or, with the slider down to
-   * nothing (no loops to hear), out by the time the crowd's last footsteps stop.
-   */
-  function shapeIntro() {
-    if (!opener) return;
-    const { gain, handover, blend } = opener;
-    const now = ctx.currentTime;
-    if (now >= handover + blend) return;
-    gain.gain.cancelScheduledValues(now);
-    gain.gain.setValueAtTime(gain.gain.value, now);
-    if (loopLevel === 0) {
-      gain.gain.linearRampToValueAtTime(0, Math.max(now + 0.25, origin + SCORE.settled));
-    } else {
-      if (now < handover) {
-        gain.gain.linearRampToValueAtTime(1, Math.min(handover, now + 0.3));
-        gain.gain.setValueAtTime(1, handover);
-      }
-      gain.gain.linearRampToValueAtTime(0, handover + blend);
-    }
-  }
   const gains = new Map(
     loops.map((track) => {
       const g = ctx.createGain();
@@ -167,7 +135,6 @@ export function soundtrack(): Soundtrack {
   const stopAll = () => {
     for (const src of sources) src.stop();
     sources = [];
-    opener = null;
     loopsFrom = null;
   };
 
@@ -217,10 +184,6 @@ export function soundtrack(): Soundtrack {
       introGain.gain.linearRampToValueAtTime(0, handover + blend);
       intro.stop(handover + blend);
       sources.push(intro);
-      if (blend) {
-        opener = { gain: introGain, handover, blend };
-        shapeIntro();
-      }
       bus.gain.cancelScheduledValues(now);
       bus.gain.setValueAtTime(blend ? 0 : 1, now);
       bus.gain.setValueAtTime(blend ? 0 : 1, handover);
@@ -269,7 +232,11 @@ export function soundtrack(): Soundtrack {
     if (ctx.state === 'suspended' && document.visibilityState === 'visible') void ctx.resume();
   };
   for (const type of ['pointerdown', 'keydown', 'touchend'] as const) addEventListener(type, unlock, { passive: true });
-  // The plaza keeps going in a background tab, so the music does too.
+  // The plaza keeps going in a background tab, so the music does too, unless asked not to.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && settings.leave) void ctx.suspend();
+    else unlock();
+  });
 
   return {
     ready,

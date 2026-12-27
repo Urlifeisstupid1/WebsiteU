@@ -1,6 +1,7 @@
 // One Mii standing on a little stage: it waves hello when it appears and whenever it is tapped,
 // with the plaza's own wave, and looks toward the pointer, turning to follow it across and nodding
 // to follow it up and down. Used on the About page.
+import { lessMovement } from '../../scripts/settings';
 import * as THREE from 'three';
 import { decodeMii } from './data';
 import { loadMiiKit } from './kit';
@@ -33,7 +34,7 @@ export function mountStage(root: HTMLElement, code: string, look?: { leftEye?: s
       camera.position.set(0, top * 0.62, top * 3.1);
       camera.lookAt(0, top * 0.5, 0);
 
-      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const calm = lessMovement();
       const pose = restPose();
       let waveAt = performance.now() + 250;
       let yaw = 0;

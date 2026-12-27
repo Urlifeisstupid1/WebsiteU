@@ -63,7 +63,8 @@ sound, and waking up and sleeping as you come and go.
   first picture comes within the first 10 bubbles, then one about every 60 seconds (`PICTURE_WITHIN`,
   `PICTURE_EVERY` and `PICTURE_EARLY` in `bubbles.ts`).
 - **Sound** (`audio.ts`, `beat.ts`, `voices.ts`, `boombox.ts`): the plaza music (`PLAZA_MUSIC`), the
-  crowd's voices and the boombox DJ (`DJ`). The volume is remembered (`src/scripts/volume.ts`).
+  crowd's voices and the boombox DJ (`DJ`). The volumes and the rest of the gear's
+  settings (`Settings.astro`) are remembered (`src/scripts/settings.ts`).
 - **The lobby** (`Lobby.astro`): plain links to the sections beside your floating Mii while the
   plaza loads, for anyone who would rather not play.
 - **Night** (`setNight` in `floor.ts`): dark mode dims the floor, haze and fog over about half a

@@ -112,7 +112,7 @@ export class Boombox {
   private readonly _o = new THREE.Vector3();
 
   /** With reduced motion it neither thumps nor lets notes float up. */
-  constructor(scene: THREE.Scene, kind: BoomboxKind, private readonly calm = false) {
+  constructor(scene: THREE.Scene, kind: BoomboxKind, public calm = false) {
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), gearMaterial());
     this.mesh.layers.enable(MIRRORED);
     this.mesh.frustumCulled = false;

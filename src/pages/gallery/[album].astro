@@ -66,6 +66,7 @@ const { album } = Astro.props as { album: Album };
 </Base>
 
 <script>
+  import { lessMovement } from '../../scripts/settings';
   import { afterPageChange, bigUrl, dayOf, monthOf, photosOf, picture, smallUrl, type Photo } from '../../lib/gallery';
 
   document.addEventListener('astro:page-load', () => {
@@ -183,7 +184,7 @@ const { album } = Astro.props as { album: Album };
       big.style.aspectRatio = String(p.r);
       $('[data-vwhen]', viewer).textContent = dayOf(p.d);
       $('[data-vn]', viewer).textContent = `${at + 1} / ${photos.length}`;
-      if (viewer.open && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      if (viewer.open && !lessMovement())
         big.animate([{ opacity: 0.4, scale: 0.97 }, { opacity: 1, scale: 1 }], { duration: 220, easing: 'ease-out' });
     };
     const stop = () => {

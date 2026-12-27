@@ -96,6 +96,7 @@ const me = ME.replace(/\.[^.]+$/, '');
 </Page>
 
 <script>
+  import { lessMovement } from '../scripts/settings';
   import type { Person } from '../components/booth/booth';
   import { decodeMii, encodeMii, miiInfo } from '../components/mii/data';
 
@@ -166,7 +167,7 @@ const me = ME.replace(/\.[^.]+$/, '');
     snap.addEventListener('click', () => {
       const picture = booth.photo($<HTMLInputElement>('[data-words]').value.trim());
       const flash = $('.flash');
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) flash.animate([{ opacity: 0.9 }, { opacity: 0 }], 450);
+      if (!lessMovement()) flash.animate([{ opacity: 0.9 }, { opacity: 0 }], 450);
       picture.toBlob((blob) => {
         if (!blob) {
           said.textContent = 'That picture came out wrong. Try again?';

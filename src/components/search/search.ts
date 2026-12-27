@@ -1,6 +1,7 @@
 // The quick search (Search.astro): Ctrl or Cmd K on any page, and F as well on the plaza, opens it;
 // typing narrows /search.json to what matches, best first; arrows move, Enter or a press goes there
 // through the router, so the music plays on. Escape, a press outside it or the keys again close it.
+import { lessMovement } from '../../scripts/settings';
 import { navigate } from 'astro:transitions/client';
 import { play } from '../../scripts/sfx';
 import type { SearchItem, SearchKind } from '../../lib/search';
@@ -178,7 +179,7 @@ function close(sound = true) {
   const d = dialog();
   if (!d?.open || d.hasAttribute('data-closing')) return;
   if (sound) play('back');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return d.close();
+  if (lessMovement()) return d.close();
   d.setAttribute('data-closing', '');
   closing = window.setTimeout(() => {
     d.close();

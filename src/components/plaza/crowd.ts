@@ -314,6 +314,8 @@ interface Mii {
   who: PlazaMii | null;
   /** Left the plaza for good (`shed`): out of sight, its head unloaded. */
   gone: boolean;
+  /** Left to save battery: its head is kept, for `recall`. */
+  resting: boolean;
   /** Waiting out of sight to join later (`grow`); never seen until then. */
   reserve: boolean;
   /** For the middle group: where it stands in the group and which way it faces there. */
@@ -597,6 +599,7 @@ export class Crowd {
         spinning: 0,
         blink: 1 + r() * 4,
         gone: false,
+        resting: false,
         reserve: false,
         friend,
         lead: friend && slot === 0,
@@ -1069,9 +1072,9 @@ export class Crowd {
   /**
    * Sends up to `n` Miis off the plaza for good, never leaving fewer than `keep`: they run off into
    * the haze at the back, and once out of sight their heads are unloaded. Random Miis go first, then
-   * the named ones; nobody being held, the middle group or the stage. Returns how many set off.
+   * the named ones; nobody being held, the middle group or the stage. `resting`, they can come back (`recall`). Returns how many set off.
    */
-  shed(n: number, keep: number, time: number) {
+  shed(n: number, keep: number, time: number, resting = false) {
     const free = (m: Mii) => !m.friend && !m.stage && !m.gone && m.act !== 'leave' && m.act !== 'away' && !HANDLED.has(m.act) && m.act !== 'speak';
     const pick = this.miis.filter(free).sort((a, b) => Number(a.who !== null) - Number(b.who !== null) || this.r() - 0.5);
     const go = pick.slice(0, Math.max(0, Math.min(n, this.present() - keep)));
@@ -1083,12 +1086,27 @@ export class Crowd {
       m.tz = far.z - 12 - this.r() * 6;
       m.detour = 0;
       m.act = 'leave';
+      m.resting = resting;
       m.at = time;
       m.vel = m.gaitSpeed = RUN * m.pace;
       m.yaw = Math.atan2(m.tx - m.x, m.tz - m.z);
       this.play(m, motion.run, time, false, 0.2);
     }
     return go.length;
+  }
+
+  /** Those sent off `resting` run back in from the haze, a moment apart. */
+  recall(time: number) {
+    const { far } = this.layout;
+    this.miis.filter((m) => m.resting).forEach((m, j) => {
+      m.resting = m.gone = false;
+      this.claim(m, this.nearest(m.home, null, null));
+      m.x = m.tx * 0.6 + (this.r() - 0.5) * far.halfWidth * 0.9;
+      m.z = far.z - 3 - this.r() * 10;
+      m.yaw = Math.atan2(m.tx - m.x, m.tz - m.z);
+      m.act = 'away';
+      m.at = time + j * 0.1;
+    });
   }
 
   /** The block Mii `i` stands under (-1 for the middle group). */
@@ -1600,7 +1618,7 @@ export class Crowd {
           m.gone = true;
           m.act = 'away';
           m.at = Infinity;
-          m.set.unload(m.slot);
+          if (!m.resting) m.set.unload(m.slot);
         }
         return;
       case 'dash':

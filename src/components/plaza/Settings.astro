@@ -1,0 +1,440 @@
+---
+// The settings: a card over the gear in the plaza's bottom left corner (Plaza.astro), with the
+// volumes on a screen of their own. What they set is kept in this browser (scripts/settings.ts),
+// light and dark by scripts/theme.ts. Outside the plaza's own element, so a finger on the card never
+// reaches the Miis under it.
+const ICONS = {
+  moon: '<defs><pattern id="set-a" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".7" fill="#cfcdf5"/></pattern></defs><rect width="38" height="38" fill="#e3e2fb"/><rect width="38" height="38" fill="url(#set-a)"/><path d="M24.500 22.800A9.800 9.800 0 0 1 15.200 9.700a10.400 10.400 0 1 0 13.900 12.600 9.800 9.800 0 0 1-4.600.5z" fill="#5a55c9"/><path d="M15.200 9.700a9.800 9.800 0 0 0-.2 7.500 10.400 10.400 0 0 0-7.300 6 10.400 10.400 0 0 1 7.500-13.500z" fill="#7f7ae3"/><path d="M27 9l.9 2.300 2.300.9-2.300.9L27 15.400l-.9-2.300-2.300-.9 2.300-.9z" fill="#f4b63f"/>',
+  vol: '<defs><pattern id="set-b" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".7" fill="#c3e5f5"/></pattern></defs><rect width="38" height="38" fill="#ddf1fb"/><rect width="38" height="38" fill="url(#set-b)"/><path d="M8 15.500h5l7-5.500v18l-7-5.500H8z" fill="#2c8fd0"/><path d="M8 15.500h5v7H8z" fill="#1f6fae"/><path d="M23.500 14.500a6 6 0 0 1 0 9M26.700 11.300a10.500 10.500 0 0 1 0 15.400" fill="none" stroke="#2c8fd0" stroke-width="2.600" stroke-linecap="round"/>',
+  talk: '<defs><pattern id="set-d" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".7" fill="#f7d9a6"/></pattern></defs><rect width="38" height="38" fill="#fdeacb"/><rect width="38" height="38" fill="url(#set-d)"/><path d="M10 9h18a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-7l-5.500 5.500V25H10a4 4 0 0 1-4-4v-8a4 4 0 0 1 4-4z" fill="#fff" stroke="#e08a1e" stroke-width="2.400" stroke-linejoin="round"/><path d="M11.500 14.700h15M11.500 19.300h9" stroke="#e08a1e" stroke-width="2.200" stroke-linecap="round"/>',
+  calm: '<defs><pattern id="set-f" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".7" fill="#bfe6ea"/></pattern></defs><rect width="38" height="38" fill="#dcf3f5"/><rect width="38" height="38" fill="url(#set-f)"/><path d="M6.500 27.500q6-4 12.500 0t12.500 0" fill="none" stroke="#1f9aa8" stroke-width="2.500" stroke-linecap="round"/><path d="M12.200 24.200a7 6 0 0 1 13.600 0q-6.800-2.400-13.600 0z" fill="#3fbccb"/><circle cx="19" cy="13.6" r="5.3" fill="#f6cda6"/><path d="M13.1 13.6a5.8999999999999995 5.8999999999999995 0 0 1 11.799999999999999 0q-5.3 -3.9749999999999996 -11.799999999999999 0z" fill="#6a4128"/><path d="M16.400 14.400q.9.8 1.800 0M20 14.400q.9.800 1.800 0" fill="none" stroke="#4a3527" stroke-width="1" stroke-linecap="round"/>',
+  batt: '<defs><pattern id="set-e" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".7" fill="#c4ead5"/></pattern></defs><rect width="38" height="38" fill="#dff5e9"/><rect width="38" height="38" fill="url(#set-e)"/><rect x="6" y="11.500" width="23" height="15" rx="4" fill="#fff" stroke="#23966a" stroke-width="2.500"/><path d="M31.500 16v6" stroke="#23966a" stroke-width="3" stroke-linecap="round"/><rect x="9.300" y="14.800" width="8" height="8.400" rx="1.600" fill="#35bd84"/><path d="M23.800 15.500c-3.400.2-4.400 3-3.200 5.700 2.700.5 4.600-1.700 3.200-5.700z" fill="#23966a"/>',
+  film: '<defs><pattern id="set-c" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".7" fill="#cbe8bf"/></pattern></defs><rect width="38" height="38" fill="#e3f4dc"/><rect width="38" height="38" fill="url(#set-c)"/><path d="M8 26a11 11 0 1 1 22 0z" fill="#fff" stroke="#3f9a35" stroke-width="2.600" stroke-linejoin="round"/><path d="M12.200 21.500l1.800.9M15.500 17.300l1 1.700M19 16v2M25.800 21.500l-1.800.9" stroke="#3f9a35" stroke-width="1.800" stroke-linecap="round"/><path d="M19 25l5.400-7.400" stroke="#e2573c" stroke-width="2.600" stroke-linecap="round"/><circle cx="19" cy="25" r="2.300" fill="#e2573c"/>',
+  note: '<defs><pattern id="set-g" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".7" fill="#f5c6d7"/></pattern></defs><rect width="38" height="38" fill="#fbe0ea"/><rect width="38" height="38" fill="url(#set-g)"/><path d="M15 26V11.500l13-2.700v14" fill="none" stroke="#d6417b" stroke-width="2.800" stroke-linejoin="round"/><path d="M15 11.500l13-2.700v4l-13 2.700z" fill="#d6417b"/><ellipse cx="11.800" cy="26.300" rx="4.200" ry="3.300" fill="#ee6c9d"/><ellipse cx="24.800" cy="23.300" rx="4.200" ry="3.300" fill="#ee6c9d"/>',
+  miis: '<defs><pattern id="set-h" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".7" fill="#f8e0a0"/></pattern></defs><rect width="38" height="38" fill="#fff1c9"/><rect width="38" height="38" fill="url(#set-h)"/><circle cx="15.5" cy="17" r="7.2" fill="#f6cda6"/><path d="M7.700000000000001 17a7.8 7.8 0 0 1 15.6 0q-7.2 -5.4 -15.6 0z" fill="#6a4128"/><circle cx="13" cy="17.600" r="1" fill="#3d2f27"/><circle cx="18" cy="17.600" r="1" fill="#3d2f27"/><ellipse cx="15.500" cy="21.100" rx="1.800" ry="1.500" fill="#b9474b"/><path d="M8.500 31a7 5.500 0 0 1 14 0z" fill="#43b3e6"/><path d="M26 13.500q2.400 3.500 0 7M29.300 11q4 6 0 12" fill="none" stroke="#dd9a14" stroke-width="2.300" stroke-linecap="round"/>',
+  pop: '<defs><pattern id="set-i" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".7" fill="#c6def6"/></pattern></defs><rect width="38" height="38" fill="#e0eefc"/><rect width="38" height="38" fill="url(#set-i)"/><circle cx="17" cy="20.500" r="9" fill="#fff" fill-opacity=".8" stroke="#3f82cf" stroke-width="2.300"/><path d="M12 19a5.200 5.200 0 0 1 4-4" fill="none" stroke="#7fb4ea" stroke-width="2.200" stroke-linecap="round"/><path d="M25.500 11.500l2-3.200M28.500 14.800l3.700-1.200M22 9.200l.2-3.500" stroke="#3f82cf" stroke-width="2.200" stroke-linecap="round"/>',
+  tap: '<defs><pattern id="set-j" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".7" fill="#dcd4ca"/></pattern></defs><rect width="38" height="38" fill="#ece7e1"/><rect width="38" height="38" fill="url(#set-j)"/><rect x="6.500" y="8" width="25" height="14.500" rx="7.200" fill="#fff" stroke="#7c6f63" stroke-width="2.300"/><circle cx="24" cy="15.200" r="3.700" fill="#35aee3"/><path d="M15.500 16.500l11 5.600-4.700 1.500-2.300 4.500z" fill="#4b433c" stroke="#fff" stroke-width="1.400" stroke-linejoin="round"/>',
+  away: '<defs><pattern id="set-k" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".7" fill="#d3cef0"/></pattern></defs><rect width="38" height="38" fill="#e6e3f6"/><rect width="38" height="38" fill="url(#set-k)"/><rect x="6" y="9" width="26" height="20" rx="3.500" fill="#fff" stroke="#6c62b5" stroke-width="2.300"/><path d="M6 14.500h26" stroke="#6c62b5" stroke-width="2.300"/><path d="M16 18.300v7M22 18.300v7" stroke="#6c62b5" stroke-width="3" stroke-linecap="round"/>',
+};
+const SOUNDS = [
+  ['music', 'Plaza music', ICONS.note],
+  ['voices', 'Mii voices', ICONS.miis],
+  ['pops', 'Bubble pops', ICONS.pop],
+  ['clicks', 'Clicks', ICONS.tap],
+] as const;
+const PICKS = {
+  theme: [['light', 'Off'], ['dark', 'On'], ['auto', 'Auto']],
+  bubbles: [['off', 'Off'], ['few', 'Few'], ['all', 'All']],
+} as const;
+const SWITCHES = [
+  ['calm', 'Less movement', '', ICONS.calm],
+  ['saver', 'Battery saver', 'Fewer Miis', ICONS.batt],
+  ['fps', 'FPS counter', 'Shows in the corner', ICONS.film],
+] as const;
+const LEAVE = [['leave', 'Pause music when I leave', 'When you switch tab', ICONS.away]] as const;
+---
+
+<section id="site-settings" class="settings" popover aria-label="Settings">
+  <div data-screen="main">
+    <h2>Settings</h2>
+    <div class="rows">
+      <div class="row" role="radiogroup" aria-label="Dark mode">
+        <svg viewBox="0 0 38 38" aria-hidden="true" set:html={ICONS.moon} />
+        <span><b>Dark mode</b></span>
+        <span class="picks">{PICKS.theme.map(([value, name]) => <label><input type="radio" name="set-theme" value={value} data-sfx /><span>{name}</span></label>)}</span>
+      </div>
+      <button type="button" class="row" data-go="volume" data-sfx>
+        <svg viewBox="0 0 38 38" aria-hidden="true" set:html={ICONS.vol} />
+        <span><b>Volume</b><small>Music, voices, clicks</small></span>
+        <svg class="chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"></path></svg>
+      </button>
+      <div class="row" role="radiogroup" aria-label="Speech bubbles">
+        <svg viewBox="0 0 38 38" aria-hidden="true" set:html={ICONS.talk} />
+        <span><b>Speech bubbles</b></span>
+        <span class="picks">{PICKS.bubbles.map(([value, name]) => <label><input type="radio" name="set-bubbles" value={value} data-sfx /><span>{name}</span></label>)}</span>
+      </div>
+      {SWITCHES.map(([key, name, about, icon]) => (
+        <label class="row">
+          <svg viewBox="0 0 38 38" aria-hidden="true" set:html={icon} />
+          <span><b>{name}</b>{about && <small>{about}</small>}</span>
+          <input type="checkbox" role="switch" data-set={key} data-sfx />
+        </label>
+      ))}
+    </div>
+  </div>
+  <div data-screen="volume" hidden>
+    <h2>
+      <button type="button" data-go="main" data-sfx="back" aria-label="Volume, back to settings">
+        <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2l-8 8 8 8"></path></svg>Volume
+      </button>
+    </h2>
+    <div class="rows">
+      <label class="row">
+        <svg viewBox="0 0 38 38" aria-hidden="true" set:html={ICONS.vol} />
+        <span><b>Everything</b></span>
+        <input type="range" min="0" max="100" data-set="volume" /><output aria-hidden="true"></output>
+      </label>
+      <div class="each">
+        {SOUNDS.map(([key, name, icon]) => (
+          <label class="row">
+            <svg viewBox="0 0 38 38" aria-hidden="true" set:html={icon} />
+            <span><b>{name}</b></span>
+            <input type="range" min="0" max="100" data-set={key} /><output aria-hidden="true"></output>
+          </label>
+        ))}
+      </div>
+      {LEAVE.map(([key, name, about, icon]) => (
+        <label class="row">
+          <svg viewBox="0 0 38 38" aria-hidden="true" set:html={icon} />
+          <span><b>{name}</b><small>{about}</small></span>
+          <input type="checkbox" role="switch" data-set={key} data-sfx />
+        </label>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { change, settings, type Settings } from '../../scripts/settings';
+  import { play } from '../../scripts/sfx';
+  import { choice, choose, type Choice } from '../../scripts/theme';
+
+  type Sound = 'volume' | 'music' | 'voices' | 'pops' | 'clicks';
+  type Switch = 'leave' | 'calm' | 'saver' | 'fps';
+  const card = () => document.getElementById('site-settings');
+
+  /** Shows every setting as it is, wherever it was changed. */
+  function show() {
+    for (const input of card()?.querySelectorAll('input') ?? []) {
+      if (input.type === 'radio') input.checked = input.value === (input.name === 'set-theme' ? choice : settings.bubbles);
+      else if (input.type === 'checkbox') input.checked = settings[input.dataset.set as Switch];
+      else {
+        input.value = String(Math.round(settings[input.dataset.set as Sound] * 100));
+        input.style.setProperty('--v', input.value);
+        input.nextElementSibling!.textContent = input.value;
+      }
+    }
+  }
+  function go(screen: string) {
+    for (const el of card()?.querySelectorAll<HTMLElement>('[data-screen]') ?? []) el.hidden = el.dataset.screen !== screen;
+  }
+
+  function wire() {
+    const el = card();
+    if (!el || el.dataset.wired) return;
+    el.dataset.wired = '1';
+    el.addEventListener('input', (e) => {
+      const input = e.target as HTMLInputElement;
+      if (input.name === 'set-theme') choose(input.value as Choice);
+      else if (input.name === 'set-bubbles') change('bubbles', input.value as Settings['bubbles']);
+      else if (input.type === 'checkbox') change(input.dataset.set as Switch, input.checked);
+      else change(input.dataset.set as Sound, Number(input.value) / 100);
+    });
+    // Clicks are the one sound that isn't going already: letting go of their slider plays one.
+    el.addEventListener('change', (e) => (e.target as HTMLElement).dataset.set === 'clicks' && play('select'));
+    el.addEventListener('click', (e) => {
+      const to = (e.target as Element).closest<HTMLElement>('[data-go]')?.dataset.go;
+      if (!to) return;
+      go(to);
+      el.querySelector<HTMLElement>('[data-screen]:not([hidden]) [data-go]')?.focus({ preventScroll: true });
+    });
+    // It opens on the first screen. Only once closed, so the screen isn't seen to change.
+    el.addEventListener('toggle', (e) => e.newState === 'closed' && go('main'));
+    // The plaza's keys (arrows, zoom) stay out of it.
+    el.addEventListener('keydown', (e) => e.stopPropagation());
+    show();
+  }
+  wire();
+  document.addEventListener('astro:page-load', wire);
+  addEventListener('site-setting', show);
+</script>
+
+<style>
+  .settings {
+    position: fixed;
+    inset: auto auto calc(max(12px, env(safe-area-inset-bottom)) + 44px) max(12px, env(safe-area-inset-left));
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 18px;
+    background: light-dark(rgb(250 252 252 / 0.92), rgb(38 44 48 / 0.92));
+    backdrop-filter: blur(14px);
+    box-shadow:
+      0 0 0 1px light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.08)),
+      0 10px 34px rgb(20 50 60 / 0.28);
+    color: var(--color-ink);
+    opacity: 0;
+    scale: 0.94;
+    /* Out of the gear. */
+    transform-origin: 40% 100%;
+    transition:
+      opacity 0.18s ease,
+      scale 0.25s var(--ease-spring),
+      overlay 0.25s allow-discrete,
+      display 0.25s allow-discrete;
+  }
+
+  .settings:popover-open {
+    opacity: 1;
+    scale: 1;
+  }
+
+  @starting-style {
+    .settings:popover-open {
+      opacity: 0;
+      scale: 0.94;
+    }
+  }
+
+  h2 {
+    position: absolute;
+    top: -14px;
+    left: 14px;
+    margin: 0;
+    padding: 0 14px;
+    border-radius: 99px;
+    background: rgb(66 70 72);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 28px;
+    white-space: nowrap;
+  }
+
+  h2 button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 -14px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* Room for a finger. */
+  h2 button::before,
+  .picks label::before {
+    content: '';
+    position: absolute;
+    inset: -8px 0;
+  }
+
+  h2 svg {
+    width: 8px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .rows {
+    /* A phone on its side is shorter than the card. */
+    max-height: calc(100dvh - 92px);
+    padding: 22px 12px 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 54px;
+    padding: 4px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .row:has([type='range']) {
+    grid-template-columns: 38px 1fr minmax(70px, 118px) 24px;
+  }
+
+  .row:is(button, label) {
+    cursor: pointer;
+  }
+
+  .row + .row {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .each {
+    padding-left: 12px;
+    border-block: 1px solid var(--color-line);
+  }
+
+  .row > svg:first-child {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    box-shadow:
+      0 0 0 1px rgb(55 70 78 / 0.12),
+      0 2px 5px -2px rgb(25 50 65 / 0.3);
+  }
+
+  .row .chev {
+    width: 9px;
+    height: 16px;
+    margin-right: 6px;
+    fill: none;
+    stroke: var(--color-ink-faint);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  b,
+  small {
+    display: block;
+  }
+
+  b {
+    color: var(--color-ink-strong);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  small {
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+
+  output {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .picks {
+    display: flex;
+    padding: 3px;
+    border-radius: 15px;
+    background: light-dark(#dde2e4, #22282b);
+    box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.2);
+  }
+
+  .picks label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .picks input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .picks span {
+    display: block;
+    padding: 0 9px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 24px;
+  }
+
+  .picks :checked + span {
+    background: linear-gradient(#2a9fd8, #1478b4);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  [role='switch'] {
+    position: relative;
+    width: 52px;
+    height: 30px;
+    margin: 0;
+    border-radius: 15px;
+    background: light-dark(#c3cbcf, #59646a);
+    box-shadow:
+      inset 0 1px 3px rgb(0 0 0 / 0.25),
+      0 0 0 1px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.22));
+    appearance: none;
+    cursor: pointer;
+  }
+
+  [role='switch']::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(#fff, #e6eaec);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+    transition: translate 0.2s var(--ease-spring);
+  }
+
+  [role='switch']:checked {
+    background: linear-gradient(#4ec6f7, #1c94d4);
+  }
+
+  [role='switch']:checked::after {
+    translate: 22px 0;
+  }
+
+  /* The whole height of the row to grab, a thin track drawn across the middle of it. */
+  [type='range'] {
+    --at: calc(10px + (100% - 20px) * var(--v) / 100);
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    background: linear-gradient(90deg, #33aee6 var(--at), light-dark(#c9d0d4, #4a5358) 0) center / 100% 10px no-repeat;
+    appearance: none;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  [type='range']::-webkit-slider-thumb {
+    width: 20px;
+    height: 26px;
+    border-radius: 6px;
+    background: linear-gradient(#fff, #dfe4e7);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+    appearance: none;
+  }
+
+  [type='range']::-moz-range-thumb {
+    width: 20px;
+    height: 26px;
+    border: 0;
+    border-radius: 6px;
+    background: linear-gradient(#fff, #dfe4e7);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  }
+
+  .settings :focus-visible,
+  .picks :focus-visible + span {
+    outline: 3px solid #46c3f0;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 879px) {
+    .settings {
+      left: max(14px, env(safe-area-inset-left));
+      width: 338px;
+      max-width: calc(100vw - 28px);
+    }
+  }
+</style>

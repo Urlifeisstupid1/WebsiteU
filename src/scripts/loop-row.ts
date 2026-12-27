@@ -1,6 +1,8 @@
 // The row of consoles on a phone: swiped sideways, it goes round and round. Wider screens show them all, wrapped,
 // and hide the copies (global.css). Call it once the row holds its buttons.
 
+import { lessMovement } from './settings';
+
 /** How far to move so the middle of the row is over the real buttons and not a copy, given how far the middle is past the first one. */
 export const homeward = (middle: number, span: number) => (span > 0 ? -Math.floor(middle / span) * span : 0);
 
@@ -47,7 +49,7 @@ export function loopRow(row: HTMLElement) {
   // Picked by a tap, a typed code or the address: bring it to the middle.
   new MutationObserver(() => {
     if (real.find((b) => b.getAttribute('aria-pressed') === 'true') !== shown)
-      centre(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+      centre(lessMovement() ? 'auto' : 'smooth');
   }).observe(row, { subtree: true, attributeFilter: ['aria-pressed'] });
   // Also runs once at the start, when the row is first shown.
   new ResizeObserver(() => centre('instant')).observe(row);

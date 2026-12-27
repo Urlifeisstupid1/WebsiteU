@@ -4,6 +4,8 @@
 // every browser before the popover hides. Pressing the button mid-way turns the move around from
 // wherever it has got to.
 
+import { lessMovement } from './settings';
+
 
 type State = 'closed' | 'opening' | 'open' | 'closing';
 
@@ -14,7 +16,6 @@ const STAGGER = 32;
 
 const menu = () => document.getElementById('tv-menu');
 const button = () => document.querySelector<HTMLElement>('.tv-open');
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let state: State = 'closed';
 let moves: Animation[] = [];
@@ -31,7 +32,7 @@ function play(out: boolean) {
   const m = menu();
   const b = button();
   if (!m || !b) return [];
-  const still = calm();
+  const still = lessMovement();
   const items = [...m.querySelectorAll<HTMLElement>('.tv-item')];
   const n = items.length;
   return items.map((item, i) => {

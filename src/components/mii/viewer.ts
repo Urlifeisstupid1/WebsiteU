@@ -1,4 +1,5 @@
 // The /mii/ page: load a Mii from a QR code image or a code, see it in 3D, copy its code.
+import { lessMovement } from '../../scripts/settings';
 import * as THREE from 'three';
 import { FAVORITE_COLORS, FAVORITE_COLOR_NAMES, MII_SIZE, decodeMii, encodeMii, lookOnly, miiDetails, miiInfo, miiToQr, withCopying } from './data';
 import { loadMiiKit } from './kit';
@@ -554,7 +555,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
           load(mii, n, () => say(`${n}, from the plaza.`));
           setPicker(false);
           pickButton?.focus({ preventScroll: true });
-          stage.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+          stage.scrollIntoView({ behavior: lessMovement() ? 'auto' : 'smooth', block: 'nearest' });
         });
         li.append(b);
         list.append(li);
@@ -588,7 +589,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     if (open) {
       if (qrPanel) qrPanel.hidden = true;
       pickSearch?.focus({ preventScroll: true });
-      pickPanel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+      pickPanel.scrollIntoView({ behavior: lessMovement() ? 'auto' : 'smooth', block: 'nearest' });
     }
   }
   pickButton?.addEventListener('click', () => setPicker(pickPanel ? pickPanel.hidden === true : false));
@@ -631,7 +632,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   });
   for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => (dragX = null));
 
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = lessMovement();
   const pose = restPose();
   let blinkAt = 2;
   let last = performance.now();

@@ -158,6 +158,8 @@ interface PlayOpts {
   clampCents?: readonly [number, number];
   /** Brightness multiplier for the per-play lowpass filter. */
   tone?: number;
+  /** Where it's mixed: with the Miis, unless given. */
+  out?: GainNode;
 }
 
 const between = ([a, b]: readonly number[]) => a + Math.random() * (b - a);
@@ -165,6 +167,8 @@ const centsToRate = (cents: number) => 2 ** (cents / 1200);
 
 export class Voices {
   private readonly out: GainNode;
+  private readonly miis: GainNode;
+  private readonly balloons: GainNode;
   private buffer: AudioBuffer | null = null;
   private loading: Promise<void> | null = null;
   /** Runtime correction for browser MP3 decoder priming delay, measured once on decode. */
@@ -197,6 +201,10 @@ export class Voices {
     this.out = ctx.createGain();
     this.out.gain.value = 0;
     this.out.connect(soft);
+    this.miis = ctx.createGain();
+    this.balloons = ctx.createGain();
+    this.miis.connect(this.out);
+    this.balloons.connect(this.out);
   }
 
   /** Fetches and decodes the WaraWara Plaza voice/SFX sprite once, without blocking startup. */
@@ -226,6 +234,12 @@ export class Voices {
   /** The bubble pop's place between its old level (0) and its full level (1). */
   setBubbles(t: number) {
     this.bubbles = clamp(t, 0, 1);
+  }
+
+  /** How loud the Miis are, and the bubble pops, each 0 to 1, within `setLevel`. */
+  setMix(miis: number, pops: number) {
+    this.miis.gain.setTargetAtTime(miis ** 2, this.ctx.currentTime, 0.03);
+    this.balloons.gain.setTargetAtTime(pops ** 2, this.ctx.currentTime, 0.03);
   }
 
   /** A bubble pop's mix: from `low`, its old level, up to `high` as setBubbles allows. */
@@ -515,7 +529,7 @@ export class Voices {
     tone = 1,
   ) {
     const slice = this.pickSlice(`sfx:${id}`, SFX_SLICES[id]);
-    return this.playSlice(slice, { at, where, mix, volRange, cents, jitterCents, tone });
+    return this.playSlice(slice, { at, where, mix, volRange, cents, jitterCents, tone, out: id === 'balloon' ? this.balloons : undefined });
   }
 
   /** Schedules one sprite slice with distance panning, air absorption, and randomized volume/pitch/tone. */
@@ -560,7 +574,7 @@ export class Voices {
     const pan = ctx.createStereoPanner();
     pan.pan.value = clamp(opts.where.pan, -1, 1);
 
-    src.connect(filter).connect(env).connect(pan).connect(this.out);
+    src.connect(filter).connect(env).connect(pan).connect(opts.out ?? this.miis);
     src.onended = () => {
       src.disconnect();
       filter.disconnect();

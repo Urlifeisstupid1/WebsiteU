@@ -12,8 +12,8 @@ Coburn Staniland runs this site and is responsible for any personal details it h
 
 The site keeps a few settings in your browser's storage so it remembers them next time. None of it is sent anywhere, and clearing your browser's site data removes it.
 
-- **Theme:** light or dark, once you pick one.
-- **Music volume:** where you left the plaza's volume slider.
+- **Theme:** light, dark or auto, once you pick one.
+- **Settings:** what you've picked in the plaza's settings menu (the volumes, pausing the music when you leave, speech bubbles, less movement, battery saver and the FPS counter).
 - **Plaza opening:** whether you've already seen the opening this visit, so it can be skipped (kept only until you close the tab).
 - **Plaza bubbles:** which lines the Miis have already said this visit, so they don't repeat (kept only until you close the tab).
 - **Announcements:** which ones you've already seen, so each shows only once.

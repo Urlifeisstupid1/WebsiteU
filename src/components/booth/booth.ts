@@ -1,6 +1,7 @@
 // The Mii Photo Booth (/booth/): up to three Miis doing one of the plaza's own animations in front
 // of a painted backdrop. Taking the picture draws the backdrop, the Miis and a white frame onto one
 // canvas, here in the browser; nothing is sent anywhere.
+import { lessMovement } from '../../scripts/settings';
 import * as THREE from 'three';
 import { decodeMii } from '../mii/data';
 import { loadMiiKit } from '../mii/kit';
@@ -118,7 +119,7 @@ export async function mountBooth(canvas: HTMLCanvasElement, back: HTMLCanvasElem
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(24, 4 / 3, 0.1, 50);
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = lessMovement();
   let set: MiiSet | null = null;
   let count = 0;
   let pose = POSES.wave;

@@ -1632,6 +1632,21 @@ html[data-plaza-move]::view-transition-new(root) {
 
 }
 
+/* Less movement in the settings (src/scripts/settings.ts): everything goes straight to where it ends up. */
+:root[data-calm] *,
+:root[data-calm] *::before,
+:root[data-calm] *::after,
+:root[data-calm]::view-transition-group(*),
+:root[data-calm]::view-transition-old(*),
+:root[data-calm]::view-transition-new(*) {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  --vt-s: 1 !important;
+}
+
 /* Since your last visit (src/scripts/updates/): a count or a dot on whatever leads to something new,
    and a New tag on entries that were new as the visit began. */
 

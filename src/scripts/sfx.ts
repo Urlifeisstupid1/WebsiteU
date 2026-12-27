@@ -2,6 +2,8 @@
 // press, a chime when you press it, a softer one going back, a buzz for what can't be opened yet.
 // Browsers only allow sound after a first touch or key, so nothing plays before that. M mutes them
 // along with the music (src/scripts/music/engine.ts).
+import { settings } from './settings';
+
 type Sound = 'tick' | 'select' | 'back' | 'flip' | 'nope' | 'letter';
 
 let ctx: AudioContext | null = null;
@@ -10,12 +12,17 @@ let muted = false;
 /** Whether M has muted everything: the music follows it (music/engine.ts). */
 export const isMuted = () => muted;
 
+const loud = () => 0.55 * settings.volume * settings.clicks ** 2;
+addEventListener('site-setting', () => {
+  if (out) out.gain.value = loud();
+});
+
 function wake() {
   if (typeof AudioContext === 'undefined') return;
   if (!ctx) {
     ctx = new AudioContext();
     out = ctx.createGain();
-    out.gain.value = 0.55;
+    out.gain.value = loud();
     out.connect(ctx.destination);
   }
   if (ctx.state === 'suspended') void ctx.resume();

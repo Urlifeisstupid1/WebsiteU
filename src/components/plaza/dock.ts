@@ -3,7 +3,7 @@
 // dissolves the text labels where they stood, then flies every icon across the sky on a GPU
 // transform arc into its docked slot.
 
-const REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { lessMovement } from '../../scripts/settings';
 
 interface Captured {
   icon: HTMLElement;
@@ -15,7 +15,7 @@ interface Captured {
  * after the flip so each icon flies smoothly from its lobby spot into the top-left icon dock.
  */
 export function captureLobbyDock(): () => void {
-  if (REDUCED()) return () => {};
+  if (lessMovement()) return () => {};
   const lobby = document.querySelector<HTMLElement>('[data-lobby]');
   const built = lobby?.querySelector<HTMLElement>('.is-built');
   if (!lobby || !built) return () => {};

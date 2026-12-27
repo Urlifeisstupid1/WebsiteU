@@ -19,6 +19,7 @@
 //   in, and coming back the page fades out as the plaza pulls back out of the block
 //   (html[data-plaza-move], plaza/main.ts). The plaza itself stays alive, asleep, while you are
 //   away (Plaza.astro).
+import { lessMovement } from './settings';
 import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from 'astro:transitions/client';
 import { sectionOf } from '../lib/nav';
 import { closeMenu, isMenuOpen, resetMenu, showMenuStill } from './menu';
@@ -50,7 +51,6 @@ function clearNames() {
 }
 
 const narrow = matchMedia('(max-width: 879px)');
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isApp = (doc: Document) => !!doc.querySelector('.col-app');
 
 type Rect = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>;
@@ -129,7 +129,7 @@ document.addEventListener('astro:before-preparation', (event) => {
     if (!toApp) return;
     const main = document.getElementById('main');
     if (main) name(main, 'col-page');
-    if (source?.hasAttribute('data-grow') && new URL(source.href).pathname === e.to.pathname && !calm()) {
+    if (source?.hasAttribute('data-grow') && new URL(source.href).pathname === e.to.pathname && !lessMovement()) {
       door = source;
       doorFrom = rectOf(source);
       name(source, 'col');
@@ -154,7 +154,7 @@ document.addEventListener('astro:before-swap', (event) => {
     const main = e.newDocument.getElementById('main');
     if (main) name(main, 'col-page');
     const channel = e.newDocument.querySelector<HTMLElement>(`[data-grow][href="${CSS.escape(from)}"]`);
-    if (channel && !calm()) {
+    if (channel && !lessMovement()) {
       door = channel;
       const app = document.getElementById('main');
       if (app) doorFrom = rectOf(app);
@@ -273,7 +273,7 @@ function moveBack(y: number, up: boolean) {
   } else if (y < 5 || place.top >= Math.min(btn.offsetTop, 30)) {
     const was = btn.getBoundingClientRect();
     delete btn.dataset.dock;
-    if (!calm()) btn.animate({ translate: [`${was.left - place.left}px ${was.top - place.top}px`, '0 0'] }, { duration: 350, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    if (!lessMovement()) btn.animate({ translate: [`${was.left - place.left}px ${was.top - place.top}px`, '0 0'] }, { duration: 350, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
   } else btn.dataset.dock = up ? 'here' : 'away';
 }
 

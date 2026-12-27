@@ -12,7 +12,7 @@
 import { MUSIC, type Track } from '../../data/music';
 import { isOpen } from '../../site';
 import { isMuted } from '../sfx';
-import { storedVolume } from '../volume';
+import { musicLevel, settings } from '../settings';
 import { STATE, createPlayer, type Player } from './youtube';
 export { FRAME, stage } from './youtube';
 
@@ -174,18 +174,11 @@ export function prepareOnIntent(ms: number) {
   for (const type of events) addEventListener(type, go, { capture: true, passive: true });
 }
 
-/**
- * The plaza's volume slider (VolumeSlider.astro), 0 to 1, on top of the radio's own volume, from
- * where it was left on this device.
- */
-let slider = storedVolume();
-addEventListener('plaza-loop-volume', (e) => {
-  slider = Math.min(1, Math.max(0, Number((e as CustomEvent<number>).detail) || 0));
-  apply();
-});
+// The music's volume in the settings (scripts/settings.ts) comes on top of the radio's own.
+addEventListener('site-setting', apply);
 
 function apply() {
-  player?.setVolume(Math.round(state.muted ? 0 : state.volume * gain * slider * slider));
+  player?.setVolume(Math.round(state.muted ? 0 : state.volume * gain * musicLevel() ** 2));
 }
 
 /** Eases the fade multiplier to `to`; `then` runs once it gets there. */
@@ -553,6 +546,11 @@ export function release(reason: string) {
   emit();
   if (!holds.size && state.playing && player && state.index >= 0) load(state.index);
 }
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && settings.leave) hold('away');
+  else release('away');
+});
 
 // The rest of the browser ----------------------------------------------------------------------
 

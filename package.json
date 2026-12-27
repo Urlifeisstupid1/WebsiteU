@@ -36,6 +36,7 @@
     "test:shut": "node scripts/test-shut.mjs",
     "test:radio": "node scripts/test-radio.mjs",
     "test:photo": "node scripts/test-photo.mjs",
+    "test:settings": "node scripts/test-settings.mjs",
     "test:pages": "node scripts/test-pages.mjs",
     "test:checker": "node scripts/test-checker.mjs"
   },

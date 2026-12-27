@@ -2,6 +2,7 @@
 // with three pens and three erasers of the same widths, as on the Wii U. Every pixel is black or
 // white, nothing in between, so lines are plotted pixel by pixel and never smoothed.
 
+import { lessMovement } from '../../scripts/settings';
 import '../../scripts/copy';
 import { AUTHOR } from '../../site';
 
@@ -242,7 +243,7 @@ export function mount(root: HTMLElement): () => void {
   let feeling = 0;
   let raf = 0;
   const miiCanvas = face.querySelector<HTMLCanvasElement>('[data-mii-canvas]')!;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = lessMovement();
   /** Set once the page is left, for work that finishes after that (loading the Mii). */
   let left = false;
   /** The whole Mii, live, as the Mii Studio shows one: a new one each time, made at random. */

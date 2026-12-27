@@ -1,0 +1,68 @@
+// The settings behind the plaza's gear (components/plaza/Settings.astro), kept in this browser so
+// they're the same on the next visit. Light or dark is kept apart (theme.ts), as the page needs it
+// before it draws. Anything changed here is announced with a `site-setting` event.
+const KEY = 'site_settings';
+/** Where the volume was kept while it was the only setting. */
+const OLD_VOLUME = 'plaza_volume';
+
+export interface Settings {
+  /** Everything, which is also the slider at the top right (VolumeSlider.astro), then each kind of sound: 0 to 1. */
+  volume: number;
+  music: number;
+  voices: number;
+  pops: number;
+  clicks: number;
+  /** Music stops while another tab is in front. */
+  leave: boolean;
+  bubbles: 'off' | 'few' | 'all';
+  calm: boolean;
+  saver: boolean;
+  fps: boolean;
+}
+const DEFAULTS: Settings = { volume: 1, music: 1, voices: 1, pops: 1, clicks: 1, leave: false, bubbles: 'all', calm: false, saver: false, fps: false };
+
+/** What's stored, less anything that isn't a value its setting can have. */
+function stored(): Partial<Settings> {
+  try {
+    const old = localStorage.getItem(OLD_VOLUME);
+    const kept: Record<string, unknown> = { ...(old !== null && { volume: Number(old) }), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    return Object.fromEntries(
+      Object.entries(DEFAULTS).flatMap(([key, usual]) => {
+        const v = kept[key];
+        const ok = typeof usual === 'number' ? typeof v === 'number' && v >= 0 && v <= 1 : key === 'bubbles' ? ['off', 'few', 'all'].includes(v as string) : typeof v === 'boolean';
+        return ok ? [[key, v]] : [];
+      }),
+    );
+  } catch {
+    return {};
+  }
+}
+
+const now: Settings = { ...DEFAULTS, ...stored() };
+export const settings: Readonly<Settings> = now;
+
+export function change<K extends keyof Settings>(key: K, value: Settings[K]) {
+  // Another tab may have changed the others since.
+  Object.assign(now, stored(), { [key]: value });
+  try {
+    localStorage.setItem(KEY, JSON.stringify(now));
+  } catch {
+    // Private windows and blocked storage: it's only remembered for this visit.
+  }
+  if (key === 'calm') markCalm();
+  dispatchEvent(new CustomEvent('site-setting', { detail: key }));
+}
+
+/** How loud the music is, the plaza's and the radio's: 0 to 1. */
+export const musicLevel = () => settings.volume * settings.music;
+
+/** Whether to keep things still: asked for here, or by the device. */
+export const lessMovement = () => settings.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** For the CSS (global.css). The router brings a fresh <html> with every page. */
+const markCalm = (doc: Document = document) => doc.documentElement.toggleAttribute('data-calm', settings.calm);
+// Not while the site is built: booth.astro reads the poses from a file that imports this one.
+if (typeof document !== 'undefined') {
+  markCalm();
+  document.addEventListener('astro:before-swap', (e) => markCalm(e.newDocument));
+}

@@ -56,6 +56,7 @@ import { CONSOLES } from '../data/faults';
 
 <script>
   import { CONSOLES, look } from '../data/faults';
+  import { findConsole } from '../lib/console-key';
   import { loopRow } from '../scripts/loop-row';
 
   document.addEventListener('astro:page-load', () => {
@@ -71,7 +72,8 @@ import { CONSOLES } from '../data/faults';
     /** The console and sign in the address. Anything it doesn't know is dropped. */
     function read() {
       const [c, s] = location.hash.slice(1).split('/');
-      const found = CONSOLES.find((x) => x.id === c);
+      // Its own id, or the name another tool sent (MoreTools.astro).
+      const found = CONSOLES.find((x) => x.id === c) ?? CONSOLES[findConsole(CONSOLES.map((x) => x.name), c)];
       console = found?.id ?? '';
       sign = found?.faults.find((f) => f.id === s)?.id ?? '';
     }

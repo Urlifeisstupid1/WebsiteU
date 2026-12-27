@@ -69,10 +69,11 @@ export const WIPE: Wipe[] = [
   {
     name: 'Xbox 360',
     lines: [
-      ['save', 'Copy your saves and profile to a USB stick.'],
+      ['save', 'Copy your saves to a USB stick, and move your profile to it.'],
       ['out', 'Take out the disc and the stick.'],
-      ['watch', 'Write down the serial number. Formatting the drive asks for it.'],
-      ['reset', 'In System Settings, Storage, pick the hard drive, press Y and choose Format. Do the same for any other storage.'],
+      ['account', 'Turn off parental controls and remove the passcode.'],
+      ['watch', 'Write down the serial number, in Console Settings, System Info. Formatting the drive asks for it.'],
+      ['reset', 'In System Settings, Storage (Memory on older software), pick the hard drive, press Y and choose Format. Do the same for any other storage.'],
     ],
   },
   {

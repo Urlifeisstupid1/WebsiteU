@@ -161,6 +161,38 @@ for (const [typed, first] of [
 }
 await page.fill('[data-search-input]', '');
 
+// The console picked goes along to the next tool, whatever each one calls it.
+await page.goto(`${BASE}/wipe/`);
+const onShow = '.consoles button[aria-pressed="true"]:not([aria-hidden])';
+await page.locator('.consoles button:not([aria-hidden])', { hasText: /^Xbox One and/ }).click();
+for (const [tool, name] of [
+  ['/care/', 'Xbox One and Series X and S'],
+  ['/cards/', 'Xbox One'],
+  ['/wrong/', 'Xbox One and Series'],
+  ['/which/', 'Xbox One'],
+  ['/care/', 'Xbox One and Series X and S'],
+]) {
+  await page.locator(`[data-more-tools] a[href^="${tool}"]`).click();
+  await page.waitForURL((url) => url.pathname === tool);
+  const kept = await page.waitForFunction(([sel, want]) => document.querySelector(sel)?.textContent.trim().startsWith(want), [onShow, name], { timeout: 5000 }).catch(() => null);
+  check(`and on to ${tool}, still on ${name}`, kept !== null);
+}
+await page.locator('[data-more-tools] a[href^="/checker/"]').click();
+await page.waitForURL((url) => url.pathname === '/checker/');
+check("and on to Buyer's Check", (await page.waitForFunction(() => document.querySelector('[data-checker] select')?.value === 'Xbox One', null, { timeout: 5000 }).catch(() => null)) !== null);
+
+await page.selectOption('[data-checker] select', 'SNES');
+await page.locator('[data-more-tools] a[href^="/wipe/"]').click();
+await page.waitForURL((url) => url.pathname === '/wipe/');
+await page.locator('[data-more-tools] a[href^="/care/"]').click();
+const snes = await page.waitForFunction((sel) => location.pathname === '/care/' && document.querySelector(sel)?.textContent.trim() === 'SNES', onShow, { timeout: 5000 }).catch(() => null);
+check("a console one tool doesn't have is kept for the next", snes !== null);
+await page.goto(`${BASE}/wrong/#gc`);
+await page.fill('[data-code]', '8015');
+await page.locator('[data-more-tools] a[href^="/cards/"]').click();
+const cube = await page.waitForFunction((sel) => location.pathname === '/cards/' && document.querySelector(sel)?.textContent.trim() === 'GameCube', onShow, { timeout: 5000 }).catch(() => null);
+check('and so is one picked before a code was typed', cube !== null);
+
 // The 404 page.
 const meant = () => document.querySelectorAll('[data-meant]:not([hidden]) a').length > 0;
 await page.goto(`${BASE}/projcts/`);

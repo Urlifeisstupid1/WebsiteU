@@ -45,6 +45,7 @@ import { CHECKS, everyFor } from '../data/checks';
 
 <script>
   import { sellerMessage } from '../data/checks';
+  import { consoleKeys, findConsole } from '../lib/console-key';
 
   const KEY = 'checker';
   document.addEventListener('astro:page-load', () => {
@@ -60,6 +61,10 @@ import { CHECKS, everyFor } from '../data/checks';
       // Storage blocked or unreadable: start with nothing ticked.
     }
     if (lists.some((l) => l.dataset.list === saved.console)) pick.value = saved.console!;
+    // The console in the address, which another tool may have sent (MoreTools.astro), comes before the last one here.
+    const sent = lists[findConsole(lists.map((l) => l.dataset.list!), location.hash.slice(1))];
+    if (sent) pick.value = sent.dataset.list!;
+    pick.addEventListener('change', () => history.replaceState(history.state, '', `#${consoleKeys(pick.value)[0]}`));
     for (const l of lists) for (const b of boxes(l)) b.checked = !!saved.ticks?.[l.dataset.list!]?.includes(b.value);
 
     const seller = root.querySelector<HTMLButtonElement>('[data-seller]')!;

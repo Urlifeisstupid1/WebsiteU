@@ -1,5 +1,5 @@
 ---
-// The other console tools, at the foot of each one.
+// The other console tools, at the foot of each one. They open on the console picked in this one, if they have it.
 import MenuButton from './ui/MenuButton.astro';
 import { APPS } from '../data/apps';
 import { pagePath } from '../lib/content';
@@ -8,12 +8,30 @@ const here = pagePath(Astro.url);
 const tools = APPS.filter((app) => ['checker', 'which', 'cards', 'parts', 'wrong', 'care', 'wipe'].includes(app.id) && app.href !== here);
 ---
 
-<nav aria-labelledby="more-tools">
+<nav aria-labelledby="more-tools" data-more-tools>
   <h2 id="more-tools">More for your consoles</h2>
   <div class="tools">
     {tools.map((app) => <MenuButton href={app.href} label={app.label} tile={app.href} />)}
   </div>
 </nav>
+
+<script>
+  import { consoleKeys } from '../lib/console-key';
+
+  // On the way out, before the router reads the link: the address already names the console picked.
+  document.addEventListener(
+    'click',
+    (e) => {
+      const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('[data-more-tools] a');
+      if (!link) return;
+      // What's Wrong? and Which Model Is It? have ids of their own, with answers after them.
+      const id = location.hash.replace(/^#(console=)?/, '').split(/[/&]/)[0];
+      const own = [...document.querySelectorAll<HTMLElement>('.consoles [data-pick]')].find((b) => b.dataset.pick === id);
+      link.hash = own ? consoleKeys(own.textContent!.trim())[0] : id;
+    },
+    true,
+  );
+</script>
 
 <style>
   nav {

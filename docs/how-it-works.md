@@ -144,7 +144,8 @@ and its page is in `SHUT` in `src/site.ts`, which keeps it shut after the site o
 - **Shelf Care** (`/care/`, `src/data/care.ts`) and **Clean Slate** (`/wipe/`, `src/data/wipe.ts`): what to do
   before a console is stored, and before it's sold. Both are drawn by `src/components/ConsoleAdvice.astro`, with
   the same row of consoles as Right Card (`src/scripts/pick-card.ts`), also kept in the address.
-  The same rule on sources as What's Wrong?.
+  The same rule on sources as What's Wrong?. The links at the foot of every console tool
+  (`src/components/MoreTools.astro`) take the console along in the address (`src/lib/console-key.ts`; `pnpm test:consoles`).
 - **Photo Mode** (`/photo/`, `src/pages/photo.astro`, `src/components/plaza/photo.ts`): the plaza itself
   with a camera to fly. `Base.astro`'s `photo` leaves the router out, so it always loads afresh and never
   shares the home page's plaza. `main.ts` takes its view from it, and passes no time to the crowd while

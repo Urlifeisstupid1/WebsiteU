@@ -23,6 +23,7 @@ pnpm test:nearest   # what the 404 page suggests
 pnpm test:governor  # the plaza keeps up on slow machines, on made-up frame rates
 pnpm test:rotation  # the plaza's bubbles don't repeat too soon
 pnpm test:models    # Which Model Is It?: every model can be found, and the Switch serial bands
+pnpm test:consoles  # a console picked in one tool is the same one in the next
 pnpm test:loop      # The row of consoles that loops on a phone
 pnpm test:parts     # Lost Parts: no number twice, and what typed numbers answer
 pnpm test:faults    # What's Wrong?: every entry is whole, and what typed codes find

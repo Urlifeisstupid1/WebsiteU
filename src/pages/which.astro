@@ -74,6 +74,7 @@ import { CONSOLES } from '../data/models';
 <script>
   import { CONSOLES, narrow } from '../data/models';
   import { switchSerial } from '../lib/switch-serial';
+  import { findConsole } from '../lib/console-key';
   import { loopRow } from '../scripts/loop-row';
 
   document.addEventListener('astro:page-load', () => {
@@ -87,7 +88,8 @@ import { CONSOLES } from '../data/models';
     /** The console and answers in the address. Anything it doesn't know is dropped. */
     function read() {
       const params = new URLSearchParams(location.hash.slice(1));
-      current = CONSOLES.find((c) => c.id === params.get('console')) ?? CONSOLES[0];
+      // Its own id, or the name another tool sent (MoreTools.astro).
+      current = CONSOLES.find((c) => c.id === params.get('console')) ?? CONSOLES[findConsole(CONSOLES.map((c) => c.name), location.hash.slice(1))] ?? CONSOLES[0];
       picks = {};
       for (const q of current.questions) if (q.answers.some((a) => a.id === params.get(q.id))) picks[q.id] = params.get(q.id)!;
     }

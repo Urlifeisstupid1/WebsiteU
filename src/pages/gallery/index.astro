@@ -246,6 +246,14 @@ const hello = `${ALBUMS.length} albums. Point at one to see what's in it.`;
     white-space: nowrap;
   }
 
+  @media (max-width: 420px) {
+    .name {
+      border-radius: 14px;
+      text-align: center;
+      white-space: normal;
+    }
+  }
+
   .album:hover .name,
   .album:focus-visible .name {
     background: var(--color-sky);

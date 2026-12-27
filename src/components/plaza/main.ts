@@ -300,7 +300,6 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   sizeBehind();
   // Heads small on screen are drawn as flat pictures, all in one draw call.
   const cards = new HeadCards(scene, renderer, crowd.crowdSet, small || weak ? 56 : 80);
-  let carded = false;
   // A different greeting on every visit, or your one-time announcement (scripts/announcement.ts), or for a returning visitor, what's new since (scripts/updates/).
   const news = announcementGreeting(data.welcome[0]);
   // The generic lines (the everyday chatter, the under-construction talk and the pictures) say every line of their
@@ -1676,7 +1675,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     last = t;
     // Crowd heads are made a few per frame, so the opening never stalls on them.
     if (!built) built = crowd.build(performance.now() + 5);
-    if (!carded) carded = cards.bake(performance.now() + 3);
+    cards.bake(performance.now() + 3);
     draw(advance(real).target);
     // The crowd is in: the radio takes over from the theme. Coming back to a plaza already there,
     // it does so at once.
@@ -1774,7 +1773,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
           scored = false;
           music.settle();
           built = crowd.build(Infinity);
-          carded = cards.bake(Infinity);
+          cards.bake(Infinity);
           while (since() < to) tick(1 / 60);
           cancelAnimationFrame(raf);
           raf = 0;

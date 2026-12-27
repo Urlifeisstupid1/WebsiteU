@@ -481,6 +481,11 @@ export class MiiSet {
     miis: Uint8Array[],
     private opts: MiiSetOptions,
   ) {
+    // The faces are drawn once and kept on the graphics card, which loses them if it drops the page
+    // (a phone short of memory, say): every head is made again once it is back.
+    const again = () => this.slots.forEach((s) => this.remake(s, s.full, s.detail));
+    renderer.domElement.addEventListener('webglcontextrestored', again);
+    this.disposables.push({ dispose: () => renderer.domElement.removeEventListener('webglcontextrestored', again) });
     const rows = [0, 0];
     this.headScale = opts.headScale ?? HEAD_SCALE;
     this.slots = miis.map((data, i) => {

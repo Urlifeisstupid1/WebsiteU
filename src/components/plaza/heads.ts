@@ -186,6 +186,11 @@ export class HeadCards {
       magFilter: THREE.LinearFilter,
     });
     this.baked = new Array(n).fill(false);
+    // The graphics card dropped the page and took the pictures with it: they are taken again.
+    renderer.domElement.addEventListener('webglcontextrestored', () => {
+      this.baked.fill(false);
+      this.next = 0;
+    });
     this.using = new Array(n).fill(false);
     this.eye = new THREE.OrthographicCamera(-FRAME.half, FRAME.half, FRAME.mid + FRAME.half, FRAME.mid - FRAME.half, -300, 300);
 

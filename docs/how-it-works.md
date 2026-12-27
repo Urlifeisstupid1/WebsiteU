@@ -84,6 +84,7 @@ pale screen with one column of text down the middle.
 - **Icons** are [Hugeicons](https://hugeicons.com), drawn at build time by `HugeIcon.astro`. Link
   buttons are `MenuButton.astro`, with the badge picked from the address by `src/lib/links.ts`
   (platform marks from `src/lib/platforms.ts`, saved site icons from `pnpm favicons`).
+- **A blog post's photos** come in several sizes, for the browser to take the one that fits (`src/lib/fitting-photos.ts`).
 - **Links out of the site** open in a new tab with a small arrow (`src/lib/external-links.ts`,
   `src/lib/external.ts`).
 - **Quick search** (`src/components/search/`, `/search.json`): Ctrl or Cmd K on any page. While the

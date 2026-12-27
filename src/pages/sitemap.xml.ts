@@ -1,16 +1,20 @@
 // /sitemap.xml: every static page plus every published entry. Static pages are found
 // from src/pages, so adding a page adds it here without touching this file.
 import { absUrl, getAllEntries, isoDate, urlOf } from '../lib/content';
+import { ALBUMS } from '../lib/gallery';
 import { isOpen } from '../site';
 
 // The X player is the plaza again, for X to frame, and /x/ only sends you on to it; the home page is
 // the one to index. Plaza Doodles' review (Coburn's only) and 3DS page are noindex, so they stay out too.
 const EXCLUDE = new Set(['/404/', '/player/', '/x/', '/wip/', '/apps/doodles/review/', '/apps/doodles/3ds/']);
 
+const albums = ALBUMS.map((a) => `/gallery/${a.slug}/`);
+
 const staticPaths = Object.keys(import.meta.glob('./**/*.astro'))
   .filter((file) => !file.includes('['))
   .map((file) => file.replace(/^\./, '').replace(/(index)?\.astro$/, '').replace(/\/?$/, '/'))
   .filter((path) => !EXCLUDE.has(path))
+  .concat(albums)
   // While the site is under construction, only the plaza and the sections already open (OPEN in site.ts).
   .filter((path) => path === '/' || isOpen(path))
   .sort();

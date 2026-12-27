@@ -358,10 +358,11 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     say('');
   });
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && scanning) {
+    if (e.key !== 'Escape') return;
+    if (scanning) {
       stopScan();
       say('');
-    }
+    } else if (pickPanel?.contains(document.activeElement)) closePicker();
   };
   addEventListener('keydown', onKey);
   // The camera goes off as soon as the tab is hidden, not left running in the background.
@@ -507,7 +508,11 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     }
   }
   pickButton?.addEventListener('click', () => setPicker(pickPanel ? pickPanel.hidden === true : false));
-  pickClose?.addEventListener('click', () => setPicker(false));
+  const closePicker = () => {
+    setPicker(false);
+    pickButton?.focus();
+  };
+  pickClose?.addEventListener('click', closePicker);
   pickSearch?.addEventListener('input', filterPicker);
   const onPaste = (e: ClipboardEvent) => {
     const item = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith('image/'));

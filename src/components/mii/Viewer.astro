@@ -901,6 +901,10 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
   }
 
+  .mii-code-row input[data-code]:focus-visible {
+    box-shadow: var(--glow) !important;
+  }
+
   .mii-code-row input[data-code] {
     width: 100%;
     height: 44px;

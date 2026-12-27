@@ -30,8 +30,9 @@ import BackButton from '../components/ui/BackButton.astro';
   import { nearest } from '../lib/nearest';
   import type { SearchItem } from '../lib/search';
 
-  const nav = document.querySelector<HTMLElement>('[data-meant]');
-  if (nav) {
+  document.addEventListener('astro:page-load', () => {
+    const nav = document.querySelector<HTMLElement>('[data-meant]');
+    if (!nav) return;
     fetch('/search.json')
       .then((r) => r.json())
       .then((items: SearchItem[]) => {
@@ -42,7 +43,7 @@ import BackButton from '../components/ui/BackButton.astro';
         nav.hidden = !found.length;
       })
       .catch(() => {}); // Without the list, the page is as it was.
-  }
+  });
 </script>
 
 <style>

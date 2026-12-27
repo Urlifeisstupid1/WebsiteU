@@ -59,8 +59,11 @@ const line = async (y) => {
   await page.mouse.move(box.x + 150, box.y + y, { steps: 4 });
   await page.mouse.up();
 };
-await page.waitForTimeout(500);
-await line(20);
+// It can be drawn on a moment after it shows (Draw.astro).
+for (let i = 0; i < 40 && (await page.locator('[data-submit]').isDisabled()); i++) {
+  await page.waitForTimeout(250);
+  await line(20);
+}
 await line(50);
 const drawn = await ink();
 await page.click('[data-submit]');
@@ -121,19 +124,27 @@ check('Escape closes the plaza Miis, back to their button', await page.evaluate(
 // The plaza, dropped by the graphics card and given back. Frozen in Photo Mode, it must look the same.
 await page.goto(`${BASE}/photo/`);
 await page.waitForSelector('.plaza[data-state="live"]', { timeout: 60000 });
-await page.waitForTimeout(8000);
-await page.keyboard.press('f');
 await page.waitForTimeout(3000);
+await page.keyboard.press('f');
 const clip = { x: 200, y: 60, width: 700, height: 500 };
 const see = async () => (await page.screenshot({ clip })).toString('base64');
-const before = await see();
+/** The picture once it has stopped changing: heads are still being made for a while after the freeze. */
+const still = async () => {
+  for (let last = await see(), same = 0; ; ) {
+    await page.waitForTimeout(700);
+    const now = await see();
+    same = now === last ? same + 1 : 0;
+    if (same === 3) return now;
+    last = now;
+  }
+};
+const before = await still();
 await page.evaluate(async () => {
   const lose = document.querySelector('.plaza canvas').getContext('webgl2').getExtension('WEBGL_lose_context');
   lose.loseContext();
   await new Promise((done) => setTimeout(done, 300));
   lose.restoreContext();
 });
-await page.waitForTimeout(5000);
 /** How much of the picture changed, in thousandths: a few, as far-off heads are drawn again. */
 const changed = await page.evaluate(
   async (shots) => {
@@ -149,7 +160,7 @@ const changed = await page.evaluate(
     for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++;
     return (n * 4000) / a.length;
   },
-  [before, await see()],
+  [before, await still()],
 );
 check(`the Miis get their faces back (${changed.toFixed(2)} in 1,000 changed)`, changed < 15);
 

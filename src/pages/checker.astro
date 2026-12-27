@@ -34,12 +34,16 @@ import { CHECKS, EVERY } from '../data/checks';
     }
     <div class="tool-row foot">
       <p role="status" data-count></p>
+      <button type="button" class="tool-chip" data-seller>Copy for the seller</button>
       <button type="reset" class="tool-chip" data-sfx="back">Start again</button>
     </div>
+    <textarea data-message aria-label="Message for the seller" rows="10" readonly hidden></textarea>
   </form>
 </Page>
 
 <script>
+  import { sellerMessage } from '../data/checks';
+
   const KEY = 'checker';
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLFormElement>('[data-checker]');
@@ -56,12 +60,21 @@ import { CHECKS, EVERY } from '../data/checks';
     if (lists.some((l) => l.dataset.list === saved.console)) pick.value = saved.console!;
     for (const l of lists) for (const b of boxes(l)) b.checked = !!saved.ticks?.[l.dataset.list!]?.includes(b.value);
 
+    const seller = root.querySelector<HTMLButtonElement>('[data-seller]')!;
+    const message = root.querySelector('textarea')!;
+    const status = root.querySelector('[data-count]')!;
+    const chosen = () => lists.find((l) => l.dataset.list === pick.value)!;
+    let back = 0;
+
     function show() {
-      const on = lists.find((l) => l.dataset.list === pick.value)!;
+      clearTimeout(back);
+      message.hidden = true;
+      const on = chosen();
       for (const l of lists) l.hidden = l !== on;
       const all = boxes(on);
       const done = all.filter((b) => b.checked).length;
-      root!.querySelector('[data-count]')!.textContent = done === all.length ? 'All checked. Looks like a good one.' : `${done} of ${all.length} checked`;
+      seller.disabled = done === all.length;
+      status.textContent = done === all.length ? 'All checked. Looks like a good one.' : `${done} of ${all.length} checked`;
       const ticks = Object.fromEntries(lists.map((l) => [l.dataset.list, boxes(l).filter((b) => b.checked).map((b) => b.value)]));
       try {
         localStorage.setItem(KEY, JSON.stringify({ console: pick.value, ticks }));
@@ -69,6 +82,30 @@ import { CHECKS, EVERY } from '../data/checks';
         // Storage blocked: the ticks last until the page is left.
       }
     }
+    seller.addEventListener('click', async () => {
+      const text = sellerMessage(pick.value, boxes(chosen()).filter((b) => !b.checked).map((b) => b.value));
+      show();
+      // A phone's share sheet goes straight to the chat with the seller. Closing it is not an error.
+      if (matchMedia('(pointer: coarse)').matches && navigator.share) {
+        try {
+          return await navigator.share({ text });
+        } catch (e) {
+          if ((e as Error).name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = 'Copied for the seller.';
+        back = window.setTimeout(show, 2500);
+      } catch {
+        status.textContent = "Couldn't copy it. It's below to copy by hand.";
+        message.value = text;
+        message.hidden = false;
+        message.focus();
+        message.select();
+        message.scrollTop = 0;
+      }
+    });
     root.addEventListener('change', show);
     // Only the console on show is cleared, not the others.
     root.addEventListener('reset', (e) => {
@@ -123,13 +160,32 @@ import { CHECKS, EVERY } from '../data/checks';
     text-decoration: line-through;
   }
 
-  .foot {
-    align-items: center;
-    justify-content: space-between;
-  }
-
+  /* The count has its own line, so a longer message never moves the buttons along. */
   .foot p {
+    flex-basis: 100%;
     margin: 0;
     font-weight: 700;
+  }
+
+  .tool-chip:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  /* The narrowest phones: slimmer chips, so the two stay side by side. */
+  @media (max-width: 360px) {
+    .foot .tool-chip {
+      padding-inline: 0.6rem;
+    }
+  }
+
+  textarea {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-surface);
+    color: var(--color-ink-strong);
+    font-size: 1rem;
   }
 </style>

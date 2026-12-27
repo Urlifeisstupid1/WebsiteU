@@ -29,6 +29,7 @@
     "test:radio": "node scripts/test-radio.mjs",
     "test:photo": "node scripts/test-photo.mjs",
     "test:pages": "node scripts/test-pages.mjs"
+    "test:checker": "node scripts/test-checker.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.7",

@@ -228,7 +228,9 @@
     font-weight: 700;
   }
 
-  .tool-chip:focus-visible {
+  .tool-chip:focus-visible,
+  .tool-chip:not([aria-pressed='true'], :disabled):hover,
+  .tool-go:not(:disabled):hover {
     box-shadow: var(--glow);
   }
 
@@ -809,6 +811,7 @@
   }
 
   .filter-pill {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -839,6 +842,13 @@
 
   .filter-pill:active {
     scale: 0.95;
+  }
+
+  /* Room for a finger, without moving anything. */
+  .filter-pill::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
   }
 
   .filter-pill[aria-pressed='true'] {

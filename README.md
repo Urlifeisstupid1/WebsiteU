@@ -19,6 +19,7 @@ pnpm test:shut      # the Worker keeps shut pages shut, on a made-up site
 pnpm test:radio     # the Music app's radio, against a made-up YouTube
 pnpm test:nearest   # what the 404 page suggests
 pnpm test:photo     # after a build: Photo Mode's camera, freezing and photos, in a browser
+pnpm test:pages     # after a build: popups, B and Escape, the 404 page and more, in a browser
 ```
 
 Every push to `main` goes live in about two minutes: Cloudflare builds it (`pnpm run build`) and deploys it as a Worker (`npx wrangler deploy`, `wrangler.jsonc`). GitHub Actions checks each push builds.

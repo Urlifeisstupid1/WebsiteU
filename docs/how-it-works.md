@@ -216,7 +216,10 @@ added since the last visit, and your Mii's greeting says what's new.
 - `pnpm test:radio` (`scripts/test-radio.mjs`): checks the Music app's radio against a made-up YouTube:
   pausing, broken videos, the end of the mix and a slow connection.
 - `pnpm test:nearest` (`scripts/test-nearest.mjs`): checks what the 404 page suggests (`src/lib/nearest.ts`).
-- GitHub runs the doodle, gallery, shut pages, radio and 404 tests on every push (`.github/workflows/check.yml`).
+- `pnpm test:pages` (`scripts/test-pages.mjs`): after `pnpm build`, it uses the pages in a browser as
+  a visitor would: Plaza Doodles' popups, closing things with B and Escape, the 404 page, the search,
+  the Mii Studio, and the plaza after the graphics card drops it.
+- GitHub runs all of these and `pnpm test:photo` on every push (`.github/workflows/check.yml`).
 - `pnpm test:miis` (`scripts/test-miis.mjs`): with the site running locally, it loads every plaza Mii
   in the Mii Studio and checks its QR code reads back as the same Mii.
 

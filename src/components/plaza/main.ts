@@ -172,6 +172,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   let ratioLevel = weak ? ratios.findIndex((r) => r <= 1.5) : 0;
   renderer.setPixelRatio(ratios[ratioLevel]);
   renderer.setSize(w, h, false);
+  // Three.js forgets the sky's colour when the graphics card drops the page and gives it back.
+  canvas.addEventListener('webglcontextrestored', () => renderer.setClearColor(HAZE, 1));
   // Every shader here writes display colors directly, as the Mii shader does.
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.setClearColor(HAZE, 1);

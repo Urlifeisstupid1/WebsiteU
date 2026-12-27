@@ -1,0 +1,159 @@
+// The pages used as a visitor would, in a browser: Plaza Doodles' popups, the gallery's viewer, the
+// 404 page's suggestions, the search, the Mii Studio's picker, and the plaza after the graphics card
+// drops it. Run `pnpm build` first, then `pnpm test:pages`. Needs Playwright with Chromium, as
+// `pnpm test:miis` does.
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { extname, join, normalize } from 'node:path';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const DIST = new URL('../dist/', import.meta.url).pathname;
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const server = createServer(async (req, res) => {
+  const path = normalize(new URL(req.url, 'http://x').pathname);
+  try {
+    const body = await readFile(join(DIST, path.endsWith('/') ? `${path}index.html` : path));
+    res.writeHead(200, { 'Content-Type': path.endsWith('/') ? 'text/html' : (TYPES[extname(path)] ?? 'application/octet-stream') }).end(body);
+  } catch {
+    res.writeHead(404, { 'Content-Type': 'text/html' }).end(await readFile(join(DIST, '404.html')));
+  }
+});
+await new Promise((done) => server.listen(0, done));
+const BASE = `http://localhost:${server.address().port}`;
+
+let failed = 0;
+const check = (what, ok) => {
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
+  if (!ok) failed++;
+};
+/** Whether `what` comes true in the page before long. */
+const soon = (page, what, arg) => page.waitForFunction(what, arg, { timeout: 8000 }).then(() => true, () => false);
+
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await (await browser.newContext({ viewport: { width: 1100, height: 760 } })).newPage();
+page.on('pageerror', (e) => check(`no errors (${e.message})`, false));
+
+// Plaza Doodles.
+let answer = null; // lets go of the drawing being sent
+await page.route('**/api/doodles', async (route) => {
+  if (route.request().method() !== 'POST') return route.fulfill({ json: [] });
+  await new Promise((done) => (answer = done));
+  return route.fulfill({ status: 429, json: { error: 'Slow down.' } });
+});
+await page.goto(`${BASE}/apps/`);
+await page.click('a[href="/apps/doodles/"]');
+await page.waitForSelector('[data-doodles][data-live]');
+const post = page.locator('[data-post]');
+const ink = () =>
+  page.$eval('[data-draw]', (c) => {
+    const { data } = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+    let n = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 100 && data[i] < 100) n++;
+    return n;
+  });
+const line = async (y) => {
+  const box = await page.locator('[data-draw]').boundingBox();
+  await page.mouse.move(box.x + 30, box.y + y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 150, box.y + y, { steps: 4 });
+  await page.mouse.up();
+};
+await page.waitForTimeout(500);
+await line(20);
+await line(50);
+const drawn = await ink();
+await page.click('[data-submit]');
+await page.keyboard.press('Control+z');
+check('undo leaves a drawing about to be sent alone', drawn > 0 && (await ink()) === drawn);
+let out = 0;
+for (let i = 0; i < 8; i++) {
+  await page.keyboard.press('Tab');
+  if (await page.evaluate(() => document.activeElement !== document.body && !document.activeElement.closest('[data-post]'))) out++;
+}
+check('Tab stays in the popup', out === 0);
+await page.click('[data-send]');
+for (const key of ['b', 'Escape', 'Escape', 'Escape', 'Escape']) await page.keyboard.press(key);
+await page.waitForTimeout(200);
+check('it stays open while sending', await post.isVisible());
+for (let i = 0; !answer && i < 100; i++) await page.waitForTimeout(50);
+answer?.();
+check('a refused drawing says why', await soon(page, () => document.querySelector('[data-oops]').open && document.querySelector('[data-oops-text]').textContent === 'Slow down.'));
+await page.keyboard.press('b');
+check('B closes that, and the drawing is kept', !(await page.locator('[data-oops]').isVisible()) && page.url().endsWith('/apps/doodles/') && (await ink()) === drawn);
+await page.keyboard.press('Control+z');
+check('undo works again', (await ink()) < drawn);
+await page.keyboard.press('b');
+check('then B goes back a page', await soon(page, () => location.pathname === '/apps/'));
+
+// The gallery's viewer.
+await page.route('**/api/gallery/**', (route) => (route.request().url().endsWith('.json') ? route.fulfill({ json: { photos: [] } }) : route.abort()));
+await page.goto(`${BASE}/gallery/game-photography/`);
+await page.evaluate(() => document.querySelector('dialog.viewer, [data-viewer]').showModal());
+await page.keyboard.press('b');
+await page.waitForTimeout(600);
+check('B closes a photo and stays in its album', page.url().endsWith('/gallery/game-photography/') && !(await page.evaluate(() => !!document.querySelector('dialog[open]'))));
+
+// The 404 page.
+const meant = () => document.querySelectorAll('[data-meant]:not([hidden]) a').length > 0;
+await page.goto(`${BASE}/projcts/`);
+check('a misspelt address gets suggestions', await soon(page, meant));
+await page.click('[data-meant] a');
+await soon(page, () => location.pathname !== '/projcts/' && !document.querySelector('[data-not-found]'));
+await page.goBack();
+check('and still does on coming back', await soon(page, meant));
+
+// The search.
+await page.goto(`${BASE}/about/`);
+await page.keyboard.press('Control+k');
+await page.keyboard.type('about');
+check('the search points at its first result', await soon(page, () => document.activeElement.getAttribute('aria-activedescendant') === 'search-opt-0'));
+await page.keyboard.type('zzzz');
+check('and at nothing once there are none', await soon(page, () => !document.activeElement.hasAttribute('aria-activedescendant')));
+
+// The Mii Studio's picker.
+await page.goto(`${BASE}/mii/`);
+await page.waitForFunction(() => !document.querySelector('[data-mii]').hasAttribute('data-loading'), null, { timeout: 60000 });
+await page.click('[data-pick]');
+await page.keyboard.press('Escape');
+check('Escape closes the plaza Miis, back to their button', await page.evaluate(() => document.querySelector('[data-pick-panel]').hidden && document.activeElement.matches('[data-pick]')));
+
+// The plaza, dropped by the graphics card and given back. Frozen in Photo Mode, it must look the same.
+await page.goto(`${BASE}/photo/`);
+await page.waitForSelector('.plaza[data-state="live"]', { timeout: 60000 });
+await page.waitForTimeout(8000);
+await page.keyboard.press('f');
+await page.waitForTimeout(3000);
+const clip = { x: 200, y: 60, width: 700, height: 500 };
+const see = async () => (await page.screenshot({ clip })).toString('base64');
+const before = await see();
+await page.evaluate(async () => {
+  const lose = document.querySelector('.plaza canvas').getContext('webgl2').getExtension('WEBGL_lose_context');
+  lose.loseContext();
+  await new Promise((done) => setTimeout(done, 300));
+  lose.restoreContext();
+});
+await page.waitForTimeout(5000);
+/** How much of the picture changed, in thousandths: a few, as far-off heads are drawn again. */
+const changed = await page.evaluate(
+  async (shots) => {
+    const [a, b] = await Promise.all(
+      shots.map(async (src) => {
+        const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${src}`)).blob());
+        const c = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d');
+        c.drawImage(bmp, 0, 0);
+        return c.getImageData(0, 0, bmp.width, bmp.height).data;
+      }),
+    );
+    let n = 0;
+    for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++;
+    return (n * 4000) / a.length;
+  },
+  [before, await see()],
+);
+check(`the Miis get their faces back (${changed.toFixed(2)} in 1,000 changed)`, changed < 15);
+
+await browser.close();
+server.close();
+console.log(failed ? `\n${failed} failed` : '\nAll passed');
+process.exit(failed ? 1 : 0);

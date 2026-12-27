@@ -290,6 +290,7 @@ addEventListener(
       queued = false;
       const y = scrollY;
       const html = document.documentElement;
+      html.toggleAttribute('data-scrolled', y >= 60);
       if (!narrow.matches || y < 60) delete html.dataset.reading;
       else if (y > lastY + 6) html.dataset.reading = '';
       else if (y < lastY - 6) delete html.dataset.reading;

@@ -630,23 +630,46 @@
     pointer-events: none;
   }
 
+  /* Where there's no room beside the page for its name, it pops up as a round button like the plaza's. */
+  @media (max-width: 1199px) {
+    .back-btn[data-dock] {
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 30%, var(--color-gloss-top) 40%, light-dark(#eaeff1, #262c30));
+    }
+
+    .back-btn[data-dock] .chev {
+      width: 22px;
+      height: 22px;
+      color: light-dark(#8a9499, #a3b0b6);
+      margin-left: -2px;
+    }
+
+    .back-btn[data-dock] :is(.tile, .back-home) {
+      display: none;
+    }
+
+    .back-btn[data-dock] > span:last-child {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
+
   @media (max-width: 879px) {
     .back-btn[data-dock] {
-      top: calc(var(--bezel-top) + 16px);
-      left: calc(var(--bezel) + 112px);
+      top: calc(var(--bezel-top) + 14px);
+      left: calc(var(--bezel) + 120px);
+      width: 48px;
+      height: 48px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .back-btn[data-dock] {
       transition: opacity 0.25s ease;
-    }
-  }
-
-  /* A small phone has no room for the picture between the moon and the menu. */
-  @media (max-width: 359px) {
-    .back-btn[data-dock] :is(.tile, .back-home) {
-      display: none;
     }
   }
 
@@ -770,6 +793,25 @@
       -1px 0 0 var(--color-line),
       1px 0 0 var(--color-line);
     view-transition-name: col;
+  }
+
+  /* On a phone the page fades out behind the row of buttons once it scrolls under them (motion.ts). */
+  @media screen and (max-width: 879px) {
+    .col::before {
+      content: '';
+      position: fixed;
+      z-index: 49;
+      inset: 0 0 auto;
+      height: calc(var(--bezel-top) + 96px);
+      background: linear-gradient(to bottom, var(--color-surface) 65%, transparent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    html[data-scrolled]:not([data-reading]) .col::before {
+      opacity: 1;
+    }
   }
 
   .col-body {

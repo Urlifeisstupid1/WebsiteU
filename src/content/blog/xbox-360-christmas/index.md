@@ -26,7 +26,7 @@ At first we planned to use an old white one, but most of them are unreliable. It
 
 People used to think it was the solder between the graphics chip and the board that failed, so they'd wrap the console in towels to overheat it and hope that fixed it (don't do that). The actual fault was inside the chip. The silicon sits on loads of tiny bumps of solder with a type of glue around them to support them, and the glue they picked went soft at the temperature the console normally runs at. Every time you played it and turned it off, it heated up and cooled down and the bumps moved slightly, until one cracked.
 
-The only good white one is the Jasper, because they'd fixed it by then. That makes them hard to find, and even a Jasper is a lot less reliable than a Trinity.
+The best white one is the Jasper, because they'd fixed it by then. That makes them hard to find, and even a Jasper is a lot less reliable than a Trinity.
 
 ![The SoC from an Xbox 360 Slim: a square metal chip marked Microsoft, Xbox 360 and XCGPU, on a green circuit board.](./soc.webp)
 *The SoC from another Slim, not his. Photo by [Raimond Spekking](https://commons.wikimedia.org/wiki/File:Xbox_360_S,_model_1439_-_motherboard_-_Microsoft_XCGPU_C-A02-0337.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), made smaller.*
@@ -37,13 +37,13 @@ Having them on the same chip actually made them faster at talking to each other 
 
 I got the Slim from CeX and used Bad Update to check which board it had. Bad Update is an exploit, so it uses a bug in the console to run your own software. If it had been a Corona, I would have returned it.
 
-The Corona is the Slim board that came after the Trinity, and I don't like it because Microsoft hardened the security, which makes it harder to mod. The main way to mod a 360 at the time was the Reset Glitch Hack (RGH). When the console turns on it checks that its own software is genuine, and with RGH you solder in a little chip that sends the processor a really quick reset signal in the middle of that check. It's too quick to restart the console, but it confuses the processor enough that it carries on as if the check passed.
+The Corona is the Slim board that came after the Trinity, and I don't like it because Microsoft hardened the security, which makes it harder to mod. The main way to mod a 360 back then was the Reset Glitch Hack (RGH). When the console turns on it checks that its own software is genuine, and with RGH you solder in a little chip that sends the processor a really quick reset signal in the middle of that check. It's too quick to restart the console, but it confuses the processor enough that it carries on as if the check passed.
 
 The timing has to be exact, and the older boards made that easier. They had test points called POST_OUT that say which step of booting the console is on, so the chip could just count the steps. They also had a separate video chip called HANA, and modders used that to slow the processor down.
 
 On the Corona, HANA got moved inside another chip, so that didn't work any more. On the later ones they took the tracks for POST_OUT off the board as well, so people had to make adapters that touch the processor directly. The cheaper 4 GB ones use a different type of memory chip for the console's software too, so the old tools couldn't read it.
 
-People got around all of that. Then the Winchester came out, which is the board in the last model, the 360 E. Even if you solder right up to the processor on one of those, POST_OUT gives one blip when it turns on and then nothing, because it's been locked in the factory. RGH needs those steps to count, so that was the end of it.
+People got around all of that. Then the Winchester came out, which is the board in the later versions of the last model, the 360 E. Even if you solder right up to the processor on one of those, POST_OUT gives one blip when it turns on and then nothing, because it's been locked in the factory. RGH needs those steps to count, so that was the end of it.
 
 Mine was a Trinity.
 
@@ -90,7 +90,7 @@ It works by changing something at the exact moment the console is reading the ha
 
 It doesn't work on the Corona or the Winchester, because Microsoft fixed that bug in the hardware. Peer Pressure didn't even exist when I was checking for a Trinity, so being picky paid off.
 
-I didn't end up needing the YouTube video either. Peer Pressure can run the real boot animation, which is a XEX (the 360's version of an app) that the console plays in real time. Every 360 does that when it starts, this one just plays the old version.
+In the end I didn't need the YouTube video at all. Peer Pressure can run the real boot animation, which is a XEX (the 360's version of an app) that the console plays in real time. Every 360 does that when it starts, this one just plays the old version.
 
 Switching was easy, but it meant giving some things up. I had a custom guide, which is the menu you get from the middle button, styled like the New Xbox Experience from 2008. It needs DashLaunch and Peer Pressure doesn't support that, so it had to go.
 
@@ -104,7 +104,7 @@ My mum did the cutting and gluing and everything else was a joint effort. She us
 
 ![Sanding the edge of the hole in the Xbox 360 Slim's side panel.](./sanding.webp)
 
-We had to remove the RF shield because it would have been in the way of the window and the LEDs. It's a metal cover over the board that blocks radio noise. Everything in a console is switching on and off millions of times a second and that gives off a bit of interference, so the shield keeps it away from things like your Wi-Fi and keeps other noise out. Taking it out can be a problem with the old analogue cables, where the noise can show up in the picture. We're using HDMI, which is digital, so it doesn't matter for us.
+We had to remove the RF shield because it would have been in the way of the window and the LEDs. It's a metal cover over the board that blocks radio noise. Everything in a console is switching on and off millions of times a second and that gives off a bit of interference, so the shield keeps it away from things like your Wi-Fi and keeps other noise out. Taking it out can be a problem with the old analogue cables, where the noise can show up in the picture. We're using HDMI, which is digital, so it won't affect the picture.
 
 ![The Xbox 360 Slim with its case off, an LED strip glowing blue around the disc drive and the fan.](../../projects/xbox-360-christmas/leds-inside.webp)
 ![The Xbox 360 Slim from above, the lights showing through the hole for the window.](../../projects/xbox-360-christmas/window-top.webp)
@@ -127,13 +127,13 @@ My mum's favourite part was doing the project with me.
 
 ![The presents wrapped up in Christmas paper with a big red bow.](../../projects/xbox-360-christmas/wrapped.webp)
 
-It was hidden under my mum's bed in a bin bag, and we only worked on it when we knew my brother wouldn't be home, so there were no close calls. He had no idea before he unwrapped it.
+The console was hidden under my mum's bed in a bin bag, and we only worked on it when we knew my brother wouldn't be home, so there were no close calls. He had no idea before he unwrapped it.
 
 He didn't know it was custom until he opened the box.
 
 ![My brother opening the Xbox 360 box on Christmas Day, the stickered console and the LEGO man inside, wrapping paper on the floor.](./opening.webp)
 
-He was amazed. He thought it was really cool, and he recognised the old boot animation too. He was excited to play games he hasn't played since he was a kid, and he went for *Aliens vs. Predator*.
+He was amazed. He thought it was really cool, and he recognised the old boot animation too. He was excited to play games he hadn't played since he was a kid, and he went for *Aliens vs. Predator*.
 
 After months of work, I was thrilled it was finally in his hands.
 

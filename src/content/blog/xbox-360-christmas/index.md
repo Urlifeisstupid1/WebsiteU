@@ -47,6 +47,8 @@ People got around all of that. Then the Winchester came out, which is the board 
 
 Mine was a Trinity.
 
+I wanted to keep RGH as an option, but mainly I was thinking about Bad Update. It meant someone could end up making a softmod, which is a mod with no soldering, and I thought the Corona and the Winchester were probably where that would stop.
+
 I bought the 250 GB hard drive separately, from a different CeX over 10 miles away.
 
 ## Taking it apart
@@ -92,11 +94,11 @@ It doesn't work on the Corona or the Winchester, because Microsoft fixed that bu
 
 In the end I didn't need the YouTube video at all. Peer Pressure can run the real boot animation, which is a XEX (the 360's version of an app) that the console plays in real time. Every 360 does that when it starts, this one just plays the old version.
 
-Switching was easy, but it meant giving some things up. I had a custom guide, which is the menu you get from the middle button, styled like the New Xbox Experience from 2008. It needs DashLaunch and Peer Pressure doesn't support that, so it had to go.
+Switching was easy, but it meant giving some things up. I had a custom guide, which is the menu you get from the middle button, styled like the New Xbox Experience from 2008. It needs DashLaunch and Peer Pressure doesn't support that, so it had to go. The dashboard still has that look, just not the guide.
 
 ## Cutting a window in it
 
-![Cutting along the Xbox 360 Slim's side panel with a craft knife, by torchlight.](../../projects/xbox-360-christmas/window-cutting.webp)
+![Cutting along the Xbox 360 Slim's side panel with a scoring knife, by torchlight.](../../projects/xbox-360-christmas/window-cutting.webp)
 
 The window was my idea and my mum's. We used to do craft projects together when I was little, but we'd never modded a console.
 
@@ -133,7 +135,7 @@ He didn't know it was custom until he opened the box.
 
 ![My brother opening the Xbox 360 box on Christmas Day, the stickered console and the LEGO man inside, wrapping paper on the floor.](./opening.webp)
 
-He was amazed. He thought it was really cool, and he recognised the old boot animation too. He was excited to play games he hadn't played since he was a kid, and he went for *Aliens vs. Predator*.
+He was amazed. He thought it was really cool, and he recognised the old boot animation too. He was excited to play games he hadn't played since he was a kid, and he went for *Aliens vs. Predator*, which was one of mine.
 
 After months of work, I was thrilled it was finally in his hands.
 

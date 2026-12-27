@@ -31,12 +31,12 @@ coverAlt: "Before and after: putting the fan back into the opened Xbox 360 Slim,
 
 - Softmodded with **ABadAvatar** at first, so no soldering, then moved to **Peer Pressure**, a newer exploit that stays installed and runs before the console shows anything at all, so there's no waiting for the exploit each time.
 - **Aurora** as a custom dashboard, set up and configured.
-- The interface themed to look like the **New Xbox Experience** era, the dashboard from 2008.
+- Aurora themed to look like the **New Xbox Experience** era, the dashboard from 2008.
 - The original 2005 boot animation, playing at power on.
 - A window in the case: we cut the side panel open, customised the console with stickers and LED lights, then glued the window on.
 - The lights are powered over a USB port in the back, with a hole in the case for the wire.
 
-![Cutting along the Xbox 360 Slim's side panel with a craft knife, by torchlight.](./window-cutting.webp)
+![Cutting along the Xbox 360 Slim's side panel with a scoring knife, by torchlight.](./window-cutting.webp)
 ![Gluing the clear window onto the inside of the side panel with a hot glue gun, Leeds United stickers beside the vents.](./window-gluing.webp)
 
 **The final result:**

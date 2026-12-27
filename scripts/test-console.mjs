@@ -1,4 +1,4 @@
-// Console Test (/apps/test/) in a browser, at the 3DS's and the Wii U GamePad's widths, with a made-up
+// Console Test (/apps/test/) in a browser, at the 3DS's and the Wii U GamePad's sizes, with a made-up
 // GamePad. Run `pnpm build` first, then `pnpm test:console`. Needs Playwright with Chromium, as
 // `pnpm test:miis` does. It can't check a real console's browser.
 import { createServer } from 'node:http';
@@ -19,7 +19,7 @@ function check(what, ok) {
 
 // The old browsers stop at the first thing they can't read, so nothing newer than ES5 may slip in.
 // No ES5 parser is installed: look for the usual newer forms, outside comments and strings.
-const code = html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\/\/.*|'(?:\\.|[^'\\\n])*'/g, '');
+const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n').replace(/\/\/.*|'(?:\\.|[^'\\\n])*'/g, '');
 check('the script is ES5', !/=>|`|\.\.\.|\b(let|const|class|async|await|of)\b|classList|fetch\(/.test(code));
 const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
 check('the styles are old ones', !/display:\s*(grid|flex)|var\(|--[a-z]/.test(css));
@@ -41,12 +41,14 @@ async function open(width, height, options = {}, gamepad = false) {
 const focused = (page) => page.evaluate(() => document.activeElement.id || document.activeElement.getAttribute('aria-label'));
 const shown = (page, id) => page.isVisible(`#${id}`);
 const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+const fitsDown = (page) => page.evaluate(() => document.documentElement.scrollHeight <= innerHeight);
 
-for (const [width, height, gamepad] of [[320, 240, false], [854, 448, true]]) {
-  const at = `${width}px:`;
+for (const [width, height, gamepad] of [[320, 240, false], [320, 212, false], [854, 448, true], [854, 400, true]]) {
+  const at = `${width}x${height}:`;
   const page = await open(width, height, {}, gamepad);
   check(`${at} sticks and buttons only with a GamePad`, (await shown(page, 'go-sticks')) === gamepad);
   check(`${at} the menu fits across`, await fits(page));
+  if (height !== 240) check(`${at} the menu fits down`, await fitsDown(page));
 
   // Screen colours, by keyboard.
   await page.focus('#go-colours');
@@ -121,7 +123,7 @@ for (const [width, height, gamepad] of [[320, 240, false], [854, 448, true]]) {
   await page.evaluate(() => (window.pad.isDataValid = 0));
   await page.waitForTimeout(150);
   check('not ready is said', (await page.textContent('#pad-state')) === 'GamePad not ready' && (await page.textContent('#read-l')) === 'No reading');
-  check('the sticks screen fits across', await fits(page));
+  check(`${at} the sticks screen fits`, (await fits(page)) && (await fitsDown(page)));
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   check('the keyboard reaches Back and leaves', (await shown(page, 'menu')) && (await focused(page)) === 'go-sticks');
@@ -129,10 +131,33 @@ for (const [width, height, gamepad] of [[320, 240, false], [854, 448, true]]) {
   await page.waitForTimeout(150);
   check('reading stops with the screen', (await page.evaluate(() => window.reads)) === reads);
   await page.click('#go-sticks');
-  check('marks start again', (await page.textContent('#pressed')) === '0 of 16 pressed');
+  check('marks start again after Back', (await page.textContent('#pressed')) === '0 of 16 pressed');
+  // A button that leaves the page: the marks are still there on the way back.
+  await page.evaluate(() => Object.assign(window.pad, { isDataValid: 1, hold: 0x8000 }));
+  await page.waitForTimeout(150);
+  await page.reload();
+  await page.click('#go-sticks');
+  check('marks outlast leaving the page', (await page.textContent('#pressed')) === '1 of 16 pressed');
   await page.keyboard.press('Escape');
   check('Escape leaves the sticks', await shown(page, 'menu'));
 }
+
+// The viewport each browser is given, and storage that throws.
+for (const [userAgent, want] of [
+  ['Mozilla/5.0 (New Nintendo 3DS like iPhone) AppleWebKit/536.30', 'width=320, user-scalable=no'],
+  ['Mozilla/5.0 (Nintendo WiiU) AppleWebKit/536.30', 'width=device-width, initial-scale=1, user-scalable=no'],
+  [undefined, 'width=device-width, initial-scale=1'],
+]) {
+  const page = await open(854, 400, { userAgent });
+  check(`viewport: ${want}`, (await page.getAttribute('meta[name=viewport]', 'content')) === want);
+}
+const locked = await open(854, 400, {}, true);
+await locked.addInitScript(() => Object.defineProperty(window, 'sessionStorage', { get: () => { throw new Error('off'); } }));
+await locked.reload();
+await locked.click('#go-sticks');
+await locked.evaluate(() => (window.pad.hold = 0x8000));
+await locked.waitForTimeout(150);
+check('works with storage off', (await locked.textContent('#pressed')) === '1 of 16 pressed');
 
 // Fingers: a tap on each square, then a drag, each square counted once.
 const phone = await open(390, 740, { hasTouch: true, isMobile: true });

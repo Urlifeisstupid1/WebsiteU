@@ -21,7 +21,11 @@ const BUTTONS = [
 <html lang="en-GB">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- No zooming on the consoles: the Wii U's right stick zooms the page otherwise. The 3DS gets
+         the width the drawing page (doodles/3ds.astro) uses. Phones can still zoom. -->
+    <script is:inline>
+      document.write('<meta name="viewport" content="' + (/Nintendo 3DS/.test(navigator.userAgent) ? 'width=320, user-scalable=no' : 'width=device-width, initial-scale=1' + (/Nintendo/.test(navigator.userAgent) ? ', user-scalable=no' : '')) + '">');
+    </script>
     <meta name="robots" content="noindex" />
     <title>Console Test</title>
     <meta name="description" content={description} />
@@ -213,8 +217,10 @@ const BUTTONS = [
         margin-bottom: 6px;
       }
 
-      #sticks #pad-state {
-        margin-top: 2px;
+      #sticks #pad-state,
+      #sticks #pressed {
+        display: inline-block;
+        margin: 0 0 0 12px;
       }
 
       #pad-state,
@@ -293,6 +299,52 @@ const BUTTONS = [
         background: #0b6e80;
         color: #fff;
       }
+
+      /* The GamePad (854 by about 400): the sticks sit either side of the buttons. */
+      @media (min-width: 700px) {
+        #stick-l {
+          float: left;
+        }
+
+        #stick-r {
+          float: right;
+        }
+
+        #buttons {
+          margin: 0 156px;
+        }
+      }
+
+      /* The 3DS's bottom screen (320 by about 212). */
+      @media (max-width: 340px) {
+        #menu {
+          padding: 6px 12px;
+        }
+
+        #menu h1 {
+          margin-bottom: 4px;
+          font-size: 18px;
+        }
+
+        #menu p {
+          margin-bottom: 6px;
+          font-size: 12px;
+          line-height: 15px;
+        }
+
+        .big {
+          height: 44px;
+          margin-bottom: 6px;
+        }
+
+        #panel {
+          margin-top: -33px;
+        }
+
+        #panel .small {
+          height: 40px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -304,7 +356,7 @@ const BUTTONS = [
         <button type="button" class="big" id="go-colours">Screen colours</button>
         <button type="button" class="big" id="go-touch">Touch screen</button>
         <button type="button" class="big" id="go-sticks" style="display: none">Sticks and buttons</button>
-        <p>Nothing is stored or sent.</p>
+        <p>Nothing is sent anywhere.</p>
       </div>
 
       <button type="button" class="screen" id="colours">
@@ -330,10 +382,12 @@ const BUTTONS = [
         <h1 class="sr">Sticks and buttons</h1>
         <button type="button" class="small" id="sticks-back">Back</button>
         <p id="pad-state" role="status"></p>
+        <p id="pressed" role="status"></p>
+        <p>Some buttons also work the browser. B, L and R can leave this page, ZL and ZR change tabs, and X and Y open browser screens. Press those last.</p>
         <p>Move each stick all the way round, then let go: it should rest in the middle.</p>
         {
           ['Left', 'Right'].map((side) => (
-            <div class="stick">
+            <div class="stick" id={`stick-${side[0].toLowerCase()}`}>
               <div class="ring">
                 <div class="centre" />
                 <div class="dot" id={`dot-${side[0].toLowerCase()}`} />
@@ -347,8 +401,6 @@ const BUTTONS = [
         <ul id="buttons">
           {BUTTONS.map(([name, bit]) => <li data-bit={bit} aria-label={`${name}, not pressed yet`}>{name}</li>)}
         </ul>
-        <p id="pressed" role="status"></p>
-        <p>Press every button. B may leave this page, so press it last.</p>
       </div>
       <p id="say" class="sr" role="status"></p>
     </main>
@@ -378,6 +430,8 @@ const BUTTONS = [
           if (!open) return;
           clearInterval(poll);
           clearTimeout(fade);
+          // Left on purpose, so the next try starts afresh.
+          if (open === sticks) keep(0);
           open.style.display = 'none';
           open = null;
           paint('');
@@ -462,6 +516,17 @@ const BUTTONS = [
         var MIDDLE = 0.1;
         var items = $('buttons').getElementsByTagName('li');
         var poll = 0, seen = 0;
+        // A button can leave the page, so the marks are kept for the tab. Storage may be off or full.
+        var KEY = 'console-test-pressed';
+        function keep(marks) {
+          try {
+            if (marks) window.sessionStorage.setItem(KEY, marks);
+            else window.sessionStorage.removeItem(KEY);
+          } catch (e) {}
+        }
+        function kept() {
+          try { return parseInt(window.sessionStorage.getItem(KEY), 10) || 0; } catch (e) { return 0; }
+        }
         // The last thing written to each part, so the slow browser only redraws what changed.
         var shown = {};
         function write(id, text) {
@@ -483,7 +548,7 @@ const BUTTONS = [
           var hold = ready ? s.hold : 0, n = 0;
           for (var k = 0; k < items.length; k++) {
             var bit = parseInt(items[k].getAttribute('data-bit'), 10);
-            if (hold & bit) seen |= bit;
+            if (hold & bit && !(seen & bit)) keep(seen |= bit);
             var cls = hold & bit ? 'held' : seen & bit ? 'done' : '';
             if (items[k].className !== cls) {
               items[k].className = cls;
@@ -495,7 +560,7 @@ const BUTTONS = [
         }
         if (window.wiiu && window.wiiu.gamepad) $('go-sticks').style.display = 'block';
         $('go-sticks').onclick = function () {
-          seen = 0;
+          seen = kept();
           // Focus on the screen, not Back, so pressing A to test it doesn't leave.
           show(sticks, this, sticks);
           read();

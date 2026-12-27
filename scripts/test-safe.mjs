@@ -5,6 +5,9 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import jsQR from 'jsqr';
+import sharp from 'sharp';
+import { miiDetails, miiFromQr } from '../src/components/mii/data.ts';
 
 const problems = [];
 const PRIVATE = {
@@ -43,6 +46,14 @@ for (const path of files) {
     .forEach((line, i) => {
       for (const [what, is] of Object.entries(PRIVATE)) if (is.test(line)) problems.push(`${path}:${i + 1}: ${what}`);
     });
+}
+
+// A Mii's QR code holds more than its look: Coburn's and Ava's must not give a birthday, or the ID (at
+// 0x04) and address (at 0x10) of the console that made them.
+for (const path of ['src/data/miis/Coburn.png', 'src/data/miis/Ava.png']) {
+  const { data, info } = await sharp(path).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const mii = await miiFromQr(Uint8Array.from(jsQR(new Uint8ClampedArray(data), info.width, info.height).binaryData));
+  if (miiDetails(mii).birthday || [...mii.slice(0x04, 0x0c), ...mii.slice(0x10, 0x16)].some(Boolean)) problems.push(`${path}: the Mii says whose it is`);
 }
 
 const pages = globSync('dist/**/*.html');

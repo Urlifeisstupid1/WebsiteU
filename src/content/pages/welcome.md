@@ -10,7 +10,7 @@ Hi, I'm Coburn from Leeds. This is my corner of the internet: a place to share w
 - **[About](/about/):** who I am and what I get up to: self-hosting, modding and collecting consoles, and running modded Minecraft servers.
 - **[CV](/cv/):** my experience, skills and education, with a PDF to download.
 - **[Contact](/contact/):** my email and where to find me online.
-- **Coming soon:** a blog, my projects, a timeline and apps. Anything with traffic cones on it is still being built.
+- **[Projects](/projects/), [Blog](/blogs/), [Gallery](/gallery/), [Timeline](/timeline/) and [Apps](/apps/).** Anything with caution tape across it is still being built.
 
 ## Why does it look like this?
 
@@ -33,7 +33,7 @@ When you turned a Wii U on, you landed in the **WaraWara Plaza**: a big open spa
 
 ![Side by side: on the left, the Wii U's WaraWara Plaza with game tiles, a crowd of Miis and speech bubbles; on the right, this site's plaza with glass blocks, a crowd of Miis and a speech bubble](./welcome-pics/compare-plaza.webp)
 
-**The plaza.** On the Wii U, each tile was a game, and the Miis around it were people playing it. On my site, each glass block is a part of the site: the envelope is Contact, the clipboard is my CV, and my face is the About page. Blocks with traffic cones are still being built. The Miis talk in speech bubbles here too. Some are just for fun, and some point to parts of the site: tap a bubble to go where it's talking about.
+**The plaza.** On the Wii U, each tile was a game, and the Miis around it were people playing it. On my site, each glass block is a part of the site: the envelope is Contact, the clipboard is my CV, and my face is the About page. Blocks with caution tape across them are still being built. The Miis talk in speech bubbles here too. Some are just for fun, and some point to parts of the site: tap a bubble to go where it's talking about.
 
 **The music** is the real Wii U Menu music. It changes to a calmer version when you switch to another tab, just like the console did when you weren't using it.
 

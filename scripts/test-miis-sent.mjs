@@ -235,6 +235,8 @@ try {
   // Turned down, it can be sent again, and it's deleted after 7 days.
   const [second] = await (await owner('pending')).json();
   await owner(`${second.id}/reject`, 'POST');
+  res = await owner(`${second.id}/approve`, 'POST');
+  check('one turned down can’t then be approved from an older list', res.status === 409 && sql(`SELECT status FROM miis WHERE id = '${second.id}'`)[0].status === 'rejected', String(res.status));
   sql(`UPDATE miis SET decided = decided - 8 * 86400 WHERE id = '${second.id}'`);
   res = await send(encodeMii(full));
   check('a send cleans up', res.status === 200 && sql(`SELECT id FROM miis WHERE id = '${second.id}'`).length === 0, String(res.status));

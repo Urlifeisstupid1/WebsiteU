@@ -55,6 +55,9 @@ function reset() {
 /** A second Mii that can't be drawn, and the Mii drawing parts gone missing, for the tests that want them. */
 let broken = false;
 let noKit = false;
+/** Doodles whose picture won't load, and how long the lists take to arrive once read. */
+let noPicture = new Set();
+let slow = 0;
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, BASE).pathname);
   if (noKit && path.startsWith('/ffl/')) return res.writeHead(404).end();
@@ -74,14 +77,17 @@ const server = createServer(async (req, res) => {
     const rest = path.slice(API.length);
     if (req.method === 'GET' && (rest === 'pending' || rest === 'approved')) {
       const list = doodles.filter((d) => d.status === rest).map(({ status, ...d }) => d);
+      if (slow) await wait(slow);
       return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(list));
     }
+    if (noPicture.has(rest.slice(0, -4))) return res.writeHead(500).end();
     if (req.method === 'GET' && rest.endsWith('.png')) return res.writeHead(200, { 'Content-Type': 'image/png' }).end(DOT);
     const act = /^([\w-]+)\/(approve|reject|remove)$/.exec(rest);
     if (act && req.method === 'POST') {
       const [, id, what] = act;
       sent.push(`${id} ${what}`);
       if (refuse.has(id)) return res.writeHead(500).end();
+      if (what !== 'remove' && doodles.find((d) => d.id === id)?.status !== 'pending') return res.writeHead(409).end();
       if (what === 'remove') doodles = doodles.filter((d) => d.id !== id);
       else for (const d of doodles) if (d.id === id) Object.assign(d, { status: what === 'approve' ? 'approved' : 'rejected', decided: Math.floor(Date.now() / 1000) });
       return res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"ok":true}');
@@ -252,6 +258,52 @@ try {
   check('if the drawing parts don’t load, the page says so', (await note()).includes('didn’t load'), await note());
   check('and Approve stays off, Reject on', (await page.isDisabled(approveOf('miis/m1'))) && (await page.isEnabled('.rv-card[data-id="miis/m1"] [data-action="reject"]')));
   noKit = false;
+
+  // A doodle isn't approved unseen either.
+  noPicture = new Set(['d1']);
+  await open();
+  check('a doodle with no picture can’t be approved', await page.isDisabled(approveOf('d1')));
+  await page.keyboard.press('a');
+  await wait(400);
+  check('the A key leaves it and says so', (await ids('pending')).join() === 'd1,d3,d4' && (await note()).includes('Skipped 1'), `${await ids('pending')} ${await note()}`);
+  // Undone, or leaving would send it into the next test.
+  await page.keyboard.press('z');
+  noPicture = new Set();
+
+  // A double click counts once, so Undo still undoes it.
+  await open();
+  await page.dblclick(approveOf('d1'));
+  await wait(100);
+  await page.keyboard.press('z');
+  await wait(400);
+  check('a double click can be undone', sent.length === 0 && (await ids('pending')).join() === 'd1,d2,d3,d4' && (await count('approved')) === '1', `${sent} ${await ids('pending')}`);
+
+  // A held key decides one, not the whole queue.
+  await page.keyboard.down('a');
+  await page.keyboard.down('a');
+  await page.keyboard.down('a');
+  await page.keyboard.up('a');
+  await wait(400);
+  check('holding the A key approves one', (await ids('pending')).join() === 'd2,d3,d4', (await ids('pending')).join());
+  await page.keyboard.press('z');
+
+  // A list read before a decision was sent, but arriving after, doesn't bring it back.
+  await open();
+  await button('d1', 'reject');
+  await wait(UNDO_FOR - 800);
+  slow = 1500;
+  await page.click('[data-refresh]');
+  await wait(2200);
+  check('a refresh doesn’t bring back what was just decided', sent.join() === 'd1 reject' && (await ids('pending')).join() === 'd2,d3,d4', `${sent} ${await ids('pending')}`);
+  await wait(1500);
+  slow = 0;
+
+  // Rejected on another device: this page's older list can't overturn it.
+  await open();
+  doodles[0].status = 'rejected';
+  await button('d1', 'approve');
+  await wait(UNDO_FOR + 1000);
+  check('one decided somewhere else stays decided, and it says so', (await count('approved')) === '1' && (await ids('pending')).join() === 'd2,d3,d4' && (await note()).includes('somewhere else'), `${await ids('pending')} ${await note()}`);
 
   // One the server turns down comes back, with a note.
   await open();

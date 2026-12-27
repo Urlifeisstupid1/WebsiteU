@@ -223,7 +223,11 @@ export async function listOrDecide(request, env, rest, table, columns) {
   if (act && request.method === 'POST') {
     const [, id, what] = act;
     if (what === 'remove') await env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id).run();
-    else await env.DB.prepare(`UPDATE OR IGNORE ${table} SET status = ?, decided = ? WHERE id = ?`).bind(what === 'approve' ? 'approved' : 'rejected', now(), id).run();
+    else {
+      // Only one still waiting, so an older list on another device can't overturn what was decided.
+      const { meta } = await env.DB.prepare(`UPDATE ${table} SET status = ?, decided = ? WHERE id = ? AND status = 'pending'`).bind(what === 'approve' ? 'approved' : 'rejected', now(), id).run();
+      if (!meta.changes) return json({ error: 'That one isn’t waiting any more.' }, 409);
+    }
     return json({ ok: true });
   }
   return null;

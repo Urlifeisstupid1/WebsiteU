@@ -191,7 +191,7 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
   function setUp(root: HTMLElement) {
     const miis = studio();
     const plaza = new Map((JSON.parse(root.querySelector('[data-plaza-miis]')!.textContent!) as [string, string][]).map(([name, code]) => [lookCode(code), name]));
-    /** The Miis whose pictures have been shown: only these can be approved. */
+    /** What has had its picture shown, by its Mii or its id: only these can be approved. */
     const drawn = new Set<string>();
     const note = root.querySelector<HTMLElement>('[data-note]')!;
     const empty = root.querySelector<HTMLElement>('[data-empty]')!;
@@ -203,6 +203,9 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
     let held: Held | null = null;
     let tab: Status = 'pending';
     let busy = false;
+    /** Decisions on their way to the server, and a count that moves as each lot goes and lands: a list read meanwhile is out of date. */
+    let sending = 0;
+    let moves = 0;
 
     const grid = (status: Status) => root.querySelector<HTMLElement>(`[data-list="${status}"]`)!;
     const heldIds = () => new Set(held?.items.map((d) => d.id) ?? []);
@@ -236,7 +239,7 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
           b.innerHTML = `${icon(action)}<span>${LABEL[action]} ${n}</span>`;
           b.addEventListener('click', () => {
             const items = lists[tab].filter((d) => picked.has(d.id));
-            const seen = action === 'approve' ? items.filter((d) => !d.mii || drawn.has(d.mii)) : items;
+            const seen = action === 'approve' ? items.filter((d) => drawn.has(d.mii ?? d.id)) : items;
             act(seen, tab, action);
             sayUnseen(items.length - seen.length);
           });
@@ -250,10 +253,10 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
       }
     }
 
-    /** After approving: how many were left because their Mii hasn't been seen. */
+    /** After approving: how many were left because their picture hasn't been seen. */
     function sayUnseen(n: number) {
       if (!n) return;
-      note.textContent = `Skipped ${n} Mii${n === 1 ? '' : 's'} with no picture yet.`;
+      note.textContent = `Skipped ${n} still without a picture.`;
       counts();
     }
 
@@ -278,15 +281,26 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
         toast.hidden = true;
       }
       const failed: Doodle[] = [];
+      let late = false;
+      sending++;
+      moves++;
       await Promise.all(
         h.items.map(async (d) => {
           const res = await fetch(`${API}${d.id}/${h.action}`, { method: 'POST', credentials: 'same-origin', keepalive: leaving }).catch(() => null);
-          if (!res?.ok) failed.push(d);
+          if (res?.status === 409) late = true;
+          else if (!res?.ok) failed.push(d);
         }),
       );
+      sending--;
+      moves++;
       if (failed.length && !leaving) {
         putBack({ ...h, items: failed });
         note.textContent = failed.length === 1 ? 'One didn’t go through, so it’s back. Try again?' : `${failed.length} didn’t go through, so they’re back. Try again?`;
+        counts();
+      }
+      if (late && !leaving) {
+        await load();
+        note.textContent = 'That was already decided somewhere else, so nothing changed.';
         counts();
       }
     }
@@ -301,6 +315,8 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
     }
 
     function act(items: Doodle[], from: Status, action: Action) {
+      // A double click also reaches the card as it fades.
+      items = items.filter((d) => lists[from].some((x) => x.id === d.id));
       if (!items.length) return;
       // One Undo at a time: anything already held goes now.
       if (held) send(held);
@@ -341,8 +357,12 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
       paper.className = 'rv-paper';
       const img = document.createElement('img');
       paper.append(img);
-      /** A Mii's Approve waits for its picture. */
+      /** Approve waits for its picture. */
       let approve: HTMLButtonElement | null = null;
+      img.addEventListener('load', () => {
+        drawn.add(d.mii ?? d.id);
+        if (approve) approve.disabled = false;
+      });
       let same = '';
       if (d.mii) {
         const code = lookCode(d.mii);
@@ -360,10 +380,6 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
         paper.append(face);
         miis.pictures(code).then(
           (p) => {
-            img.addEventListener('load', () => {
-              drawn.add(d.mii!);
-              if (approve) approve.disabled = false;
-            });
             img.src = p.body;
             face.src = p.face;
             face.hidden = false;
@@ -379,7 +395,8 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
         img.alt = 'A doodle';
         img.width = 320;
         img.height = 120;
-        img.loading = 'lazy';
+        // Ones waiting load at once: Approve is off until they do.
+        if (!waiting(status)) img.loading = 'lazy';
       }
 
       const pick = document.createElement('label');
@@ -428,9 +445,9 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
         b.dataset.action = action;
         b.dataset.sfx = action === 'approve' ? '' : 'back';
         b.innerHTML = `${icon(action)}<span>${LABEL[action]}</span>`;
-        if (action === 'approve' && d.mii) {
+        if (action === 'approve') {
           approve = b;
-          b.disabled = !drawn.has(d.mii);
+          b.disabled = !drawn.has(d.mii ?? d.id);
         }
         b.addEventListener('click', () => act([d], status, action));
         return b;
@@ -448,14 +465,16 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
       root.classList.add('is-loading');
       try {
         for (const status of STATUSES) {
+          const before = moves;
           // A lapsed Access sign in answers with a redirect to its login, which fetch can't follow.
           const res = await fetch(API + status, { credentials: 'same-origin' }).catch(() => null);
           if (!res) throw new Error('Your sign in has run out. Reload the page to sign in again.');
           if (res.status === 403 || res.redirected) throw new Error('Only Coburn can see this. Sign in through Cloudflare Access, or check OWNER_EMAIL matches the email you signed in with.');
           if (!res.ok) throw new Error('Couldn’t load the doodles. Try Refresh.');
+          let got = (await res.json()) as Doodle[];
+          if (sending || moves !== before) continue;
           // What's held for Undo stays where it was moved to until it's sent.
           const holding = heldIds();
-          let got = (await res.json()) as Doodle[];
           // A Mii's id keeps its part of the address, so its buttons post to the right one.
           if (status.startsWith('miis/')) got = got.map((d) => ({ ...d, id: `miis/${d.id}` }));
           lists[status] = got.filter((d) => !holding.has(d.id));
@@ -494,7 +513,7 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
     });
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input, textarea')) return;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input, textarea')) return;
       const k = e.key.toLowerCase();
       if (k === 'z' && held) return toast.querySelector<HTMLButtonElement>('[data-undo]')!.click();
       if (!waiting(tab)) return;

@@ -376,8 +376,8 @@ export const SHAKING = {
 
 export const JUST_OPENED: Record<string, string[]> = {
   '/apps/': [
-    'Two new apps! One tells you which console you really bought.',
-    'Not sure if your 360 is a Falcon or a Jasper? Look at the label on the back.',
+    'Four new apps! One tells you which console you really bought.',
+    'Found a charger in a drawer? Lost Parts knows whose it is.',
     'Right Card knows why your 3DS hates that 64 GB card.',
   ],
 };

@@ -1592,6 +1592,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
       if (t - counted.from >= 500) {
         fpsVal.textContent = String(Math.round((counted.frames * 1000) / (t - counted.from)));
         fps.hidden = !settings.fps;
+        // For scripts/test-settings.mjs.
+        fps.dataset.miis = String(crowd.present());
         counted.frames = 0;
         counted.from = t;
       }

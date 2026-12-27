@@ -1101,9 +1101,9 @@ export class Crowd {
     this.miis.filter((m) => m.resting).forEach((m, j) => {
       this.claim(m, this.nearest(m.home, null, null));
       m.resting = false;
-      // Still on the way out: they turn round.
+      // Still on the way out: they turn round, unless grabbed or in the air.
       if (!m.gone) {
-        m.act = 'dash';
+        if (m.act === 'leave') m.act = 'dash';
         return;
       }
       m.gone = false;

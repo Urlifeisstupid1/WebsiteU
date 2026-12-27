@@ -209,8 +209,8 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
     inset: 0;
   }
 
-  /* A block's name tag shows above the speech bubbles while it is pointed at. */
-  .plaza-links:has(a:is(:hover, :focus-visible)) {
+  /* Speech bubbles go over the blocks' names, but for one picked with the keyboard or held by a finger. */
+  .plaza-links:has(a:is(.is-held, :focus-visible)) {
     z-index: 3;
   }
 
@@ -267,10 +267,6 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
   }
 
   /* Held by a finger, over the block instead, clear of the hand, and gone once it lifts. */
-  .plaza-links:has(.is-held) {
-    z-index: 3;
-  }
-
   .plaza[data-state='live'] .plaza-links a.is-held span {
     top: auto;
     bottom: calc(100% + 6px);
@@ -287,11 +283,6 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
     opacity: 1;
     translate: -50% 0;
     scale: 1;
-  }
-
-  /* All of them over the speech bubbles would hide what's said. */
-  .plaza[data-names] .plaza-links:not(:has(.is-held)) {
-    z-index: 1;
   }
 
   @media (hover: none) {

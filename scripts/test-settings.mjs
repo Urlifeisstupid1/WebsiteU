@@ -124,6 +124,26 @@ await page.waitForURL('**/timeline/', { timeout: 10000 }).catch(() => {});
 check('a tap still opens it', new URL(page.url()).pathname === '/timeline/');
 check('less movement goes with you to other pages', await page.evaluate(() => document.documentElement.hasAttribute('data-calm')));
 
+// Battery saver, on since an earlier visit: the Miis it held back come in once it is off, and those it sends off come back.
+const saving = await browser.newContext({ viewport: { width: 390, height: 760 }, reducedMotion: 'reduce' });
+await saving.addInitScript(() => localStorage.setItem('site_settings', '{"saver":true,"fps":true}'));
+const plaza = await saving.newPage();
+plaza.on('pageerror', (e) => check(`no errors (${e.message})`, false));
+await plaza.goto(`http://localhost:${server.address().port}/`);
+const crowd = (least, most) =>
+  plaza
+    .waitForFunction(([a, b]) => ((n) => n >= a && n <= b)(Number(document.querySelector('.plaza-fps')?.dataset.miis ?? -1)), [least, most], { timeout: 45000 })
+    .then(() => true, () => false);
+check('battery saver starts with a small crowd', await crowd(1, 30));
+await plaza.click('.plaza-gear');
+const saver = () => plaza.click('label:has([data-set="saver"])');
+await saver();
+check('off, the rest come in', await crowd(60, 200));
+await saver();
+check('on, they leave', await crowd(1, 30));
+await saver();
+check('off again, they come back', await crowd(60, 200));
+
 await browser.close();
 server.close();
 console.log(failed ? `${failed} failed` : 'All passed');

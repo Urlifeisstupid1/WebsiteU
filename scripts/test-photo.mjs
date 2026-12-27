@@ -47,12 +47,12 @@ async function open(options) {
       await page.waitForTimeout(1000);
     }
   };
-  /** Whether doing `act` changes the picture, once it has settled. */
+  /** Whether doing `act` changes the picture, once it has settled. With no `act`, whether it moves by itself. */
   const changes = async (act) => {
     const before = await see();
-    await act();
+    await act?.();
     // Looked at a few times: a slow machine can take a while to draw it.
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < (act ? 12 : 4); i++) {
       await page.waitForTimeout(1200);
       if ((await see()) !== before) return true;
     }
@@ -70,10 +70,10 @@ async function desktop() {
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
     await page.keyboard.up(key);
   };
-  check('everyone moves at first', await changes(() => {}));
+  check('everyone moves at first', await changes());
   await page.keyboard.press('f');
   await still();
-  check('F freezes everyone', !(await changes(() => {})));
+  check('F freezes everyone', !(await changes()));
   for (const key of ['w', 'd', 'e', 'ArrowLeft']) {
     check(`${key} moves the camera while frozen`, await changes(() => hold(key)));
     // Back to the start each time, or a slow machine flies past everyone, where every way looks the same.
@@ -107,7 +107,7 @@ async function desktop() {
     await page.mouse.up();
   });
   check('dragging moves a frozen Mii', carried);
-  check('it stays where it was put', !(await changes(() => {})));
+  check('it stays where it was put', !(await changes()));
   check('dragging the floor looks around', await changes(async () => {
     await page.mouse.move(30, 100);
     await page.mouse.down();
@@ -137,14 +137,14 @@ async function desktop() {
   await page.keyboard.press('Escape');
   check('Escape shuts the photo and keeps the keyboard’s place', (await page.isHidden('[data-print]')) && (await focused()) === 'data-shoot');
   await page.keyboard.press('f');
-  check('F starts time again', await changes(() => {}));
+  check('F starts time again', await changes());
 }
 
 async function phone() {
   const { page, changes, still, width, height } = await open({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, colorScheme: 'light' });
   await page.tap('[data-freeze]');
   await still();
-  check('phone: Freeze time freezes', !(await changes(() => {})));
+  check('phone: Freeze time freezes', !(await changes()));
   const holding = () => page.locator('.plaza[data-holding]').count();
   const cdp = await page.context().newCDPSession(page);
   const touch = (type, ...points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
@@ -156,7 +156,7 @@ async function phone() {
     await page.waitForTimeout(500);
     await touch('touchEnd');
   }));
-  check('phone: letting go of it stops', !(await changes(() => {})));
+  check('phone: letting go of it stops', !(await changes()));
   check('phone: a drag looks around', await changes(async () => {
     await touch('touchStart', [width / 2, 90]);
     await touch('touchMove', [width / 2 + 60, 110]);

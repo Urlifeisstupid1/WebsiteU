@@ -1,5 +1,6 @@
 ---
 // The Buyer's Check: a list to tick off per console (src/data/checks.ts), kept in this browser.
+import MoreTools from '../components/MoreTools.astro';
 import Page from '../layouts/Page.astro';
 import { CHECKS, everyFor } from '../data/checks';
 ---
@@ -39,6 +40,7 @@ import { CHECKS, everyFor } from '../data/checks';
     </div>
     <textarea data-message aria-label="Message for the seller" rows="10" readonly hidden></textarea>
   </form>
+  <MoreTools />
 </Page>
 
 <script>

@@ -1,6 +1,7 @@
 ---
 // Which Model Is It?: questions that narrow down a console's revision (src/data/models.ts). The answers
 // are kept in the address, so a result can be linked. Without JavaScript it is a list of every model.
+import MoreTools from '../components/MoreTools.astro';
 import Page from '../layouts/Page.astro';
 import { CONSOLES } from '../data/models';
 ---
@@ -67,6 +68,7 @@ import { CONSOLES } from '../data/models';
     }
     <button type="button" class="tool-chip again" data-again data-sfx="back" data-js hidden>Start again</button>
   </div>
+  <MoreTools />
 </Page>
 
 <script>

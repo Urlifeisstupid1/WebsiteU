@@ -2,6 +2,7 @@
 // Shelf Care: what to do before a console is stored (src/data/care.ts). Without scripts, every console is listed.
 import { Alert02Icon, BatteryCharging01Icon, BatteryEmptyIcon, Clock01Icon, FloppyDiskIcon, PackageIcon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../components/ui/HugeIcon.astro';
+import MoreTools from '../components/MoreTools.astro';
 import Page from '../layouts/Page.astro';
 import { CARE, KINDS } from '../data/care';
 
@@ -43,6 +44,7 @@ const ICONS = { charge: BatteryCharging01Icon, batteries: BatteryEmptyIcon, cloc
       </ul>
     </section>
   </div>
+  <MoreTools />
 </Page>
 
 <script>

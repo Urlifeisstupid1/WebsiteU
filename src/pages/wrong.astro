@@ -1,6 +1,7 @@
 ---
 // What's Wrong?: what a console's light, beep or error code means (src/data/faults.ts). The console and sign
 // picked are kept in the address, so an answer can be linked. Without scripts it is the whole list.
+import MoreTools from '../components/MoreTools.astro';
 import Page from '../layouts/Page.astro';
 import { CONSOLES } from '../data/faults';
 ---
@@ -50,6 +51,7 @@ import { CONSOLES } from '../data/faults';
       ))
     }
   </div>
+  <MoreTools />
 </Page>
 
 <script>

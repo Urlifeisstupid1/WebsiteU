@@ -1,0 +1,35 @@
+---
+// The other console tools, at the foot of each one.
+import MenuButton from './ui/MenuButton.astro';
+import { APPS } from '../data/apps';
+import { pagePath } from '../lib/content';
+
+const here = pagePath(Astro.url);
+const tools = APPS.filter((app) => ['checker', 'which', 'cards', 'parts', 'wrong', 'care'].includes(app.id) && app.href !== here);
+---
+
+<nav aria-labelledby="more-tools">
+  <h2 id="more-tools">More for your consoles</h2>
+  <div class="tools">
+    {tools.map((app) => <MenuButton href={app.href} label={app.label} tile={app.href} />)}
+  </div>
+</nav>
+
+<style>
+  nav {
+    margin-top: 2.5rem;
+  }
+
+  h2 {
+    margin: 0 0 0.8rem;
+    color: var(--color-ink-strong);
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 0.6rem;
+  }
+</style>

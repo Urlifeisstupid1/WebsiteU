@@ -10,6 +10,7 @@ const LISTS = { open: ['/apps/', '/blogs/'], shut: ['/apps/music/'] };
 const site = (lists = LISTS) => ({
   async fetch(request) {
     const { pathname } = new URL(request.url);
+    if (request.method === 'POST') return void (await request.text()), new Response(null, { status: 405 });
     if (pathname === '/open.json') return lists ? Response.json(lists) : new Response('', { status: 500 });
     if (pathname === '/old/') return new Response('<meta http-equiv="refresh" content="0;url=/apps/">');
     if (PAGES.includes(pathname) || FILES.includes(pathname)) return new Response(pathname);
@@ -55,6 +56,8 @@ await all({
   '/%E0%A4%A': 404,
 });
 assert.match(await (await get('/old/')).text(), /refresh/);
+// Bots post to addresses that don't exist: turned away, not a crash.
+await all({ '/nothing/': 405, '/about': 405 }, { method: 'POST', body: 'x' });
 assert.equal((await get('/sounds/')).headers.get('X-Robots-Tag'), 'noindex');
 
 // The list can't be read: everything but the plaza stays shut.

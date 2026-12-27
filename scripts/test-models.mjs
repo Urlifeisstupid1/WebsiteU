@@ -26,7 +26,8 @@ for (const c of CONSOLES) {
     let sets = [{}];
     for (const q of c.questions) sets = sets.flatMap((s) => q.answers.filter((a) => a.models.includes(m.id)).map((a) => ({ ...s, [q.id]: a.id })));
     for (const s of sets) assert.ok(ids(narrow(c, s)).includes(m.id), `${c.id}: ${m.id} lost by ${JSON.stringify(s)}`);
-    assert.ok(sets.some((s) => narrow(c, s).length === 1), `${c.id}: ${m.id} is never alone`);
+    // All but the Zephyr: some early Falcons have the same label, so it can only come down to those two.
+    if (m.id !== 'zephyr') assert.ok(sets.some((s) => narrow(c, s).length === 1), `${c.id}: ${m.id} is never alone`);
   }
 }
 
@@ -34,6 +35,7 @@ const left = (console, picks) => ids(narrow(CONSOLES.find((c) => c.id === consol
 assert.deepEqual(left('x360', { shape: 'big', hdmi: 'yes', amps: '14' }), ['falcon']);
 assert.deepEqual(left('x360', { hdmi: 'yes', amps: '12' }), ['jasper']);
 assert.deepEqual(left('x360', { hdmi: 'no', amps: '16' }), ['xenon']);
+assert.deepEqual(left('x360', { hdmi: 'yes', amps: '16' }), ['zephyr', 'falcon'], 'some early Falcons read 16.5 A too');
 assert.deepEqual(left('x360', { shape: 's', amps: '9' }), ['corona']);
 assert.deepEqual(left('ps3', { usb: '4', shape: 'fat', number: 'c' }), ['cechc']);
 assert.deepEqual(left('ps2', { size: 'slim', power: 'mains' }), ['slim9']);

@@ -56,7 +56,7 @@ export const CARDS: Card[] = [
     name: 'Switch',
     takes: 'microSD, microSDHC or microSDXC card (Switch, Lite and OLED)',
     biggest: '2 TB',
-    format: 'FAT32 or exFAT. The console can format it for you.',
+    format: 'FAT32 or exFAT. The console can format it for you, and uses exFAT for big cards.',
     watch: ['A 64 GB or bigger card needs a system update, over the internet, before it works.', 'For homebrew, people recommend FAT32 because they report exFAT cards getting corrupted. FAT32 cannot hold a file over 4 GB.'],
   },
   {
@@ -105,10 +105,10 @@ export const CARDS: Card[] = [
   },
   {
     name: 'PS5',
-    takes: 'USB drive',
-    biggest: '8 TB for extended storage, and at least 250 GB, on 5 Gbps USB or faster',
+    takes: 'USB drive, or an M.2 SSD fitted inside',
+    biggest: 'USB drive: 8 TB for extended storage, and at least 250 GB, on 5 Gbps USB or faster. M.2 SSD: 250 GB to 8 TB.',
     format: 'Extended storage: the console formats it. For backups and videos: exFAT or FAT32.',
-    watch: ['PS5 games can be kept on a USB drive but not played from it. PS4 games can.'],
+    watch: ['PS5 games can be kept on a USB drive but not played from it. PS4 games can.', 'To play PS5 games from added storage, fit an M.2 SSD: PCIe Gen4 NVMe, with a heatsink. Check it is one that fits the PS5.'],
   },
   {
     name: 'GameCube',
@@ -127,14 +127,14 @@ export const CARDS: Card[] = [
   {
     name: 'Xbox One',
     takes: 'USB 3.0 drive',
-    biggest: 'About 16 TB. At least 128 GB to hold games.',
+    biggest: 'No set limit, and a drive over 16 TB is split into parts. At least 128 GB to hold games.',
     format: 'Let the console format it for games.',
     watch: ['A smaller or slower drive is only used for music, video and pictures.'],
   },
   {
     name: 'Series X',
     takes: 'USB 3.0 drive, or a Storage Expansion Card (Series X and S)',
-    biggest: 'USB drive: about 16 TB, and at least 128 GB to hold games',
+    biggest: 'USB drive: no set limit, and a drive over 16 TB is split into parts. At least 128 GB to hold games.',
     format: 'Let the console format it.',
     watch: ['Games made for Series X and S will not run from a USB drive. Play them from the console or an expansion card.'],
   },

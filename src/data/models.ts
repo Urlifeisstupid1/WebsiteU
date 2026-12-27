@@ -65,7 +65,7 @@ const x360: Model[] = [
     id: 'falcon',
     name: 'Falcon',
     sold: 'About 2007 to 2008',
-    sure: 'The big shape with HDMI and about 14.2 A on the label.',
+    sure: 'The big shape with HDMI and about 14.2 A on the label. A few early ones are said to read 16.5 A, like a Zephyr.',
     why: ['Runs cooler than the first two boards and has less red ring trouble, though it is not immune.', 'Modders ask for the board name first, as the method depends on it.'],
   },
   {
@@ -172,7 +172,7 @@ const ps2: Model[] = [
     id: 'early',
     name: 'Early big PS2 (SCPH-30000 to 39000)',
     sold: 'About 2000 to 2003',
-    sure: 'SCPH-3 and four more digits. PAL ones end in 03 or 04, such as 30003 or 39004.',
+    sure: 'SCPH-3 and four more digits. UK ones end in 03 and other European ones in 04, such as 30003 or 39004.',
     why: ['Has the i.LINK port and the bay at the back for a network adapter and hard drive.', 'Older lasers: test it with a DVD game and a blue CD game.', 'Popular for memory card homebrew and hard drives.'],
   },
   {
@@ -194,7 +194,7 @@ const ps2: Model[] = [
     name: 'Last slim (SCPH-90000 series)',
     sold: 'About 2007 to 2013',
     sure: 'SCPH-9 and four more digits, such as 90003 or 90004. The mains lead goes straight into the console.',
-    why: ['Power supply built in.', 'Later ones (date code 8C and after) will not start the popular memory card mod by themselves, so ask for the date code.', 'No room for a hard drive.'],
+    why: ['Power supply built in.', 'Many later ones (from about date code 8C) will not start the popular memory card mod by themselves, so ask for the date code.', 'No room for a hard drive.'],
   },
 ];
 const bigPs2 = ['early', 'late'];
@@ -316,14 +316,14 @@ const psp: Model[] = [
     name: 'PSP Go (N1000 series)',
     sold: 'From October 2009',
     sure: 'The screen slides up to show the buttons, and there is no disc drive.',
-    why: ['No UMD discs at all.', '16 GB built in. The battery is not meant to be changed by the owner.'],
+    why: ['No UMD discs at all.', '16 GB built in. The battery is not meant to be changed by the owner.', 'Can run custom software.'],
   },
   {
     id: 'street',
     name: 'PSP Street (E1000 series)',
-    sold: 'From October 2011, Europe only',
+    sold: 'From October 2011, not sold in America or Japan',
     sure: 'Matte, with a single speaker.',
-    why: ['No Wi-Fi.', 'The budget model.'],
+    why: ['No Wi-Fi.', 'The budget model.', 'Can run custom software.'],
   },
 ];
 
@@ -369,7 +369,7 @@ export const CONSOLES: Console[] = [
         ask: 'How many amps (A) does it ask for at 12 V?',
         where: 'On the label on the back of the console, near the power socket. Read the console, not the power brick: a bigger brick may have been paired with it.',
         answers: [
-          { id: '16', label: '16.5 A', models: ['xenon', 'zephyr'] },
+          { id: '16', label: '16.5 A', models: ['xenon', 'zephyr', 'falcon'] },
           { id: '14', label: '14.2 A', models: ['falcon', 'opus'] },
           { id: '12', label: '12.1 A', models: ['jasper'] },
           { id: '10', label: '10.83 A', models: ['trinity'] },

@@ -562,6 +562,24 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
     }
   }
 
+  /* A short phone (most, with the browser's bars showing) hasn't room for it all, and your Mii stood
+     over the links. The row of projects waits for the dock, and the bubble says less. */
+  @media (max-width: 879px) and (max-height: 760px) {
+    .plaza:not([data-waiting='false']) ~ .lobby .is-built,
+    .lobby-say-wip {
+      display: none;
+    }
+  }
+
+  @media (max-width: 879px) and (max-height: 600px) {
+    .lobby-say p:not(.lobby-say-wip) {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+  }
+
   /* Docked top-left icon row once the plaza starts, aligned vertically with the music and theme
      switches in the top-right corner. */
   .plaza[data-waiting='false'] ~ .lobby .is-built {

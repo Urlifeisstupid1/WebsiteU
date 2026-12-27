@@ -17,21 +17,21 @@ const ICONS = {
   away: '<defs><pattern id="set-k" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".7" fill="#d3cef0"/></pattern></defs><rect width="38" height="38" fill="#e6e3f6"/><rect width="38" height="38" fill="url(#set-k)"/><rect x="6" y="9" width="26" height="20" rx="3.500" fill="#fff" stroke="#6c62b5" stroke-width="2.300"/><path d="M6 14.500h26" stroke="#6c62b5" stroke-width="2.300"/><path d="M16 18.300v7M22 18.300v7" stroke="#6c62b5" stroke-width="3" stroke-linecap="round"/>',
 };
 const SOUNDS = [
-  ['music', 'Plaza music', ICONS.note],
-  ['voices', 'Mii voices', ICONS.miis],
-  ['pops', 'Bubble pops', ICONS.pop],
-  ['clicks', 'Clicks', ICONS.tap],
+  ['music', 'Plaza music', 'The theme tune', ICONS.note],
+  ['voices', 'Mii voices', 'Talk and claps', ICONS.miis],
+  ['pops', 'Bubble pops', 'As bubbles open', ICONS.pop],
+  ['clicks', 'Clicks', 'Button sounds', ICONS.tap],
 ] as const;
 const PICKS = {
   theme: [['light', 'Off'], ['dark', 'On'], ['auto', 'Auto']],
   bubbles: [['off', 'Off'], ['few', 'Few'], ['all', 'All']],
 } as const;
 const SWITCHES = [
-  ['calm', 'Less movement', '', ICONS.calm],
-  ['saver', 'Battery saver', 'Fewer Miis', ICONS.batt],
-  ['fps', 'FPS counter', 'Shows in the corner', ICONS.film],
+  ['calm', 'Less movement', 'Calms the Miis and animations', ICONS.calm],
+  ['saver', 'Battery saver', 'Fewer Miis, capped at 30 FPS', ICONS.batt],
+  ['fps', 'FPS counter', 'Shows how smoothly it runs', ICONS.film],
 ] as const;
-const LEAVE = [['leave', 'Pause music when I leave', 'When you switch tab', ICONS.away]] as const;
+const LEAVE = [['leave', 'Pause music when I leave', 'Stops when you switch tab', ICONS.away]] as const;
 ---
 
 <section id="site-settings" class="settings" popover aria-label="Settings">
@@ -40,7 +40,7 @@ const LEAVE = [['leave', 'Pause music when I leave', 'When you switch tab', ICON
     <div class="rows">
       <div class="row" role="radiogroup" aria-label="Dark mode">
         <svg viewBox="0 0 38 38" aria-hidden="true" set:html={ICONS.moon} />
-        <span><b>Dark mode</b></span>
+        <span><b>Dark mode</b><small>Easier at night</small></span>
         <span class="picks">{PICKS.theme.map(([value, name]) => <label><input type="radio" name="set-theme" value={value} data-sfx /><span>{name}</span></label>)}</span>
       </div>
       <button type="button" class="row" data-go="volume" data-sfx>
@@ -50,13 +50,13 @@ const LEAVE = [['leave', 'Pause music when I leave', 'When you switch tab', ICON
       </button>
       <div class="row" role="radiogroup" aria-label="Speech bubbles">
         <svg viewBox="0 0 38 38" aria-hidden="true" set:html={ICONS.talk} />
-        <span><b>Speech bubbles</b></span>
+        <span><b>Speech bubbles</b><small>What the Miis say</small></span>
         <span class="picks">{PICKS.bubbles.map(([value, name]) => <label><input type="radio" name="set-bubbles" value={value} data-sfx /><span>{name}</span></label>)}</span>
       </div>
       {SWITCHES.map(([key, name, about, icon]) => (
         <label class="row">
           <svg viewBox="0 0 38 38" aria-hidden="true" set:html={icon} />
-          <span><b>{name}</b>{about && <small>{about}</small>}</span>
+          <span><b>{name}</b><small>{about}</small></span>
           <input type="checkbox" role="switch" data-set={key} data-sfx />
         </label>
       ))}
@@ -71,14 +71,14 @@ const LEAVE = [['leave', 'Pause music when I leave', 'When you switch tab', ICON
     <div class="rows">
       <label class="row">
         <svg viewBox="0 0 38 38" aria-hidden="true" set:html={ICONS.vol} />
-        <span><b>Everything</b></span>
+        <span><b>Everything</b><small>All the sounds</small></span>
         <input type="range" min="0" max="100" data-set="volume" /><output aria-hidden="true"></output>
       </label>
       <div class="each">
-        {SOUNDS.map(([key, name, icon]) => (
+        {SOUNDS.map(([key, name, about, icon]) => (
           <label class="row">
             <svg viewBox="0 0 38 38" aria-hidden="true" set:html={icon} />
-            <span><b>{name}</b></span>
+            <span><b>{name}</b><small>{about}</small></span>
             <input type="range" min="0" max="100" data-set={key} /><output aria-hidden="true"></output>
           </label>
         ))}
@@ -265,6 +265,10 @@ const LEAVE = [['leave', 'Pause music when I leave', 'When you switch tab', ICON
 
   .row:has([type='range']) {
     grid-template-columns: 38px 1fr minmax(70px, 118px) 24px;
+  }
+
+  .each .row {
+    grid-template-columns: 38px 1fr minmax(70px, 102px) 24px;
   }
 
   .row:is(button, label) {

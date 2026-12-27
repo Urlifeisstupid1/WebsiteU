@@ -799,9 +799,14 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
     fill: currentColor;
   }
 
-  .plaza-gear:hover,
   :root:has(#site-settings:popover-open) .plaza-gear {
     box-shadow: var(--glow);
+  }
+
+  @media (hover: hover) {
+    .plaza-gear:hover {
+      box-shadow: var(--glow);
+    }
   }
 
   :root[data-home] .plaza[data-state='live'][data-waiting='false'] .plaza-gear {

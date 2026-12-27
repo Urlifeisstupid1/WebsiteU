@@ -98,6 +98,31 @@ await page.route('**/FFLRes*', async (route) => {
 });
 await page.goto(`${BASE}/apps/doodles/`);
 await page.waitForSelector('[data-doodles][data-live]');
+
+// Dark mode: the drawing paper goes dark with the page and back, and the CV's sheet is dark on screen and white in print.
+const paperDark = () => page.locator('.mv-paper').evaluate((el) => el.hasAttribute('data-dark'));
+const setTheme = (theme) => page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+await setTheme('dark');
+const nightPaper = await paperDark();
+await setTheme('light');
+check('the drawing paper follows dark mode', nightPaper && !(await paperDark()));
+{
+  const cv = await browser.newPage();
+  await cv.addInitScript(() => localStorage.setItem('theme', 'dark'));
+  await cv.goto(`${BASE}/cv/`);
+  const sheet = () => cv.locator('.sheet').evaluate((el) => getComputedStyle(el).backgroundColor);
+  const screen = await sheet();
+  await cv.emulateMedia({ media: 'print' });
+  check('the CV is dark in dark mode and prints white', screen === 'rgb(42, 49, 53)' && (await sheet()) === 'rgb(255, 255, 255)', screen);
+  // The booth's plaza goes to night with the page, live.
+  await cv.goto(`${BASE}/booth/`);
+  await cv.waitForSelector('[data-snap]:not([disabled])');
+  const corner = () => cv.locator('[data-behind]').evaluate((c) => c.getContext('2d').getImageData(4, 4, 1, 1).data[0]);
+  const night = await corner();
+  await cv.evaluate(() => (document.documentElement.dataset.theme = 'light'));
+  check("the booth's plaza is dark at night and light by day", night < 60 && (await soon(cv, () => document.querySelector('[data-behind]').getContext('2d').getImageData(4, 4, 1, 1).data[0] > 200)), night);
+  await cv.close();
+}
 for (let i = 0; i < 40 && (await page.locator('[data-submit]').isDisabled()); i++) {
   await page.waitForTimeout(250);
   await line(20);

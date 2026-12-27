@@ -7,6 +7,8 @@ import { loadMiiKit } from '../mii/kit';
 import { MiiSet, TALLEST, restPose, withLook } from '../mii/rig';
 import type { MiiLook } from '../plaza/types';
 import * as motion from '../plaza/motion';
+import day from './plaza-day.webp';
+import night from './plaza-night.webp';
 
 /** What they can do, and for a one-off how long it runs before it starts again. */
 export const POSES: Record<string, { label: string; clip: motion.Clip; length?: number }> = {
@@ -35,18 +37,24 @@ const fade = (...stops: string[]): Paint => (ctx, w, h) => {
 const dots = (n: number, draw: (x: number, y: number, k: number) => void) => {
   for (let i = 1; i <= n; i++) draw((i * 0.61803) % 1, (i * 0.75488) % 1, (i * 0.5698) % 1);
 };
+const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+/** The real plaza, by day and by night: pictures taken in Photo Mode, a touch out of focus. Each is fetched when its theme is on. */
+const scenes: { light?: HTMLImageElement; dark?: HTMLImageElement } = {};
+async function loadScene() {
+  const now = theme();
+  if (scenes[now]) return;
+  const img = new Image();
+  img.src = (now === 'dark' ? night : day).src;
+  // Without it the backdrop is a plain fade.
+  await img.decode().then(() => (scenes[now] = img), () => {});
+}
 export const BACKDROPS: Record<string, { label: string; paint: Paint }> = {
   plaza: {
     label: 'Plaza',
     paint(ctx, w, h) {
-      fade('#cfe9f2', '#eef7f9', '#dfeaec')(ctx, w, h);
-      ctx.strokeStyle = 'rgb(120 170 185 / 0.25)';
-      ctx.lineWidth = h / 260;
-      for (const r of [0.2, 0.34, 0.5]) {
-        ctx.beginPath();
-        ctx.ellipse(w / 2, h * 0.86, w * r, h * r * 0.28, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
+      const scene = scenes[theme()];
+      if (scene) ctx.drawImage(scene, 0, 0, w, h);
+      else fade('#cfe9f2', '#eef7f9', '#dfeaec')(ctx, w, h);
     },
   },
   sky: {
@@ -107,7 +115,7 @@ export type Person = { code: string } & Pick<MiiLook, 'parts' | 'leftEye'>;
 const PHOTO = { w: 1200, h: 900, edge: 40, foot: 110 };
 
 export async function mountBooth(canvas: HTMLCanvasElement, back: HTMLCanvasElement) {
-  const kit = await loadMiiKit();
+  const [kit] = await Promise.all([loadMiiKit(), loadScene()]);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
@@ -164,6 +172,8 @@ export async function mountBooth(canvas: HTMLCanvasElement, back: HTMLCanvasElem
   }
   const resized = new ResizeObserver(fit);
   resized.observe(canvas);
+  const themed = new MutationObserver(() => loadScene().then(paintBack));
+  themed.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   raf = requestAnimationFrame(frame);
 
   return {
@@ -217,6 +227,7 @@ export async function mountBooth(canvas: HTMLCanvasElement, back: HTMLCanvasElem
     stop() {
       cancelAnimationFrame(raf);
       resized.disconnect();
+      themed.disconnect();
       set?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

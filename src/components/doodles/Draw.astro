@@ -86,6 +86,8 @@ const SIZES = [
     </a>
   </div>
 
+  <p class="mv-dark-note" data-dark-note hidden>Your drawing is saved as black on white.</p>
+
   <section class="mv-board" data-board hidden aria-labelledby="mv-board-title">
     <h2 id="mv-board-title">Doodles from the plaza</h2>
     <div class="mv-board-grid" data-board-grid></div>
@@ -359,6 +361,13 @@ const SIZES = [
   .mv-actions {
     display: flex;
     justify-content: center;
+  }
+
+  .mv-dark-note {
+    margin-top: 12px;
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+    text-align: center;
   }
 
   .mv-submit {

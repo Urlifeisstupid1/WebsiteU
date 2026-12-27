@@ -158,13 +158,20 @@ export function mount(root: HTMLElement): () => void {
     });
   }
 
-  // Invert: shows the drawing as it will look in dark mode, white on dark, without changing it.
-  const invert = root.querySelector<HTMLButtonElement>('[data-invert]');
-  invert?.addEventListener('click', () => {
-    const on = invert.getAttribute('aria-pressed') !== 'true';
+  // Invert: shows the drawing as it looks in dark mode, white on dark, without changing it. It starts
+  // as the page's theme and follows it.
+  const invert = root.querySelector<HTMLButtonElement>('[data-invert]')!;
+  const darkNote = root.querySelector<HTMLElement>('[data-dark-note]')!;
+  const setDark = (on: boolean) => {
     invert.setAttribute('aria-pressed', String(on));
     paper.toggleAttribute('data-dark', on);
-  });
+    darkNote.hidden = !on;
+  };
+  invert.addEventListener('click', () => setDark(invert.getAttribute('aria-pressed') !== 'true'));
+  const html = document.documentElement;
+  const themed = new MutationObserver(() => setDark(html.dataset.theme === 'dark'));
+  themed.observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+  setDark(html.dataset.theme === 'dark');
 
   const undo = () => {
     const before = history.pop();
@@ -471,6 +478,7 @@ export function mount(root: HTMLElement): () => void {
 
   render();
   return () => {
+    themed.disconnect();
     left = true;
     cancelAnimationFrame(frame);
     cancelAnimationFrame(raf);

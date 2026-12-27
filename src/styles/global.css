@@ -644,8 +644,19 @@
     .back-btn[data-dock] .chev {
       width: 22px;
       height: 22px;
-      color: light-dark(#8a9499, #a3b0b6);
       margin-left: -2px;
+      color: light-dark(#8a9499, #a3b0b6);
+    }
+
+    .back-btn[data-dock] .chev * {
+      stroke-width: 1.9;
+    }
+
+    .back-btn[data-dock]:not(:hover, :focus-visible) {
+      box-shadow:
+        var(--ring),
+        0 4px 10px -4px light-dark(rgb(30 50 60 / 0.3), rgb(0 0 0 / 0.6)),
+        inset 0 1px 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.12));
     }
 
     .back-btn[data-dock] :is(.tile, .back-home) {

@@ -1,19 +1,18 @@
 ---
 title: "My photo backups: Google Photos, but at home"
 description: "Immich backs up my photos and videos to my own server, and the gallery on this site shows two of its albums."
-date: 2025-02-01
+date: 2023-11-01
 tags: ["self-hosting", "server", "docker"]
 status: active
 stack: ["Immich", "Docker", "Cloudflare Workers"]
 links:
   - { label: "See the Gallery", url: "/gallery/" }
 cover: ./cover.webp
-coverAlt: "A drawing of photos on top of a small PC, linked to a phone showing a photo library."
-draft: true
+coverAlt: "An HP mini PC beside a wall of my photos: woods, sunsets and cars from games."
 ---
 **[Immich](https://immich.app/) backs up my photos and videos to [my home server](/projects/home-server/). It works like Google Photos, except it all lives on my own hardware.**
 
-I did it for privacy, and because I was running out of storage and didn't want to pay for more. It was one of the first projects on the server.
+I did it for privacy, and because I was running out of storage and didn't want to pay for more. It was one of the first projects on the server, which I started in November 2023.
 
 ## What's on it
 
@@ -23,7 +22,7 @@ It's just me on it now. Other people used it at first, but that stopped because 
 
 ## When the SSD died
 
-In June 2025 the SSD that ran the server died, and it took the Immich setup with it.
+In June 2025 the SSD that ran the server died, and it took the Immich setup with it. I had to set it all up again from scratch.
 
 ## Good and bad
 

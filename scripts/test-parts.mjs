@@ -33,7 +33,7 @@ is('1708', '1708');
 assert.match(look('WAP-002').text, /DSi, DSi XL, 3DS, /);
 
 // Part of a number lists what starts that way and claims nothing.
-for (const typed of ['RVL-00', 'CUH-ZC', 'SCPH-100', 'PSP-N']) {
+for (const typed of ['RVL-00', 'CUH-ZC', 'SCPH-105', 'PSP-N']) {
   const found = look(typed);
   assert.ok(!found.exact && found.show.length && /like that/.test(found.text), `${typed}: ${found.text}`);
 }
@@ -47,9 +47,9 @@ says('RVL-099', 'Starts with RVL, so it is something for the Wii.');
 says('rvl 099', 'Starts with RVL,');
 says('SNSP-099', 'Starts with SNSP,');
 says('SNS-099', 'Starts with SNS,');
-says('CFI-1216A', 'Starts with CFI, so');
+says('CFI-9', 'Starts with CFI, so');
 says('CFI-ZZZ9', 'Starts with CFI-Z, so');
-says('CUH-7216B', 'Starts with CUH, so');
+says('CUH-72', 'Starts with CUH, so');
 assert.equal(look('XYZ-123').text, UNKNOWN);
 assert.equal(look('9999').text, UNKNOWN);
 assert.deepEqual(look('').show, null);
@@ -65,7 +65,50 @@ has('Wii U', 'WUP-002', 'RVL-002');
 has('3ds', 'WAP-002', 'USG-002');
 has('ps2', 'SCPH-10020', 'CECH-ZC2');
 has('ps1', 'SCPH-113', 'SCPH-10010');
+has('ps one', 'SCPH-115', 'SCPH-10010');
 has('gamecube', 'DOL-002', 'RVL-002');
 has('xbox', '1914', 'RVL-002');
-has('game boy advance sp', 'AGS-002', 'AGB-005');
+has('game boy advance sp', 'AGS-002', 'AGB-009');
+
+// What is dropped or limited.
+assert.ok(!look('CUH-ZWA1').exact);
+const names = (number) => look(number).text;
+for (const [number, limit] of [
+  ['PSP-380', 'PSP-3000 only'], ['SCPH-70100', '70000 slim'], ['SCPH-10090', 'not for the slim'], ['SCPH-20401', '30000 and some 50000'],
+  ['SCPH-10350', '30000 and some 50000'], ['PSP-S150', '2000 and 3000'], ['DOL-010', 'DOL-001'], ['SCPH-113', 'North American'],
+  ['SCPH-115', 'UK'], ['HAC-002', 'no TV mode'], ['CUH-ZCT2', 'PS4 games only'], ['CUH-ZEY2', 'adaptor'],
+]) assert.ok(names(number).includes(limit), `${number}: ${names(number)}`);
+
+// The UK NES supply finds its own row, however its region is written.
+for (const typed of ['NES-002E', 'nes 002 e', 'NES-002(GBR)', 'NES-002 GBR', 'NES-002 (EUR)']) is(typed, 'NES-002E');
+is('NES-002', 'NES-002');
+is('NES-002(USA)', 'NES-002');
+is('NGN-01', 'NGN-01');
+is('NGN-01(GBR)', 'NGN-01');
+says('NGN-99', 'Starts with NGN,');
+
+// A console's own number is not a part and lists none.
+for (const typed of ['SCPH-1002', 'SCPH-102', 'SCPH-9002', 'SCPH-39003', 'SCPH-70003', 'CTR-001', 'WUP-101', 'CUH-1216A', 'CFI-1016A', 'CECH-2503', 'CECHA00', 'PSP-3003', 'PCH-2003', 'RVL-001', 'HAC-001', 'DOL-101', 'HAC-001(-01)']) {
+  const found = look(typed);
+  assert.ok(/console's own number/.test(found.text) && found.show.length === 0, `${typed}: ${found.text}`);
+}
+
+// A kind of part narrows by name, and "Model No." in front is ignored.
+has('charger', 'WAP-002', 'RVL-003');
+has('Power Supply', 'RVL-002', 'AGB-008');
+has('controllers', 'CUH-ZCT1', 'NUS-004');
+has('controller', 'RVL-003', 'WUP-011');
+has('memory card', 'PCH-Z041', 'CECH-ZC2');
+has('dock', 'HAC-007', 'HAC-002');
+has('cable', 'RVL-009', 'RVL-002');
+has('lead', 'CECH-ZUC1', 'RVL-002');
+for (const typed of ['Model RVL-002', 'Model No. RVL-002', 'MODEL: RVL-002', 'model number rvl-002']) is(typed, 'RVL-002');
+
+// Nicknames, and a maker is not a console.
+for (const typed of ['series s', 'Xbox Series S', 'series x']) has(typed, '1914', 'RVL-002');
+has('gameboy colour', 'CGB-003', 'AGB-005');
+has('gameboy', 'DMG-04', 'WAP-002');
+assert.equal(look('nintendo').show, null);
+assert.match(look('xbox').text, /for those consoles/);
+assert.match(look('wii').text, /for that console/);
 console.log(`ok   lost parts (${PARTS.length} numbers)`);

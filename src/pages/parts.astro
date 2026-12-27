@@ -13,7 +13,8 @@ import { GROUPS } from '../data/parts';
       </label>
       <p class="tool-card answer" role="status" data-answer></p>
     </div>
-    <p class="safety">This says what a part is, not what it is safe to use with. Before you plug in a power supply, check that its volts and plug match what is printed on the console.</p>
+    <p class="safety">A console's own number? Try <a href="/which/">Which Model Is It?</a></p>
+    <p class="safety">This says what a part is, not what it is safe to use with. Before you plug in a power supply, check that its volts and plug match what is printed on the console. Check too that the supply itself says it takes UK mains (230 V or 240 V): American ones often don't.</p>
     {
       GROUPS.map((g) => (
         <section>
@@ -84,6 +85,11 @@ import { GROUPS } from '../data/parts';
     margin: 0;
     color: var(--color-ink-soft);
     font-size: 0.875rem;
+  }
+
+  a {
+    color: var(--color-ink-strong);
+    text-decoration: underline;
   }
 
   h2 {

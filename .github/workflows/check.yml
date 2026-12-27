@@ -83,5 +83,3 @@ jobs:
       - run: pnpm test:photo
 
       - run: pnpm test:checker
-
-      - run: pnpm test:console

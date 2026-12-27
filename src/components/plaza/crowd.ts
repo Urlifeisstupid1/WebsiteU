@@ -488,6 +488,8 @@ export class Crowd {
       hero: PlazaMii[];
       /** Miis from QR images, used before random Miis. */
       pool: PlazaMii[];
+      /** Suggested Miis (worker/miis.js), mixed in with the pool once the middle group is picked. */
+      strangers?: PlazaMii[];
       /** Every crowd Mii made, the most there can ever be. */
       count: number;
       /** How many of them come in at the start; the rest wait out of sight until `grow` calls them. */
@@ -523,16 +525,22 @@ export class Crowd {
     const named = decode(opts.hero).slice(0, 10);
     // A different set of famous faces stands beside you on each visit.
     const pool = decode(opts.pool);
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
+    const shuffle = () => {
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+    };
+    shuffle();
     const next = (): Cast => pool.shift() ?? { data: randomMii(opts.kit, r), who: null };
     const middle = [...named, ...Array.from({ length: Math.max(0, FRIENDS + 1 - named.length) }, next)];
     // The DJ is drawn with the middle group, sharp up close and never a flat head, but lives in the crowd.
     this.djCube = opts.djCube;
     const dj = opts.djCube < 0 ? null : ((opts.dj && decode([opts.dj])[0]) ?? { data: randomMii(opts.kit, r), who: null });
     const stage = dj ? [dj, ...decode(opts.backup)] : [];
+    // Only now, so none of them stands in the middle beside you.
+    pool.push(...decode(opts.strangers ?? []));
+    shuffle();
     const others = Array.from({ length: opts.count }, next);
 
     const headScale = 0.125;

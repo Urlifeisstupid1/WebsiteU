@@ -19,6 +19,8 @@
     "bpm": "node scripts/bpm.mjs",
     "test:doodles": "node scripts/test-doodles.mjs",
     "test:review": "node scripts/test-review.mjs",
+    "test:miis-sent": "node scripts/test-miis-sent.mjs",
+    "test:suggest": "node scripts/test-suggest.mjs",
     "test:miis": "node scripts/test-miis.mjs",
     "test:gallery": "node scripts/test-gallery.mjs",
     "test:nearest": "node scripts/test-nearest.mjs",

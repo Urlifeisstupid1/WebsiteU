@@ -26,9 +26,9 @@ const QUEUE = 50;
 /** Rejected drawings are deleted after this many days. */
 const KEEP_REJECTED = 7;
 
-const json = (body, status = 200, extra = {}) =>
+export const json = (body, status = 200, extra = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
-const now = () => Math.floor(Date.now() / 1000);
+export const now = () => Math.floor(Date.now() / 1000);
 
 /** Whether a request is one of these; `handle` answers it. */
 export const isDoodles = (path) => path === '/review' || path === '/review/' || path === '/api/doodles' || path.startsWith('/api/doodles/') || path.startsWith('/apps/doodles/review/api/');
@@ -52,12 +52,17 @@ async function seed(env) {
   ]);
 }
 /** The tables, made the first time they're needed. */
-function setUp(env) {
+export function setUp(env) {
   ready ??= env.DB.batch([
     env.DB.prepare(
       'CREATE TABLE IF NOT EXISTS doodles (id TEXT PRIMARY KEY, created INTEGER NOT NULL, status TEXT NOT NULL, ink BLOB NOT NULL, mii TEXT, feeling TEXT NOT NULL, decided INTEGER)',
     ),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS doodles_status ON doodles (status, created)'),
+    // Miis suggested for the plaza (miis.js), here so every send can clean up both.
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS miis (id TEXT PRIMARY KEY, created INTEGER NOT NULL, status TEXT NOT NULL, mii TEXT NOT NULL, decided INTEGER)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS miis_status ON miis (status, created)'),
+    // One of each look waiting or approved, even when two arrive at once.
+    env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS miis_look ON miis (mii) WHERE status != 'rejected'"),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, until INTEGER NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)'),
   ])
@@ -83,8 +88,7 @@ export async function handle(request, env, url, path, ctx) {
   if (!env.DB) return json({ error: 'Posting isn’t set up yet.' }, 503);
   await setUp(env);
   // From the site's own pages only (a browser that says where it's from), or another site could press the review's buttons as Coburn.
-  const origin = request.headers.get('Origin');
-  if (request.method === 'POST' && origin && origin !== url.origin) return json({ error: 'Doodles can only be sent from the Plaza Doodles page. Open it and try again.' }, 403);
+  if (foreign(request, url)) return json({ error: 'Doodles can only be sent from the Plaza Doodles page. Open it and try again.' }, 403);
   if (path.startsWith('/apps/doodles/review/api/')) return review(request, env, path.slice('/apps/doodles/review/api/'.length));
   if (path === '/api/doodles' && request.method === 'POST') return send(request, env, ctx);
   if (path === '/api/doodles' && request.method === 'GET') return approved(env, url, ctx);
@@ -93,19 +97,30 @@ export async function handle(request, env, url, path, ctx) {
   return json({ error: 'Not found' }, 404);
 }
 
-/** Someone sending a drawing. */
-async function send(request, env, ctx) {
-  const tooBig = () => json({ error: 'That’s too big.' }, 413);
+/** Whether this is another site posting (a browser says where it's from). */
+export const foreign = (request, url) => {
+  const origin = request.headers.get('Origin');
+  return request.method === 'POST' && !!origin && origin !== url.origin;
+};
+
+/** What was sent, if it's JSON of at most `most` bytes, as { body }; otherwise the answer to give, as { error }. */
+export async function readBody(request, most) {
+  const tooBig = () => ({ error: json({ error: 'That’s too big.' }, 413) });
   // Turned away by its stated size before any of it is read; checked again after, since that can be left out.
-  if (Number(request.headers.get('Content-Length')) > MOST) return tooBig();
-  let body;
+  if (Number(request.headers.get('Content-Length')) > most) return tooBig();
   try {
     const text = await request.text();
-    if (text.length > MOST) return tooBig();
-    body = JSON.parse(text);
+    if (text.length > most) return tooBig();
+    return { body: JSON.parse(text) };
   } catch {
-    return json({ error: 'That didn’t come through right.' }, 400);
+    return { error: json({ error: 'That didn’t come through right.' }, 400) };
   }
+}
+
+/** Someone sending a drawing. */
+async function send(request, env, ctx) {
+  const { body, error } = await readBody(request, MOST);
+  if (error) return error;
   const ink = fromBase64(body?.ink);
   if (!ink || ink.length !== INK_BYTES) return json({ error: 'That isn’t a drawing.' }, 400);
   const inked = ink.reduce((n, b) => n + bitCount(b), 0);
@@ -119,35 +134,46 @@ async function send(request, env, ctx) {
     mii = body.mii;
   }
 
+  return queueUp(request, env, ctx, 'doodles', '', (id, t) =>
+    env.DB.prepare("INSERT INTO doodles (id, created, status, ink, mii, feeling) VALUES (?, ?, 'pending', ?, ?, ?)").bind(id, t, ink, mii, feeling).run(),
+  );
+}
+
+/**
+ * Puts one checked send in the queue in `table`, unless the queue is full or this visitor has sent
+ * enough (counted apart for each table, by `prefix`). `insert` adds the row, or gives the answer
+ * that turns it away.
+ */
+export async function queueUp(request, env, ctx, table, prefix, insert) {
   // A few an hour and a day for each visitor, told apart only by a scrambled form of their address
   // that changes every day.
   const who = await visitor(request, env);
   const t = now();
-  const full = () => json({ error: 'Lots of doodles are waiting to be looked at already. Try again later!' }, 429);
-  const waiting = await env.DB.prepare("SELECT COUNT(*) AS n FROM doodles WHERE status = 'pending'").first();
-  if ((waiting?.n ?? 0) >= QUEUE) return full();
+  const full = () => json({ error: `Lots of ${table === 'miis' ? 'Miis' : table} are waiting to be looked at already. Try again later!` }, 429);
+  const waiting = () => env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE status = 'pending'`).first();
+  if (((await waiting())?.n ?? 0) >= QUEUE) return full();
   // Counted first and checked after, so many sent at once can't all slip in under the limit.
   for (const [name, span, most] of [
     ['hour', 3600, LIMITS.hour],
     ['day', 86400, LIMITS.day],
   ]) {
     const row = await env.DB.prepare('INSERT INTO limits (key, count, until) VALUES (?, 1, ?) ON CONFLICT (key) DO UPDATE SET count = count + 1 RETURNING count')
-      .bind(`${name}:${who}:${Math.floor(t / span)}`, (Math.floor(t / span) + 1) * span)
+      .bind(`${prefix}${name}:${who}:${Math.floor(t / span)}`, (Math.floor(t / span) + 1) * span)
       .first();
     if (row.count > most) return json({ error: name === 'hour' ? 'That’s plenty for now! Try again in a bit.' : 'That’s plenty for today! Come back tomorrow.' }, 429);
   }
 
   const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO doodles (id, created, status, ink, mii, feeling) VALUES (?, ?, 'pending', ?, ?, ?)").bind(id, t, ink, mii, feeling).run();
+  const refused = await insert(id, t);
+  if (refused instanceof Response) return refused;
   // The same for the queue: kept, then taken back out if that went over.
-  const after = await env.DB.prepare("SELECT COUNT(*) AS n FROM doodles WHERE status = 'pending'").first();
-  if (after.n > QUEUE) {
-    await env.DB.prepare('DELETE FROM doodles WHERE id = ?').bind(id).run();
+  if ((await waiting()).n > QUEUE) {
+    await env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id).run();
     return full();
   }
   const tidy = Promise.all([
     env.DB.prepare('DELETE FROM limits WHERE until < ?').bind(t).run(),
-    env.DB.prepare("DELETE FROM doodles WHERE status = 'rejected' AND decided < ?").bind(t - KEEP_REJECTED * 86400).run(),
+    ...['doodles', 'miis'].map((name) => env.DB.prepare(`DELETE FROM ${name} WHERE status = 'rejected' AND decided < ?`).bind(t - KEEP_REJECTED * 86400).run()),
   ]).catch(() => {});
   if (ctx?.waitUntil) ctx.waitUntil(tidy);
   else await tidy;
@@ -156,13 +182,19 @@ async function send(request, env, ctx) {
 
 /** The approved drawings, newest first, for the board and the plaza. */
 async function approved(env, url, ctx) {
-  // Kept at Cloudflare for the same minute as in browsers, so a busy plaza asks the database once a minute.
+  return keptAMinute(url, '/api/doodles', ctx, async () => {
+    const { results } = await env.DB.prepare("SELECT id, created, mii, feeling FROM doodles WHERE status = 'approved' ORDER BY decided DESC LIMIT 200").all();
+    return results;
+  });
+}
+
+/** A public list, kept at Cloudflare for the same minute as in browsers, so a busy plaza asks the database once a minute. */
+export async function keptAMinute(url, path, ctx, load) {
   const cache = globalThis.caches?.default;
-  const key = new URL('/api/doodles', url).href;
+  const key = new URL(path, url).href;
   const kept = await cache?.match(key);
   if (kept) return kept;
-  const { results } = await env.DB.prepare("SELECT id, created, mii, feeling FROM doodles WHERE status = 'approved' ORDER BY decided DESC LIMIT 200").all();
-  const res = json(results, 200, { 'Cache-Control': 'public, max-age=60' });
+  const res = json(await load(), 200, { 'Cache-Control': 'public, max-age=60' });
   if (cache) ctx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
@@ -179,25 +211,30 @@ async function picture(env, id, status) {
 /** The owner's review: only for him, signed in through Cloudflare Access. */
 async function review(request, env, rest) {
   if (!(await isOwner(request, env))) return json({ error: 'Only Coburn can see this.' }, 403);
-  if (request.method === 'GET' && (rest === 'pending' || rest === 'approved')) {
-    const order = rest === 'pending' ? 'created ASC' : 'decided DESC';
-    const { results } = await env.DB.prepare(`SELECT id, created, decided, mii, feeling FROM doodles WHERE status = ? ORDER BY ${order} LIMIT 200`).bind(rest).all();
-    return json(results);
-  }
   const png = /^([\w-]+)\.png$/.exec(rest);
   if (png && request.method === 'GET') {
     const row = await env.DB.prepare('SELECT ink FROM doodles WHERE id = ?').bind(png[1]).first();
     if (!row) return new Response('Not found', { status: 404 });
     return new Response(await inkPng(new Uint8Array(row.ink)), { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'private, no-store' } });
   }
+  return (await listOrDecide(request, env, rest, 'doodles', 'id, created, decided, mii, feeling')) ?? json({ error: 'Not found' }, 404);
+}
+
+/** The review's lists (waiting, approved) and its buttons, for one table; null if `rest` is neither. */
+export async function listOrDecide(request, env, rest, table, columns) {
+  if (request.method === 'GET' && (rest === 'pending' || rest === 'approved')) {
+    const order = rest === 'pending' ? 'created ASC' : 'decided DESC';
+    const { results } = await env.DB.prepare(`SELECT ${columns} FROM ${table} WHERE status = ? ORDER BY ${order} LIMIT 200`).bind(rest).all();
+    return json(results);
+  }
   const act = /^([\w-]+)\/(approve|reject|remove)$/.exec(rest);
   if (act && request.method === 'POST') {
     const [, id, what] = act;
-    if (what === 'remove') await env.DB.prepare('DELETE FROM doodles WHERE id = ?').bind(id).run();
-    else await env.DB.prepare('UPDATE doodles SET status = ?, decided = ? WHERE id = ?').bind(what === 'approve' ? 'approved' : 'rejected', now(), id).run();
+    if (what === 'remove') await env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id).run();
+    else await env.DB.prepare(`UPDATE OR IGNORE ${table} SET status = ?, decided = ? WHERE id = ?`).bind(what === 'approve' ? 'approved' : 'rejected', now(), id).run();
     return json({ ok: true });
   }
-  return json({ error: 'Not found' }, 404);
+  return null;
 }
 
 /**
@@ -206,7 +243,7 @@ async function review(request, env, rest) {
  * made-up header gets nowhere. Until Access is set up (ACCESS_TEAM, ACCESS_AUD and OWNER_EMAIL),
  * nobody gets in.
  */
-async function isOwner(request, env) {
+export async function isOwner(request, env) {
   const token = request.headers.get('Cf-Access-Jwt-Assertion');
   if (!token || !env.ACCESS_TEAM || !env.ACCESS_AUD || !env.OWNER_EMAIL) return false;
   try {
@@ -325,7 +362,7 @@ function bitCount(b) {
   return n;
 }
 
-function fromBase64(text) {
+export function fromBase64(text) {
   if (typeof text !== 'string' || text.length > 16000) return null;
   try {
     return Uint8Array.from(atob(text), (c) => c.charCodeAt(0));

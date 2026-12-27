@@ -1,6 +1,6 @@
 // The /mii/ page: load a Mii from a QR code image or a code, see it in 3D, copy its code.
 import * as THREE from 'three';
-import { FAVORITE_COLORS, FAVORITE_COLOR_NAMES, MII_SIZE, decodeMii, encodeMii, miiDetails, miiInfo, miiToQr, withCopying } from './data';
+import { FAVORITE_COLORS, FAVORITE_COLOR_NAMES, MII_SIZE, decodeMii, encodeMii, lookOnly, miiDetails, miiInfo, miiToQr, withCopying } from './data';
 import { loadMiiKit } from './kit';
 import { miiFromQrImage, scanForMii } from './qr';
 import { MiiSet, TALLEST, miiPortrait, newMii, restPose, withLook } from './rig';
@@ -24,6 +24,8 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   const pickNone = root.querySelector<HTMLElement>('[data-pick-none]');
   const pickClose = root.querySelector<HTMLButtonElement>('[data-pick-close]');
   const make = root.querySelector<HTMLButtonElement>('[data-make]');
+  const suggest = root.querySelector<HTMLButtonElement>('[data-suggest]');
+  const box = root.querySelector<HTMLDialogElement>('[data-suggest-box]');
   const crowdEl = root.querySelector<HTMLScriptElement>('[data-crowd]');
   const groupsEl = root.querySelector<HTMLScriptElement>('[data-groups]');
   const name = need(root.querySelector<HTMLElement>('[data-name]'));
@@ -96,6 +98,9 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     const about = miiInfo(mii);
     name.textContent = labelOverride || (about.creator ? `${about.name} by ${about.creator}` : about.name);
     current = mii;
+    // Only a Mii of the visitor's own can be suggested: not one that looks just like a plaza Mii.
+    // Still pressable: it then says why.
+    suggest?.setAttribute('aria-disabled', String(!!suggestable(mii).reason));
     currentName = labelOverride || about.name || 'Mii';
     describe(mii);
     if (qrPanel) qrPanel.hidden = true;
@@ -109,6 +114,72 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     camera.lookAt(0, TALLEST * 0.52, 0);
     say('');
   }
+
+  const lookCode = (mii: Uint8Array) => {
+    const look = lookOnly(mii);
+    return look ? encodeMii(look) : '';
+  };
+  let plazaLooks: Set<string> | null = null;
+  /** `mii`'s look, ready to suggest, or why it can't be. */
+  function suggestable(mii: Uint8Array) {
+    plazaLooks ??= new Set([...crowd.map((c) => c.code), root.dataset.initial ?? ''].flatMap((c) => lookCode(decodeMii(c) ?? new Uint8Array()) || []));
+    const code = lookCode(mii);
+    const reason = !code ? 'This Mii can’t be drawn on the plaza' : plazaLooks.has(code) ? 'Load, scan or make a Mii of your own first' : '';
+    return { code, reason };
+  }
+
+  // Suggest for the plaza: only the look is sent (lookOnly), and the Worker blanks it again.
+  let sending = false;
+  /** The Mii the dialog is showing, whatever comes onto the stage meanwhile. */
+  let offered = '';
+  const boxNote = box?.querySelector<HTMLElement>('[data-suggest-note]');
+  const boxSend = box?.querySelector<HTMLButtonElement>('[data-suggest-send]');
+  const boxCancel = box?.querySelector<HTMLButtonElement>('[data-suggest-cancel]');
+  function boxState(state: 'ask' | 'sending' | 'sent' | 'error', text = '') {
+    sending = state === 'sending';
+    if (boxNote) boxNote.textContent = text;
+    boxNote?.toggleAttribute('data-error', state === 'error');
+    if (boxSend) {
+      boxSend.disabled = sending;
+      boxSend.hidden = state === 'sent';
+      boxSend.textContent = sending ? 'Sending...' : 'Send';
+    }
+    if (boxCancel) {
+      boxCancel.disabled = sending;
+      boxCancel.textContent = state === 'sent' ? 'Close' : 'Cancel';
+    }
+  }
+  suggest?.addEventListener('click', () => {
+    if (!current || !box) return;
+    const { code, reason } = suggestable(current);
+    if (reason) return say(reason);
+    offered = code;
+    stopScan();
+    // Drawn and read in the same task: the canvas doesn't keep its picture afterwards.
+    renderer.render(scene, camera);
+    const picture = box.querySelector('img');
+    if (picture) picture.src = canvas.toDataURL();
+    boxState('ask');
+    box.showModal();
+  });
+  boxSend?.addEventListener('click', async () => {
+    boxState('sending', 'Sending...');
+    boxNote?.focus();
+    try {
+      // Given up on after a while, since the dialog can't be closed meanwhile.
+      const res = await fetch('/api/miis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mii: offered }), signal: AbortSignal.timeout(20000) });
+      if (res.ok) boxState('sent', 'Thanks! Coburn will take a look.');
+      else boxState('error', ((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? 'That didn’t go through. Try again in a bit.');
+    } catch {
+      boxState('error', 'That didn’t go through. Check your connection and try again.');
+    }
+    (boxSend.hidden ? boxCancel : boxSend)?.focus();
+  });
+  boxCancel?.addEventListener('click', () => box?.close());
+  // Not closed while sending: neither by Escape nor the back gesture.
+  box?.addEventListener('keydown', (e) => sending && e.key === 'Escape' && e.preventDefault());
+  box?.addEventListener('cancel', (e) => sending && e.preventDefault());
+  box?.addEventListener('close', () => sending && box.showModal());
 
   /**
    * Fills the info card from the Mii's data. Birthdays show only for Miis a visitor brings, never the

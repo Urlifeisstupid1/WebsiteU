@@ -1,10 +1,10 @@
 ---
 title: "Privacy"
-description: "What this site keeps when you visit: what stays in your browser, the drawings you send, who hosts it, and the third parties involved."
+description: "What this site keeps when you visit: what stays in your browser, the drawings and Miis you send, who hosts it, and the third parties involved."
 updated: 2026-12-27
 ---
 
-This is a personal website. There are no accounts, no ads and no forms that ask for your details. The only thing you can send it is a drawing, through Plaza Doodles (below).
+This is a personal website. There are no accounts, no ads and no forms that ask for your details. The only things you can send it are a drawing, through Plaza Doodles, and a Mii's look, from the Mii Studio (both below).
 
 Coburn Staniland runs this site and is responsible for any personal details it handles (the "data controller"). For anything about privacy, email [contact@coburnstaniland.com](mailto:contact@coburnstaniland.com).
 
@@ -42,7 +42,7 @@ No name, email, account or IP address is stored with it, so a drawing can't be t
 
 **How long it's kept:**
 
-- **Turned down:** deleted 7 days after it's turned down. The clean-up runs whenever anyone sends a drawing, so if no one does for a while, a turned-down drawing can stay a bit longer than 7 days. It's still never shown.
+- **Turned down:** deleted 7 days after it's turned down. The clean-up runs whenever anyone sends a drawing or a Mii, so if no one does for a while, a turned-down drawing can stay a bit longer than 7 days. It's still never shown.
 - **Approved:** kept until Coburn takes it down. Then it's deleted straight away.
 - **Backups:** Cloudflare's database keeps its own restore points for up to 30 days, so a deleted drawing can stay in those until they run out. They're only there to recover the site if something goes wrong, and nothing in them is shown.
 
@@ -52,7 +52,7 @@ If there's a drawing you sent that you'd like taken down, ask through the [conta
 
 - **What's limited:** up to 3 drawings an hour and 10 a day. To count those, the site keeps a scrambled code made from your IP address, not the address itself.
 - **Changes daily:** the code is mixed with a random secret that's replaced every day, so one day's code doesn't match the next day's. Without that secret, a code can't be turned back into an address.
-- **How long it's kept:** only for the hour or day it counts. It's deleted after that, the next time anyone sends a drawing. Cloudflare, which hosts the database, can keep backups for up to 30 days, and those hold that day's secret too.
+- **How long it's kept:** only for the hour or day it counts. It's deleted after that, the next time anyone sends a drawing or a Mii. Cloudflare, which hosts the database, can keep backups for up to 30 days, and those hold that day's secret too.
 - **Separate from drawings:** it's never stored with your drawing.
 
 Drawings are stored in Cloudflare's database, with the rest of the site (see Hosting).
@@ -67,13 +67,33 @@ Drawings are stored in Cloudflare's database, with the rest of the site (see Hos
 
 **If you think it was the wrong call,** such as your drawing being turned down or a report not being acted on, email the same address and Coburn will look again.
 
+## Miis you suggest for the plaza
+
+In the [Mii Studio](/mii/), **Suggest for the plaza** sends a Mii of yours to join the crowd. Nothing is sent until you press **Send**.
+
+**What's taken out first:** a Mii's data holds more than how it looks. Its name, its creator's name, its birthday and the marks of the console that made it (the console's ID, the Mii's ID with when it was made and the console's address, and its copying and sharing settings) are blanked on your device before anything is sent, and it's just called "Mii". The site's server blanks them again before storing it.
+
+**What's kept:** only the Mii's look (face, hair and other features, gender, height, build and favourite colour) and when it was sent. No name, email, account or IP address is stored with it, so it can't be traced back to you by this site.
+
+**Who sees it:**
+
+- **Waiting:** only Coburn, on the same review page as the doodles.
+- **Approved:** it can walk the plaza as a nameless Mii, for anyone visiting (a few of the approved ones are picked on each visit).
+- **Not approved:** it's never shown to anyone.
+
+**How long it's kept:** as for drawings (above): turned down, it's deleted 7 days after that; approved, it's kept until Coburn takes it down; and the database's restore points can hold it for up to 30 days after. To have one taken down, ask through the [contact page](/contact/) and describe it.
+
+**Limits on sending:** up to 3 Miis an hour and 10 a day, counted apart from drawings, with the same kind of scrambled code, kept the same way.
+
+The [doodle rules](#doodle-rules-and-reports) apply to Miis too: nothing hateful, sexual or illegal.
+
 ## Emails you send
 
 If you email Coburn, your address and message are used to read it, reply and sort out what you asked. They're kept only as long as they're needed for that, and you can ask for them to be deleted.
 
 ## Camera
 
-The **Mii Studio** can scan a Mii QR code with your camera, but only after you press **Scan with camera** and your browser asks you. The picture is read on your device, in your browser: nothing is recorded, saved or sent anywhere, and the camera turns off as soon as a Mii is found, you stop scanning, or you leave the page.
+The **Mii Studio** can scan a Mii QR code with your camera, but only after you press **Scan with camera** and your browser asks you. The picture is read on your device, in your browser: nothing is recorded, saved or sent anywhere (a Mii is only sent if you then suggest it for the plaza, as above), and the camera turns off as soon as a Mii is found, you stop scanning, or you leave the page.
 
 ## Motion
 
@@ -91,7 +111,7 @@ The site is hosted on [Cloudflare](https://www.cloudflare.com/privacypolicy/), w
 
 ## Why this is allowed
 
-UK law asks for a reason to use personal details. Here it's **legitimate interests**: running the site, keeping it safe, stopping people flooding Plaza Doodles, and answering emails. Nothing is sold or used for ads, and no computer makes decisions about you beyond the limits on sending drawings.
+UK law asks for a reason to use personal details. Here it's **legitimate interests**: running the site, keeping it safe, stopping people flooding Plaza Doodles and the Mii suggestions, and answering emails. Nothing is sold or used for ads, and no computer makes decisions about you beyond the limits on sending drawings and Miis.
 
 ## Your rights
 
@@ -101,7 +121,7 @@ You can ask Coburn to:
 - correct it or delete it
 - limit how it's used, or stop using it
 
-You can object at any time to your details being used for the reasons above. It's free: email [contact@coburnstaniland.com](mailto:contact@coburnstaniland.com), and you'll get an answer within a month. As drawings are kept without a name or address, Coburn may not be able to tell which are yours, so describe the one you mean.
+You can object at any time to your details being used for the reasons above. It's free: email [contact@coburnstaniland.com](mailto:contact@coburnstaniland.com), and you'll get an answer within a month. As drawings and Miis are kept without a name or address, Coburn may not be able to tell which are yours, so describe the one you mean.
 
 **To complain** about how your details are used, email the same address. You'll hear back within 30 days to say it's been received, then what was done about it. You can also complain to the [Information Commissioner's Office](https://ico.org.uk/make-a-complaint/) (ICO), the UK's privacy regulator, on 0303 123 1113.
 

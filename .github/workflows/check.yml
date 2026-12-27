@@ -57,6 +57,8 @@ jobs:
 
       - run: pnpm test:doodles
 
+      - run: pnpm test:miis-sent
+
   # The tests that need a real browser, on their own so the rest answers sooner.
   browser:
     runs-on: ubuntu-latest
@@ -88,3 +90,5 @@ jobs:
       - run: pnpm test:photo
 
       - run: pnpm test:checker
+
+      - run: pnpm test:suggest

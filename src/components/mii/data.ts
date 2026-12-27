@@ -117,6 +117,61 @@ export function checksumOk(mii: Uint8Array) {
   return mii.length === MII_SIZE && crc16(mii.subarray(0, MII_SIZE - 2)) === ((mii[94] << 8) | mii[95]);
 }
 
+/**
+ * The fields that make a Mii look as it does, in the 3DS / Wii U layout (FFLiMiiDataCore in the FFL
+ * decompilation): little endian 16-bit words, each field [first bit, bits, values allowed, least],
+ * the limits those FFL checks before drawing one (FFLiVerifyCharInfoWithReason).
+ */
+const LOOK: [number, [number, number, number, number?][]][] = [
+  [0x18, [[0, 1, 2], [10, 4, 12]]], // gender, favourite colour
+  [0x2e, [[0, 8, 128], [8, 8, 128]]], // height, build
+  [0x30, [[1, 4, 12], [5, 3, 6], [8, 4, 12], [12, 4, 12]]], // face shape, skin, wrinkles, make-up
+  [0x32, [[0, 8, 132], [8, 3, 8], [11, 1, 2]]], // hair
+  [0x34, [[0, 6, 60], [6, 3, 6], [9, 4, 8], [13, 3, 7]]], // eyes
+  [0x36, [[0, 5, 8], [5, 4, 13], [9, 5, 19]]],
+  [0x38, [[0, 5, 24], [5, 3, 8], [8, 4, 9], [12, 3, 7]]], // eyebrows
+  [0x3a, [[0, 5, 12], [5, 4, 13], [9, 5, 19, 3]]],
+  [0x3c, [[0, 5, 18], [5, 4, 9], [9, 5, 19]]], // nose
+  [0x3e, [[0, 6, 36], [6, 3, 5], [9, 4, 9], [13, 3, 7]]], // mouth
+  [0x40, [[0, 5, 19], [5, 3, 6]]], // mouth height, moustache
+  [0x42, [[0, 3, 6], [3, 3, 8], [6, 4, 9], [10, 5, 17]]], // beard and moustache
+  [0x44, [[0, 4, 9], [4, 3, 6], [7, 4, 8], [11, 5, 21]]], // glasses
+  [0x46, [[0, 1, 2], [1, 4, 9], [5, 5, 17], [10, 5, 31]]], // mole
+];
+
+/**
+ * `mii` with only its look: what may be kept of a Mii someone suggests for the plaza. Built afresh
+ * from the fields in LOOK, so everything else is blank: its creator (0x48), the
+ * console's ID (0x04), the Mii ID's creation time and console address (0x0C), the birthday, the
+ * copying, sharing, region and position flags, and any unused bits. What FFL needs to draw it is the
+ * same for every Mii: version 3, "made on a 3DS", an ID that only says it's an ordinary Mii, and
+ * "Mii" for its name (0x1A), since FFL won't read a nameless one.
+ * Null if `mii` isn't a Mii that can be drawn.
+ */
+export function lookOnly(mii: Uint8Array): Uint8Array | null {
+  if (!checksumOk(mii)) return null;
+  const out = new Uint8Array(MII_SIZE);
+  out[0x00] = 3;
+  out[0x03] = 3 << 4;
+  out[0x0c] = 0x80;
+  out.set([0x4d, 0, 0x69, 0, 0x69], 0x1a); // "Mii", little endian UTF-16
+  for (const [at, fields] of LOOK) {
+    const word = mii[at] | (mii[at + 1] << 8);
+    let kept = 0;
+    for (const [shift, bits, values, least = 0] of fields) {
+      const value = (word >> shift) & ((1 << bits) - 1);
+      if (value < least || value >= values) return null;
+      kept |= value << shift;
+    }
+    out[at] = kept & 0xff;
+    out[at + 1] = kept >> 8;
+  }
+  const crc = crc16(out.subarray(0, MII_SIZE - 2));
+  out[94] = crc >> 8;
+  out[95] = crc & 0xff;
+  return out;
+}
+
 const utf16 = (bytes: Uint8Array) => {
   let s = '';
   for (let i = 0; i + 1 < bytes.length; i += 2) {

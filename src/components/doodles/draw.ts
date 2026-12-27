@@ -411,7 +411,10 @@ export function mount(root: HTMLElement): () => void {
     try {
       const res = await fetch('/apps/doodles/review/api/pending', { credentials: 'same-origin', redirect: 'manual' });
       if (!res.ok || !res.headers.get('Content-Type')?.includes('json')) return;
-      const waiting = ((await res.json()) as unknown[]).length;
+      let waiting = ((await res.json()) as unknown[]).length;
+      // Miis suggested for the plaza wait on the same page.
+      const miis = await fetch('/apps/doodles/review/api/miis/pending', { credentials: 'same-origin' }).catch(() => null);
+      if (miis?.ok) waiting += ((await miis.json()) as unknown[]).length;
       link.querySelector('[data-review-count]')!.textContent = waiting ? String(waiting) : '';
       link.hidden = false;
     } catch {}

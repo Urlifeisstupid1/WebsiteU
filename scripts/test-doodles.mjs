@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { network } from '../worker/doodles.js';
 
-const PORT = 8799;
+const PORT = Number(process.env.PORT) || 8799;
 const BASE = `http://localhost:${PORT}`;
 const store = mkdtempSync(join(tmpdir(), 'doodles-test-'));
 let server = null;

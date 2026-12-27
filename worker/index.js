@@ -6,6 +6,7 @@
 // WIP page need to run still loads.
 import { handle, isDoodles } from './doodles.js';
 import { gallery, isGallery } from './gallery.js';
+import { handleMiis, isMiis } from './miis.js';
 
 /** Pages that stay open: the plaza, the WIP page, and the share link's live plaza that X plays in a post (/x/ itself goes on to the plaza). */
 const PAGES = new Set(['/', '/wip/', '/player/']);
@@ -127,6 +128,8 @@ export default {
     } catch {
       return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
+    // Miis suggested for the plaza (worker/miis.js). Before the doodles: their review addresses are under the doodles'.
+    if (isMiis(path)) return handleMiis(request, env, url, path, ctx);
     // Plaza Doodles' posting and review (worker/doodles.js), open or under construction alike.
     if (isDoodles(path)) return handle(request, env, url, path, ctx);
     // The gallery's photos (worker/gallery.js), once the gallery is open, or for the owner's preview.

@@ -376,9 +376,9 @@ export const SHAKING = {
 
 export const JUST_OPENED: Record<string, string[]> = {
   '/apps/': [
-    'Photo Mode is open! Someone keeps freezing us mid-jump.',
-    "There's a camera flying about the plaza. Act natural.",
-    'Freeze time, pick me up, take a photo. I never felt a thing.',
+    'Two new apps! One tells you which console you really bought.',
+    'Not sure if your 360 is a Falcon or a Jasper? Look at the label on the back.',
+    'Right Card knows why your 3DS hates that 64 GB card.',
   ],
 };
 

@@ -234,10 +234,9 @@ added since the last visit, and your Mii's greeting says what's new.
 - `pnpm test:pages` (`scripts/test-pages.mjs`): after `pnpm build`, it uses the pages in a browser as
   a visitor would: Plaza Doodles' popups, closing things with B and Escape, the 404 page, the search,
   the Mii Studio, and the plaza after the graphics card drops it.
-- GitHub runs all of these and `pnpm test:photo` on every push (`.github/workflows/check.yml`).
 - `pnpm test:checker` (`scripts/test-checker.mjs`): after `pnpm build`, it checks in a browser the
   Buyer's Check's message for the seller: what is copied or shared, a refused clipboard, all ticked.
-- GitHub runs the doodle, gallery, shut pages, radio and 404 tests on every push (`.github/workflows/check.yml`).
+- GitHub runs all of these and `pnpm test:photo` on every push (`.github/workflows/check.yml`).
 - `pnpm test:miis` (`scripts/test-miis.mjs`): with the site running locally, it loads every plaza Mii
   in the Mii Studio and checks its QR code reads back as the same Mii.
 

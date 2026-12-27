@@ -7,7 +7,7 @@ Written 7 December 2026; tick things off or delete them as they're done.
 
 - [x] **Blog:** open, with its first post (the Xbox 360).
 - [x] **Timeline:** open, with an entry for each section as it opens (`src/content/timeline/`).
-- [ ] **Project pages still to write:** Minecraft, the smart home, and the rest of the photo backups (a draft).
+- [ ] **Project pages still to write:** Minecraft, the smart home, and the photo backups start date (a draft).
 - [ ] **Hidden app:** Music (needs your own playlist). It stays shut after launch too, radio and all,
       until it's taken out of `SHUT` in `src/site.ts` (and `hidden` in `src/data/apps.ts`). The Terminal was removed (7 December 2026).
 - [x] **Xbox 360 project page:** open since 25 December 2026.

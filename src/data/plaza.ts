@@ -158,8 +158,8 @@ export const CROWD = { desktop: 110, mobile: 70, min: 60 };
  */
 export const WIP_WELCOME: string[] = [
   "Hi! I'm still building this site. Make yourself at home in the plaza.",
-  'Pardon the cones! Most of the site is still under construction.',
-  "You're early! Most of the site is behind caution tape for now.",
+  'Pardon the tape! A few corners are still under construction.',
+  "You're early! A few things are still behind caution tape.",
   "Welcome! Not everything's finished, but the Miis are ready to be thrown.",
   'Hard hat zone! More pages are coming soon.',
   "Oh, a visitor! Excuse the mess, I'm still putting the place together.",

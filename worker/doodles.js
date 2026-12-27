@@ -60,15 +60,20 @@ function setUp(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS doodles_status ON doodles (status, created)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, until INTEGER NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)'),
-    // Yesterday's counts and the secret behind them (`visitor`), gone even if nobody sends anything today.
-    env.DB.prepare('DELETE FROM limits WHERE until < ?').bind(now()),
-    env.DB.prepare("DELETE FROM meta WHERE key LIKE 'salt:%' AND key <> ?").bind(saltKey()),
   ])
     .then(() => seed(env))
+    .then(() =>
+      // Yesterday's counts and the secret behind them (`visitor`), gone even if nobody sends anything
+      // today. The board still shows if this fails.
+      env.DB.batch([
+        env.DB.prepare('DELETE FROM limits WHERE until < ?').bind(now()),
+        env.DB.prepare("DELETE FROM meta WHERE key LIKE 'salt:%' AND key < ?").bind(saltKey()),
+      ]).catch((err) => console.error('old counts not cleared', err)),
+    )
     .catch((err) => {
-    ready = null;
-    throw err;
-  });
+      ready = null;
+      throw err;
+    });
   return ready;
 }
 
@@ -242,7 +247,7 @@ async function visitor(request, env) {
   const ip = network(request.headers.get('CF-Connecting-IP') ?? 'unknown');
   const key = saltKey();
   const [, made] = await env.DB.batch([
-    env.DB.prepare("DELETE FROM meta WHERE key LIKE 'salt:%' AND key <> ?").bind(key),
+    env.DB.prepare("DELETE FROM meta WHERE key LIKE 'salt:%' AND key < ?").bind(key),
     env.DB.prepare('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = value RETURNING value').bind(key, crypto.randomUUID()),
   ]);
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${made.results[0].value}|${ip}`));

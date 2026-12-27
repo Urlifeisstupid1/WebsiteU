@@ -205,6 +205,9 @@ added since the last visit, and your Mii's greeting says what's new.
 ## Tests and checks
 
 - `pnpm check && pnpm build` before every change. `AGENTS.md` has the rest of the rules.
+- `pnpm test:safe` (`scripts/test-safe.mjs`): after `pnpm build`, it looks for what must never be
+  published (long dashes, a mobile number, a personal email, an IP address, where a photo was taken)
+  and for dead links and pictures without alt text. It takes under a second.
 - `pnpm test:doodles` (`scripts/test-doodles.mjs`): after `pnpm build`, it starts the site on a fresh
   local database and runs 28 checks on Plaza Doodles' sending, limits, hiding and review lock.
 - `pnpm test:review` (`scripts/test-review.mjs`): after `pnpm build`, it opens the doodle review page

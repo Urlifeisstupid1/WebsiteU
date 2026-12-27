@@ -43,6 +43,8 @@ jobs:
 
       - run: pnpm build
 
+      - run: pnpm test:safe
+
       # Fetched first, so the test's server starts in time.
       - run: npx --yes wrangler --version
 

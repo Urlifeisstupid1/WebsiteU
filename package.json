@@ -22,6 +22,7 @@
     "test:miis": "node scripts/test-miis.mjs",
     "test:gallery": "node scripts/test-gallery.mjs",
     "test:nearest": "node scripts/test-nearest.mjs",
+    "test:safe": "node scripts/test-safe.mjs",
     "test:governor": "node scripts/test-governor.mjs",
     "test:shut": "node scripts/test-shut.mjs",
     "test:radio": "node scripts/test-radio.mjs",

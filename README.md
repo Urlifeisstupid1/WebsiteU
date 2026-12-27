@@ -12,6 +12,7 @@ pnpm install
 pnpm dev      # http://localhost:4321, every page, open or not
 pnpm check    # type check
 pnpm build    # the site, in dist/
+pnpm test:safe      # after a build: nothing private and no long dashes in the repo, no dead links on the site
 pnpm test:doodles   # after a build: Plaza Doodles' Worker, on a throwaway local database
 pnpm test:review    # after a build: the doodle review page's buttons, in a browser
 pnpm test:gallery   # the gallery's Worker, on a made-up album of 100 months

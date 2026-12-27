@@ -141,6 +141,10 @@ turns up as a picture bubble on the plaza.
   happy, like, surprised, frustrated, puzzled) and can sign with one of the plaza's Miis.
 - **The 3DS page** (`src/pages/apps/doodles/3ds.astro`): the same drawing screen for the 3DS
   browser. It stands alone in plain ES5 with no site scripts or styles, since that browser is old.
+- **Console Test** (`/apps/test/`, `src/pages/apps/test.astro`): not part of Doodles, but built the
+  same standalone way, to be opened on a console you are buying or have repaired. Full screen colours,
+  a touch grid, and on a Wii U the GamePad's sticks and buttons. The Buyer's Check links to it; it is
+  noindex and stores and sends nothing. `pnpm test:console` checks it.
 - **The Worker** (`worker/doodles.js`), on the `doodles` D1 database (`DB` in `wrangler.jsonc`, its
   tables made on first use):
   - `POST /api/doodles` sends one. It checks the drawing, the feeling and the Mii, turns away other

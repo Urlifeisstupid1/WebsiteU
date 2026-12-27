@@ -4,8 +4,8 @@ import { absUrl, getAllEntries, isoDate, urlOf } from '../lib/content';
 import { isOpen } from '../site';
 
 // The X player is the plaza again, for X to frame, and /x/ only sends you on to it; the home page is
-// the one to index. Plaza Doodles' review (Coburn's only) and 3DS page are noindex, so they stay out too.
-const EXCLUDE = new Set(['/404/', '/player/', '/x/', '/wip/', '/apps/doodles/review/', '/apps/doodles/3ds/']);
+// the one to index. Plaza Doodles' review (Coburn's only) and 3DS page are noindex, as is Console Test, so they stay out too.
+const EXCLUDE = new Set(['/404/', '/player/', '/x/', '/wip/', '/apps/doodles/review/', '/apps/doodles/3ds/', '/apps/test/']);
 
 const staticPaths = Object.keys(import.meta.glob('./**/*.astro'))
   .filter((file) => !file.includes('['))

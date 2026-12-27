@@ -8,7 +8,8 @@ stack: ["C", "ARM assembly", "Python", "citro2d", "Luma3DS"]
 links:
   - { label: "Source on GitHub", url: "https://github.com/Urlifeisstupid1/3ds-menu-patches" }
   - { label: "Downloads", url: "https://github.com/Urlifeisstupid1/3ds-menu-patches/releases" }
-draft: true
+cover: ./cover.webp
+coverAlt: "A drawing of the 3DS HOME Menu before and after: the status bar gains the battery percentage and an am/pm clock, and loses the weekday."
 ---
 **A homebrew app for modded 3DS consoles that changes the status bar at the top of the HOME Menu: the one with the clock and battery.**
 

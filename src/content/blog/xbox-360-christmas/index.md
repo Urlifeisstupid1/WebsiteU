@@ -10,7 +10,7 @@ The Xbox 360 was my brother's childhood console. Not this exact one, or even thi
 
 He's about eight years older than me and he always won. I never beat him at *Forza Motorsport 4*, not once, and I'd get super frustrated about it. We also played *Left 4 Dead*, *Aliens vs. Predator*, *Black Ops II* zombies and the other *Call of Duty* games of the time.
 
-I even got to play *GTA V* sometimes, but only with the volume off, because my mum didn't want me hearing the swearing. Me and my brother would sneak it on quietly. We got caught a few times.
+I even got to play *GTA V* sometimes, but only with the volume off, because my mum didn't want me hearing the swearing. Me and my brother would sneak it on. We got caught a few times.
 
 Around 2013 or 2014 we both got our own consoles. The white one red ringed, which is when the lights around the power button go red and it stops working. We still have it, and it does boot at the moment, but the case is badly damaged and it'll probably red ring again.
 
@@ -70,7 +70,7 @@ I found an original Kinect bundle box for it, cleaned that up too and worked out
 
 ![The controller's thumbsticks: the old one on the left, its rubber worn smooth and patchy, and the new one on the right.](../../projects/xbox-360-christmas/thumbsticks.webp)
 
-I also bought some play and charge kits, which are rechargeable battery packs that go in the controller and charge over a cable. They use nickel batteries, and a few months into testing they died entirely and stopped charging, so I had to return them. In the end I just bought modern rechargeable batteries from IKEA. I replaced the controller's thumbsticks too, because the rubber was worn.
+I also bought some play and charge kits, which are rechargeable battery packs that go in the controller and charge over a cable. Microsoft's own pack is just two AA sized nickel batteries sealed in a plastic case, with a chip for the charging, so if one battery goes the whole pack is done. A few months into testing, the ones I bought died entirely and stopped charging, so I had to return them. In the end I just bought modern rechargeable AAs from IKEA. They're nickel as well, but they're loose, so if one dies you only swap that one. I replaced the controller's thumbsticks too, because the rubber was worn.
 
 ## The software
 
@@ -100,7 +100,7 @@ Switching was easy, but it meant giving some things up. I had a custom guide, wh
 
 ![Cutting along the Xbox 360 Slim's side panel with a scoring knife, by torchlight.](../../projects/xbox-360-christmas/window-cutting.webp)
 
-The window was my idea and my mum's. We used to do craft projects together when I was little, but we'd never modded a console.
+The window was mine and my mum's idea. We used to do craft projects together when I was little, but we'd never modded a console.
 
 My mum did the cutting and gluing and everything else was a joint effort. She used a plastic scoring knife on the case and the perspex, which you run along the same line until it's through. Doing both took a good hour. The cutting went fine, and after that the edge needed sanding.
 
@@ -135,13 +135,13 @@ He didn't know it was custom until he opened the box.
 
 ![My brother opening the Xbox 360 box on Christmas Day, the stickered console and the LEGO man inside, wrapping paper on the floor.](./opening.webp)
 
-He was amazed. He thought it was really cool, and he recognised the old boot animation too. He was excited to play games he hadn't played since he was a kid, and he went for *Aliens vs. Predator*, which was one of mine.
+He was amazed, he thought it was really cool, and he recognised the old boot animation too. He was excited to play games he hadn't played since he was a kid, and he went for *Aliens vs. Predator*, which was one of mine.
 
 After months of work, I was thrilled it was finally in his hands.
 
 ## Would I do it again?
 
-Maybe. This one's done now, but I might make something like it in the future.
+Maybe. I might make something like it in the future.
 
 I'm very proud of how the whole project came together, and modding a 360 was easier than I thought it would be. I do wish I'd been able to finish customising the UI. I also wanted a new lid for the disc drive so you could see the disc spinning, but my friend had problems 3D printing it, so that got scrapped. The stickers look just as good, if not better.
 

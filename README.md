@@ -23,6 +23,7 @@ pnpm test:governor  # the plaza keeps up on slow machines, on made-up frame rate
 pnpm test:models    # Which Model Is It?: every model can be found, and the Switch serial bands
 pnpm test:photo     # after a build: Photo Mode's camera, freezing and photos, in a browser
 pnpm test:pages     # after a build: popups, B and Escape, the 404 page and more, in a browser
+pnpm shots /apps/   # after a build: a sheet of pictures of any pages, computer and phone, light and dark
 ```
 
 Every push to `main` goes live in about two minutes: Cloudflare builds it (`pnpm run build`) and deploys it as a Worker (`npx wrangler deploy`, `wrangler.jsonc`). GitHub Actions checks each push builds.

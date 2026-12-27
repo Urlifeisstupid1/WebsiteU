@@ -672,7 +672,7 @@
   @media (max-width: 879px) {
     .back-btn[data-dock] {
       top: calc(var(--bezel-top) + 14px);
-      left: calc(var(--bezel) + 120px);
+      left: calc(var(--bezel) + 74px);
       width: 48px;
       height: 48px;
     }

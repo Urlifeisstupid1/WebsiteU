@@ -1,7 +1,7 @@
 ---
 // Light or dark: a quiet icon on every screen, the plaza's included. On the TV it sits out in the
-// casing's top right corner, past the curve of the screen; on a phone, at the top next to the
-// plaza button. The moon while it is light, the sun while it is dark (src/scripts/theme.ts does
+// casing's top right corner, past the curve of the screen; on a phone, at the top beside the
+// menu. The moon while it is light, the sun while it is dark (src/scripts/theme.ts does
 // the switching).
 import { Moon02Icon, Sun03Icon } from '@hugeicons/core-free-icons';
 import HugeIcon from './HugeIcon.astro';
@@ -81,13 +81,11 @@ import HugeIcon from './HugeIcon.astro';
     color: light-dark(rgb(63 68 70 / 0.8), rgb(220 230 235 / 0.85));
   }
 
-  /* A phone: at the top, beside the plaza button, stepping aside with it while you read. */
+  /* A phone: at the top, beside the menu, stepping aside with it while you read. */
   @media (max-width: 879px) {
     .theme-toggle {
       top: calc(var(--bezel-top) + 18px);
-      right: auto;
-      bottom: auto;
-      left: calc(var(--bezel) + 70px);
+      right: calc(var(--bezel) + 66px);
       width: 40px;
       height: 40px;
     }
@@ -98,6 +96,12 @@ import HugeIcon from './HugeIcon.astro';
     }
 
     /* The same bare icon as on the TV; the page fades out behind the row (.col::before, global.css). */
+    :root:not([data-home]) .theme-toggle {
+      top: calc(var(--bezel-top) + 16px);
+      width: 44px;
+      height: 44px;
+    }
+
     :root:not([data-home]) .theme-toggle svg {
       width: 19px;
       height: 19px;

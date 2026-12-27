@@ -18,6 +18,7 @@ pnpm test:gallery   # the gallery's Worker, on a made-up album of 100 months
 pnpm test:shut      # the Worker keeps shut pages shut, on a made-up site
 pnpm test:radio     # the Music app's radio, against a made-up YouTube
 pnpm test:nearest   # what the 404 page suggests
+pnpm test:models    # Which Model Is It?: every model can be found, and the Switch serial bands
 pnpm test:photo     # after a build: Photo Mode's camera, freezing and photos, in a browser
 pnpm test:pages     # after a build: popups, B and Escape, the 404 page and more, in a browser
 ```

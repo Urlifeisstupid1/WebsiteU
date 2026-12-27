@@ -123,6 +123,9 @@ and its page is in `SHUT` in `src/site.ts`, which keeps it shut after the site o
 - **Mii Photo Booth** (`/booth/`, `src/components/booth/booth.ts`) and **Buyer's Check** (`/checker/`,
   `src/data/checks.ts`): one page each, everything done in the browser. They share the `.tool` styles
   in `src/styles/global.css`.
+- **Which Model Is It?** (`/which/`, `src/pages/which.astro`): questions that narrow down a console's
+  revision, from the data in `src/data/models.ts`; the answers are kept in the address. The Switch
+  serial check (`src/lib/switch-serial.ts`) stays on the page. `pnpm test:models` checks both.
 - **Photo Mode** (`/photo/`, `src/pages/photo.astro`, `src/components/plaza/photo.ts`): the plaza itself
   with a camera to fly. `Base.astro`'s `photo` leaves the router out, so it always loads afresh and never
   shares the home page's plaza. `main.ts` takes its view from it, and passes no time to the crowd while

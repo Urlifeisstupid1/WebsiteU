@@ -10,6 +10,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
+import { decodeMii, encodeMii, lookOnly } from '../src/components/mii/data.ts';
 
 // Needs Playwright with Chromium, as scripts/test-miis.mjs does.
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -34,7 +35,11 @@ let doodles = [];
 let sent = [];
 /** Doodles whose action the stand-in turns down, to see the page put them back. */
 let refuse = new Set();
+/** A suggested Mii: Coburn's look, as the Mii Studio would send it. */
+const MII = encodeMii(lookOnly(decodeMii((await readFile(new URL('../dist/mii/index.html', import.meta.url), 'utf8')).match(/data-initial="([^"]+)"/)[1])));
+let mii = null;
 function reset() {
+  mii = { id: 'm1', created: Math.floor(Date.now() / 1000) - 50, mii: MII, status: 'pending' };
   const t = Math.floor(Date.now() / 1000);
   doodles = [
     { id: 'd1', created: t - 400, feeling: 'happy', status: 'pending' },
@@ -49,6 +54,16 @@ function reset() {
 
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, BASE).pathname);
+  // Suggested Miis (worker/miis.js): one waiting.
+  if (path.startsWith(`${API}miis/`)) {
+    const rest = path.slice(API.length + 5);
+    if (req.method === 'POST') {
+      sent.push(`miis/${rest.replace('/', ' ')}`);
+      if (mii) mii.status = rest.endsWith('approve') ? 'approved' : 'gone';
+      return res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"ok":true}');
+    }
+    return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(mii?.status === rest ? [mii] : []));
+  }
   if (path.startsWith(API)) {
     const rest = path.slice(API.length);
     if (req.method === 'GET' && (rest === 'pending' || rest === 'approved')) {
@@ -100,7 +115,7 @@ try {
   await open();
   check('the waiting doodles load, oldest first', (await ids('pending')).join() === 'd1,d2,d3,d4', (await ids('pending')).join());
   check('the counts show 4 waiting and 1 approved', (await count('pending')) === '4' && (await count('approved')) === '1');
-  check('the tab title shows how many are waiting', (await page.title()) === '(4) Review doodles', await page.title());
+  check('the tab title shows how many are waiting, Miis too', (await page.title()) === '(5) Review doodles', await page.title());
 
   // One approved: it moves over at once, but reaches the server only once the Undo runs out.
   await button('d1', 'approve');
@@ -172,6 +187,27 @@ try {
   await page.click('[data-bar-actions] button');
   await wait(UNDO_FOR + 600);
   check('and are taken down once the Undo runs out', sent.join() === 'a1 remove' && (await count('approved')) === '0', sent.join());
+
+  // A suggested Mii: drawn in 3D, approved and taken down with the same buttons.
+  await open();
+  await page.click('[data-show="miis/pending"]');
+  await page.waitForFunction(() => document.querySelector('[data-list="miis/pending"] img')?.src.startsWith('data:image/png'), null, { timeout: 60_000 }).catch(() => {});
+  // A blank picture of this size is about 5,000 characters.
+  check('a suggested Mii is drawn', ((await page.getAttribute('[data-list="miis/pending"] img', 'src'))?.length ?? 0) > 20000);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/review-miis.png`, fullPage: true });
+  await page.keyboard.press('a');
+  await wait(400);
+  check('the A key approves it', (await count('miis/pending')) === '0' && (await count('miis/approved')) === '1' && (await toast()) === 'Mii approved.', await toast());
+  await page.keyboard.press('z');
+  await wait(400);
+  check('and Undo puts it back', (await count('miis/pending')) === '1' && (await count('miis/approved')) === '0');
+  await button('miis/m1', 'approve');
+  await wait(UNDO_FOR + 600);
+  check('it is sent to the Miis’ address', sent.join() === 'miis/m1 approve', sent.join());
+  await page.click('[data-show="miis/approved"]');
+  await button('miis/m1', 'remove');
+  await wait(UNDO_FOR + 600);
+  check('and it can be taken down', sent.at(-1) === 'miis/m1 remove' && (await count('miis/approved')) === '0', sent.join());
 
   // One the server turns down comes back, with a note.
   await open();

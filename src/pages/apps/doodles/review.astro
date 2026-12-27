@@ -1,6 +1,6 @@
 ---
 // The owner's review of Plaza Doodles: drawings waiting for Coburn, to approve or reject, and the
-// approved ones, to take down. Behind Cloudflare Access (sign in with Coburn's email); the Worker
+// approved ones, to take down; and the same for Miis suggested for the plaza (worker/miis.js). Behind Cloudflare Access (sign in with Coburn's email); the Worker
 // (worker/doodles.js) checks that sign in again before it hands over anything, so the page itself
 // shows nothing to anyone else.
 import Base from '../../../layouts/Base.astro';
@@ -11,7 +11,7 @@ import Base from '../../../layouts/Base.astro';
     <header class="rv-head">
       <div>
         <h1>Review doodles</h1>
-        <p class="rv-sub">Only what you approve shows on the plaza and the Doodles board.</p>
+        <p class="rv-sub">Only what you approve shows on the plaza and the Doodles board, Miis included.</p>
       </div>
       <div class="rv-tools">
         <button type="button" class="rv-btn rv-tool" data-night aria-pressed="false" title="See them as they look at night">
@@ -29,6 +29,8 @@ import Base from '../../../layouts/Base.astro';
     <div class="rv-tabs" role="tablist">
       <button type="button" role="tab" data-show="pending" aria-selected="true">Waiting <b data-count="pending">0</b></button>
       <button type="button" role="tab" data-show="approved" aria-selected="false">Approved <b data-count="approved">0</b></button>
+      <button type="button" role="tab" data-show="miis/pending" aria-selected="false">Miis waiting <b data-count="miis/pending">0</b></button>
+      <button type="button" role="tab" data-show="miis/approved" aria-selected="false">Miis approved <b data-count="miis/approved">0</b></button>
     </div>
 
     <p class="rv-note" data-note>Loading...</p>
@@ -42,6 +44,8 @@ import Base from '../../../layouts/Base.astro';
 
     <div class="rv-grid" data-list="pending" role="tabpanel"></div>
     <div class="rv-grid" data-list="approved" role="tabpanel" hidden></div>
+    <div class="rv-grid" data-list="miis/pending" role="tabpanel" hidden></div>
+    <div class="rv-grid" data-list="miis/approved" role="tabpanel" hidden></div>
     <p class="rv-empty" data-empty hidden></p>
 
     <div class="rv-toast" data-toast role="status" hidden>
@@ -52,9 +56,17 @@ import Base from '../../../layouts/Base.astro';
 </Base>
 
 <script>
-  type Status = 'pending' | 'approved';
+  import { decodeMii, lookOnly } from '../../../components/mii/data';
+
+  /** A tab and its list, named as its address in the review API. */
+  type Status = 'pending' | 'approved' | 'miis/pending' | 'miis/approved';
+  const STATUSES: Status[] = ['pending', 'approved', 'miis/pending', 'miis/approved'];
+  const waiting = (s: Status) => s.endsWith('pending');
+  /** The approved list that goes with a tab. */
+  const approvedOf = (s: Status) => (s.startsWith('miis/') ? 'miis/approved' : 'approved');
   type Action = 'approve' | 'reject' | 'remove';
-  type Doodle = { id: string; created: number; decided?: number; feeling: string };
+  /** A doodle, or (with `mii`, and an id under miis/) a suggested Mii. */
+  type Doodle = { id: string; created: number; decided?: number; feeling: string; mii?: string };
   /** Actions held back for a few seconds so they can be undone, then sent together. */
   type Held = { items: Doodle[]; from: Status; action: Action; timer: number };
 
@@ -71,6 +83,8 @@ import Base from '../../../layouts/Base.astro';
   const EMPTY: Record<Status, string> = {
     pending: 'Nothing waiting.',
     approved: 'Nothing approved yet.',
+    'miis/pending': 'No Miis waiting.',
+    'miis/approved': 'No Miis approved yet.',
   };
   const DONE: Record<Action, string> = { approve: 'approved', reject: 'rejected', remove: 'taken down' };
   const LABEL: Record<Action, string> = { approve: 'Approve', reject: 'Reject', remove: 'Take down' };
@@ -87,15 +101,74 @@ import Base from '../../../layouts/Base.astro';
 
   /** The same order the Worker lists them in: waiting oldest first, approved newest first. */
   const sortList = (status: Status, list: Doodle[]) =>
-    list.sort((a, b) => (status === 'pending' ? a.created - b.created : (b.decided ?? b.created) - (a.decided ?? a.created)));
+    list.sort((a, b) => (waiting(status) ? a.created - b.created : (b.decided ?? b.created) - (a.decided ?? a.created)));
+
+  /**
+   * Still pictures of the suggested Miis, standing, in 3D: one renderer for them all, drawn one after
+   * another and kept by code, so a refresh doesn't draw them again.
+   */
+  function studio() {
+    const pictures = new Map<string, Promise<string>>();
+    let drawing: Promise<unknown> = Promise.resolve();
+    let stage: ReturnType<typeof open> | null = null;
+    async function open() {
+      const [THREE, { loadMiiKit }, { MiiSet, TALLEST, restPose }] = await Promise.all([import('three'), import('../../../components/mii/kit'), import('../../../components/mii/rig')]);
+      const kit = await loadMiiKit();
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(320, 360, false);
+      const camera = new THREE.PerspectiveCamera(24, 320 / 360, 0.1, 50);
+      camera.position.set(0, TALLEST * 0.6, TALLEST * 2.75);
+      camera.lookAt(0, TALLEST * 0.52, 0);
+      const draw = (mii: Uint8Array) => {
+        const set = new MiiSet(kit, renderer, [mii], { resolution: 512, shadows: true });
+        const scene = new THREE.Scene();
+        try {
+          set.build();
+          scene.add(set.group);
+          set.setPose(0, restPose());
+          set.commit();
+          renderer.render(scene, camera);
+          return renderer.domElement.toDataURL();
+        } finally {
+          set.dispose();
+        }
+      };
+      const close = () => {
+        renderer.dispose();
+        renderer.forceContextLoss();
+      };
+      return { draw, close };
+    }
+    return {
+      picture(code: string) {
+        let p = pictures.get(code);
+        if (!p) {
+          p = drawing.then(async () => {
+            const mii = decodeMii(code);
+            const look = mii && lookOnly(mii);
+            if (!look) throw new Error('Not a Mii');
+            stage ??= open();
+            const { draw } = await stage;
+            await new Promise((done) => setTimeout(done));
+            return draw(look);
+          });
+          drawing = p.catch(() => {});
+          pictures.set(code, p);
+        }
+        return p;
+      },
+      close: () => void stage?.then((s) => s.close()),
+    };
+  }
 
   function setUp(root: HTMLElement) {
+    const miis = studio();
     const note = root.querySelector<HTMLElement>('[data-note]')!;
     const empty = root.querySelector<HTMLElement>('[data-empty]')!;
     const keys = root.querySelector<HTMLElement>('[data-keys]')!;
     const bar = root.querySelector<HTMLElement>('[data-bar]')!;
     const toast = root.querySelector<HTMLElement>('[data-toast]')!;
-    const lists: Record<Status, Doodle[]> = { pending: [], approved: [] };
+    const lists: Record<Status, Doodle[]> = { pending: [], approved: [], 'miis/pending': [], 'miis/approved': [] };
     const picked = new Set<string>();
     let held: Held | null = null;
     let tab: Status = 'pending';
@@ -105,11 +178,12 @@ import Base from '../../../layouts/Base.astro';
     const heldIds = () => new Set(held?.items.map((d) => d.id) ?? []);
 
     function counts() {
-      for (const s of ['pending', 'approved'] as Status[]) root.querySelector(`[data-count="${s}"]`)!.textContent = String(lists[s].length);
+      for (const s of STATUSES) root.querySelector(`[data-count="${s}"]`)!.textContent = String(lists[s].length);
       empty.hidden = lists[tab].length > 0 || !!note.textContent;
       empty.textContent = EMPTY[tab];
-      keys.hidden = tab !== 'pending' || !lists.pending.length || matchMedia('(hover: none)').matches;
-      document.title = lists.pending.length ? `(${lists.pending.length}) Review doodles` : 'Review doodles';
+      keys.hidden = !waiting(tab) || !lists[tab].length || matchMedia('(hover: none)').matches;
+      const n = lists.pending.length + lists['miis/pending'].length;
+      document.title = n ? `(${n}) Review doodles` : 'Review doodles';
       barUpdate();
     }
 
@@ -122,7 +196,7 @@ import Base from '../../../layouts/Base.astro';
       const all = bar.querySelector<HTMLButtonElement>('[data-all]')!;
       all.textContent = n === lists[tab].length ? 'Clear' : 'Select all';
       const actions = bar.querySelector<HTMLElement>('[data-bar-actions]')!;
-      const want = tab === 'pending' ? (['reject', 'approve'] as Action[]) : (['remove'] as Action[]);
+      const want = waiting(tab) ? (['reject', 'approve'] as Action[]) : (['remove'] as Action[]);
       actions.replaceChildren(
         ...want.map((action) => {
           const b = document.createElement('button');
@@ -150,7 +224,7 @@ import Base from '../../../layouts/Base.astro';
       picked.clear();
       root.dataset.tab = status;
       for (const b of root.querySelectorAll<HTMLElement>('[data-show]')) b.setAttribute('aria-selected', String(b.dataset.show === status));
-      for (const s of ['pending', 'approved'] as Status[]) grid(s).hidden = s !== status;
+      for (const s of STATUSES) grid(s).hidden = s !== status;
       counts();
     }
 
@@ -178,10 +252,10 @@ import Base from '../../../layouts/Base.astro';
     /** Undoes what's held (or what failed): the doodles go back where they were. */
     function putBack(h: Held) {
       const ids = new Set(h.items.map((d) => d.id));
-      if (h.action === 'approve') lists.approved = lists.approved.filter((d) => !ids.has(d.id));
+      const approved = approvedOf(h.from);
+      if (h.action === 'approve') lists[approved] = lists[approved].filter((d) => !ids.has(d.id));
       lists[h.from] = sortList(h.from, [...lists[h.from].filter((d) => !ids.has(d.id)), ...h.items]);
-      render('pending');
-      render('approved');
+      STATUSES.forEach(render);
     }
 
     function act(items: Doodle[], from: Status, action: Action) {
@@ -200,13 +274,15 @@ import Base from '../../../layouts/Base.astro';
       lists[from] = lists[from].filter((d) => !ids.has(d.id));
       if (action === 'approve') {
         const now = Date.now() / 1000;
-        lists.approved = sortList('approved', [...items.map((d) => ({ ...d, decided: now })), ...lists.approved]);
-        render('approved');
+        const approved = approvedOf(from);
+        lists[approved] = sortList(approved, [...items.map((d) => ({ ...d, decided: now })), ...lists[approved]]);
+        render(approved);
       }
       const h: Held = { items, from, action, timer: 0 };
       h.timer = window.setTimeout(() => send(h), UNDO_FOR);
       held = h;
-      toast.querySelector('[data-toast-text]')!.textContent = `${items.length === 1 ? 'Doodle' : `${items.length} doodles`} ${DONE[action]}.`;
+      const [one, many] = items[0].mii ? ['Mii', 'Miis'] : ['Doodle', 'doodles'];
+      toast.querySelector('[data-toast-text]')!.textContent = `${items.length === 1 ? one : `${items.length} ${many}`} ${DONE[action]}.`;
       // Restart the bar's countdown.
       toast.hidden = true;
       void toast.offsetWidth;
@@ -222,11 +298,22 @@ import Base from '../../../layouts/Base.astro';
       const paper = document.createElement('div');
       paper.className = 'rv-paper';
       const img = document.createElement('img');
-      img.src = `${API}${d.id}.png`;
-      img.alt = 'A doodle';
-      img.width = 320;
-      img.height = 120;
-      img.loading = 'lazy';
+      if (d.mii) {
+        paper.classList.add('rv-mii');
+        img.alt = 'A suggested Mii';
+        img.width = 320;
+        img.height = 360;
+        miis.picture(d.mii).then(
+          (src) => (img.src = src),
+          () => (img.alt = 'This Mii couldn’t be drawn'),
+        );
+      } else {
+        img.src = `${API}${d.id}.png`;
+        img.alt = 'A doodle';
+        img.width = 320;
+        img.height = 120;
+        img.loading = 'lazy';
+      }
       paper.append(img);
 
       const pick = document.createElement('label');
@@ -234,7 +321,7 @@ import Base from '../../../layouts/Base.astro';
       pick.title = 'Select';
       const box = document.createElement('input');
       box.type = 'checkbox';
-      box.setAttribute('aria-label', 'Select this doodle');
+      box.setAttribute('aria-label', d.mii ? 'Select this Mii' : 'Select this doodle');
       box.addEventListener('change', () => {
         if (box.checked) picked.add(d.id);
         else picked.delete(d.id);
@@ -246,19 +333,20 @@ import Base from '../../../layouts/Base.astro';
       info.className = 'rv-info';
       const face = document.createElement('img');
       face.className = 'rv-face';
-      face.src = `/plaza/feelings/${d.feeling}.png`;
+      if (!d.mii) face.src = `/plaza/feelings/${d.feeling}.png`;
       face.alt = '';
       face.width = 28;
       face.height = 28;
       const what = document.createElement('span');
       what.className = 'rv-feeling';
-      what.textContent = d.feeling[0].toUpperCase() + d.feeling.slice(1);
+      if (!d.mii) what.textContent = d.feeling[0].toUpperCase() + d.feeling.slice(1);
       const when = document.createElement('time');
-      const at = status === 'pending' ? d.created : (d.decided ?? d.created);
+      const at = waiting(status) ? d.created : (d.decided ?? d.created);
       when.dateTime = new Date(at * 1000).toISOString();
       when.title = new Date(at * 1000).toLocaleString('en-GB');
-      when.textContent = `${status === 'pending' ? 'Sent' : 'Approved'} ${ago(at)}`;
-      info.append(face, what, when);
+      when.textContent = `${waiting(status) ? 'Sent' : 'Approved'} ${ago(at)}`;
+      if (d.mii) info.append(when);
+      else info.append(face, what, when);
 
       const actions = document.createElement('div');
       actions.className = 'rv-actions';
@@ -272,7 +360,7 @@ import Base from '../../../layouts/Base.astro';
         b.addEventListener('click', () => act([d], status, action));
         return b;
       };
-      if (status === 'pending') actions.append(button('reject', 'quiet'), button('approve', 'go'));
+      if (waiting(status)) actions.append(button('reject', 'quiet'), button('approve', 'go'));
       else actions.append(button('remove', 'quiet'));
 
       card.append(paper, pick, info, actions);
@@ -284,7 +372,7 @@ import Base from '../../../layouts/Base.astro';
       busy = true;
       root.classList.add('is-loading');
       try {
-        for (const status of ['pending', 'approved'] as Status[]) {
+        for (const status of STATUSES) {
           // A lapsed Access sign in answers with a redirect to its login, which fetch can't follow.
           const res = await fetch(API + status, { credentials: 'same-origin' }).catch(() => null);
           if (!res) throw new Error('Your sign in has run out. Reload the page to sign in again.');
@@ -292,8 +380,11 @@ import Base from '../../../layouts/Base.astro';
           if (!res.ok) throw new Error('Couldn’t load the doodles. Try Refresh.');
           // What's held for Undo stays where it was moved to until it's sent.
           const holding = heldIds();
-          lists[status] = ((await res.json()) as Doodle[]).filter((d) => !holding.has(d.id));
-          if (held?.action === 'approve' && status === 'approved') lists.approved = sortList('approved', [...held.items.map((d) => ({ ...d, decided: Date.now() / 1000 })), ...lists.approved]);
+          let got = (await res.json()) as Doodle[];
+          // A Mii's id keeps its part of the address, so its buttons post to the right one.
+          if (status.startsWith('miis/')) got = got.map((d) => ({ ...d, id: `miis/${d.id}` }));
+          lists[status] = got.filter((d) => !holding.has(d.id));
+          if (held?.action === 'approve' && status === approvedOf(held.from)) lists[status] = sortList(status, [...held.items.map((d) => ({ ...d, decided: Date.now() / 1000 })), ...lists[status]]);
           render(status);
         }
         note.textContent = '';
@@ -331,10 +422,10 @@ import Base from '../../../layouts/Base.astro';
       if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input, textarea')) return;
       const k = e.key.toLowerCase();
       if (k === 'z' && held) return toast.querySelector<HTMLButtonElement>('[data-undo]')!.click();
-      if (tab !== 'pending') return;
+      if (!waiting(tab)) return;
       const action = k === 'a' ? 'approve' : k === 'r' ? 'reject' : '';
       if (!action) return;
-      grid('pending').querySelector<HTMLButtonElement>(`.rv-card:not(.is-gone):not(.is-approved) [data-action="${action}"]`)?.click();
+      grid(tab).querySelector<HTMLButtonElement>(`.rv-card:not(.is-gone):not(.is-approved) [data-action="${action}"]`)?.click();
     };
     document.addEventListener('keydown', onKey);
     // Leaving or closing the page sends what's held rather than dropping it.
@@ -348,6 +439,7 @@ import Base from '../../../layouts/Base.astro';
         document.removeEventListener('keydown', onKey);
         window.removeEventListener('pagehide', leave);
         clearInterval(tick);
+        miis.close();
       },
       { once: true },
     );
@@ -488,12 +580,28 @@ import Base from '../../../layouts/Base.astro';
     }
   }
 
+  /* A suggested Mii, standing, on a soft backdrop. */
+  .rv-paper.rv-mii {
+    background: light-dark(#eaf5f8, #2c3338);
+  }
+
+  .rv-paper.rv-mii img {
+    width: min(100%, 240px);
+    aspect-ratio: 8 / 9;
+    image-rendering: auto;
+  }
+
+  .rv.is-night .rv-paper.rv-mii img {
+    filter: none;
+  }
+
   .rv-tabs {
+    flex-wrap: wrap;
     display: flex;
     gap: 4px;
     width: fit-content;
     padding: 4px;
-    border-radius: 999px;
+    border-radius: 22px;
     background: var(--color-raise);
     box-shadow: var(--rim);
   }

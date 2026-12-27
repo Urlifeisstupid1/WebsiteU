@@ -14,11 +14,13 @@ pnpm check    # type check
 pnpm build    # the site, in dist/
 pnpm test:doodles   # after a build: Plaza Doodles' Worker, on a throwaway local database
 pnpm test:review    # after a build: the doodle review page's buttons, in a browser
+pnpm test:miis-sent # after a build: Miis suggested for the plaza, on a throwaway local database
 pnpm test:gallery   # the gallery's Worker, on a made-up album of 100 months
 pnpm test:shut      # the Worker keeps shut pages shut, on a made-up site
 pnpm test:radio     # the Music app's radio, against a made-up YouTube
 pnpm test:nearest   # what the 404 page suggests
 pnpm test:photo     # after a build: Photo Mode's camera, freezing and photos, in a browser
+pnpm test:suggest   # after a build: Suggest for the plaza's dialog, and the plaza with suggested Miis
 ```
 
 Every push to `main` goes live in about two minutes: Cloudflare builds it (`pnpm run build`) and deploys it as a Worker (`npx wrangler deploy`, `wrangler.jsonc`). GitHub Actions checks each push builds.

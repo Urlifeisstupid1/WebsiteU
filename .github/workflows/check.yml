@@ -45,3 +45,5 @@ jobs:
       - run: npx --yes wrangler --version
 
       - run: pnpm test:doodles
+
+      - run: pnpm test:miis-sent

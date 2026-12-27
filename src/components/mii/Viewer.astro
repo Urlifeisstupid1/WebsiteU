@@ -1,6 +1,6 @@
 ---
 // Loads a Mii from a QR code image, a Mii code, or the plaza's own Miis (the picker), or makes a new one.
-import { Camera01Icon, Cancel01Icon, Copy01Icon, Download04Icon, MagicWand01Icon, QrCode01Icon, QrCodeIcon, Search01Icon, UserGroupIcon } from '@hugeicons/core-free-icons';
+import { Camera01Icon, Cancel01Icon, Copy01Icon, Download04Icon, MagicWand01Icon, QrCode01Icon, QrCodeIcon, Search01Icon, SentIcon, UserGroupIcon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../ui/HugeIcon.astro';
 import { LOOKS, ME } from '../../data/plaza';
 import { SITE } from '../../site';
@@ -70,7 +70,22 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
       <HugeIcon icon={QrCodeIcon} size={18} strokeWidth={2.1} />
       Make QR code
     </button>
+    <button type="button" class="mii-pill" data-suggest disabled title="Load, scan or make a Mii of your own first" data-sfx>
+      <HugeIcon icon={SentIcon} size={18} strokeWidth={2.1} />
+      Suggest for the plaza
+    </button>
   </div>
+  <dialog class="mii-suggest" data-suggest-box aria-labelledby="mii-suggest-title">
+    <h2 id="mii-suggest-title">Suggest for the plaza</h2>
+    <img alt="Your Mii" width="640" height="400" />
+    <p>Its name and its creator's name are taken out before it's sent, with its birthday and anything about the console it came from.</p>
+    <p class="mii-suggest-rules">Nothing hateful, sexual or illegal. <a href="/privacy/#doodle-rules-and-reports" target="_blank">Doodle rules<span class="sr-only"> (opens in a new tab)</span></a></p>
+    <p class="mii-suggest-note" data-suggest-note role="status" tabindex="-1"></p>
+    <div>
+      <button type="button" class="mii-pill" data-suggest-cancel data-sfx="back">Cancel</button>
+      <button type="button" class="mii-pill primary" data-suggest-send data-sfx>Send</button>
+    </div>
+  </dialog>
   <section class="mii-pick" id="mii-pick" data-pick-panel aria-label="The plaza's Miis" hidden>
     <div class="mii-pick-top">
       <label class="mii-pick-search">
@@ -658,6 +673,95 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
 
   .mii-pill:active {
     scale: 0.96;
+  }
+
+  .mii-pill:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .mii-pill:disabled:hover {
+    border-color: light-dark(rgb(55 70 78 / 0.18), rgb(255 255 255 / 0.12));
+    translate: none;
+    scale: none;
+  }
+
+  /* Suggest for the plaza: the Mii, what's taken out of it, and Send. */
+  .mii-suggest {
+    width: min(100% - 32px, 420px);
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 20px;
+    border: 0;
+    border-radius: 22px;
+    background: light-dark(#fff, #262e32);
+    box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.55);
+    color: var(--color-ink-mid);
+    text-align: center;
+  }
+
+  .mii-suggest[open] {
+    display: grid;
+    gap: 10px;
+  }
+
+  .mii-suggest::backdrop {
+    background: rgb(10 16 20 / 0.62);
+  }
+
+  .mii-suggest h2 {
+    margin: 0;
+    color: var(--color-ink-strong);
+    font-size: 1.2rem;
+  }
+
+  .mii-suggest img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    background: light-dark(#eaf5f8, #1b2327);
+  }
+
+  .mii-suggest p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .mii-suggest .mii-suggest-rules {
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+  }
+
+  .mii-suggest a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .mii-suggest .mii-suggest-note {
+    color: var(--color-ink-strong);
+    font-weight: 700;
+  }
+
+  .mii-suggest .mii-suggest-note:empty {
+    height: 0;
+    margin-top: -10px;
+  }
+
+  .mii-suggest .mii-suggest-note[data-error] {
+    color: light-dark(#c93035, #ff7b76);
+  }
+
+  .mii-suggest div {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .mii-suggest div [hidden] {
+    display: none;
   }
 
   /*

@@ -161,6 +161,25 @@ turns up as a picture bubble on the plaza.
 - **Privacy:** the Privacy page's Plaza Doodles section says what's kept and for how long. Keep it in
   step with `worker/doodles.js`.
 
+## Miis suggested for the plaza
+
+Visitors can suggest a Mii of their own for the plaza crowd. Nothing shows until Coburn approves it.
+
+- **The Mii Studio:** **Suggest for the plaza** opens a dialog for a Mii you loaded, scanned or made
+  (not one that looks like a plaza Mii).
+- **Only the look is sent:** `lookOnly` (`src/components/mii/data.ts`) builds a new Mii from the look's
+  fields alone, checking each against the limits FFL checks, so the names, birthday, console ID, Mii ID
+  (with its time and console address), flags and unused bits are blank. The page does this before
+  sending, and the Worker does it again on what arrives.
+- **The Worker** (`worker/miis.js`): `POST /api/miis` sends one and `GET /api/miis` lists the newest 100
+  approved codes, kept a minute. It shares Plaza Doodles' database (table `miis`), queue of 50, limits
+  (counted apart), Origin check, clean-up and owner's sign in. A look already waiting or approved is
+  refused.
+- **Review:** the doodle review page's two Miis tabs, each Mii drawn in 3D. The review API is under
+  `/apps/doodles/review/api/miis/`, so the same Cloudflare Access rule covers it.
+- **The plaza** (`suggestedMiis` in `main.ts`) fetches the list as it loads, waiting a second at most,
+  and adds them to the crowd's pool as nameless strangers. `pnpm test:miis-sent` checks all this.
+
 ## Share previews and agents
 
 - **Share cards** (`src/lib/og.ts`): every page has a title, description, picture and alt text.
@@ -216,14 +235,18 @@ added since the last visit, and your Mii's greeting says what's new.
 - `pnpm test:radio` (`scripts/test-radio.mjs`): checks the Music app's radio against a made-up YouTube:
   pausing, broken videos, the end of the mix and a slow connection.
 - `pnpm test:nearest` (`scripts/test-nearest.mjs`): checks what the 404 page suggests (`src/lib/nearest.ts`).
-- GitHub runs the doodle, gallery, shut pages, radio and 404 tests on every push (`.github/workflows/check.yml`).
+- `pnpm test:miis-sent` (`scripts/test-miis-sent.mjs`): after `pnpm build`, checks what's kept of a
+  suggested Mii and `worker/miis.js`, as `test:doodles` does.
+- `pnpm test:suggest` (`scripts/test-suggest.mjs`): after `pnpm build`, opens the Mii Studio's Suggest
+  dialog and the plaza in a browser against a made-up `/api/miis`: good, empty, rubbish and slow.
+- GitHub runs the doodle, suggested Mii, gallery, shut pages, radio and 404 tests on every push (`.github/workflows/check.yml`).
 - `pnpm test:miis` (`scripts/test-miis.mjs`): with the site running locally, it loads every plaza Mii
   in the Mii Studio and checks its QR code reads back as the same Mii.
 
 ## Structure
 
 ```
-worker/            the Cloudflare Worker: index.js (pages, under construction), doodles.js, seed.js
+worker/            the Cloudflare Worker: index.js (pages, under construction), doodles.js, miis.js, seed.js
 wrangler.jsonc     Cloudflare settings: assets, the D1 database, vars
 src/site.ts        name, socials, nav, OPEN and SHUT, settings
 src/pages/         the routes (apps/, projects/, blogs/, timeline/, mii, cv, wip, x, player...)

@@ -9,6 +9,7 @@ import { previousPath } from '../../scripts/motion';
 import * as radio from '../../scripts/music/engine';
 import { storedVolume } from '../../scripts/volume';
 import { closeOver, followPlayer, openOver, playerOpen, showOver, type Spot } from '../../scripts/music/widget';
+import { decodeMii, encodeMii, lookOnly } from '../mii/data';
 import { loadMiiKit } from '../mii/kit';
 import { SCORE, soundtrack } from './audio';
 import { SHAKING } from '../../data/plaza';
@@ -26,7 +27,7 @@ import { HeadCards } from './heads';
 import { drawIcons, thumb } from './icons';
 import { NowPlaying } from './nowplaying';
 import { CUBE, applyView, blankView, copyView, makeLayout, mixViews, type Layout } from './layout';
-import type { PlazaCube, PlazaData, PlazaPost } from './types';
+import type { PlazaCube, PlazaData, PlazaMii, PlazaPost } from './types';
 import { isOpen } from '../../site';
 import { Rotation } from './rotation';
 import { clamp, damp, easeInOut, rng, smoothstep } from './util';
@@ -93,6 +94,26 @@ export interface PlazaControl {
   wake(from: string | null): void;
 }
 
+/**
+ * The Miis people suggested and Coburn approved (worker/miis.js), to join the crowd as nameless
+ * strangers. Given a second at most, and anything that isn't a drawable Mii is left out: the plaza
+ * starts just as well without them.
+ */
+async function suggestedMiis(): Promise<PlazaMii[]> {
+  try {
+    const res = await fetch('/api/miis', { signal: AbortSignal.timeout(1000) });
+    const codes: unknown = res.ok ? await res.json() : [];
+    if (!Array.isArray(codes)) return [];
+    return codes.slice(0, 100).flatMap((code) => {
+      const mii = typeof code === 'string' && code.length === 128 ? decodeMii(code) : null;
+      const look = mii && lookOnly(mii);
+      return look ? [{ code: encodeMii(look), name: '' }] : [];
+    });
+  } catch {
+    return [];
+  }
+}
+
 /** Starts the plaza. Its first frame is drawn once the page is shown. */
 export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaControl> {
   const need = <E extends Element>(el: E | null): E => {
@@ -157,12 +178,15 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
 
   // The sound loads alongside everything else. A slow one is not waited for: it joins in step.
   const music = soundtrack();
-  const [kit, icons] = await Promise.all([
+  const [kit, icons, , suggested] = await Promise.all([
     loadMiiKit(),
     drawIcons(data.cubes, 512),
     // Being prerendered, the sound may not decode until the page is shown: it joins in step later.
     prerendering() ? null : Promise.race([music.ready(), new Promise((done) => setTimeout(done, 3000))]),
+    suggestedMiis(),
   ]);
+
+  root.dataset.suggested = String(suggested.length); // read by scripts/test-suggest.mjs
 
   // With an alpha channel, so the Music block can leave a window onto its video (film.ts).
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
@@ -235,7 +259,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     kit,
     renderer,
     hero: data.hero,
-    pool: data.pool,
+    pool: [...data.pool, ...suggested],
     // A phone (or a slow device) starts with the smaller crowd, the rest waiting in reserve to join
     // if it shows it has room (`thin` below); a computer starts with all of them.
     count: data.crowd.desktop,

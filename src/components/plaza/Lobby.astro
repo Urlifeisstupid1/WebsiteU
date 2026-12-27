@@ -580,6 +580,25 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
     }
   }
 
+  /* A phone on its side: no room for the bubble, and the links keep to your Mii's left. */
+  @media (max-height: 480px) {
+    .lobby a.lobby-say {
+      display: none;
+    }
+  }
+
+  @media (max-width: 879px) and (max-height: 480px) {
+    .plaza:not([data-waiting='false']) ~ .lobby .lobby-sides {
+      right: 57%;
+    }
+  }
+
+  @media (min-width: 880px) and (max-height: 480px) {
+    .lobby .lobby-search {
+      display: none;
+    }
+  }
+
   /* Docked top-left icon row once the plaza starts, aligned vertically with the music and theme
      switches in the top-right corner. */
   .plaza[data-waiting='false'] ~ .lobby .is-built {

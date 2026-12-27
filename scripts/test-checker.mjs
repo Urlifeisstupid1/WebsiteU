@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
-import { ASK, CHECKS, EVERY, sellerMessage } from '../src/data/checks.ts';
+import { ASK, CHECKS, EVERY, everyFor, sellerMessage } from '../src/data/checks.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const DIST = new URL('../dist/', import.meta.url).pathname;
@@ -29,6 +29,11 @@ assert.deepEqual(Object.keys(ASK).filter((line) => !lines.has(line)), []);
 assert.equal(sellerMessage('DSi or 3DS', [EVERY[0]]), 'Before I buy it, can we check these (3DS or DSi):\n- Could you send a photo of it switched on, taken today?');
 assert.match(sellerMessage('Series X', []), /\(Xbox Series X\):$/);
 console.log('ok   every rewording belongs to a real line');
+for (const name of ['PS1', 'PS2', 'Xbox', 'GameCube', 'Wii', 'DS', 'Game Boy', 'Game Boy Advance', 'Nintendo 64', 'SNES', 'NES', 'Mega Drive', 'Saturn', 'Dreamcast']) {
+  assert.ok(CHECKS.some((c) => c.name === name), name);
+  assert.equal(everyFor(name).length, EVERY.length - 2, `${name} has no accounts`);
+}
+assert.deepEqual(everyFor('Wii U'), EVERY);
 
 const browser = await chromium.launch();
 
@@ -48,7 +53,7 @@ async function open(options, init) {
   const list = page.locator('[data-list="Wii U"]');
   const tick = async () => {
     // A tick on another console must not count.
-    await page.locator('[data-list="PS2"] input').first().check();
+    await page.locator('[data-list="PS1"] input').first().check();
     await page.selectOption('[data-console]', 'Wii U');
     await list.locator('input[value="' + EVERY[0].replaceAll('"', '\\"') + '"]').check();
     await list.locator('fieldset').nth(1).locator('input').first().check();
@@ -84,6 +89,16 @@ try {
     await page.getByRole('button', { name: 'Start again' }).click();
     assert.equal(await button.isDisabled(), false);
     console.log('ok   all ticked disables it');
+
+    // No accounts: the two account lines are left out of the list, the count and the message.
+    await page.selectOption('[data-console]', 'PS2');
+    const ps2 = [...everyFor('PS2'), ...CHECKS.find((c) => c.name === 'PS2').checks];
+    assert.equal(await page.locator('[data-list="PS2"] input').count(), ps2.length);
+    await status.filter({ hasText: `of ${ps2.length} checked` }).waitFor();
+    await button.click();
+    await status.filter({ hasText: 'Copied for the seller.' }).waitFor();
+    assert.doesNotMatch(await page.evaluate(() => navigator.clipboard.readText()), /account|banned/);
+    console.log('ok   no account lines where there are no accounts');
     assert.deepEqual(errors, []);
   }
   {

@@ -1,7 +1,7 @@
 ---
 // The Buyer's Check: a list to tick off per console (src/data/checks.ts), kept in this browser.
 import Page from '../layouts/Page.astro';
-import { CHECKS, EVERY } from '../data/checks';
+import { CHECKS, everyFor } from '../data/checks';
 import { absUrl } from '../lib/content';
 
 const test = absUrl('/apps/test/');
@@ -19,7 +19,7 @@ const test = absUrl('/apps/test/');
       CHECKS.map((c, i) => (
         <div class="tool-card" data-list={c.name} hidden={i > 0}>
           {[
-            ['Any console', EVERY],
+            ['Any console', everyFor(c.name)],
             [`Just for the ${c.name}`, c.checks],
           ].map(([title, checks]) => (
             <fieldset>

@@ -29,9 +29,13 @@ is('1600103', 'wiiu/0103');
 is('2110-1100', 'switch/2110');
 is('21101100', 'switch/2110');
 is('e102', 'xone/e1xx');
+assert.deepEqual(look('2016-0247').found.map((x) => x.console.id), ['switch', 'switch2']);
+// The original Xbox's two digit codes are chips only: too short to type.
+for (const f of CONSOLES.find((c) => c.id === 'xbox').faults) assert.deepEqual(f.codes, [], f.id);
+assert.deepEqual(look('13'), { text: '', found: null });
 
 // Part of a code lists what starts that way; too little says nothing; nonsense says so.
-assert.ok(look('2016').found.length === 2 && /like that/.test(look('2016').text));
+assert.ok(look('2016').found.length === 3 && /like that/.test(look('2016').text));
 assert.deepEqual(look('E7'), { text: '', found: null });
 assert.deepEqual(look(' - '), { text: '', found: null });
 for (const typed of ['E999', 'CE-00000-0', 'banana']) assert.equal(look(typed).text, UNKNOWN, typed);

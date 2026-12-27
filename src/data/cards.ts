@@ -29,6 +29,14 @@ export const CARDS: Card[] = [
     format: 'SD card: FAT32. USB drive: the console formats it its own way.',
     watch: ['Wii U games can go on a USB drive, not on the SD card.', 'Use a drive with its own power supply. Once formatted it only works with that Wii U.'],
   },
+  // en.wikipedia.org/wiki/Nintendo_DSi
+  {
+    name: 'DS and DS Lite',
+    takes: 'No memory card: saves are kept on the game cartridge',
+    biggest: 'None',
+    format: 'Nothing to format.',
+    watch: ['The DSi is the first of the family with an SD card slot.', 'A Game Boy Advance slot on the bottom takes old cartridges, not memory cards.'],
+  },
   {
     name: 'DSi',
     takes: 'SD or SDHC card (DSi and DSi XL)',
@@ -81,6 +89,14 @@ export const CARDS: Card[] = [
     format: 'Format it on the Vita: Settings, Format, Format Memory Card.',
     watch: ['SD cards and Memory Sticks do not fit. Check a used console comes with a card.'],
   },
+  // obsoletemedia.org/sony-playstation-memory-card
+  {
+    name: 'PS1',
+    takes: 'PlayStation memory card',
+    biggest: '128 KB, which is 15 blocks',
+    format: 'The console manages it.',
+    watch: ['A PS2 memory card is a different thing: use a PS1 card.', 'Some games will not save to bigger unofficial cards.'],
+  },
   {
     name: 'PS2',
     takes: 'PS2 memory card. Homebrew can also read USB drives.',
@@ -110,12 +126,28 @@ export const CARDS: Card[] = [
     format: 'Extended storage: the console formats it. For backups and videos: exFAT or FAT32.',
     watch: ['PS5 games can be kept on a USB drive but not played from it. PS4 games can.', 'To play PS5 games from added storage, fit an M.2 SSD: PCIe Gen4 NVMe, with a heatsink. Check it is one that fits the PS5.'],
   },
+  // en.wikipedia.org/wiki/Nintendo_64_accessories
+  {
+    name: 'Nintendo 64',
+    takes: 'Controller Pak, which plugs into the controller. Many games save on the cartridge instead.',
+    biggest: '32 KB (123 pages)',
+    format: 'The console manages it.',
+    watch: ['The Controller Pak keeps saves with a CR2032 battery, so old ones can lose them.', 'Many games do not need one.'],
+  },
   {
     name: 'GameCube',
     takes: 'GameCube memory card',
     biggest: '1019 blocks (there are 59 and 251 block cards too)',
     format: 'The console formats it.',
     watch: ['An SD card does not fit the memory card slot without an adapter.', 'People report a few games having trouble with the 1019 block card.'],
+  },
+  // en.wikipedia.org/wiki/Xbox_technical_specifications
+  {
+    name: 'Xbox',
+    takes: 'Its built in hard drive, or a memory unit in the controller',
+    biggest: 'Memory unit: 8 MB',
+    format: 'The console manages it.',
+    watch: ['The hard drive is locked to the console.'],
   },
   {
     name: 'Xbox 360',
@@ -137,6 +169,21 @@ export const CARDS: Card[] = [
     biggest: 'USB drive: no set limit, and a drive over 16 TB is split into parts. At least 128 GB to hold games.',
     format: 'Let the console format it.',
     watch: ['Games made for Series X and S will not run from a USB drive. Play them from the console or an expansion card.'],
+  },
+  // en.wikipedia.org/wiki/Dreamcast and /Sega_Saturn
+  {
+    name: 'Dreamcast',
+    takes: 'VMU memory card, in the controller',
+    biggest: '128 KB',
+    format: 'The console manages it.',
+    watch: ['It also has a small screen of its own.'],
+  },
+  {
+    name: 'Saturn',
+    takes: 'Built in memory, or a backup memory cartridge',
+    biggest: 'Built in: 32 KB. Cartridge: 512 KB',
+    format: 'The console manages it.',
+    watch: ['The built in memory runs on a CR2032 battery: saves go when it dies.', 'A memory cartridge goes in the cartridge slot.'],
   },
   {
     name: 'Steam Deck',

@@ -336,46 +336,164 @@ const n3ds: Model[] = [
   { id: 'n2dsxl', name: 'New 2DS XL (JAN-001)', sold: 'From July 2017', sure: 'JAN-001 on the label. Big, folds, C-stick, no 3D slider.', why: ['New model speed without the 3D screen.', 'Plays the games made only for New models.'] },
 ];
 
+// en.wikipedia.org/wiki/PlayStation_models
+const ps1: Model[] = [
+  { id: 'first', name: 'First PlayStation (SCPH-1002)', sold: 'From September 1995', sure: 'SCPH-1002 on the label, with red, white and yellow sockets on the back as well as the AV Multi Out.', why: ['Early lasers ride on plastic parts that wear, so test it with a game.', 'It has the parallel port, used by add-on cartridges.'] },
+  { id: 'middle', name: 'Revised PlayStation (SCPH-5502, 5552, 7002 or 7502)', sold: 'From about 1997', sure: 'SCPH-55, 70 or 75 on the label: no red, white and yellow sockets, but still a cover for the parallel port.', why: ['The drive was moved away from the power supply, so it wears less.', 'Still has the parallel port.'] },
+  { id: 'last', name: 'Last big PlayStation (SCPH-9002)', sold: 'From 1999', sure: 'SCPH-9002 on the label, usually with no parallel port cover on the back.', why: ['No parallel port, so add-on cartridges that need it will not fit.', 'Some early ones still have the port hidden inside.'] },
+  { id: 'psone', name: 'PS one (SCPH-102)', sold: 'From 2000', sure: 'The small rounded one. SCPH-102 on the label.', why: ['Needs its own separate power adapter: check it is there.', 'No serial or parallel port, so no link cable.'] },
+];
+
+// en.wikipedia.org/wiki/PlayStation_4 and /PlayStation_4_technical_specifications
+const ps4: Model[] = [
+  { id: 'launch', name: 'First PS4 (CUH-1000 or 1100 series)', sold: 'From November 2013', sure: 'CUH-10 or CUH-11 on the label. Slanted two part case, with touch buttons that do not click.', why: ['500 GB or 1 TB hard drive, which you can replace.', 'Has an optical sound socket.', 'The oldest, so ask how loud the fan is.'] },
+  { id: 'revised', name: 'Revised big PS4 (CUH-1200 series)', sold: 'From mid 2015', sure: 'CUH-12 on the label. The same shape with buttons you can feel click, and a matte hard drive cover.', why: ['Lighter and uses a little less power than the first.', 'Has an optical sound socket.'] },
+  { id: 'slim', name: 'PS4 Slim (CUH-2000 series)', sold: 'From September 2016', sure: 'CUH-2 on the label. Smaller, rounded and matte.', why: ['Uses less power.', 'No optical sound socket.'] },
+  { id: 'pro', name: 'PS4 Pro (CUH-7000 series)', sold: 'From November 2016', sure: 'CUH-7 on the label. Big, with a third USB port on the back.', why: ['Faster, with 4K output in supported games.', 'It does not play 4K Blu-ray discs.'] },
+];
+
+// en.wikipedia.org/wiki/PlayStation_5; the CFI numbers are from sellers' and repairers' guides.
+const ps5: Model[] = [
+  { id: 'first', name: 'First PS5 (CFI-1000 series)', sold: 'From November 2020', sure: 'CFI-1 on the label. The big one, with one USB-C and one ordinary USB port on the front.', why: ['Sold with a disc drive or as a Digital Edition. The drive cannot be added later.', 'Heavy and large: check it fits where you want it.'] },
+  { id: 'slim', name: 'PS5 Slim (CFI-2000 series)', sold: 'From November 2023', sure: 'CFI-2 on the label. Smaller, with two USB-C ports on the front.', why: ['The disc drive comes off, and one can be added to a Digital Edition.', 'Newer, lighter design.'] },
+  { id: 'pro', name: 'PS5 Pro (CFI-7000 series)', sold: 'From November 2024', sure: 'CFI-7 on the label.', why: ['Faster graphics and 2 TB of storage.', 'No disc drive or upright stand in the box; both are sold separately.'] },
+];
+
+// en.wikipedia.org/wiki/Xbox_technical_specifications, the Buyer's Check's capacitor line
+const xbox: Model[] = [
+  { id: 'any', name: 'Original Xbox (all versions, 1.0 to 1.6)', sold: 'From March 2002 in Europe', sure: 'The big black one with a green jewel. The versions cannot be told apart for certain from outside: the date on the label only hints.', why: ['Versions before 1.6 have a clock capacitor that can leak onto the board, so ask if it has been removed.', 'The hard drive is locked to the console.', 'Version 1.6 changes how modding is done, and only opening it shows which you have.'] },
+];
+
+// en.wikipedia.org/wiki/Xbox_One
+const xone: Model[] = [
+  { id: 'first', name: 'First Xbox One (model 1540)', sold: 'From November 2013', sure: 'Big and black, with a separate power brick and a Kinect port. Model 1540.', why: ['Needs its big power brick: check it comes with it.', 'No 4K Blu-ray discs.'] },
+  { id: 's', name: 'Xbox One S (model 1681)', sold: 'From August 2016', sure: 'Smaller, usually white, with the power supply inside and a disc slot. Model 1681.', why: ['Plays 4K Blu-ray discs.', 'No Kinect port of its own.'] },
+  { id: 'digital', name: 'Xbox One S All-Digital Edition', sold: 'From May 2019', sure: 'Looks like a One S with no disc slot.', why: ['No disc drive: games have to be downloaded, so discs are no use.'] },
+  { id: 'x', name: 'Xbox One X (model 1787)', sold: 'From November 2017', sure: 'Small and black, with the power supply inside. Model 1787.', why: ['The most powerful Xbox One.', 'Plays 4K Blu-ray discs.'] },
+];
+
+// en.wikipedia.org/wiki/Xbox_Series_X_and_Series_S
+const series: Model[] = [
+  { id: 'x', name: 'Xbox Series X', sold: 'From November 2020', sure: 'A tall square tower with a disc slot.', why: ['Plays discs, including 4K Blu-ray.', 'The faster of the two.'] },
+  { id: 'xdigital', name: 'Xbox Series X All-Digital', sold: 'From October 2024', sure: 'The same tower in white, with no disc slot.', why: ['No disc drive: games have to be downloaded.'] },
+  { id: 's', name: 'Xbox Series S', sold: 'From November 2020', sure: 'A small flat box with a large round vent, and no disc slot.', why: ['No disc drive, and less power than Series X.', '512 GB or 1 TB of storage, so check which.'] },
+];
+
+// en.wikipedia.org/wiki/Wii_U, ifixit.com/Device/Nintendo_Wii_U
+const wiiu: Model[] = [
+  { id: 'basic', name: 'Wii U Basic (WUP-001)', sold: 'From November 2012', sure: 'White console and GamePad. WUP-001 on the label.', why: ['8 GB built in, so it needs a USB drive for downloads.'] },
+  { id: 'premium', name: 'Wii U Premium (WUP-101)', sold: 'From November 2012', sure: 'Black console and GamePad. WUP-101 on the label.', why: ['32 GB built in.', 'Came with stands and a sensor bar in Europe.'] },
+];
+
+// en.wikipedia.org/wiki/Nintendo_DS, /Nintendo_DS_Lite and /Nintendo_DSi
+const ds: Model[] = [
+  { id: 'ds', name: 'Nintendo DS (NTR-001)', sold: 'From March 2005 in Europe', sure: 'NTR-001 on the label. The thick first one, with a Game Boy Advance slot.', why: ['Plays Game Boy Advance games.'] },
+  { id: 'lite', name: 'DS Lite (USG-001)', sold: 'From June 2006 in Europe', sure: 'USG-001 on the label. Slim and glossy, with a Game Boy Advance slot.', why: ['Brighter screens and longer battery life than the first DS.', 'Plays Game Boy Advance games.', 'Its own charger: a first DS one does not fit.'] },
+  { id: 'dsi', name: 'DSi (TWL-001)', sold: 'From April 2009 in Europe', sure: 'TWL-001 on the label. Matte, with two cameras and no Game Boy Advance slot.', why: ['No Game Boy Advance games.', 'Has an SD card slot.'] },
+  { id: 'dsixl', name: 'DSi XL (UTL-001)', sold: 'From 2010 in Europe', sure: 'UTL-001 on the label. A DSi with much bigger screens.', why: ['The largest screens in the DS family.', 'No Game Boy Advance games.'] },
+];
+
+// en.wikipedia.org/wiki/Game_Boy, /Game_Boy_Color
+const gb: Model[] = [
+  { id: 'dmg', name: 'Game Boy (DMG-01)', sold: 'From 1990 in Europe', sure: 'The big grey brick. Takes four AA batteries.', why: ['Greenish screen with no light.', 'Old screens can lose lines, so see it switched on.'] },
+  { id: 'pocket', name: 'Game Boy Pocket (MGB-001)', sold: 'From 1996', sure: 'Smaller, with two AAA batteries and a black and white screen.', why: ['Clearer screen than the first one.', 'Smaller link socket, so the first Game Boy needs an adapter to link.'] },
+  { id: 'light', name: 'Game Boy Light (MGB-101)', sold: 'From 1998, Japan only', sure: 'Like a Pocket with a screen that lights up, and two AA batteries.', why: ['An import: it was never sold in the UK.', 'A backlit screen.'] },
+  { id: 'color', name: 'Game Boy Color (CGB-001)', sold: 'From late 1998', sure: 'A colour screen and two AA batteries.', why: ['Plays Game Boy games and its own colour games.', 'No screen light.'] },
+];
+
+// en.wikipedia.org/wiki/Game_Boy_Advance, /Game_Boy_Advance_SP and /Game_Boy_Micro
+const gba: Model[] = [
+  { id: 'agb', name: 'Game Boy Advance (AGB-001)', sold: 'From June 2001 in Europe', sure: 'Wide, with a screen in the middle, and two AA batteries.', why: ['No screen light, so it is hard to see indoors.', 'Also plays Game Boy and Game Boy Color games.'] },
+  { id: 'ags001', name: 'Game Boy Advance SP, front lit (AGS-001)', sold: 'From early 2003', sure: 'Folding. AGS-001 on the label, and the light button turns the light on and off.', why: ['The dimmer of the two SPs.', 'Rechargeable, with no headphone socket.'] },
+  { id: 'ags101', name: 'Game Boy Advance SP, backlit (AGS-101)', sold: 'From late 2005', sure: 'Folding. AGS-101 on the label, and the light button swaps between two brightness levels.', why: ['A much brighter screen, so it usually costs more.', 'Sellers sometimes call a front lit one AGS-101, so check the label and the screen.'] },
+  { id: 'micro', name: 'Game Boy Micro (OXY-001)', sold: 'From late 2005', sure: 'Tiny, with a removable faceplate.', why: ['Backlit, with a headphone socket.', 'It will not play Game Boy or Game Boy Color games.'] },
+];
+
+// en.wikipedia.org/wiki/Sega_Genesis
+const md: Model[] = [
+  { id: 'md1', name: 'Mega Drive, first model', sold: 'From 1990 in the UK', sure: 'Has a headphone socket and volume slider on the front.', why: ['Stereo sound only comes from the headphone socket; the video socket on the back is mono.'] },
+  { id: 'md2', name: 'Mega Drive II', sold: 'From 1993', sure: 'Smaller, with no headphone socket.', why: ['Stereo sound and RGB from the socket on the back.', 'Needs its own video lead: the first model one does not fit.'] },
+];
+
+// en.wikipedia.org/wiki/Steam_Deck, ifixit.com/Device/Steam_Deck_OLED
+const deck: Model[] = [
+  { id: 'lcd', name: 'Steam Deck LCD (model 1010)', sold: 'From February 2022', sure: 'Model 1010, and a grey power button. 7 inch screen.', why: ['64, 256 or 512 GB.', 'The 64 GB one uses slower built in storage.'] },
+  { id: 'oled', name: 'Steam Deck OLED (model 1030)', sold: 'From November 2023', sure: 'Model 1030, and an orange power button. 7.4 inch screen.', why: ['Brighter OLED screen and longer battery life.', '512 GB or 1 TB.'] },
+];
+
 /** One answer per model number. */
 const numbers = (ask: string, where: string, list: [string, string][]): Question => ({ id: 'number', ask, where, answers: list.map(([model, label]) => ({ id: model, label, models: [model] })) });
 
 export const CONSOLES: Console[] = [
   {
-    id: 'x360',
-    name: 'Xbox 360',
-    models: x360,
+    id: 'ps1',
+    name: 'PlayStation',
+    models: ps1,
     questions: [
       {
-        id: 'shape',
+        id: 'size',
         ask: 'Which shape is it?',
-        where: 'Look at the case and count the USB ports, front and back together.',
+        where: 'Look at the case.',
         answers: [
-          { id: 'big', label: 'The first one: big, curved in, 3 USB', models: original },
-          { id: 's', label: '360 S: slimmer, 5 USB', models: ['trinity', 'corona'] },
-          { id: 'e', label: '360 E: 4 USB, no optical socket', models: ['e'] },
+          { id: 'big', label: 'Flat grey box', models: ['first', 'middle', 'last'] },
+          { id: 'small', label: 'Small and rounded (PS one)', models: ['psone'] },
         ],
       },
       {
-        id: 'hdmi',
-        ask: 'Is there an HDMI port?',
-        where: 'On the back.',
+        id: 'rca',
+        ask: 'Are there red, white and yellow sockets on the back?',
+        where: 'Separate round sockets, beside the wide AV Multi Out.',
         answers: [
-          { id: 'yes', label: 'Yes', models: ['zephyr', 'falcon', 'jasper', 'trinity', 'corona', 'e'] },
-          { id: 'no', label: 'No', models: ['xenon', 'opus'] },
+          { id: 'yes', label: 'Yes', models: ['first'] },
+          { id: 'no', label: 'No', models: ['middle', 'last', 'psone'] },
+        ],
+      },
+      numbers('What is the model number?', 'On the sticker on the back or underneath. It starts SCPH.', [
+        ['first', 'SCPH-1002'],
+        ['middle', 'SCPH-55, 70 or 75'],
+        ['last', 'SCPH-90'],
+        ['psone', 'SCPH-102'],
+      ]),
+    ],
+  },
+  {
+    id: 'ps2',
+    name: 'PlayStation 2',
+    models: ps2,
+    questions: [
+      {
+        id: 'size',
+        ask: 'Big or slim?',
+        where: 'The big one has a disc tray. The slim is thin, with a lid on top.',
+        answers: [
+          { id: 'big', label: 'Big, with a tray', models: bigPs2 },
+          { id: 'slim', label: 'Slim, with a lid', models: slimPs2 },
         ],
       },
       {
-        id: 'amps',
-        ask: 'How many amps (A) does it ask for at 12 V?',
-        where: 'On the label on the back of the console, near the power socket. Read the console, not the power brick: a bigger brick may have been paired with it.',
+        id: 'ilink',
+        ask: 'Is there an i.LINK port, marked S400?',
+        where: 'On the front, by the USB ports.',
         answers: [
-          { id: '16', label: '16.5 A', models: ['xenon', 'zephyr', 'falcon'] },
-          { id: '14', label: '14.2 A', models: ['falcon', 'opus'] },
-          { id: '12', label: '12.1 A', models: ['jasper'] },
-          { id: '10', label: '10.83 A', models: ['trinity'] },
-          { id: '9', label: '9.6 A', models: ['corona', 'e'] },
+          { id: 'yes', label: 'Yes', models: ['early'] },
+          { id: 'no', label: 'No', models: ['late', ...slimPs2] },
         ],
       },
+      {
+        id: 'power',
+        ask: 'How does the power go in?',
+        where: 'Look at the back, and the lead that comes with it.',
+        answers: [
+          { id: 'mains', label: 'Mains lead straight in', models: [...bigPs2, 'slim9'] },
+          { id: 'brick', label: 'Through a separate power brick', models: ['slim7'] },
+        ],
+      },
+      numbers('What does the model number start with?', 'On the sticker on the back or underneath. It starts SCPH.', [
+        ['early', 'SCPH-3'],
+        ['late', 'SCPH-5'],
+        ['slim7', 'SCPH-7'],
+        ['slim9', 'SCPH-9'],
+      ]),
     ],
   },
   {
@@ -430,144 +548,54 @@ export const CONSOLES: Console[] = [
     ],
   },
   {
-    id: 'ps2',
-    name: 'PlayStation 2',
-    models: ps2,
+    id: 'ps4',
+    name: 'PlayStation 4',
+    models: ps4,
     questions: [
       {
-        id: 'size',
-        ask: 'Big or slim?',
-        where: 'The big one has a disc tray. The slim is thin, with a lid on top.',
+        id: 'optical',
+        ask: 'Is there an optical sound socket?',
+        where: 'On the back, a small square socket beside HDMI.',
         answers: [
-          { id: 'big', label: 'Big, with a tray', models: bigPs2 },
-          { id: 'slim', label: 'Slim, with a lid', models: slimPs2 },
+          { id: 'yes', label: 'Yes', models: ['launch', 'revised', 'pro'] },
+          { id: 'no', label: 'No', models: ['slim'] },
         ],
       },
       {
-        id: 'ilink',
-        ask: 'Is there an i.LINK port, marked S400?',
-        where: 'On the front, by the USB ports.',
+        id: 'usb',
+        ask: 'Is there a USB port on the back?',
+        where: 'Not counting the camera socket.',
         answers: [
-          { id: 'yes', label: 'Yes', models: ['early'] },
-          { id: 'no', label: 'No', models: ['late', ...slimPs2] },
+          { id: 'yes', label: 'Yes', models: ['pro'] },
+          { id: 'no', label: 'No', models: ['launch', 'revised', 'slim'] },
         ],
       },
-      {
-        id: 'power',
-        ask: 'How does the power go in?',
-        where: 'Look at the back, and the lead that comes with it.',
-        answers: [
-          { id: 'mains', label: 'Mains lead straight in', models: [...bigPs2, 'slim9'] },
-          { id: 'brick', label: 'Through a separate power brick', models: ['slim7'] },
-        ],
-      },
-      numbers('What does the model number start with?', 'On the sticker on the back or underneath. It starts SCPH.', [
-        ['early', 'SCPH-3'],
-        ['late', 'SCPH-5'],
-        ['slim7', 'SCPH-7'],
-        ['slim9', 'SCPH-9'],
+      numbers('What does the model number start with?', 'On the label on the back. It starts CUH.', [
+        ['launch', 'CUH-10 or 11'],
+        ['revised', 'CUH-12'],
+        ['slim', 'CUH-2'],
+        ['pro', 'CUH-7'],
       ]),
     ],
   },
   {
-    id: 'switch',
-    name: 'Nintendo Switch',
-    models: nswitch,
+    id: 'ps5',
+    name: 'PlayStation 5',
+    models: ps5,
     questions: [
       {
-        id: 'joycon',
-        ask: 'Do the controllers slide off the sides?',
-        where: 'Hold the button on the back of a controller and slide it up.',
+        id: 'front',
+        ask: 'What USB ports are on the front?',
+        where: 'USB-C is the small oval one.',
         answers: [
-          { id: 'yes', label: 'Yes', models: ['v1', 'v2', 'oled'] },
-          { id: 'no', label: 'No, it is all one piece', models: ['lite'] },
+          { id: 'mixed', label: 'One oval, one ordinary', models: ['first'] },
+          { id: 'two', label: 'Two small oval ones', models: ['slim', 'pro'] },
         ],
       },
-      {
-        id: 'stand',
-        ask: 'What is the stand on the back like?',
-        where: 'On the back of the console.',
-        answers: [
-          { id: 'thin', label: 'A narrow flap', models: ['v1', 'v2'] },
-          { id: 'wide', label: 'Nearly the full width', models: ['oled'] },
-          { id: 'none', label: 'No stand', models: ['lite'] },
-        ],
-      },
-      numbers('What is the model number?', 'Printed on the back of the console. On the OLED model, open the stand.', [
-        ['v1', 'HAC-001'],
-        ['v2', 'HAC-001(-01)'],
-        ['lite', 'HDH-001'],
-        ['oled', 'HEG-001'],
-      ]),
-    ],
-  },
-  {
-    id: 'wii',
-    name: 'Wii',
-    models: wii,
-    questions: [
-      {
-        id: 'ports',
-        ask: 'Are there GameCube controller ports?',
-        where: 'Under a flap on the top, when the console stands upright.',
-        answers: [
-          { id: 'yes', label: 'Yes', models: ['rvl001'] },
-          { id: 'no', label: 'No', models: ['rvl101', 'mini'] },
-        ],
-      },
-      {
-        id: 'disc',
-        ask: 'How does a disc go in?',
-        where: 'Look at the front and top.',
-        answers: [
-          { id: 'slot', label: 'Into a slot', models: ['rvl001', 'rvl101'] },
-          { id: 'lid', label: 'Under a lid on top', models: ['mini'] },
-        ],
-      },
-      numbers('What is the model number?', 'On the label on the console. It starts RVL.', [
-        ['rvl001', 'RVL-001'],
-        ['rvl101', 'RVL-101'],
-        ['mini', 'RVL-201'],
-      ]),
-    ],
-  },
-  {
-    id: 'gamecube',
-    name: 'GameCube',
-    models: gamecube,
-    questions: [
-      {
-        id: 'video',
-        ask: 'How many video sockets are on the back?',
-        where: 'Not counting the power socket. The extra one is marked Digital AV Out.',
-        answers: [
-          { id: '2', label: 'Two', models: ['dol001'] },
-          { id: '1', label: 'One', models: ['dol101'] },
-        ],
-      },
-      numbers('What is the model number?', 'On the sticker underneath.', [
-        ['dol001', 'DOL-001'],
-        ['dol101', 'DOL-101'],
-      ]),
-    ],
-  },
-  {
-    id: 'vita',
-    name: 'PS Vita',
-    models: vita,
-    questions: [
-      {
-        id: 'charge',
-        ask: 'What is the charging socket?',
-        where: 'On the bottom edge.',
-        answers: [
-          { id: 'sony', label: "Sony's own wide one", models: ['v1000'] },
-          { id: 'usb', label: 'Micro USB', models: ['v2000'] },
-        ],
-      },
-      numbers('What does the model number start with?', 'On the label on the console or its box. It starts PCH.', [
-        ['v1000', 'PCH-1'],
-        ['v2000', 'PCH-2'],
+      numbers('What does the model number start with?', 'On the label underneath, with the console upright. It starts CFI.', [
+        ['first', 'CFI-1'],
+        ['slim', 'CFI-2'],
+        ['pro', 'CFI-7'],
       ]),
     ],
   },
@@ -609,6 +637,328 @@ export const CONSOLES: Console[] = [
         ['p3000', 'PSP-3'],
         ['go', 'PSP-N1'],
         ['street', 'PSP-E1'],
+      ]),
+    ],
+  },
+  {
+    id: 'vita',
+    name: 'PS Vita',
+    models: vita,
+    questions: [
+      {
+        id: 'charge',
+        ask: 'What is the charging socket?',
+        where: 'On the bottom edge.',
+        answers: [
+          { id: 'sony', label: "Sony's own wide one", models: ['v1000'] },
+          { id: 'usb', label: 'Micro USB', models: ['v2000'] },
+        ],
+      },
+      numbers('What does the model number start with?', 'On the label on the console or its box. It starts PCH.', [
+        ['v1000', 'PCH-1'],
+        ['v2000', 'PCH-2'],
+      ]),
+    ],
+  },
+  {
+    id: 'xbox',
+    name: 'Xbox',
+    models: xbox,
+    questions: [],
+  },
+  {
+    id: 'x360',
+    name: 'Xbox 360',
+    models: x360,
+    questions: [
+      {
+        id: 'shape',
+        ask: 'Which shape is it?',
+        where: 'Look at the case and count the USB ports, front and back together.',
+        answers: [
+          { id: 'big', label: 'The first one: big, curved in, 3 USB', models: original },
+          { id: 's', label: '360 S: slimmer, 5 USB', models: ['trinity', 'corona'] },
+          { id: 'e', label: '360 E: 4 USB, no optical socket', models: ['e'] },
+        ],
+      },
+      {
+        id: 'hdmi',
+        ask: 'Is there an HDMI port?',
+        where: 'On the back.',
+        answers: [
+          { id: 'yes', label: 'Yes', models: ['zephyr', 'falcon', 'jasper', 'trinity', 'corona', 'e'] },
+          { id: 'no', label: 'No', models: ['xenon', 'opus'] },
+        ],
+      },
+      {
+        id: 'amps',
+        ask: 'How many amps (A) does it ask for at 12 V?',
+        where: 'On the label on the back of the console, near the power socket. Read the console, not the power brick: a bigger brick may have been paired with it.',
+        answers: [
+          { id: '16', label: '16.5 A', models: ['xenon', 'zephyr', 'falcon'] },
+          { id: '14', label: '14.2 A', models: ['falcon', 'opus'] },
+          { id: '12', label: '12.1 A', models: ['jasper'] },
+          { id: '10', label: '10.83 A', models: ['trinity'] },
+          { id: '9', label: '9.6 A', models: ['corona', 'e'] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'xone',
+    name: 'Xbox One',
+    models: xone,
+    questions: [
+      {
+        id: 'disc',
+        ask: 'Is there a disc slot?',
+        where: 'On the front.',
+        answers: [
+          { id: 'yes', label: 'Yes', models: ['first', 's', 'x'] },
+          { id: 'no', label: 'No', models: ['digital'] },
+        ],
+      },
+      {
+        id: 'power',
+        ask: 'Does it use a separate power brick?',
+        where: 'Look at the lead that comes with it.',
+        answers: [
+          { id: 'brick', label: 'Yes, a brick', models: ['first'] },
+          { id: 'mains', label: 'No, a lead straight in', models: ['s', 'digital', 'x'] },
+        ],
+      },
+      {
+        id: 'colour',
+        ask: 'What colour and size is it?',
+        where: 'Special editions can be other colours, so skip this if unsure.',
+        answers: [
+          { id: 'bigblack', label: 'Big and black', models: ['first'] },
+          { id: 'white', label: 'Smaller, white', models: ['s', 'digital'] },
+          { id: 'black', label: 'Smaller, black', models: ['x'] },
+        ],
+      },
+      {
+        id: 'number',
+        ask: 'What is the model number?',
+        where: 'On the label on the back.',
+        answers: [
+          { id: '1540', label: '1540', models: ['first'] },
+          { id: '1681', label: '1681', models: ['s', 'digital'] },
+          { id: '1787', label: '1787', models: ['x'] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'series',
+    name: 'Xbox Series X and S',
+    models: series,
+    questions: [
+      {
+        id: 'shape',
+        ask: 'Which shape is it?',
+        where: 'Stand it upright.',
+        answers: [
+          { id: 'tower', label: 'A tall square tower', models: ['x', 'xdigital'] },
+          { id: 'flat', label: 'A slim box with a big round vent', models: ['s'] },
+        ],
+      },
+      {
+        id: 'disc',
+        ask: 'Is there a disc slot?',
+        where: 'On the front of the tower.',
+        answers: [
+          { id: 'yes', label: 'Yes', models: ['x'] },
+          { id: 'no', label: 'No', models: ['xdigital', 's'] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'gamecube',
+    name: 'GameCube',
+    models: gamecube,
+    questions: [
+      {
+        id: 'video',
+        ask: 'How many video sockets are on the back?',
+        where: 'Not counting the power socket. The extra one is marked Digital AV Out.',
+        answers: [
+          { id: '2', label: 'Two', models: ['dol001'] },
+          { id: '1', label: 'One', models: ['dol101'] },
+        ],
+      },
+      numbers('What is the model number?', 'On the sticker underneath.', [
+        ['dol001', 'DOL-001'],
+        ['dol101', 'DOL-101'],
+      ]),
+    ],
+  },
+  {
+    id: 'wii',
+    name: 'Wii',
+    models: wii,
+    questions: [
+      {
+        id: 'ports',
+        ask: 'Are there GameCube controller ports?',
+        where: 'Under a flap on the top, when the console stands upright.',
+        answers: [
+          { id: 'yes', label: 'Yes', models: ['rvl001'] },
+          { id: 'no', label: 'No', models: ['rvl101', 'mini'] },
+        ],
+      },
+      {
+        id: 'disc',
+        ask: 'How does a disc go in?',
+        where: 'Look at the front and top.',
+        answers: [
+          { id: 'slot', label: 'Into a slot', models: ['rvl001', 'rvl101'] },
+          { id: 'lid', label: 'Under a lid on top', models: ['mini'] },
+        ],
+      },
+      numbers('What is the model number?', 'On the label on the console. It starts RVL.', [
+        ['rvl001', 'RVL-001'],
+        ['rvl101', 'RVL-101'],
+        ['mini', 'RVL-201'],
+      ]),
+    ],
+  },
+  {
+    id: 'wiiu',
+    name: 'Wii U',
+    models: wiiu,
+    questions: [
+      {
+        id: 'colour',
+        ask: 'What colour is it?',
+        where: 'The console and its GamePad.',
+        answers: [
+          { id: 'white', label: 'White', models: ['basic'] },
+          { id: 'black', label: 'Black', models: ['premium'] },
+        ],
+      },
+      numbers('What is the model number?', 'On the label on the back or underneath.', [
+        ['basic', 'WUP-001'],
+        ['premium', 'WUP-101'],
+      ]),
+    ],
+  },
+  {
+    id: 'switch',
+    name: 'Nintendo Switch',
+    models: nswitch,
+    questions: [
+      {
+        id: 'joycon',
+        ask: 'Do the controllers slide off the sides?',
+        where: 'Hold the button on the back of a controller and slide it up.',
+        answers: [
+          { id: 'yes', label: 'Yes', models: ['v1', 'v2', 'oled'] },
+          { id: 'no', label: 'No, it is all one piece', models: ['lite'] },
+        ],
+      },
+      {
+        id: 'stand',
+        ask: 'What is the stand on the back like?',
+        where: 'On the back of the console.',
+        answers: [
+          { id: 'thin', label: 'A narrow flap', models: ['v1', 'v2'] },
+          { id: 'wide', label: 'Nearly the full width', models: ['oled'] },
+          { id: 'none', label: 'No stand', models: ['lite'] },
+        ],
+      },
+      numbers('What is the model number?', 'Printed on the back of the console. On the OLED model, open the stand.', [
+        ['v1', 'HAC-001'],
+        ['v2', 'HAC-001(-01)'],
+        ['lite', 'HDH-001'],
+        ['oled', 'HEG-001'],
+      ]),
+    ],
+  },
+  {
+    id: 'gb',
+    name: 'Game Boy',
+    models: gb,
+    questions: [
+      {
+        id: 'screen',
+        ask: 'Is the screen colour?',
+        where: 'Switch it on if you can.',
+        answers: [
+          { id: 'colour', label: 'Yes, colour', models: ['color'] },
+          { id: 'mono', label: 'No', models: ['dmg', 'pocket', 'light'] },
+        ],
+      },
+      {
+        id: 'batteries',
+        ask: 'What batteries does it take?',
+        where: 'Open the cover on the back.',
+        answers: [
+          { id: 'aa4', label: 'Four AA', models: ['dmg'] },
+          { id: 'aaa', label: 'Two AAA', models: ['pocket'] },
+          { id: 'aa2', label: 'Two AA', models: ['light', 'color'] },
+        ],
+      },
+      numbers('What is the model number?', 'On the label on the back.', [
+        ['dmg', 'DMG-01'],
+        ['pocket', 'MGB-001'],
+        ['light', 'MGB-101'],
+        ['color', 'CGB-001'],
+      ]),
+    ],
+  },
+  {
+    id: 'gba',
+    name: 'Game Boy Advance',
+    models: gba,
+    questions: [
+      {
+        id: 'shape',
+        ask: 'Which shape is it?',
+        where: 'Look at the case.',
+        answers: [
+          { id: 'wide', label: 'Wide and flat', models: ['agb'] },
+          { id: 'fold', label: 'It folds shut', models: ['ags001', 'ags101'] },
+          { id: 'tiny', label: 'Tiny', models: ['micro'] },
+        ],
+      },
+      numbers('What is the model number?', 'On the label on the back or underneath.', [
+        ['agb', 'AGB-001'],
+        ['ags001', 'AGS-001'],
+        ['ags101', 'AGS-101'],
+        ['micro', 'OXY-001'],
+      ]),
+    ],
+  },
+  {
+    id: 'ds',
+    name: 'DS family',
+    models: ds,
+    questions: [
+      {
+        id: 'camera',
+        ask: 'Does it have cameras?',
+        where: 'One inside, on the hinge, and one on the lid.',
+        answers: [
+          { id: 'yes', label: 'Yes', models: ['dsi', 'dsixl'] },
+          { id: 'no', label: 'No', models: ['ds', 'lite'] },
+        ],
+      },
+      {
+        id: 'size',
+        ask: 'Are the screens very big?',
+        where: 'A DSi XL has screens of about 10.5 cm (4.2 in).',
+        answers: [
+          { id: 'yes', label: 'Yes', models: ['dsixl'] },
+          { id: 'no', label: 'No', models: ['ds', 'lite', 'dsi'] },
+        ],
+      },
+      numbers('What is the model number?', 'On the label on the back or underneath.', [
+        ['ds', 'NTR-001'],
+        ['lite', 'USG-001'],
+        ['dsi', 'TWL-001'],
+        ['dsixl', 'UTL-001'],
       ]),
     ],
   },
@@ -661,6 +1011,42 @@ export const CONSOLES: Console[] = [
         ['n3ds', 'KTR-001'],
         ['n3dsxl', 'RED-001'],
         ['n2dsxl', 'JAN-001'],
+      ]),
+    ],
+  },
+  {
+    id: 'md',
+    name: 'Mega Drive',
+    models: md,
+    questions: [
+      {
+        id: 'headphones',
+        ask: 'Is there a headphone socket on the front?',
+        where: 'Beside a volume slider.',
+        answers: [
+          { id: 'yes', label: 'Yes', models: ['md1'] },
+          { id: 'no', label: 'No', models: ['md2'] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'deck',
+    name: 'Steam Deck',
+    models: deck,
+    questions: [
+      {
+        id: 'button',
+        ask: 'What colour is the power button?',
+        where: 'On the top edge. A replaced case can mislead.',
+        answers: [
+          { id: 'orange', label: 'Orange', models: ['oled'] },
+          { id: 'grey', label: 'Not orange', models: ['lcd'] },
+        ],
+      },
+      numbers('What is the model number?', 'On the back, or in Settings, System.', [
+        ['lcd', '1010'],
+        ['oled', '1030'],
       ]),
     ],
   },

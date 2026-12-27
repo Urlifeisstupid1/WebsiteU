@@ -1,0 +1,127 @@
+---
+// Lost Parts: what a loose part is, from its number (src/data/parts.ts). Without scripts it is the whole list.
+import Page from '../layouts/Page.astro';
+import { GROUPS } from '../data/parts';
+---
+
+<Page id="parts" centered>
+  <div class="tool" data-parts>
+    <div data-js hidden>
+      <label>
+        Number printed on it, or a console's name
+        <input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="RVL-002" data-number />
+      </label>
+      <p class="tool-card answer" role="status" data-answer></p>
+    </div>
+    <p class="safety">This says what a part is, not what it is safe to use with. Before you plug in a power supply, check that its volts and plug match what is printed on the console.</p>
+    {
+      GROUPS.map((g) => (
+        <section>
+          <h2>{g.name}</h2>
+          <ul class="tool-card">
+            {g.parts.map((p) => (
+              <li data-part={p.number}>
+                <strong>{p.number}</strong> {p.name}
+                <span>For {p.consoles.join(', ')}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Page>
+
+<script>
+  import { look } from '../data/parts';
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-parts]');
+    if (!root) return;
+    const input = root.querySelector<HTMLInputElement>('[data-number]')!;
+    const answer = root.querySelector<HTMLElement>('[data-answer]')!;
+    function show() {
+      const found = look(input.value);
+      // The same words again would have a screen reader say them at every key.
+      if (answer.textContent !== found.text) answer.textContent = found.text;
+      answer.classList.toggle('exact', !!found.exact);
+      const numbers = found.show && new Set(found.show.map((p) => p.number));
+      for (const section of root!.querySelectorAll('section')) {
+        const rows = [...section.querySelectorAll('li')];
+        for (const li of rows) li.hidden = !!numbers && !numbers.has(li.dataset.part!);
+        section.hidden = rows.every((li) => li.hidden);
+      }
+    }
+    input.addEventListener('input', show);
+    root.querySelector<HTMLElement>('[data-js]')!.hidden = false;
+    // A browser can put the last number back after going back.
+    show();
+  });
+</script>
+
+<style>
+  .answer {
+    margin: 0.75rem 0 0;
+    color: var(--color-ink-strong);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  /* Still in the page while empty, so a screen reader hears what is put in it. */
+  .answer:empty {
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    background: none;
+  }
+
+  .answer.exact {
+    box-shadow: 0 0 0 2px #2b9af3;
+    font-size: 1.125rem;
+  }
+
+  .safety {
+    margin: 0;
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+  }
+
+  h2 {
+    margin: 0 0 0.6rem;
+    color: var(--color-ink-strong);
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  ul {
+    margin: 0;
+    list-style: none;
+  }
+
+  /* Number, then the name in its own column, so a long one wraps beside it. */
+  li {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, auto) 1fr;
+    column-gap: 0.5rem;
+    padding: 0.5rem 0;
+  }
+
+  li[hidden] {
+    display: none;
+  }
+
+  li:not([hidden]) ~ li {
+    border-top: 1px solid var(--color-line);
+  }
+
+  strong {
+    color: var(--color-ink-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    grid-column: 1 / -1;
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+  }
+</style>

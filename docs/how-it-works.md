@@ -131,6 +131,10 @@ and its page is in `SHUT` in `src/site.ts`, which keeps it shut after the site o
   serial check (`src/lib/switch-serial.ts`) stays on the page. `pnpm test:models` checks both.
 - **Right Card** (`/cards/`, `src/data/cards.ts`): which memory card or USB drive each console takes and how
   to format it. Every console is in the page; the script shows the one picked, and nothing is kept.
+- **Lost Parts** (`/parts/`, `src/data/parts.ts`): what a loose charger, lead, controller or memory card
+  is, from the number on it, or else from the maker's prefix. The whole list is in the page and the script
+  narrows it. It identifies only: no volts or amps, and nothing about what is safe to plug into what.
+  `pnpm test:parts` checks the numbers and the matching.
 - **Photo Mode** (`/photo/`, `src/pages/photo.astro`, `src/components/plaza/photo.ts`): the plaza itself
   with a camera to fly. `Base.astro`'s `photo` leaves the router out, so it always loads afresh and never
   shares the home page's plaza. `main.ts` takes its view from it, and passes no time to the crowd while

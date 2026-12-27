@@ -26,6 +26,7 @@
     "test:safe": "node scripts/test-safe.mjs",
     "test:governor": "node scripts/test-governor.mjs",
     "test:models": "node scripts/test-models.mjs",
+    "test:parts": "node scripts/test-parts.mjs",
     "test:shut": "node scripts/test-shut.mjs",
     "test:radio": "node scripts/test-radio.mjs",
     "test:photo": "node scripts/test-photo.mjs",

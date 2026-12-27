@@ -7,6 +7,7 @@ import { APPS } from '../data/apps';
 import { CARDS } from '../data/cards';
 import { CHECKS } from '../data/checks';
 import { CONSOLES } from '../data/models';
+import { PARTS } from '../data/parts';
 import { getAllEntries, getPage, urlOf, type Section } from '../lib/content';
 import { ALBUMS } from '../lib/gallery';
 import type { SearchItem, SearchKind } from '../lib/search';
@@ -33,6 +34,7 @@ export async function GET() {
     checker: CHECKS.map((c) => c.name).join(' '),
     which: CONSOLES.flatMap((c) => [c.name, ...c.models.map((m) => m.name)]).join(' '),
     cards: CARDS.map((c) => `${c.name} ${c.takes}`).join(' '),
+    parts: PARTS.map((p) => `${p.number} ${p.consoles.join(' ')}`).join(' '),
   };
   for (const app of APPS) {
     if (!app.href || app.soon) continue;

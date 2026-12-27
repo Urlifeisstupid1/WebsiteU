@@ -21,6 +21,7 @@ pnpm test:radio     # the Music app's radio, against a made-up YouTube
 pnpm test:nearest   # what the 404 page suggests
 pnpm test:governor  # the plaza keeps up on slow machines, on made-up frame rates
 pnpm test:models    # Which Model Is It?: every model can be found, and the Switch serial bands
+pnpm test:parts     # Lost Parts: no number twice, and what typed numbers answer
 pnpm test:photo     # after a build: Photo Mode's camera, freezing and photos, in a browser
 pnpm test:pages     # after a build: popups, B and Escape, the 404 page and more, in a browser
 pnpm shots /apps/   # after a build: a sheet of pictures of any pages, computer and phone, light and dark

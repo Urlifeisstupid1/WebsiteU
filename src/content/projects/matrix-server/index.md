@@ -7,7 +7,7 @@ status: active
 featured: true
 lobby: { label: "Matrix server", short: "Matrix" }
 cover: ./cover.webp
-coverAlt: "A drawing of a small PC with the Matrix [m] logo, linked to a phone showing a chat and a video call with Coburn's Mii."
+coverAlt: "The HP mini PC Matrix runs on, linked to a phone showing a chat with friends and a video call with Coburn's Mii."
 stack: ["Matrix", "Synapse", "PostgreSQL", "Element Call", "LiveKit", "Docker", "Komodo", "Caddy"]
 ---
 **My own chat server for family and friends: our messages live on my hardware, and my username is on my own domain, @urlifeisstupid:coburnstaniland.com.**

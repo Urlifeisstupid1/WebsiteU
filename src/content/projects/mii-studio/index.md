@@ -8,9 +8,9 @@ stack: ["TypeScript", "three.js", "WebAssembly", "FFL.js", "jsQR"]
 links:
   - { label: "Open the Mii Studio", url: "/mii/" }
 cover: ./cover.webp
-coverAlt: "A Mii QR code card for Coburn on the left, and the same Mii standing in 3D with his arms out on the right."
+coverAlt: "A Mii QR code card for Coburn's Mii, in front of the same Mii standing in 3D with its arms out."
 ---
-**Every Mii on this site is a real one, in Nintendo's own format. The Mii Studio is where you can load one, spin it round, and take it home to a console.**
+**Every Mii on this site is in Nintendo's own Mii format. The Mii Studio is where you can load one, spin it round, and take it home to a console.**
 
 ## What it does
 
@@ -26,15 +26,15 @@ A Mii is only 96 bytes. That covers every choice made in Mii Maker, plus its nam
 
 ## The tricky part
 
-The code is encrypted, and it ends with a seal: 16 bytes worked out from everything before them. Reading a code was the easy half. To make one, the seal has to be right too.
+The code is encrypted, and it ends with a seal: 16 bytes worked out from everything before them. To make a code that a console will scan, the seal has to be right.
 
 The catch is that Nintendo's seal also covers 8 empty bytes that aren't in the code itself. Once those were counted, my codes matched the consoles' byte for byte.
 
 ## From one Mii to a crowd
 
-The [plaza](/) uses the same Miis, up to about a hundred at a time, which is a lot to draw. So each head is photographed from 12 angles as the plaza loads. Miis far away use the flat photo that fits best, and the real 3D head comes back when you get close.
+The [plaza](/) uses the same Miis, more than a hundred at a time on a computer, which is a lot to draw. So each head is photographed from 12 angles as the plaza loads. Miis far away use the flat photo that fits best, and the real 3D head comes back when you get close.
 
-If a device still struggles, the plaza lowers its resolution, then sends a few Miis home.
+If a device still struggles, the plaza lowers its resolution and sends a few Miis home.
 
 ## Credits
 

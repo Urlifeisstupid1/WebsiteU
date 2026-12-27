@@ -21,4 +21,4 @@ The [Gallery](/gallery/) shows two of my Immich albums: game photography and IRL
 
 - **Only those two albums.** The site asks for a photo only if it's in one of them.
 - **No location.** You get the screen-sized copies Immich makes, never the originals, so nothing says where a photo was taken.
-- **Easy on my server.** Cloudflare keeps each photo for a day, so my server is asked for it about once a day at most.
+- **Easy on my server.** Cloudflare keeps a copy of each photo for a day, so my server isn't asked every time.

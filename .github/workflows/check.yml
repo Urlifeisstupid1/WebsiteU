@@ -65,6 +65,11 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Photo Mode's takes as long as the rest together.
+        tests: [photo, pages review checker suggest]
     steps:
       - uses: actions/checkout@v7
 
@@ -85,12 +90,4 @@ jobs:
           playwright install --with-deps chromium
           echo "NODE_PATH=$(npm root --global)" >> "$GITHUB_ENV"
 
-      - run: pnpm test:pages
-
-      - run: pnpm test:review
-
-      - run: pnpm test:photo
-
-      - run: pnpm test:checker
-
-      - run: pnpm test:suggest
+      - run: for test in ${{ matrix.tests }}; do pnpm test:$test || exit 1; done

@@ -36,7 +36,7 @@ export const GROUPS = [
     ['CTR-009', 'Circle Pad Pro (second stick)', '3DS'],
   ]),
   group('Game Boy', [
-    ['MGB-005', 'Power supply', 'Game Boy Pocket'],
+    ['MGB-005', 'Power supply', 'Game Boy Pocket', 'Game Boy Color'],
     ['AGS-002', 'Power supply (charger)', 'Game Boy Advance SP', 'DS'],
     ['OXY-002', 'Power supply (charger)', 'Game Boy micro'],
     ['AGB-009', 'Power supply (needs the AGB-008 adapter in the battery slot)', 'Game Boy Advance'],

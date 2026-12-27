@@ -564,14 +564,14 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
 
   /* A short phone (most, with the browser's bars showing) hasn't room for it all, and your Mii stood
      over the links. The row of projects waits for the dock, and the bubble says less. */
-  @media (max-width: 879px) and (max-height: 760px) {
+  @media ((max-width: 879px) and (max-height: 760px)) or (max-height: 480px) {
     .plaza:not([data-waiting='false']) ~ .lobby .is-built,
     .lobby-say-wip {
       display: none;
     }
   }
 
-  @media (max-width: 879px) and (max-height: 600px) {
+  @media (max-width: 879px) and (min-height: 481px) and (max-height: 600px) {
     .lobby-say p:not(.lobby-say-wip) {
       display: -webkit-box;
       overflow: hidden;
@@ -580,10 +580,27 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
     }
   }
 
-  /* A phone on its side: no room for the bubble, and the links keep to your Mii's left. */
+  /* A phone on its side: the links keep to your Mii's left, and the bubble sits on the right, its
+     tail pointing back at you. */
   @media (max-height: 480px) {
     .lobby a.lobby-say {
-      display: none;
+      top: 54%;
+      bottom: auto;
+      left: 60%;
+      width: min(330px, calc(39vw - env(safe-area-inset-right)));
+      padding: 12px 16px;
+      font-size: 0.8125rem;
+      translate: 0 -50%;
+      transform-origin: -9px 50%;
+    }
+
+    .lobby-say::after {
+      top: calc(50% - 9px);
+      bottom: auto;
+      left: -9px;
+      border-radius: 0 0 0 4px;
+      box-shadow: -1px 1px 0 light-dark(rgb(55 70 78 / 0.2), rgb(0 0 0 / 0.6));
+      translate: 0;
     }
   }
 

@@ -208,6 +208,10 @@ export function photoMode({ root, camera, crowd, hero, calm, holder, letGo, now,
     lift(i: number, ray: THREE.Ray) {
       if (!(state.frozen ? crowd.take(i) : crowd.grab(i, now(), ray))) return false;
       inHand = i;
+      if (coarse) {
+        navigator.vibrate?.(15);
+        say(state.frozen ? 'Got one! Slide a second finger to turn it.' : 'Got one!');
+      }
       crowd.collarOf(i, spot);
       depth = spot.sub(camera.position).dot(ahead);
       crowd.collarOf(i, spot);
@@ -250,16 +254,22 @@ export function photoMode({ root, camera, crowd, hero, calm, holder, letGo, now,
     if (!on) crowd.thaw(now());
     $('[data-freeze]').setAttribute('aria-pressed', String(on));
     ui.toggleAttribute('data-frozen', on);
-    say(on ? 'Time is frozen. Drag a Mii to move it, and turn it with ' + (coarse ? 'a second finger.' : 'the arrow keys.') : 'Time is moving again.');
+    say(on ? coarse ? 'Time is frozen. Hold a Mii to move it.' : 'Time is frozen. Drag a Mii to move it, and turn it with the arrow keys.' : 'Time is moving again.');
   }
 
   // Two fingers pinch the lens.
+  let look: { id: number; x: number; y: number } | null = null;
   const fingers = new Map<number, { x: number; y: number }>();
   const spread = () => {
     const [a, b] = [...fingers.values()];
     return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
   };
   root.addEventListener('pointerdown', (e) => {
+    // The first finger down: any still counted were never seen to lift.
+    if (e.isPrimary) {
+      fingers.clear();
+      look = null;
+    }
     if (e.pointerType === 'touch') fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   });
   root.addEventListener('pointermove', (e) => {
@@ -273,14 +283,16 @@ export function photoMode({ root, camera, crowd, hero, calm, holder, letGo, now,
   });
 
   // Dragging anywhere but on a Mii turns the camera.
-  let look: { id: number; x: number; y: number } | null = null;
-  root.addEventListener('pointerdown', (e) => {
+  const startLook = (e: PointerEvent) => {
     if (e.button > 0 || look || holder() !== null) return;
     look = { id: e.pointerId, x: e.clientX, y: e.clientY };
     root.setPointerCapture(e.pointerId);
     root.dataset.panning = '';
-  });
+  };
+  root.addEventListener('pointerdown', startLook);
   root.addEventListener('pointermove', (e) => {
+    // A finger that began on a Mii but moved on, or the one left after a pinch, takes the camera from here.
+    if (fingers.size === 1 && fingers.has(e.pointerId)) startLook(e);
     if (look?.id !== e.pointerId || fingers.size > 1) {
       // Where the finger is now, so the view doesn't jump when the other one lifts.
       if (look?.id === e.pointerId) Object.assign(look, { x: e.clientX, y: e.clientY });
@@ -298,8 +310,8 @@ export function photoMode({ root, camera, crowd, hero, calm, holder, letGo, now,
     look = null;
     delete root.dataset.panning;
   };
-  root.addEventListener('pointerup', endLook);
-  root.addEventListener('pointercancel', endLook);
+  addEventListener('pointerup', endLook);
+  addEventListener('pointercancel', endLook);
   // The wheel zooms the lens, or, with a Mii in hand, pushes it away and pulls it back.
   root.addEventListener(
     'wheel',

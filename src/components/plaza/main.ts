@@ -1014,7 +1014,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (touches.size === 2) {
       pinch = spread();
       for (const drop of dropSpins) drop();
-      letGoMii(false);
+      // In Photo Mode a second finger turns the Mii in hand (photo.ts).
+      if (!photo || !press?.holding) letGoMii(false);
       letLook();
     } else if (!onBlock) point(e.clientX, e.clientY);
   });
@@ -1037,8 +1038,9 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (!touches.delete(e.pointerId)) return;
     if (touches.size === 0) letLook();
   };
-  root.addEventListener('pointerup', lift);
-  root.addEventListener('pointercancel', lift);
+  // On the window, as a finger can lift off over something that isn't the plaza.
+  addEventListener('pointerup', lift);
+  addEventListener('pointercancel', lift);
   root.addEventListener('pointerleave', (e) => {
     if (e.pointerType === 'mouse') letLook();
   });
@@ -1051,12 +1053,14 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     raycaster.setFromCamera(_ndc.set((x / w) * 2 - 1, 1 - (y / h) * 2), camera);
     return raycaster.ray;
   };
+  /** The Mii at a point on screen, give or take 9 pixels, or -1. */
+  const pickAt = (x: number, y: number, prefer = -1) => crowd.pick(rayAt(x, y), (9 * 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / h, prefer);
   const local = (e: PointerEvent) => {
     const box = root.getBoundingClientRect();
     return [e.clientX - box.left, e.clientY - box.top] as const;
   };
   const playful = () => !waiting && !opening;
-  let press: { id: number; mii: number; x: number; y: number; at: number; holding: boolean } | null = null;
+  let press: { id: number; mii: number; x: number; y: number; at: number; frames: number; holding: boolean } | null = null;
   function liftMii() {
     if (!press || press.holding) return;
     const ray = rayAt(press.x, press.y);
@@ -1081,9 +1085,9 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     (e) => {
       if (e.button > 0 || press || touches.size > 0 || !playful() || (e.target as Element).closest('a, button')) return;
       const [x, y] = local(e);
-      const mii = crowd.pick(camera, x, y, w, h);
+      const mii = pickAt(x, y);
       if (mii < 0) return;
-      press = { id: e.pointerId, mii, x, y, at: performance.now(), holding: false };
+      press = { id: e.pointerId, mii, x, y, at: performance.now(), frames: 0, holding: false };
       root.setPointerCapture(e.pointerId);
       hideCard();
     },
@@ -1098,7 +1102,15 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
       overUi = e.target instanceof Element && !!e.target.closest('.plaza-bubble, a[data-cube], button, .plaza-socials');
     }
     if (!press || e.pointerId !== press.id) return;
-    if (!press.holding && Math.hypot(x - press.x, y - press.y) > 6) liftMii();
+    const moved = Math.hypot(x - press.x, y - press.y);
+    // In Photo Mode a finger has to rest on a Mii to pick it up: moving first, it is looking around (photo.ts).
+    if (photo && e.pointerType === 'touch' && !press.holding) {
+      if (moved > 8) letGoMii(false);
+      // Creeping, it isn't resting yet.
+      else if (moved > 2) [press.at, press.frames] = [performance.now(), 0];
+      return;
+    }
+    if (!press.holding && moved > 6) liftMii();
     press.x = x;
     press.y = y;
   });
@@ -1138,7 +1150,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (now - lastPick > 90 || !mouse) {
       lastPick = now;
       // The DJ's button covers them, so pointing at it is pointing at them.
-      let over = djButton.matches(':hover') ? crowd.dj : mouse && !overUi && playful() && !press ? crowd.pick(camera, mouse.x, mouse.y, w, h, hovered) : -1;
+      let over = djButton.matches(':hover') ? crowd.dj : mouse && !overUi && playful() && !press ? pickAt(mouse.x, mouse.y, hovered) : -1;
       if (over < 0 && hovered >= 0 && mouse && !overUi && !press) {
         if (missedAt < 0) missedAt = now;
         if (now - missedAt < 350) over = hovered;
@@ -1397,7 +1409,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     }
     placeLinks();
     placeDj();
-    if (press && !press.holding && performance.now() - press.at > 350) liftMii();
+    // A few frames as well as the time: on a slow one, the finger's first move may not have been read yet.
+    if (press && !press.holding && ++press.frames > 3 && performance.now() - press.at > (photo ? 450 : 350)) liftMii();
     hover();
     turnFeatures();
     // Past a quick tap, holding X shakes the plaza, and the crowd only talks about that.

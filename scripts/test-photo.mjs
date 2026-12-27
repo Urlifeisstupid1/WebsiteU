@@ -133,6 +133,7 @@ async function phone() {
   await page.tap('[data-freeze]');
   await still();
   check('phone: Freeze time freezes', !(await changes(() => {})));
+  const holding = () => page.locator('.plaza[data-holding]').count();
   const cdp = await page.context().newCDPSession(page);
   const touch = (type, ...points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
   const box = await page.locator('[data-stick]').boundingBox();
@@ -147,6 +148,31 @@ async function phone() {
   check('phone: a drag looks around', await changes(async () => {
     await touch('touchStart', [width / 2, 90]);
     await touch('touchMove', [width / 2 + 60, 110]);
+    await touch('touchEnd');
+  }));
+  // Somewhere a finger resting picks up a Mii.
+  await page.keyboard.press('r');
+  await page.waitForTimeout(800);
+  let on = null;
+  for (let y = height * 0.5; y < height * 0.62 && !on; y += 20)
+    for (let x = width * 0.35; x < width * 0.8 && !on; x += 30) {
+      await touch('touchStart', [x, y]);
+      await page.waitForTimeout(1800);
+      if (await holding()) on = [x, y];
+      else await touch('touchEnd');
+    }
+  check('phone: a finger resting on a Mii picks it up', !!on);
+  await touch('touchStart', on, [60, 90]);
+  await touch('touchMove', on, [160, 90]);
+  await page.waitForTimeout(400);
+  check('phone: a second finger doesn’t drop it', (await holding()) === 1);
+  await touch('touchEnd');
+  check('phone: a drag from a Mii looks around and leaves it be', await changes(async () => {
+    // Sent together: waiting for each to be answered would rest the finger there long enough to pick it up.
+    await Promise.all([touch('touchStart', on), ...[20, 60, 100].map((by) => touch('touchMove', [on[0] - by, on[1]]))]);
+    await touch('touchMove', [on[0] - 130, on[1]]);
+    await page.waitForTimeout(1800);
+    check('phone: it isn’t picked up', (await holding()) === 0);
     await touch('touchEnd');
   }));
   check('phone: a pinch zooms', await changes(async () => {

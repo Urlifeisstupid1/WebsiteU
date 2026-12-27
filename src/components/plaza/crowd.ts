@@ -1143,36 +1143,28 @@ export class Crowd {
   }
 
   /**
-   * The Mii under the screen point (x, y) in CSS pixels, nearest the camera first, or -1. Each Mii
-   * is a band from its feet to the top of its head, along the body however it lies, wide enough to
-   * catch small ones far away.
+   * The Mii `ray` points at, nearest first, or -1. Each Mii is a band from its feet to the top of its
+   * head, along the body however it lies, at least `slack` wide for each unit away, to catch small ones
+   * far off. Judged in the scene, not on screen, where one beside or behind the camera has no true place.
    */
-  pick(camera: THREE.Camera, x: number, y: number, w: number, h: number, prefer = -1) {
+  pick(ray: THREE.Ray, slack: number, prefer = -1) {
     let best = -1;
     let kept = false;
     let near = Infinity;
     this.miis.forEach((m, i) => {
       if (m.act === 'away' || m.act === 'hover' || m.act === 'fall' || m.act === 'held' || m.set.isHidden(m.slot)) return;
+      const tall = m.set.headTop(m.slot) * SIZE;
       upOf(m.yaw, m.tipX, m.tipZ, _up);
       _a.set(m.x, m.lift, m.z);
-      _b.copy(_a).addScaledVector(_up, m.set.headTop(m.slot) * SIZE);
-      _a.project(camera);
-      if (_a.z > 1) return;
-      _b.project(camera);
-      const fx = (_a.x + 1) * 0.5 * w;
-      const fy = (1 - _a.y) * 0.5 * h;
-      const depth = _a.z;
-      // From the feet to the head on screen, and how far along and off to the side the point is.
-      const lx = (_b.x + 1) * 0.5 * w - fx;
-      const ly = (1 - _b.y) * 0.5 * h - fy;
-      const len = Math.hypot(lx, ly) || 1;
-      const along = ((x - fx) * lx + (y - fy) * ly) / len;
-      const off = Math.abs((x - fx) * ly - (y - fy) * lx) / len;
-      if (off > Math.max(9, len * 0.3) || along < -4 || along > len + 4) return;
+      _b.copy(_a).addScaledVector(_up, tall);
+      const off = Math.sqrt(ray.distanceSqToSegment(_a, _b, _c));
+      const far = _c.distanceTo(ray.origin);
+      // Right against the camera it is too close to see.
+      if (far < tall * 0.3 || off > Math.max(slack * far, tall * 0.2)) return;
       // The one already pointed at stays picked while it is under the pointer, whoever walks past.
       if (i === prefer) kept = true;
-      if (depth < near) {
-        near = depth;
+      if (far < near) {
+        near = far;
         best = i;
       }
     });

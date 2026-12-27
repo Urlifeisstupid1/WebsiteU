@@ -41,7 +41,7 @@ No name, email, account or IP address is stored with it, so a drawing can't be t
 
 **How long it's kept:**
 
-- **Turned down:** deleted once it's 7 days old. The clean-up runs whenever anyone sends a drawing or a Mii, so if no one does for a while, a turned-down drawing can stay a bit longer than 7 days. It's still never shown.
+- **Turned down:** deleted 7 days after it's turned down. The clean-up runs whenever anyone sends a drawing or a Mii, so if no one does for a while, a turned-down drawing can stay a bit longer than 7 days. It's still never shown.
 - **Approved:** kept until Coburn takes it down. Then it's deleted straight away.
 - **Backups:** Cloudflare's database keeps its own restore points for up to 30 days, so a deleted drawing can stay in those until they run out. They're only there to recover the site if something goes wrong, and nothing in them is shown.
 

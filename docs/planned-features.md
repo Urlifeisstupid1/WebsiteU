@@ -59,12 +59,6 @@ Only the Mii code is sent (the 96 bytes of Mii data), not the QR photo.
 - **Live camera scanning** in the Mii Studio (Scan with camera), built first on its own. It reads the
   3DS-style Mii QR codes (3DS and Wii U Mii Maker, Miitomo, Tomodachi Life on 3DS).
 
-## The "Coming soon" block
-
-The big plaza block beside Music (`/soon/` in `src/data/plaza.ts`), where Games used to be. It wears
-the cones until it's decided what goes there. Ideas so far: Videos (YouTube), a Gallery of photos and
-drawings, or the Minecraft servers.
-
 ## Plaza Doodles
 
 **Built (December 2026).** Kept here for the decisions behind it. Drawing is `src/components/doodles/`, the 3DS page `src/pages/apps/doodles/3ds.astro`, sending and review `worker/doodles.js`, the review page `/apps/doodles/review/` (or `/review`).
@@ -149,7 +143,7 @@ one. The board shows them the same way.
 
 - Create the D1 database (a click in the dashboard) and send its ID, which goes in wrangler.jsonc
   (bindings made only in the dashboard are wiped by the next deploy)
-- Add an Access application for `/board/review/` allowing his email only
+- Add an Access application for `/board/review/` allowing their email only
 - Make a Matrix bot user and a private room, invite the bot, save its token as a Worker secret
 
 ### Effort

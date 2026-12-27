@@ -31,7 +31,7 @@ Read `README.md` first, then `docs/how-it-works.md` for how things work in detai
 - Site identity and placeholder values live in `src/site.ts`. Do not hardcode names, emails or URLs in templates.
 - The site has no analytics. Adding any means saying so on the Privacy page first, with a way to turn them off.
 - Hard rule: Never use em dashes (U+2014) or en dashes (U+2013) anywhere in this repo (content, UI copy, metadata, comments, docs, or commit messages). Use standard ASCII hyphens (`-`), commas, colons, parentheses, or separate sentences instead.
-- Run `pnpm check && pnpm build` before calling a change done.
+- Run `pnpm check && pnpm build && pnpm test:safe` before calling a change done.
 
 ## Opening a section
 

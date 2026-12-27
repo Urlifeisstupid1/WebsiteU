@@ -94,6 +94,7 @@ function match(query: string): Item[] {
 function render() {
   const query = input().value;
   shown = match(query);
+  input().removeAttribute('aria-activedescendant');
   active = Math.min(active, Math.max(0, shown.length - 1));
   const ul = list();
   if (!items) {

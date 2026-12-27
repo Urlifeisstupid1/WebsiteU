@@ -12,13 +12,17 @@ pnpm install
 pnpm dev      # http://localhost:4321, every page, open or not
 pnpm check    # type check
 pnpm build    # the site, in dist/
+pnpm test:safe      # after a build: nothing private and no long dashes in the repo, no dead links on the site
 pnpm test:doodles   # after a build: Plaza Doodles' Worker, on a throwaway local database
 pnpm test:review    # after a build: the doodle review page's buttons, in a browser
 pnpm test:gallery   # the gallery's Worker, on a made-up album of 100 months
 pnpm test:shut      # the Worker keeps shut pages shut, on a made-up site
 pnpm test:radio     # the Music app's radio, against a made-up YouTube
 pnpm test:nearest   # what the 404 page suggests
+pnpm test:governor  # the plaza keeps up on slow machines, on made-up frame rates
 pnpm test:photo     # after a build: Photo Mode's camera, freezing and photos, in a browser
+pnpm test:pages     # after a build: popups, B and Escape, the 404 page and more, in a browser
+pnpm shots /apps/   # after a build: a sheet of pictures of any pages, computer and phone, light and dark
 ```
 
 Every push to `main` goes live in about two minutes: Cloudflare builds it (`pnpm run build`) and deploys it as a Worker (`npx wrangler deploy`, `wrangler.jsonc`). GitHub Actions checks each push builds.

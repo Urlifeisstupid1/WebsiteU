@@ -92,8 +92,8 @@ const SIZES = [
     <p class="mv-rules">Seen something that shouldn't be here? Press <strong>Report</strong> under it. <a href="/privacy/#doodle-rules-and-reports">Doodle rules</a></p>
   </section>
 
-  <div class="mv-qr" data-qr-overlay data-url={threeDs} hidden>
-    <div class="mv-qr-card" role="dialog" aria-modal="true" aria-label="Draw on a 3DS">
+  <dialog class="mv-over" data-qr-overlay data-url={threeDs} aria-label="Draw on a 3DS">
+    <div class="mv-qr-card">
       <button type="button" class="mv-qr-close" data-qr-close aria-label="Close" data-sfx="back">
         <HugeIcon icon={Cancel01Icon} size={20} strokeWidth={2.2} />
       </button>
@@ -105,10 +105,10 @@ const SIZES = [
         <li>Open the page it finds, draw on the bottom screen, then tap <strong>Submit</strong></li>
       </ol>
     </div>
-  </div>
+  </dialog>
 
-  <div class="mv-post" data-post hidden>
-    <div class="mv-post-card" role="dialog" aria-modal="true" aria-label="Your doodle, ready to send">
+  <dialog class="mv-over" data-post aria-label="Your doodle, ready to send">
+    <div class="mv-post-card">
       <p class="mv-post-title">Here's how it'll look</p>
       <div class="mv-bubble">
         <span class="mv-bubble-tag">Plaza Doodles</span>
@@ -147,10 +147,10 @@ const SIZES = [
       </div>
       <p class="mv-post-note" data-post-note aria-live="polite"></p>
     </div>
-  </div>
+  </dialog>
 
-  <div class="mv-qr" data-oops hidden>
-    <div class="mv-qr-card mv-oops" role="alertdialog" aria-modal="true" aria-labelledby="mv-oops-title" aria-describedby="mv-oops-text">
+  <dialog class="mv-over" data-oops role="alertdialog" aria-labelledby="mv-oops-title" aria-describedby="mv-oops-text">
+    <div class="mv-qr-card mv-oops">
       <img class="mv-oops-mii" src="/mii/me-cross.webp" alt="" width="275" height="592" />
       <p class="mv-oops-title" id="mv-oops-title">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19z" fill="currentColor" /><path d="M12 9.5v5M12 17.2v.3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" /></svg>
@@ -159,7 +159,7 @@ const SIZES = [
       <p class="mv-oops-text" id="mv-oops-text" data-oops-text></p>
       <button type="button" class="mv-submit mv-oops-ok" data-oops-ok data-sfx="back">OK</button>
     </div>
-  </div>
+  </dialog>
 </div>
 
 <script>
@@ -232,6 +232,10 @@ const SIZES = [
       0 6px 10px rgb(0 0 0 / 0.35),
       inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / 0.14));
     cursor: pointer;
+  }
+
+  .mv-square.mv-square:focus-visible {
+    box-shadow: var(--glow);
   }
 
   .mv-square:disabled {
@@ -551,22 +555,25 @@ const SIZES = [
     scale: 0.96;
   }
 
-  /* The QR code for the 3DS: big, over everything, on a white card a 3DS camera reads easily. */
-  .mv-qr {
-    position: fixed;
-    z-index: 100;
-    inset: 0;
-    display: grid;
-    place-items: center;
+  /* The page darkened, over everything, with what's asked or said in the middle. */
+  .mv-over {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
     padding: 16px;
-    background: rgb(10 16 20 / 0.6);
+    border: 0;
+    background: rgb(10 16 20 / 0.62);
+    color: inherit;
     backdrop-filter: blur(6px);
   }
 
-  .mv-qr[hidden] {
-    display: none;
+  .mv-over[open] {
+    display: grid;
+    place-items: center;
   }
 
+  /* The QR code for the 3DS: big, on a white card a 3DS camera reads easily. */
   .mv-qr-card {
     position: relative;
     display: grid;
@@ -663,23 +670,8 @@ const SIZES = [
     cursor: pointer;
   }
 
-  /* Before sending: the page darkened, and over it the drawing in a speech bubble like the
-     plaza's, said by a Mii made at random, whose face the arrows change to each feeling. */
-  .mv-post {
-    position: fixed;
-    z-index: 100;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 16px;
-    background: rgb(10 16 20 / 0.62);
-    backdrop-filter: blur(6px);
-  }
-
-  .mv-post[hidden] {
-    display: none;
-  }
-
+  /* Before sending: the drawing in a speech bubble like the plaza's, said by a Mii made at random,
+     whose face the arrows change to each feeling. */
   .mv-post-card {
     display: grid;
     justify-items: center;

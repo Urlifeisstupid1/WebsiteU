@@ -738,6 +738,8 @@ export class Crowd {
   /** How many of the crowd's Miis are drawn: everyone but the reserve still waiting. */
   private drawn = 0;
 
+  // Coming in ------------------------------------------------------------------------------------
+
   /**
    * Builds heads until `deadline` (performance.now() ms): the middle group's, then the crowd's as far
    * as is needed now (those in the plaza and the next batch from the reserve). True once those exist.
@@ -1631,6 +1633,8 @@ export class Crowd {
     }
   }
 
+  // The stage: the DJ, the dancers and their fans ------------------------------------------------
+
   /**
    * The DJ and their dancers keep their places facing out, and while music is heard all three
    * dance the routine as one, square on to you.
@@ -1894,6 +1898,8 @@ export class Crowd {
     m.until = Infinity;
     this.play(m, motion.walk, time);
   }
+
+  // Held, thrown and knocked over ----------------------------------------------------------------
 
   /** Held, flying, down, stunned or running off: the same for the crowd and the middle group. */
   private handled(m: Mii, dt: number, time: number, toCamera: number) {
@@ -2204,6 +2210,8 @@ export class Crowd {
     this.claim(m, this.nearest(m.home, m.x, m.z));
   }
 
+  // Milling about --------------------------------------------------------------------------------
+
   /** What a Mii in the crowd does next. */
   private decide(m: Mii, time: number, toCamera: number) {
     const roll = this.r();
@@ -2444,6 +2452,8 @@ export class Crowd {
     }
     return best;
   }
+
+  // Walking --------------------------------------------------------------------------------------
 
   /**
    * One frame of travel toward the target. If the straight way runs through the middle group's

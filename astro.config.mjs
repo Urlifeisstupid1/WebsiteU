@@ -3,11 +3,12 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import { satteri } from '@astrojs/markdown-satteri';
 import { externalLinks } from './src/lib/external-links.ts';
+import { fittingPhotos } from './src/lib/fitting-photos.ts';
 
 export default defineConfig({
   site: 'https://www.coburnstaniland.com',
   // Links out of the site open in a new tab (src/lib/external.ts).
-  markdown: { processor: satteri({ hastPlugins: [externalLinks] }) },
+  markdown: { processor: satteri({ hastPlugins: [externalLinks, fittingPhotos] }) },
   // Pages load ahead on hover, so moving between them starts the moment you click.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   // Old addresses that should send visitors somewhere else: '/old/': '/new/'.

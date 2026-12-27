@@ -241,7 +241,8 @@ addEventListener('keydown', (e) => {
   const sheet = document.querySelector<HTMLDialogElement>('dialog[open]');
   if (sheet) {
     play('back');
-    sheet.close();
+    // As Escape would: a sheet that's busy can say no.
+    if (sheet.dispatchEvent(new Event('cancel', { cancelable: true }))) sheet.close();
     return;
   }
   const back = document.querySelector<HTMLAnchorElement>('[data-back]');

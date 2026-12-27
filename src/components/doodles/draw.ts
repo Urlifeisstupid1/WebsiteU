@@ -32,7 +32,7 @@ export function mount(root: HTMLElement): () => void {
   const tools = [...root.querySelectorAll<HTMLButtonElement>('[data-tool]')];
   const submit = root.querySelector<HTMLButtonElement>('[data-submit]')!;
   const save = root.querySelector<HTMLButtonElement>('[data-save]');
-  const post = root.querySelector<HTMLElement>('[data-post]')!;
+  const post = root.querySelector<HTMLDialogElement>('[data-post]')!;
   const postInk = root.querySelector<HTMLImageElement>('[data-post-ink]')!;
   const face = root.querySelector<HTMLElement>('[data-face]')!;
   const feelingLabel = root.querySelector<HTMLElement>('[data-feeling]')!;
@@ -190,7 +190,8 @@ export function mount(root: HTMLElement): () => void {
   });
   // Ctrl or Cmd Z undoes; with Shift, or Ctrl Y, redoes.
   const onKey = (e: KeyboardEvent) => {
-    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    // Not behind an overlay: the drawing sent is the one it shows.
+    if (root.querySelector('dialog[open]') || !(e.ctrlKey || e.metaKey) || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k === 'z' && !e.shiftKey) undo();
     else if ((k === 'z' && e.shiftKey) || k === 'y') redo();
@@ -303,24 +304,30 @@ export function mount(root: HTMLElement): () => void {
       delete face.dataset.loading;
     }
   }
+  // Escape and B ask first (scripts/motion.ts), as every other way of closing it does.
   const closePost = () => {
+    if (post.dispatchEvent(new Event('cancel', { cancelable: true }))) post.close();
+  };
+  post.addEventListener('cancel', (e) => {
     // Not while it's sending: once sent, the page is cleared, along with anything drawn meanwhile.
-    if (sendButton?.dataset.state === 'sending') return;
-    post.hidden = true;
+    if (sendButton?.dataset.state === 'sending') e.preventDefault();
+  });
+  post.addEventListener('close', () => {
+    // A browser stops asking after a few Escapes and closes it anyway.
+    if (sendButton?.dataset.state === 'sending') return post.showModal();
     if (sendButton) {
       sendButton.disabled = false;
       delete sendButton.dataset.state;
     }
     cancelAnimationFrame(raf);
     raf = 0;
-    submit.focus();
-  };
+  });
   submit.addEventListener('click', async () => {
     if (!ink.some((v) => v)) return;
     postInk.src = inkPicture(ink);
     postNote.textContent = '';
     feeling = 0;
-    post.hidden = false;
+    post.showModal();
     root.querySelector<HTMLButtonElement>('[data-send]')?.focus();
     feelingLabel.textContent = FEELINGS[feeling].name;
     if (!set) await loadSpeaker();
@@ -366,53 +373,35 @@ export function mount(root: HTMLElement): () => void {
       closePost();
       oopsTitle.textContent = status ? `Error ${status}` : 'Couldn’t send';
       oopsText.textContent = err instanceof Error && status ? err.message : 'The doodle couldn’t get through. Check you’re online, then try again in a bit.';
-      oops.hidden = false;
-      oopsOk.focus();
+      oops.showModal();
     }
   });
   post.addEventListener('click', (e) => {
     if (e.target === post) closePost();
   });
-  const oops = root.querySelector<HTMLElement>('[data-oops]')!;
+  const oops = root.querySelector<HTMLDialogElement>('[data-oops]')!;
   const oopsTitle = root.querySelector<HTMLElement>('[data-oops-title]')!;
   const oopsText = root.querySelector<HTMLElement>('[data-oops-text]')!;
   const oopsOk = root.querySelector<HTMLButtonElement>('[data-oops-ok]')!;
-  const closeOops = () => {
-    oops.hidden = true;
-    submit.focus();
-  };
-  oopsOk.addEventListener('click', closeOops);
+  oopsOk.addEventListener('click', () => oops.close());
   oops.addEventListener('click', (e) => {
-    if (e.target === oops) closeOops();
+    if (e.target === oops) oops.close();
   });
 
   // Draw on 3DS: a big QR code over everything, for the 3DS's camera to open the 3DS page with.
   const qrButton = root.querySelector<HTMLButtonElement>('[data-3ds]');
-  const qrOverlay = root.querySelector<HTMLElement>('[data-qr-overlay]');
+  const qrOverlay = root.querySelector<HTMLDialogElement>('[data-qr-overlay]');
   const qrCanvas = root.querySelector<HTMLCanvasElement>('[data-qr-code]');
-  const closeQr = () => {
-    if (qrOverlay) qrOverlay.hidden = true;
-    qrButton?.focus();
-  };
   qrButton?.addEventListener('click', async () => {
     if (!qrOverlay || !qrCanvas) return;
     const { default: QRCode } = await import('qrcode');
     await QRCode.toCanvas(qrCanvas, qrOverlay.dataset.url ?? '', { errorCorrectionLevel: 'M', margin: 2, width: 560 });
-    qrOverlay.hidden = false;
-    root.querySelector<HTMLButtonElement>('[data-qr-close]')?.focus();
+    qrOverlay.showModal();
   });
-  root.querySelector('[data-qr-close]')?.addEventListener('click', closeQr);
+  root.querySelector('[data-qr-close]')?.addEventListener('click', () => qrOverlay?.close());
   qrOverlay?.addEventListener('click', (e) => {
-    if (e.target === qrOverlay) closeQr();
+    if (e.target === qrOverlay) qrOverlay.close();
   });
-  const onEscape = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape') return;
-    if (!oops.hidden) closeOops();
-    else if (qrOverlay && !qrOverlay.hidden) closeQr();
-    else if (!post.hidden) closePost();
-  };
-  addEventListener('keydown', onEscape);
-
   // Coburn's way to the review page, with how many are waiting. The review API answers only through
   // his Cloudflare Access sign in; for anyone else Access answers with a redirect to its login,
   // which isn't followed, so the button stays hidden.
@@ -476,7 +465,6 @@ export function mount(root: HTMLElement): () => void {
   render();
   return () => {
     left = true;
-    removeEventListener('keydown', onEscape);
     cancelAnimationFrame(frame);
     cancelAnimationFrame(raf);
     set?.dispose();

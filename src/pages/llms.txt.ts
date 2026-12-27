@@ -36,7 +36,7 @@ export async function GET() {
   const text = [
     `# ${AUTHOR.name}`,
     `> ${SITE.description}`,
-    `${AUTHOR.name} (also known as ${AUTHOR.alternateName.join(', ')}) ${AUTHOR.worksFor.name ? `is ${AUTHOR.jobTitle} at [${AUTHOR.worksFor.name}](${AUTHOR.worksFor.url})` : `is from ${AUTHOR.location}`}.`,
+    `${AUTHOR.name} (also known as ${AUTHOR.alternateName.join(', ')}) ${AUTHOR.worksFor.name ? `is a ${AUTHOR.jobTitle} at [${AUTHOR.worksFor.name}](${AUTHOR.worksFor.url})` : `is from ${AUTHOR.location}`}.`,
     `## Pages\n\n${pages.join('\n')}`,
     ...sections.filter(Boolean),
     ...(apps.length ? [`## Apps\n\n${apps.join('\n')}`] : []),

@@ -7,7 +7,7 @@ import type { satteri } from '@astrojs/markdown-satteri';
 import { NEW_TAB, isExternal } from './external';
 
 type Entry = NonNullable<NonNullable<Parameters<typeof satteri>[0]>['hastPlugins']>[number];
-type Plugin = Extract<Entry, { name: string; element?: unknown }>;
+export type Plugin = Extract<Entry, { name: string; element?: unknown }>;
 type Node = { type: string; tagName?: string; children?: readonly Node[] };
 
 const PICTURES = ['img', 'picture', 'video', 'svg'];

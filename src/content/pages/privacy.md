@@ -1,7 +1,7 @@
 ---
 title: "Privacy"
 description: "What this site keeps when you visit: what stays in your browser, the drawings you send, who hosts it, and the third parties involved."
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 This is a personal website. There are no accounts, no ads and no forms that ask for your details. The only thing you can send it is a drawing, through Plaza Doodles (below).
@@ -15,6 +15,7 @@ The site keeps a few settings in your browser's storage so it remembers them nex
 - **Theme:** light or dark, once you pick one.
 - **Music volume:** where you left the plaza's volume slider.
 - **Plaza opening:** whether you've already seen the opening this visit, so it can be skipped (kept only until you close the tab).
+- **Plaza bubbles:** which lines the Miis have already said this visit, so they don't repeat (kept only until you close the tab).
 - **Announcements:** which ones you've already seen, so each shows only once.
 - **Buyer's Check:** the console you picked and what you've ticked off.
 
@@ -28,7 +29,7 @@ Pictures from the **Mii Photo Booth** and **Photo Mode**, and any Mii you add to
 
 - the drawing itself, 320 by 120 black and white pixels
 - the feeling you picked
-- the plaza Mii shown saying it, which is made up at random, not your own Mii
+- the Mii shown saying it, which is made up at random, not your own Mii
 - when it was sent
 
 No name, email, account or IP address is stored with it, so a drawing can't be traced back to you by this site. Please don't draw anything personal, like your name, address or phone number.
@@ -41,7 +42,7 @@ No name, email, account or IP address is stored with it, so a drawing can't be t
 
 **How long it's kept:**
 
-- **Turned down:** deleted once it's 7 days old. The clean-up runs whenever anyone sends a drawing, so if no one does for a while, a turned-down drawing can stay a bit longer than 7 days. It's still never shown.
+- **Turned down:** deleted 7 days after it's turned down. The clean-up runs whenever anyone sends a drawing, so if no one does for a while, a turned-down drawing can stay a bit longer than 7 days. It's still never shown.
 - **Approved:** kept until Coburn takes it down. Then it's deleted straight away.
 - **Backups:** Cloudflare's database keeps its own restore points for up to 30 days, so a deleted drawing can stay in those until they run out. They're only there to recover the site if something goes wrong, and nothing in them is shown.
 
@@ -50,8 +51,8 @@ If there's a drawing you sent that you'd like taken down, ask through the [conta
 **Limits on sending:**
 
 - **What's limited:** up to 3 drawings an hour and 10 a day. To count those, the site keeps a scrambled code made from your IP address, not the address itself.
-- **Changes daily:** the code changes every day, so one day's code doesn't match the next day's.
-- **How long it's kept:** only for the hour or day it counts. It's deleted after that, the next time anyone sends a drawing.
+- **Changes daily:** the code is mixed with a random secret that's replaced every day, so one day's code doesn't match the next day's. Without that secret, a code can't be turned back into an address.
+- **How long it's kept:** only for the hour or day it counts. It's deleted after that, the next time anyone sends a drawing. Cloudflare, which hosts the database, can keep backups for up to 30 days.
 - **Separate from drawings:** it's never stored with your drawing.
 
 Drawings are stored in Cloudflare's database, with the rest of the site (see Hosting).
@@ -85,7 +86,7 @@ The site is hosted on [Cloudflare](https://www.cloudflare.com/privacypolicy/), w
 ## Third parties
 
 - **Fonts and icons** are served from this site itself, not from Google Fonts or another service.
-- **Music:** while the site is under construction, the radio is off and nothing loads from YouTube. Once it's on, the radio plays through YouTube's own player, which loads only after you interact with the page and sets YouTube's cookies. The songs' pictures come from YouTube too.
+- **Music:** while Music is still shut, the radio is off and nothing loads from YouTube. Once it's on, the radio plays through YouTube's own player, which loads only after you interact with the page and sets YouTube's cookies. The songs' pictures come from YouTube too.
 - **Links to other sites** (YouTube, Instagram, LinkedIn, GitHub, Matrix and others) take you to those services under their own privacy policies.
 
 ## Why this is allowed

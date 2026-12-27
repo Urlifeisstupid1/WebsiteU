@@ -8,9 +8,47 @@ export const EVERY = [
   "The region is one you're happy with. Older consoles only play games from their own region.",
 ];
 
+/** The lines above that are written to the buyer, as the buyer would put them to the seller. */
+export const ASK: Record<string, string> = {
+  'Ask for a photo of it switched on, taken today.': 'Could you send a photo of it switched on, taken today?',
+  "The seller has signed out of their account, or it's been reset.": "You've signed out of your account, or reset it.",
+  'It goes online. If it says the console is banned, that stays with the console.': "It goes online and isn't banned.",
+  "The region is one you're happy with. Older consoles only play games from their own region.": 'Which region is it?',
+  'It reads a DVD game and a CD game (the ones with a blue disc). The laser can lose one and keep the other.': 'It reads both a DVD game and a CD game (blue disc).',
+  'Ask which model it is. Only some early ones play PS2 games.': 'Which model is it?',
+  'If you want to mod it, ask for the model number and the system version first.': 'What are the model number and system version?',
+  'If you want to mod it, ask for the system version first.': 'Which system version is it on?',
+  'Check whether it has a disc drive, and that it reads a disc.': 'Does it have a disc drive? If so, does it read a disc?',
+  'The stand and its screw are there.': 'The stand and its screw come with it.',
+  "The battery is flat. If it's swollen or the cover won't sit right, it needs replacing.": "The battery isn't swollen, and its cover sits flat.",
+  'Ask which model it is. The 1000 has the OLED screen, the 2000 has an LCD one.': 'Is it the 1000 (OLED) or the 2000 (LCD)?',
+  'A memory card comes with it. They only fit the Vita and cost a lot by themselves.': 'A memory card comes with it.',
+  'It charges with the cable it comes with. The 1000 has its own plug, the 2000 uses micro USB.': 'It charges, and the cable comes with it.',
+  'Ask if the clock capacitor has been taken out. It leaks onto the board. Only the last version, 1.6, needs it left in.': 'Has the clock capacitor been removed? (A 1.6 keeps it.)',
+  "The hard drive works. It's locked to the console, so you can't just swap in another.": 'The hard drive works.',
+  'Check if a hard drive or memory unit comes with it. Some models have very little storage.': 'Does a hard drive or memory unit come with it?',
+  'If you want to mod it, find out which board it has first.': 'Do you know which motherboard it has?',
+  'The HDMI plug sits firmly in the OUT socket, not the IN one.': 'The HDMI OUT socket (not the IN one) holds the plug firmly.',
+  'The first model needs its big power brick.': "If it's the first model, its big power brick comes with it.",
+  'It gets to the home screen. It has to go online the first time after a reset.': 'It gets to the home screen.',
+  "It reads more than one disc. A tired laser often manages one and not the next.": 'It reads more than one disc.',
+  "Check for the digital video socket on the back if you want HDMI later. Later models don't have it.": 'Does it have the digital video socket on the back?',
+  'The GamePad comes with it, pairs and charges. It is hard to replace, and has to be the same region.': 'The GamePad comes with it, pairs and charges.',
+  'It starts up with no error 160-0103. That one usually means its storage is failing.': 'It starts up without error 160-0103.',
+  'Open and shut it slowly. The hinge has no cracks and holds where you leave it.': 'The hinge has no cracks and holds where you leave it.',
+  'The L and R buttons work every press. They often go first.': 'The L and R buttons work on every press.',
+  "It opens the eShop. A banned console can't.": 'It opens the eShop.',
+  'If you want to mod it, check the serial number. Only the early ones can be done without a chip.': 'Could you tell me the start of the serial number?',
+  'Ask if the screen is LCD or OLED, and how much storage it has.': 'Is the screen LCD or OLED, and how much storage does it have?',
+  'The back screws are not chewed up. If they are, ask what was done inside.': "The back screws aren't chewed up. Has it been opened?",
+};
+
+// Names that read oddly in a sentence. The list names stay, as saved ticks are filed under them.
+const SAID_AS: Record<string, string> = { 'DSi or 3DS': '3DS or DSi', 'Series X': 'Xbox Series X' };
+
 /** The message for the seller: the checks still to do, one to a line. */
 export const sellerMessage = (name: string, left: string[]) =>
-  [`Before I buy the ${name}, can we check these:`, ...left.map((check) => `- ${check}`)].join('\n');
+  [`Before I buy it, can we check these (${SAID_AS[name] ?? name}):`, ...left.map((check) => `- ${ASK[check] ?? check}`)].join('\n');
 
 export const CHECKS: { name: string; checks: string[] }[] = [
   { name: 'PS2', checks: ['It reads a DVD game and a CD game (the ones with a blue disc). The laser can lose one and keep the other.', 'Both controller ports and both memory card slots work.', 'The disc tray opens and shuts by itself, or the lid clicks shut on a slim.'] },

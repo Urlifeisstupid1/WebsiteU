@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
-import { CHECKS, EVERY } from '../src/data/checks.ts';
+import { ASK, CHECKS, EVERY, sellerMessage } from '../src/data/checks.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const DIST = new URL('../dist/', import.meta.url).pathname;
@@ -23,13 +23,20 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((done) => server.listen(0, done));
 const origin = `http://localhost:${server.address().port}`;
+// An edited line must not silently lose its wording for the seller.
+const lines = new Set([...EVERY, ...CHECKS.flatMap((c) => c.checks)]);
+assert.deepEqual(Object.keys(ASK).filter((line) => !lines.has(line)), []);
+assert.equal(sellerMessage('DSi or 3DS', [EVERY[0]]), 'Before I buy it, can we check these (3DS or DSi):\n- Could you send a photo of it switched on, taken today?');
+assert.match(sellerMessage('Series X', []), /\(Xbox Series X\):$/);
+console.log('ok   every rewording belongs to a real line');
+
 const browser = await chromium.launch();
 
 // The Wii U's list with its first check of each kind ticked.
 const wiiu = CHECKS.find((c) => c.name === 'Wii U').checks;
 const all = [...EVERY, ...wiiu];
 const left = [...EVERY.slice(1), ...wiiu.slice(1)];
-const expected = ['Before I buy the Wii U, can we check these:', ...left.map((c) => `- ${c}`)].join('\n');
+const expected = ['Before I buy it, can we check these (Wii U):', ...left.map((c) => `- ${ASK[c] ?? c}`)].join('\n');
 
 async function open(options, init) {
   const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'], ...options });

@@ -4,10 +4,17 @@
 // (worker/doodles.js) checks that sign in again before it hands over anything, so the page itself
 // shows nothing to anyone else.
 import Base from '../../../layouts/Base.astro';
+import { ME } from '../../../data/plaza';
+import { AUTHOR } from '../../../site';
+import { folderMiis, resolveMii } from '../../../lib/miis';
+
+/** The plaza's own Miis, to say when a suggested one looks just like one. Coburn's first, so a file name wins. */
+const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[...(await folderMiis())].map(([file, code]) => [file.replace(/\.[^.]+$/, ''), code])];
 ---
 
 <Base title="Review doodles" description="Approve or reject drawings sent to Plaza Doodles." noindex>
   <div class="rv" data-review data-tab="pending">
+    <script type="application/json" data-plaza-miis set:html={JSON.stringify(plazaMiis)} />
     <header class="rv-head">
       <div>
         <h1>Review doodles</h1>
@@ -56,7 +63,14 @@ import Base from '../../../layouts/Base.astro';
 </Base>
 
 <script>
-  import { decodeMii, lookOnly } from '../../../components/mii/data';
+  import { decodeMii, encodeMii, lookOnly } from '../../../components/mii/data';
+
+  /** The code of a Mii's look alone, or '' for one that isn't a drawable Mii. */
+  const lookCode = (code: string) => {
+    const mii = decodeMii(code);
+    const look = mii && lookOnly(mii);
+    return look ? encodeMii(look) : '';
+  };
 
   /** A tab and its list, named as its address in the review API. */
   type Status = 'pending' | 'approved' | 'miis/pending' | 'miis/approved';
@@ -104,22 +118,27 @@ import Base from '../../../layouts/Base.astro';
     list.sort((a, b) => (waiting(status) ? a.created - b.created : (b.decided ?? b.created) - (a.decided ?? a.created)));
 
   /**
-   * Still pictures of the suggested Miis, standing, in 3D: one renderer for them all, drawn one after
-   * another and kept by code, so a refresh doesn't draw them again.
+   * Still pictures of the suggested Miis in 3D, standing and face close up: one renderer for them all,
+   * drawn one after another and kept by code, so a refresh doesn't draw them again. What fails is
+   * forgotten, so the next refresh tries it again.
    */
   function studio() {
-    const pictures = new Map<string, Promise<string>>();
+    type Pictures = { body: string; face: string };
+    const pictures = new Map<string, Promise<Pictures>>();
     let drawing: Promise<unknown> = Promise.resolve();
     let stage: ReturnType<typeof open> | null = null;
     async function open() {
-      const [THREE, { loadMiiKit }, { MiiSet, TALLEST, restPose }] = await Promise.all([import('three'), import('../../../components/mii/kit'), import('../../../components/mii/rig')]);
+      const [THREE, { loadMiiKit }, { MiiSet, TALLEST, miiPortrait, restPose }] = await Promise.all([import('three'), import('../../../components/mii/kit'), import('../../../components/mii/rig')]);
       const kit = await loadMiiKit();
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setSize(320, 360, false);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
       const camera = new THREE.PerspectiveCamera(24, 320 / 360, 0.1, 50);
       camera.position.set(0, TALLEST * 0.6, TALLEST * 2.75);
       camera.lookAt(0, TALLEST * 0.52, 0);
-      const draw = (mii: Uint8Array) => {
+      const draw = (mii: Uint8Array): Pictures => {
+        // Null when FFL can't make the head, which would leave the body picture without one.
+        const face = miiPortrait(kit, renderer, mii, 192);
+        if (!face) throw new Error('No face');
+        renderer.setSize(320, 360, false);
         const set = new MiiSet(kit, renderer, [mii], { resolution: 512, shadows: true });
         const scene = new THREE.Scene();
         try {
@@ -128,7 +147,7 @@ import Base from '../../../layouts/Base.astro';
           set.setPose(0, restPose());
           set.commit();
           renderer.render(scene, camera);
-          return renderer.domElement.toDataURL();
+          return { body: renderer.domElement.toDataURL(), face: face.toDataURL() };
         } finally {
           set.dispose();
         }
@@ -140,29 +159,40 @@ import Base from '../../../layouts/Base.astro';
       return { draw, close };
     }
     return {
-      picture(code: string) {
+      /** `code` is a look (`lookCode`). Rejects with what to tell Coburn. */
+      pictures(code: string) {
         let p = pictures.get(code);
         if (!p) {
           p = drawing.then(async () => {
-            const mii = decodeMii(code);
-            const look = mii && lookOnly(mii);
-            if (!look) throw new Error('Not a Mii');
+            const look = decodeMii(code);
+            if (!look) throw new Error('A Mii here isn’t one that can be drawn.');
             stage ??= open();
-            const { draw } = await stage;
+            const { draw } = await stage.catch(() => {
+              stage = null;
+              throw new Error('The Mii drawing parts didn’t load, so Miis can’t be approved. Try Refresh.');
+            });
             await new Promise((done) => setTimeout(done));
-            return draw(look);
+            try {
+              return draw(look);
+            } catch {
+              throw new Error('A Mii here couldn’t be drawn.');
+            }
           });
           drawing = p.catch(() => {});
           pictures.set(code, p);
+          p.catch(() => pictures.delete(code));
         }
         return p;
       },
-      close: () => void stage?.then((s) => s.close()),
+      close: () => void stage?.then((s) => s.close()).catch(() => {}),
     };
   }
 
   function setUp(root: HTMLElement) {
     const miis = studio();
+    const plaza = new Map((JSON.parse(root.querySelector('[data-plaza-miis]')!.textContent!) as [string, string][]).map(([name, code]) => [lookCode(code), name]));
+    /** The Miis whose pictures have been shown: only these can be approved. */
+    const drawn = new Set<string>();
     const note = root.querySelector<HTMLElement>('[data-note]')!;
     const empty = root.querySelector<HTMLElement>('[data-empty]')!;
     const keys = root.querySelector<HTMLElement>('[data-keys]')!;
@@ -204,7 +234,12 @@ import Base from '../../../layouts/Base.astro';
           b.className = `rv-btn ${action === 'approve' ? 'go' : 'quiet'}`;
           b.dataset.sfx = action === 'approve' ? '' : 'back';
           b.innerHTML = `${icon(action)}<span>${LABEL[action]} ${n}</span>`;
-          b.addEventListener('click', () => act(lists[tab].filter((d) => picked.has(d.id)), tab, action));
+          b.addEventListener('click', () => {
+            const items = lists[tab].filter((d) => picked.has(d.id));
+            const seen = action === 'approve' ? items.filter((d) => !d.mii || drawn.has(d.mii)) : items;
+            act(seen, tab, action);
+            sayUnseen(items.length - seen.length);
+          });
           return b;
         }),
       );
@@ -213,6 +248,13 @@ import Base from '../../../layouts/Base.astro';
         card.classList.toggle('is-picked', on);
         card.querySelector<HTMLInputElement>('.rv-pick input')!.checked = on;
       }
+    }
+
+    /** After approving: how many were left because their Mii hasn't been seen. */
+    function sayUnseen(n: number) {
+      if (!n) return;
+      note.textContent = `Skipped ${n} Mii${n === 1 ? '' : 's'} with no picture yet.`;
+      counts();
     }
 
     function render(status: Status) {
@@ -298,14 +340,39 @@ import Base from '../../../layouts/Base.astro';
       const paper = document.createElement('div');
       paper.className = 'rv-paper';
       const img = document.createElement('img');
+      paper.append(img);
+      /** A Mii's Approve waits for its picture. */
+      let approve: HTMLButtonElement | null = null;
+      let same = '';
       if (d.mii) {
+        const code = lookCode(d.mii);
+        same = plaza.get(code) ?? '';
         paper.classList.add('rv-mii');
         img.alt = 'A suggested Mii';
         img.width = 320;
         img.height = 360;
-        miis.picture(d.mii).then(
-          (src) => (img.src = src),
-          () => (img.alt = 'This Mii couldn’t be drawn'),
+        const face = document.createElement('img');
+        face.className = 'rv-closeup';
+        face.alt = 'Its face, close up';
+        face.width = 192;
+        face.height = 192;
+        face.hidden = true;
+        paper.append(face);
+        miis.pictures(code).then(
+          (p) => {
+            img.addEventListener('load', () => {
+              drawn.add(d.mii!);
+              if (approve) approve.disabled = false;
+            });
+            img.src = p.body;
+            face.src = p.face;
+            face.hidden = false;
+          },
+          (err: Error) => {
+            img.alt = 'No picture of this Mii';
+            note.textContent = err.message;
+            counts();
+          },
         );
       } else {
         img.src = `${API}${d.id}.png`;
@@ -314,7 +381,6 @@ import Base from '../../../layouts/Base.astro';
         img.height = 120;
         img.loading = 'lazy';
       }
-      paper.append(img);
 
       const pick = document.createElement('label');
       pick.className = 'rv-pick';
@@ -345,8 +411,13 @@ import Base from '../../../layouts/Base.astro';
       when.dateTime = new Date(at * 1000).toISOString();
       when.title = new Date(at * 1000).toLocaleString('en-GB');
       when.textContent = `${waiting(status) ? 'Sent' : 'Approved'} ${ago(at)}`;
-      if (d.mii) info.append(when);
-      else info.append(face, what, when);
+      if (d.mii) {
+        if (same) {
+          what.textContent = `Same as ${same}`;
+          info.append(what);
+        }
+        info.append(when);
+      } else info.append(face, what, when);
 
       const actions = document.createElement('div');
       actions.className = 'rv-actions';
@@ -357,6 +428,10 @@ import Base from '../../../layouts/Base.astro';
         b.dataset.action = action;
         b.dataset.sfx = action === 'approve' ? '' : 'back';
         b.innerHTML = `${icon(action)}<span>${LABEL[action]}</span>`;
+        if (action === 'approve' && d.mii) {
+          approve = b;
+          b.disabled = !drawn.has(d.mii);
+        }
         b.addEventListener('click', () => act([d], status, action));
         return b;
       };
@@ -425,7 +500,10 @@ import Base from '../../../layouts/Base.astro';
       if (!waiting(tab)) return;
       const action = k === 'a' ? 'approve' : k === 'r' ? 'reject' : '';
       if (!action) return;
-      grid(tab).querySelector<HTMLButtonElement>(`.rv-card:not(.is-gone):not(.is-approved) [data-action="${action}"]`)?.click();
+      const buttons = [...grid(tab).querySelectorAll<HTMLButtonElement>(`.rv-card:not(.is-gone):not(.is-approved) [data-action="${action}"]`)];
+      const first = buttons.findIndex((b) => !b.disabled);
+      buttons[first]?.click();
+      sayUnseen(first < 0 ? buttons.length : first);
     };
     document.addEventListener('keydown', onKey);
     // Leaving or closing the page sends what's held rather than dropping it.
@@ -580,7 +658,24 @@ import Base from '../../../layouts/Base.astro';
     }
   }
 
-  /* A suggested Mii, standing, on a soft backdrop. */
+  /* A suggested Mii, standing, on a soft backdrop, its face close up beside it. */
+  .rv-paper.rv-mii {
+    grid-template-columns: 3fr 2fr;
+    gap: 8px;
+  }
+
+  .rv-paper img.rv-closeup {
+    width: min(100%, 150px);
+    aspect-ratio: 1;
+    border-radius: 12px;
+    background: var(--color-raise);
+    box-shadow: var(--rim);
+  }
+
+  .rv-paper img.rv-closeup[hidden] {
+    display: none;
+  }
+
   .rv-paper.rv-mii {
     background: light-dark(#eaf5f8, #2c3338);
   }

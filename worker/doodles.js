@@ -58,6 +58,11 @@ export function setUp(env) {
       'CREATE TABLE IF NOT EXISTS doodles (id TEXT PRIMARY KEY, created INTEGER NOT NULL, status TEXT NOT NULL, ink BLOB NOT NULL, mii TEXT, feeling TEXT NOT NULL, decided INTEGER)',
     ),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS doodles_status ON doodles (status, created)'),
+    // Miis suggested for the plaza (miis.js), here so every send can clean up both.
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS miis (id TEXT PRIMARY KEY, created INTEGER NOT NULL, status TEXT NOT NULL, mii TEXT NOT NULL, decided INTEGER)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS miis_status ON miis (status, created)'),
+    // One of each look waiting or approved, even when two arrive at once.
+    env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS miis_look ON miis (mii) WHERE status != 'rejected'"),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, until INTEGER NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)'),
   ])
@@ -160,7 +165,7 @@ export async function queueUp(request, env, ctx, table, prefix, insert) {
   }
   const tidy = Promise.all([
     env.DB.prepare('DELETE FROM limits WHERE until < ?').bind(t).run(),
-    env.DB.prepare(`DELETE FROM ${table} WHERE status = 'rejected' AND decided < ?`).bind(t - KEEP_REJECTED * 86400).run(),
+    ...['doodles', 'miis'].map((name) => env.DB.prepare(`DELETE FROM ${name} WHERE status = 'rejected' AND decided < ?`).bind(t - KEEP_REJECTED * 86400).run()),
   ]).catch(() => {});
   if (ctx?.waitUntil) ctx.waitUntil(tidy);
   else await tidy;

@@ -15,7 +15,7 @@ import { decodeMii, encodeMii, lookOnly } from '../src/components/mii/data.ts';
 // Needs Playwright with Chromium, as scripts/test-miis.mjs does.
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const PORT = 8797;
+const PORT = Number(process.env.PORT) || 8797;
 const BASE = `http://localhost:${PORT}`;
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const API = '/apps/doodles/review/api/';
@@ -52,8 +52,12 @@ function reset() {
   refuse = new Set();
 }
 
+/** A second Mii that can't be drawn, and the Mii drawing parts gone missing, for the tests that want them. */
+let broken = false;
+let noKit = false;
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, BASE).pathname);
+  if (noKit && path.startsWith('/ffl/')) return res.writeHead(404).end();
   // Suggested Miis (worker/miis.js): one waiting.
   if (path.startsWith(`${API}miis/`)) {
     const rest = path.slice(API.length + 5);
@@ -62,7 +66,9 @@ const server = createServer(async (req, res) => {
       if (mii) mii.status = rest.endsWith('approve') ? 'approved' : 'gone';
       return res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"ok":true}');
     }
-    return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(mii?.status === rest ? [mii] : []));
+    const list = mii?.status === rest ? [mii] : [];
+    if (broken && rest === 'pending') list.unshift({ id: 'm0', created: 1, mii: 'not a Mii' });
+    return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(list));
   }
   if (path.startsWith(API)) {
     const rest = path.slice(API.length);
@@ -99,7 +105,8 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
   const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+  // With the drawing parts taken away, emscripten also throws its own complaint.
+  page.on('pageerror', (e) => noKit || errors.push(e.message));
   const ids = (status) => page.$$eval(`[data-list="${status}"] .rv-card:not(.is-gone):not(.is-approved)`, (cards) => cards.map((c) => c.dataset.id));
   const count = (status) => page.textContent(`[data-count="${status}"]`);
   const toast = () => page.$eval('[data-toast]', (t) => (t.hidden ? '' : t.querySelector('[data-toast-text]').textContent));
@@ -194,6 +201,8 @@ try {
   await page.waitForFunction(() => document.querySelector('[data-list="miis/pending"] img')?.src.startsWith('data:image/png'), null, { timeout: 60_000 }).catch(() => {});
   // A blank picture of this size is about 5,000 characters.
   check('a suggested Mii is drawn', ((await page.getAttribute('[data-list="miis/pending"] img', 'src'))?.length ?? 0) > 20000);
+  check('with its face close up', ((await page.getAttribute('[data-list="miis/pending"] .rv-closeup', 'src'))?.length ?? 0) > 5000);
+  check('one that looks like a plaza Mii says so', /^Same as \S/.test((await page.textContent('[data-list="miis/pending"] .rv-feeling')) ?? ''));
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/review-miis.png`, fullPage: true });
   await page.keyboard.press('a');
   await wait(400);
@@ -208,6 +217,41 @@ try {
   await button('miis/m1', 'remove');
   await wait(UNDO_FOR + 600);
   check('and it can be taken down', sent.at(-1) === 'miis/m1 remove' && (await count('miis/approved')) === '0', sent.join());
+
+  // Nothing is approved unseen: not by its button, the A key or Approve several.
+  const approveOf = (id) => `.rv-card[data-id="${id}"] [data-action="approve"]`;
+  const note = async () => (await page.textContent('[data-note]')) ?? '';
+  const ready = (id) => page.waitForSelector(`${approveOf(id)}:not([disabled])`, { timeout: 60_000 });
+  broken = true;
+  await open();
+  await page.click('[data-show="miis/pending"]');
+  await ready('miis/m1');
+  check('one with no picture can’t be approved', await page.isDisabled(approveOf('miis/m0')));
+  await page.check('.rv-card[data-id="miis/m0"] .rv-pick input');
+  await page.check('.rv-card[data-id="miis/m1"] .rv-pick input');
+  await page.click('[data-bar-actions] button:has-text("Approve 2")');
+  check('Approve 2 leaves it out and says so', (await note()).includes('Skipped 1') && (await count('miis/pending')) === '1', await note());
+  await page.click('[data-undo]');
+  await wait(400);
+  await ready('miis/m1');
+  await page.keyboard.press('a');
+  await wait(400);
+  check('so does the A key, taking the next', (await note()).includes('Skipped 1') && (await count('miis/approved')) === '1', await note());
+  await page.keyboard.press('a');
+  await wait(400);
+  check('and pressing again approves nothing', (await ids('miis/pending')).join() === 'miis/m0');
+  await button('miis/m0', 'reject');
+  await wait(UNDO_FOR + 600);
+  check('but it can be rejected', sent.includes('miis/m0 reject') && !sent.includes('miis/m0 approve'), sent.join());
+  broken = false;
+
+  noKit = true;
+  await open();
+  await page.click('[data-show="miis/pending"]');
+  await page.waitForFunction(() => document.querySelector('[data-note]').textContent.includes('didn’t load'), null, { timeout: 60_000 }).catch(() => {});
+  check('if the drawing parts don’t load, the page says so', (await note()).includes('didn’t load'), await note());
+  check('and Approve stays off, Reject on', (await page.isDisabled(approveOf('miis/m1'))) && (await page.isEnabled('.rv-card[data-id="miis/m1"] [data-action="reject"]')));
+  noKit = false;
 
   // One the server turns down comes back, with a note.
   await open();

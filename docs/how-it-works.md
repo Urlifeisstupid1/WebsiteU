@@ -173,12 +173,14 @@ Visitors can suggest a Mii of their own for the plaza crowd. Nothing shows until
   sending, and the Worker does it again on what arrives.
 - **The Worker** (`worker/miis.js`): `POST /api/miis` sends one and `GET /api/miis` lists the newest 100
   approved codes, kept a minute. It shares Plaza Doodles' database (table `miis`), queue of 50, limits
-  (counted apart), Origin check, clean-up and owner's sign in. A look already waiting or approved is
+  (counted apart), Origin check, clean-up (any send clears both tables) and owner's sign in. A look already waiting or approved is
   refused.
-- **Review:** the doodle review page's two Miis tabs, each Mii drawn in 3D. The review API is under
+- **Review:** the doodle review page's two Miis tabs, each Mii drawn in 3D with its face close up, and "Same as <name>" when it looks
+  like a plaza Mii. A Mii can't be approved until its pictures are on screen. The review API is under
   `/apps/doodles/review/api/miis/`, so the same Cloudflare Access rule covers it.
 - **The plaza** (`suggestedMiis` in `main.ts`) fetches the list as it loads, waiting a second at most,
-  and adds them to the crowd's pool as nameless strangers. `pnpm test:miis-sent` checks all this.
+  and adds at most 20 of them, at random, to the crowd's pool as nameless strangers (never in the middle
+  group). `pnpm test:miis-sent` checks all this.
 
 ## Share previews and agents
 

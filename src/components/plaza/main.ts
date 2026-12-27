@@ -104,11 +104,17 @@ async function suggestedMiis(): Promise<PlazaMii[]> {
     const res = await fetch('/api/miis', { signal: AbortSignal.timeout(1000) });
     const codes: unknown = res.ok ? await res.json() : [];
     if (!Array.isArray(codes)) return [];
-    return codes.slice(0, 100).flatMap((code) => {
+    const drawable = codes.slice(0, 100).flatMap((code) => {
       const mii = typeof code === 'string' && code.length === 128 ? decodeMii(code) : null;
       const look = mii && lookOnly(mii);
       return look ? [{ code: encodeMii(look), name: '' }] : [];
     });
+    // A few at a time, a different lot each visit, so they don't crowd out Coburn's own.
+    return drawable
+      .map((who) => ({ who, at: Math.random() }))
+      .sort((a, b) => a.at - b.at)
+      .slice(0, 20)
+      .map(({ who }) => who);
   } catch {
     return [];
   }
@@ -259,7 +265,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     kit,
     renderer,
     hero: data.hero,
-    pool: [...data.pool, ...suggested],
+    pool: data.pool,
+    strangers: suggested,
     // A phone (or a slow device) starts with the smaller crowd, the rest waiting in reserve to join
     // if it shows it has room (`thin` below); a computer starts with all of them.
     count: data.crowd.desktop,

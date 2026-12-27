@@ -41,7 +41,7 @@ No name, email, account or IP address is stored with it, so a drawing can't be t
 
 **How long it's kept:**
 
-- **Turned down:** deleted once it's 7 days old. The clean-up runs whenever anyone sends a drawing, so if no one does for a while, a turned-down drawing can stay a bit longer than 7 days. It's still never shown.
+- **Turned down:** deleted once it's 7 days old. The clean-up runs whenever anyone sends a drawing or a Mii, so if no one does for a while, a turned-down drawing can stay a bit longer than 7 days. It's still never shown.
 - **Approved:** kept until Coburn takes it down. Then it's deleted straight away.
 - **Backups:** Cloudflare's database keeps its own restore points for up to 30 days, so a deleted drawing can stay in those until they run out. They're only there to recover the site if something goes wrong, and nothing in them is shown.
 
@@ -51,7 +51,7 @@ If there's a drawing you sent that you'd like taken down, ask through the [conta
 
 - **What's limited:** up to 3 drawings an hour and 10 a day. To count those, the site keeps a scrambled code made from your IP address, not the address itself.
 - **Changes daily:** the code changes every day, so one day's code doesn't match the next day's.
-- **How long it's kept:** only for the hour or day it counts. It's deleted after that, the next time anyone sends a drawing.
+- **How long it's kept:** only for the hour or day it counts. It's deleted after that, the next time anyone sends a drawing or a Mii.
 - **Separate from drawings:** it's never stored with your drawing.
 
 Drawings are stored in Cloudflare's database, with the rest of the site (see Hosting).
@@ -77,7 +77,7 @@ In the [Mii Studio](/mii/), **Suggest for the plaza** sends a Mii of yours to jo
 **Who sees it:**
 
 - **Waiting:** only Coburn, on the same review page as the doodles.
-- **Approved:** it walks the plaza as a nameless Mii, for anyone visiting.
+- **Approved:** it can walk the plaza as a nameless Mii, for anyone visiting (a few of the approved ones are picked on each visit).
 - **Not approved:** it's never shown to anyone.
 
 **How long it's kept:** as for drawings (above): turned down, it's deleted once it's 7 days old; approved, it's kept until Coburn takes it down; and the database's restore points can hold it for up to 30 days after. To have one taken down, ask through the [contact page](/contact/) and describe it.

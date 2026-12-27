@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checksumOk, decodeMii, encodeMii, lookOnly, miiDetails, miiInfo, withCopying } from '../src/components/mii/data.ts';
 
-const PORT = 8798;
+const PORT = Number(process.env.PORT) || 8798;
 const BASE = `http://localhost:${PORT}`;
 const ROOT = new URL('..', import.meta.url).pathname;
 const store = mkdtempSync(join(tmpdir(), 'miis-test-'));
@@ -234,6 +234,14 @@ try {
   sql(`UPDATE miis SET decided = decided - 8 * 86400 WHERE id = '${second.id}'`);
   res = await send(encodeMii(full));
   check('a send cleans up', res.status === 200 && sql(`SELECT id FROM miis WHERE id = '${second.id}'`).length === 0, String(res.status));
+
+  // Any send cleans up both: a doodle takes an old turned down Mii with it, and a Mii an old doodle.
+  sql(`DELETE FROM limits; INSERT INTO miis (id, created, status, mii, decided) VALUES ('oldmii', 0, 'rejected', 'y', 0); INSERT INTO doodles (id, created, status, ink, feeling, decided) VALUES ('olddoodle', 0, 'rejected', x'00', 'happy', 0)`);
+  await send(encodeMii(plaza[4]));
+  check('a Mii sent cleans up turned down doodles', sql("SELECT id FROM doodles WHERE id = 'olddoodle'").length === 0);
+  sql("INSERT INTO miis (id, created, status, mii, decided) VALUES ('oldmii2', 0, 'rejected', 'z', 0)");
+  await fetch(BASE + '/api/doodles', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: BASE }, body: JSON.stringify({ ink: Buffer.alloc(4800, 1).toString('base64'), feeling: 'happy' }) });
+  check('and a doodle sent cleans up turned down Miis', sql("SELECT id FROM miis WHERE id LIKE 'oldmii%'").length === 0);
 
   // At most 50 waiting.
   sql("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 49) INSERT INTO miis (id, created, status, mii) SELECT 'q' || i, 0, 'pending', 'x' || i FROM n");

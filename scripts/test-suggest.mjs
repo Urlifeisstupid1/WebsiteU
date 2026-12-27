@@ -20,7 +20,7 @@ const server = createServer(async (req, res) => {
     res.writeHead(404).end();
   }
 });
-await new Promise((done) => server.listen(0, done));
+await new Promise((done) => server.listen(Number(process.env.PORT) || 0, done));
 const BASE = `http://localhost:${server.address().port}`;
 
 let failed = 0;
@@ -129,9 +129,11 @@ try {
   }
 
   // The plaza, with whatever the list answers.
+  const many = plaza.slice(10, 40).map((c) => encodeMii(lookOnly(decodeMii(c))));
   const good = [plaza[2], plaza[3], encodeMii(own)].map((c) => encodeMii(lookOnly(decodeMii(c))));
   for (const [what, miis, joined] of [
     ['a good list', (r) => r.fulfill({ json: good }), 3],
+    ['thirty approved', (r) => r.fulfill({ json: many }), 20],
     ['an empty list', (r) => r.fulfill({ json: [] }), 0],
     ['a missing API', (r) => r.fulfill({ status: 404, body: 'Not found' }), 0],
     ['rubbish', (r) => r.fulfill({ json: [null, 7, 'nonsense', 'A'.repeat(128), { mii: good[0] }, good[0]] }), 1],

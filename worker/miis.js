@@ -19,24 +19,9 @@ const REVIEW = '/apps/doodles/review/api/miis/';
 
 export const isMiis = (path) => path === '/api/miis' || path.startsWith(REVIEW);
 
-let ready = null;
-function table(env) {
-  ready ??= env.DB.batch([
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS miis (id TEXT PRIMARY KEY, created INTEGER NOT NULL, status TEXT NOT NULL, mii TEXT NOT NULL, decided INTEGER)'),
-    env.DB.prepare('CREATE INDEX IF NOT EXISTS miis_status ON miis (status, created)'),
-    // One of each look waiting or approved, even when two arrive at once.
-    env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS miis_look ON miis (mii) WHERE status != 'rejected'"),
-  ]).catch((err) => {
-    ready = null;
-    throw err;
-  });
-  return ready;
-}
-
 export async function handleMiis(request, env, url, path, ctx) {
   if (!env.DB) return json({ error: 'Suggesting isn’t set up yet.' }, 503);
   await setUp(env);
-  await table(env);
   if (foreign(request, url)) return json({ error: 'Miis can only be sent from the Mii Studio. Open it and try again.' }, 403);
   if (path.startsWith(REVIEW)) {
     if (!(await isOwner(request, env))) return json({ error: 'Only Coburn can see this.' }, 403);

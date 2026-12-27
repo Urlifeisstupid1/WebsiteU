@@ -12,6 +12,8 @@ export interface Channel {
   art?: string;
   /** Art painted for the channel on white (dark name), rather than a crop of busy art (white name). */
   banner?: boolean;
+  /** A banner in a strong colour: a white name after all. */
+  bright?: boolean;
   /** Opens, but to a placeholder: shows the Soon tag and a quieter picture. */
   soon?: boolean;
   /** Opens an app that grows out of the channel (see motion.ts). */
@@ -38,7 +40,7 @@ const empty = Math.ceil(Math.max(channels.length, 1) / PAGE) * PAGE - channels.l
             {app.href ? (
               <a
                 href={app.href}
-                class:list={['channel', app.soon ? 'is-soon' : 'is-live', app.painted && 'is-painted', app.banner && 'is-banner']}
+                class:list={['channel', app.soon ? 'is-soon' : 'is-live', app.painted && 'is-painted', app.banner && 'is-banner', app.bright && 'is-bright']}
                 data-grow={app.grow ? '' : undefined}
                 data-app-label={app.label}
                 data-app-desc={app.description}
@@ -52,7 +54,7 @@ const empty = Math.ceil(Math.max(channels.length, 1) / PAGE) * PAGE - channels.l
             ) : (
               <button
                 type="button"
-                class:list={['channel', 'is-soon', app.painted && 'is-painted', app.banner && 'is-banner']}
+                class:list={['channel', 'is-soon', app.painted && 'is-painted', app.banner && 'is-banner', app.bright && 'is-bright']}
                 aria-disabled="true"
                 aria-describedby={`${app.id}-desc`}
                 data-app-label={app.label}
@@ -254,6 +256,14 @@ const empty = Math.ceil(Math.max(channels.length, 1) / PAGE) * PAGE - channels.l
   .is-banner .name {
     color: #46545c;
     text-shadow: 0 1px 0 rgb(255 255 255 / 0.9);
+  }
+
+  .is-bright .name {
+    z-index: 1;
+    color: #fff;
+    text-shadow:
+      0 0 2px rgb(0 0 0 / 0.65),
+      0 1px 4px rgb(0 0 0 / 0.55);
   }
 
   .status {

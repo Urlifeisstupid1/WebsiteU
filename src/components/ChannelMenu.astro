@@ -187,14 +187,14 @@ const categoriesFor = (entry: Entry) => PROJECT_FILTERS.filter((f) => f.tags.som
   }
 
   .name {
-    display: block;
+    display: -webkit-box;
     overflow: hidden;
     color: var(--color-ink-strong);
     font-size: 0.875rem;
     font-weight: 700;
     text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   .is-featured .info {

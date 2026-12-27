@@ -121,6 +121,15 @@ await page.keyboard.press('b');
 await page.waitForTimeout(600);
 check('B closes a photo and stays in its album', page.url().endsWith('/gallery/game-photography/') && !(await page.evaluate(() => !!document.querySelector('dialog[open]'))));
 
+// Right Card and Shelf Care: one console at a time (scripts/pick-card.ts).
+for (const path of ['/cards/', '/care/']) {
+  await page.goto(`${BASE}${path}`);
+  await page.locator('[data-picks] button:not([aria-hidden])').nth(2).click();
+  const shown = await page.$$eval('.tool-card:not([hidden]) h2', (all) => all.map((h) => h.textContent));
+  const pressed = await page.locator('[data-picks] button:not([aria-hidden])[aria-pressed="true"]').allTextContents();
+  check(`${path} shows the console picked, alone`, shown.length === 1 && shown.join() === pressed.join());
+}
+
 // The 404 page.
 const meant = () => document.querySelectorAll('[data-meant]:not([hidden]) a').length > 0;
 await page.goto(`${BASE}/projcts/`);

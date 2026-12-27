@@ -376,9 +376,9 @@ export const SHAKING = {
 
 export const JUST_OPENED: Record<string, string[]> = {
   '/apps/': [
-    'Four new apps! One tells you which console you really bought.',
-    'Found a charger in a drawer? Lost Parts knows whose it is.',
-    'Right Card knows why your 3DS hates that 64 GB card.',
+    'Shelf Care is open! Even consoles need a nap.',
+    'When did you last charge your GamePad? Shelf Care is asking.',
+    'My Game Boy still has batteries from last time in it. Oh no.',
   ],
 };
 

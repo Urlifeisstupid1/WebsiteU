@@ -34,6 +34,13 @@ export const GROUPS = [
     ['USG-002', 'Power supply (charger)', 'DS Lite'],
     ['NTR-002', 'Power supply (charger)', 'DS', 'Game Boy Advance SP'],
     ['CTR-009', 'Circle Pad Pro (second stick)', '3DS'],
+    ['NTR-003', 'Battery', 'DS'],
+    ['USG-003', 'Battery', 'DS Lite'],
+    ['TWL-003', 'Battery', 'DSi'],
+    ['UTL-003', 'Battery', 'DSi XL'],
+    ['CTR-003', 'Battery (on Wii U, for the Pro Controller)', '3DS', '2DS', 'Wii U'],
+    ['SPR-003', 'Battery', '3DS XL', 'New 3DS XL'],
+    ['KTR-003', 'Battery', 'New 3DS'],
   ]),
   group('Game Boy', [
     ['MGB-005', 'Power supply', 'Game Boy Pocket', 'Game Boy Color'],
@@ -105,6 +112,8 @@ export const GROUPS = [
     ['WUP-005', 'Pro Controller', 'Wii U'],
     ['WUP-014', 'GamePad charging cradle', 'Wii U'],
     ['WUP-016', 'GamePad stand', 'Wii U'],
+    ['WUP-012', 'GamePad battery', 'Wii U'],
+    ['WUP-013', 'GamePad battery (the bigger one)', 'Wii U'],
     ['WUP-028', 'GameCube controller adapter (on Wii U, only for some games)', 'Wii U', 'Switch', 'Switch OLED'],
   ]),
   group('Switch', [
@@ -115,6 +124,7 @@ export const GROUPS = [
     ['HAC-016', 'Right Joy-Con (wireless only on Switch 2)', 'Switch', 'Switch OLED', 'Switch 2'],
     ['HAC-013', 'Pro Controller (wireless only on Switch 2)', ...SWITCH, 'Switch 2'],
     ['HAC-012', 'Joy-Con charging grip', 'Switch', 'Switch OLED'],
+    ['HAC-006', 'Joy-Con battery', 'Switch'],
   ]),
   group('Switch 2', [
     ['NGN-01', 'Power supply', 'Switch 2'],

@@ -114,13 +114,28 @@ check('the drawing paper follows dark mode', nightPaper && !(await paperDark()))
   const screen = await sheet();
   await cv.emulateMedia({ media: 'print' });
   check('the CV is dark in dark mode and prints white', screen === 'rgb(42, 49, 53)' && (await sheet()) === 'rgb(255, 255, 255)', screen);
-  // The booth's plaza goes to night with the page, live.
+  // The booth's plaza follows the theme, even one switched while the Miis are still loading.
+  let letIn;
+  const waiting = new Promise((done) => (letIn = done));
+  await cv.route('**/FFLRes*', async (route) => {
+    await waiting;
+    await route.continue();
+  });
   await cv.goto(`${BASE}/booth/`);
+  const dayOrNight = (day) => soon(cv, (d) => {
+    const c = document.querySelector('[data-behind]');
+    const [red, , , solid] = c.getContext('2d').getImageData(4, 4, 1, 1).data;
+    return solid === 255 && (d ? red > 200 : red < 60);
+  }, day);
+  const turn = (theme) => cv.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+  await turn('light');
+  await cv.waitForTimeout(500);
+  await turn('dark');
+  letIn();
   await cv.waitForSelector('[data-snap]:not([disabled])');
-  const corner = () => cv.locator('[data-behind]').evaluate((c) => c.getContext('2d').getImageData(4, 4, 1, 1).data[0]);
-  const night = await corner();
-  await cv.evaluate(() => (document.documentElement.dataset.theme = 'light'));
-  check("the booth's plaza is dark at night and light by day", night < 60 && (await soon(cv, () => document.querySelector('[data-behind]').getContext('2d').getImageData(4, 4, 1, 1).data[0] > 200)), night);
+  check("the booth's plaza is dark at night", await dayOrNight(false));
+  await turn('light');
+  check('and light by day', await dayOrNight(true));
   await cv.close();
 }
 for (let i = 0; i < 40 && (await page.locator('[data-submit]').isDisabled()); i++) {

@@ -38,21 +38,19 @@ const dots = (n: number, draw: (x: number, y: number, k: number) => void) => {
   for (let i = 1; i <= n; i++) draw((i * 0.61803) % 1, (i * 0.75488) % 1, (i * 0.5698) % 1);
 };
 const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
-/** The real plaza, by day and by night: pictures taken in Photo Mode, a touch out of focus. Each is fetched when its theme is on. */
-const scenes: { light?: HTMLImageElement; dark?: HTMLImageElement } = {};
+/** The real plaza, by day or by night: pictures taken in Photo Mode, a touch out of focus. The last one stays until the next is ready. */
+let scene: HTMLImageElement | undefined;
 async function loadScene() {
   const now = theme();
-  if (scenes[now]) return;
   const img = new Image();
   img.src = (now === 'dark' ? night : day).src;
-  // Without it the backdrop is a plain fade.
-  await img.decode().then(() => (scenes[now] = img), () => {});
+  // Without any the backdrop is a plain fade.
+  await img.decode().then(() => now === theme() && (scene = img), () => {});
 }
 export const BACKDROPS: Record<string, { label: string; paint: Paint }> = {
   plaza: {
     label: 'Plaza',
     paint(ctx, w, h) {
-      const scene = scenes[theme()];
       if (scene) ctx.drawImage(scene, 0, 0, w, h);
       else fade('#cfe9f2', '#eef7f9', '#dfeaec')(ctx, w, h);
     },
@@ -115,7 +113,7 @@ export type Person = { code: string } & Pick<MiiLook, 'parts' | 'leftEye'>;
 const PHOTO = { w: 1200, h: 900, edge: 40, foot: 110 };
 
 export async function mountBooth(canvas: HTMLCanvasElement, back: HTMLCanvasElement) {
-  const [kit] = await Promise.all([loadMiiKit(), loadScene()]);
+  const kit = await loadMiiKit();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
@@ -172,8 +170,10 @@ export async function mountBooth(canvas: HTMLCanvasElement, back: HTMLCanvasElem
   }
   const resized = new ResizeObserver(fit);
   resized.observe(canvas);
-  const themed = new MutationObserver(() => loadScene().then(paintBack));
+  const rescene = () => loadScene().then(paintBack);
+  const themed = new MutationObserver(rescene);
   themed.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  await rescene();
   raf = requestAnimationFrame(frame);
 
   return {

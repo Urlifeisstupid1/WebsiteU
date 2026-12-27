@@ -104,6 +104,15 @@ has('cable', 'RVL-009', 'RVL-002');
 has('lead', 'CECH-ZUC1', 'RVL-002');
 for (const typed of ['Model RVL-002', 'Model No. RVL-002', 'MODEL: RVL-002', 'model number rvl-002']) is(typed, 'RVL-002');
 
+// A part's name, or a console and a kind.
+has('wii remote', 'RVL-003', 'RVL-002');
+has('Wii Remotes', 'RVL-036', 'CFI-ZMR1');
+has('wii charger', 'RVL-002', 'WAP-002');
+has('PS4 controller', 'CUH-ZCT1', 'CFI-ZCT1');
+has('game boy advance sp charger', 'AGS-002', 'WAP-002');
+has('nunchuk', 'RVL-004', 'RVL-003');
+for (const typed of ['ps4 toaster', 'zz', 'wii 099']) assert.equal(look(typed).show?.length, 0, typed);
+
 // Nicknames, and a maker is not a console.
 for (const typed of ['series s', 'Xbox Series S', 'series x']) has(typed, '1914', 'RVL-002');
 has('gameboy colour', 'CGB-003', 'AGB-005');

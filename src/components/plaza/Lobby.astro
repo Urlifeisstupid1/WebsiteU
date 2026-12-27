@@ -563,10 +563,13 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
   }
 
   /* A short phone (most, with the browser's bars showing) hasn't room for it all, and your Mii stood
-     over the links. The row of projects waits for the dock, and the bubble says less. */
+     over the links. The row of projects waits for the dock, and the bubble says less. With no plaza to
+     start, there's no dock either, so it stays and your
+     portrait goes. */
   @media ((max-width: 879px) and (max-height: 760px)) or (max-height: 480px) {
-    .plaza:not([data-waiting='false']) ~ .lobby .is-built,
-    .lobby-say-wip {
+    .plaza:not([data-waiting='false'], [data-state='static']) ~ .lobby .is-built,
+    .lobby-say-wip,
+    .plaza[data-state='static'] ~ .lobby .lobby-me {
       display: none;
     }
   }
@@ -583,7 +586,8 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
   /* A phone on its side: the links keep to your Mii's left, and the bubble sits on the right, its
      tail pointing back at you. */
   @media (max-height: 480px) {
-    .lobby a.lobby-say {
+    .lobby a.lobby-say,
+    .plaza[data-state='static'] ~ .lobby a.lobby-say {
       top: 54%;
       bottom: auto;
       left: 60%;
@@ -611,6 +615,12 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
   }
 
   @media (min-width: 880px) and (max-height: 480px) {
+    /* Between the two columns of links. */
+    .plaza[data-state='static'] ~ .lobby a.lobby-say {
+      left: 48%;
+      translate: -50% -50%;
+    }
+
     .lobby .lobby-search {
       display: none;
     }

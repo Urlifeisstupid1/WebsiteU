@@ -311,6 +311,35 @@ const count = (n: number) => (n === 1 ? '1 part' : `${n} parts`);
 export const UNKNOWN =
   "I don't know that one. Check it against the part: the number is usually on a label or moulded into the plastic, underneath, on the back or on the plug.";
 
+const CONSOLES = [...new Set(PARTS.flatMap((p) => p.consoles))];
+
+/** The consoles a name means: that one, or else all that start that way. */
+function consolesIn(text: string) {
+  const name = NICKNAMES[plain(text)] ?? plain(text);
+  // PS1 means the PS one too.
+  const exact = CONSOLES.filter((c) => plain(c) === name || (name === 'playstation' && plain(c) === 'psone'));
+  return { name, meant: exact.length ? exact : CONSOLES.filter((c) => plain(c).startsWith(name)) };
+}
+
+/** A part by its name ("wii remote"), or a console then a kind or name ("ps4 controller"). */
+function named(text: string): Part[] {
+  const called = (words: string) => {
+    const word = plain(words).replace(/s$/, '');
+    // Two letters would be found inside too many names.
+    return PARTS.filter((p) => {
+      const name = p.name.replace(/ \(.*\)/, '');
+      return KINDS[word] ? KINDS[word].test(name) : word.length > 2 && plain(name).includes(word);
+    });
+  };
+  const words = text.trim().split(/\s+/);
+  for (let i = words.length - 1; i > 0; i--) {
+    const { meant } = consolesIn(words.slice(0, i).join(' '));
+    const parts = called(words.slice(i).join(' ')).filter((p) => p.consoles.some((c) => meant.includes(c)));
+    if (parts.length) return parts;
+  }
+  return called(text);
+}
+
 /** The words to say about what's typed, and which parts to leave in the list (null: all of them). */
 export function look(typed: string): { text: string; show: Part[] | null; exact?: boolean } {
   const text = typed
@@ -333,11 +362,7 @@ export function look(typed: string): { text: string; show: Part[] | null; exact?
 
   if (word === 'nintendo' || word === 'sony') return { text: "That's a maker with lots of consoles. Type a console's name or the number.", show: null };
 
-  const name = NICKNAMES[plain(text)] ?? plain(text);
-  const consoles = [...new Set(PARTS.flatMap((p) => p.consoles))];
-  // PS1 means the PS one too.
-  let meant = consoles.filter((c) => plain(c) === name || (name === 'playstation' && plain(c) === 'psone'));
-  if (!meant.length) meant = consoles.filter((c) => plain(c).startsWith(name));
+  const { name, meant } = consolesIn(text);
   if (meant.length) {
     const sorts = PARTS.filter((p) => p.consoles.some((c) => meant.includes(c)));
     const one = meant.length === 1 || name === 'playstation';
@@ -351,6 +376,9 @@ export function look(typed: string): { text: string; show: Part[] | null; exact?
 
   const maker = prefixes.find((p) => key.startsWith(p.key) && /\d/.test(key.slice(p.key.length)));
   if (maker) return { text: `Starts with ${maker.prefix}, so it is ${maker.what}. The full number isn't in my list.`, show: [] };
+
+  const parts = /\d{3}/.test(text) ? [] : named(text);
+  if (parts.length) return { text: `${count(parts.length)} by that name.`, show: parts };
 
   return { text: UNKNOWN, show: [] };
 }

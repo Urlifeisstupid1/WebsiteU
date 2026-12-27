@@ -509,7 +509,8 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
     // Leaving or closing the page sends what's held rather than dropping it.
     const leave = () => held && send(held, true);
     window.addEventListener('pagehide', leave);
-    const tick = setInterval(() => document.visibilityState === 'visible' && load(), 60_000);
+    // Not while a card has the focus: loading draws the cards again, and the keyboard would lose its place.
+    const tick = setInterval(() => document.visibilityState === 'visible' && !root.querySelector('.rv-card:focus-within') && load(), 60_000);
     document.addEventListener(
       'astro:before-swap',
       () => {

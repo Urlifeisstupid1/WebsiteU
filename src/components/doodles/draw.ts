@@ -251,9 +251,8 @@ export function mount(root: HTMLElement): () => void {
     if (!renderer) {
       renderer = new three.WebGLRenderer({ canvas: miiCanvas, antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-      renderer.setSize(miiCanvas.clientWidth, miiCanvas.clientHeight, false);
       scene = new three.Scene();
-      camera = new three.PerspectiveCamera(24, miiCanvas.clientWidth / miiCanvas.clientHeight, 0.1, 50);
+      camera = new three.PerspectiveCamera(24, 1, 0.1, 50);
     }
     const mii = rig.newMii(kit);
     if (!mii) throw new Error('No Mii could be made');
@@ -283,6 +282,14 @@ export function mount(root: HTMLElement): () => void {
   function animate(now: number) {
     raf = requestAnimationFrame(animate);
     if (!set || !renderer || !scene || !camera || !rig) return;
+    // Sized here, not when made: the Mii can finish loading while this is closed, when the canvas has no size.
+    const w = miiCanvas.clientWidth;
+    const h = miiCanvas.clientHeight;
+    if (miiCanvas.width !== Math.floor(w * renderer.getPixelRatio())) {
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
     const t = now / 1000;
     const pose = rig.restPose();
     if (!calm) {
@@ -331,7 +338,7 @@ export function mount(root: HTMLElement): () => void {
     root.querySelector<HTMLButtonElement>('[data-send]')?.focus();
     feelingLabel.textContent = FEELINGS[feeling].name;
     if (!set) await loadSpeaker();
-    if (!raf && !left) raf = requestAnimationFrame(animate);
+    if (!raf && !left && post.open) raf = requestAnimationFrame(animate);
   });
   for (const b of root.querySelectorAll<HTMLButtonElement>('[data-feel]')) {
     b.addEventListener('click', () => {

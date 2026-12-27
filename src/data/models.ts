@@ -161,7 +161,7 @@ const ps3: Model[] = [
     name: 'Super Slim (CECH-4000 series)',
     sold: 'From about late 2012',
     sure: 'A disc lid on top that slides open by hand. CECH-40, 42 or 43 on the sticker.',
-    why: ['No PS2 games.', 'No ordinary custom firmware, only a lighter kind of homebrew.', 'The 12 GB ones have small built in storage, so ask what drive is fitted.'],
+    why: ['No PS2 games.', 'No ordinary custom firmware, only a lighter kind of homebrew.', 'The 12 GB ones have small built-in storage, so ask what drive is fitted.'],
   },
 ];
 const fat = ['import', 'cechc', 'ghj', 'klmpq'];
@@ -237,7 +237,7 @@ const wii: Model[] = [
     name: 'Original Wii (RVL-001)',
     sold: 'From late 2006',
     sure: 'RVL-001 on the label, with GameCube controller ports under a flap.',
-    why: ['Plays GameCube discs, with GameCube controllers and memory cards.', "Homebrew runs on it. Some older ones can also be better protected from being broken by a bad mod, but you can't tell from outside."],
+    why: ['Plays GameCube discs, with GameCube controllers and memory cards.', "Homebrew runs on it. Some older ones can also be better protected against a mod going wrong, but you can't tell from outside which ones they are."],
   },
   {
     id: 'rvl101',
@@ -308,7 +308,7 @@ const psp: Model[] = [
     id: 'p3000',
     name: 'PSP 3000 (Brite)',
     sold: 'From about October 2008',
-    sure: 'PSP-3003 or 3004 under the battery, and a built in microphone.',
+    sure: 'PSP-3003 or 3004 under the battery, and a built-in microphone.',
     why: ['Better screen and a microphone.', 'Can run custom software, but the service battery trick does not work on it.'],
   },
   {
@@ -412,12 +412,12 @@ const gba: Model[] = [
 // en.wikipedia.org/wiki/Sega_Genesis
 const md: Model[] = [
   { id: 'md1', name: 'Mega Drive, first model', sold: 'From 1990 in the UK', sure: 'Has a headphone socket and volume slider on the front.', why: ['Stereo sound only comes from the headphone socket; the video socket on the back is mono.'] },
-  { id: 'md2', name: 'Mega Drive II', sold: 'From 1993', sure: 'Smaller, with no headphone socket.', why: ['Stereo sound and RGB from the socket on the back.', 'Needs its own video lead: the first model one does not fit.'] },
+  { id: 'md2', name: 'Mega Drive II', sold: 'From 1993', sure: 'Smaller, with no headphone socket.', why: ['Stereo sound and RGB from the socket on the back.', 'Needs its own video lead: the one for the first model does not fit.'] },
 ];
 
 // en.wikipedia.org/wiki/Steam_Deck, ifixit.com/Device/Steam_Deck_OLED
 const deck: Model[] = [
-  { id: 'lcd', name: 'Steam Deck LCD (model 1010)', sold: 'From February 2022', sure: 'Model 1010, and a grey power button. 7 inch screen.', why: ['64, 256 or 512 GB.', 'The 64 GB one uses slower built in storage.'] },
+  { id: 'lcd', name: 'Steam Deck LCD (model 1010)', sold: 'From February 2022', sure: 'Model 1010, and a grey power button. 7 inch screen.', why: ['64, 256 or 512 GB.', 'The 64 GB one uses slower built-in storage.'] },
   { id: 'oled', name: 'Steam Deck OLED (model 1030)', sold: 'From November 2023', sure: 'Model 1030, and an orange power button. 7.4 inch screen.', why: ['Brighter OLED screen and longer battery life.', '512 GB or 1 TB.'] },
 ];
 
@@ -615,7 +615,7 @@ export const CONSOLES: Console[] = [
       },
       {
         id: 'mic',
-        ask: 'Is there a built in microphone?',
+        ask: 'Is there a built-in microphone?',
         where: 'A tiny hole on the front, below the screen. The Go has one built in too.',
         answers: [
           { id: 'yes', label: 'Yes', models: ['p3000', 'go'] },
@@ -883,7 +883,7 @@ export const CONSOLES: Console[] = [
     questions: [
       {
         id: 'screen',
-        ask: 'Is the screen colour?',
+        ask: 'Is the screen in colour?',
         where: 'Switch it on if you can.',
         answers: [
           { id: 'colour', label: 'Yes, colour', models: ['color'] },

@@ -110,7 +110,7 @@ export const CARDS: Card[] = [
     takes: 'USB stick or drive',
     biggest: 'No official limit that this page could find',
     format: 'FAT32',
-    watch: ['It will not read an NTFS drive, and exFAT is not on the list either.', 'On FAT32 one file cannot be over 4 GB.'],
+    watch: ['It will not read an NTFS drive, and it does not support exFAT either.', 'On FAT32 one file cannot be over 4 GB.'],
   },
   {
     name: 'PS4',
@@ -144,7 +144,7 @@ export const CARDS: Card[] = [
   // en.wikipedia.org/wiki/Xbox_technical_specifications
   {
     name: 'Xbox',
-    takes: 'Its built in hard drive, or a memory unit in the controller',
+    takes: 'Its built-in hard drive, or a memory unit in the controller',
     biggest: 'Memory unit: 8 MB',
     format: 'The console manages it.',
     watch: ['The hard drive is locked to the console.'],
@@ -180,10 +180,10 @@ export const CARDS: Card[] = [
   },
   {
     name: 'Saturn',
-    takes: 'Built in memory, or a backup memory cartridge',
+    takes: 'Built-in memory, or a backup memory cartridge',
     biggest: 'Built in: 32 KB. Cartridge: 512 KB',
     format: 'The console manages it.',
-    watch: ['The built in memory runs on a CR2032 battery: saves go when it dies.', 'A memory cartridge goes in the cartridge slot.'],
+    watch: ['The built-in memory runs on a CR2032 battery: saves go when it dies.', 'A memory cartridge goes in the cartridge slot.'],
   },
   {
     name: 'Steam Deck',

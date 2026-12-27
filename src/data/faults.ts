@@ -104,7 +104,7 @@ export const CONSOLES = [
   list('xbox', 'Xbox', [
     ['hdd', 'Error 05 to 09', 'People report these as hard drive faults, or a loose drive cable. 05 and 06 mean the drive is not locked or unlocked as it should be.', [OFF, 'Ask whether the hard drive has been changed: the original is locked to that console.'], 'Needs opening up; if you are buying, price it as broken.'],
     ['dvd', 'Error 10, 11 or 12', 'People report these as a DVD drive fault.', [OFF, 'Ask whether the drive has been changed.'], 'Needs the drive repaired or replaced; price it as broken.'],
-    ['dash', 'Error 13, 14, 16 or 20', 'People report that the dashboard, the menu software on the hard drive, did not start. Accounts differ on 13.', [OFF, 'Try it with no disc in.'], 'Needs someone who knows these consoles; price it as broken.'],
+    ['dash', 'Error 13, 14, 16 or 20', 'People report that the dashboard, the menu software on the hard drive, did not start. Reports differ on 13.', [OFF, 'Try it with no disc in.'], 'Needs someone who knows these consoles; price it as broken.'],
     ['red-green', 'Ring flashing red and green', 'iFixit calls this a system failure, which can be many things.', [OFF, 'Unplug the controllers and try again.'], 'If it stays, price it as broken.'],
     ['orange', 'Ring flashing red and orange', 'iFixit puts this down to the video output, so check the video lead first.', ['Push the video lead in at both ends.', 'Try another video lead.'], 'Usually the lead; if not, it is the console.'],
   ]),
@@ -133,7 +133,7 @@ export const CONSOLES = [
   // is from community notes (github.com/TorusHyperV/XboxOne-E-err-Codes), not from Microsoft.
   list('xone', 'Xbox One and Series', [
     ['e1xx', 'E100, E101 or E102', 'A system update did not finish. People report that E100 can also mean the disc drive is missing, unplugged or failed.', XBOX_UPDATE, 'Often fixed at home; if a reset and offline update fail, it needs repair.', 'E100', 'E101', 'E102'],
-    ['e105', 'E105 or E106', 'It could not start properly. People report it is often the hard drive or the files on it (or the built in memory), not just an update.', XBOX_UPDATE, 'Sometimes fixed at home; if it comes back, price it as broken.', 'E105', 'E106'],
+    ['e105', 'E105 or E106', 'It could not start properly. People report it is often the hard drive or the files on it (or the built-in memory), not just an update.', XBOX_UPDATE, 'Sometimes fixed at home; if it comes back, price it as broken.', 'E105', 'E106'],
     ['e2xx', 'E200, E203, E204 or E206 to E208', 'It failed to start or to update. There is no reliable published meaning for most of these.', XBOX_UPDATE, 'Try the free steps first; if you are buying, treat a repeating code as broken.', 'E200', 'E203', 'E204', 'E206', 'E207', 'E208'],
     ['no-power', 'Will not turn on', 'No power is reaching it, or the power supply has tripped or failed.', ['Unplug it from the wall and the console for at least 10 seconds, then reconnect.', 'Try another wall socket and, if you can, another lead.'], 'Original Xbox One supplies are a separate box you can swap; on other models it needs a repair.'],
     ['turns-off', 'Turns itself off', 'Usually overheating, sometimes the power supply.', [AIR, 'Plug it straight into a wall socket.', UPDATE], 'Often just dust or space; if it still cuts out, it needs repair.'],
@@ -190,7 +190,7 @@ export const CONSOLES = [
   list('ds', 'DS and DS Lite', [
     ['no-power', 'Will not turn on or charge', 'A flat or worn battery, the charger, the power switch or a fuse on the board.', ['Unplug the charger at both ends for 30 seconds, then charge it.', 'Look for the charge light. No light can mean a faulty charger.'], 'A battery or charger is easy; switch or fuse faults need soldering.'],
     ['screen', 'One screen blank, or lines on a screen', 'People report the screen or the ribbon cable through the hinge.', ['Turn it off and on again.', 'Try a game you know, and open and shut the lid gently while it runs.'], 'It needs a screen replaced, which is fiddly; price it as faulty.'],
-    ['touch', 'Touch screen does not respond properly', 'People report dirt, damage or a faulty touch screen.', ['Wipe the screen with a slightly damp lint free cloth and dry it.', 'Try the right stylus and another game.'], 'If it still misses, the screen needs replacing.'],
+    ['touch', 'Touch screen does not respond properly', 'People report dirt, damage or a faulty touch screen.', ['Wipe the screen with a slightly damp lint-free cloth and dry it.', 'Try the right stylus and another game.'], 'If it still misses, the screen needs replacing.'],
   ]),
   // Nintendo support (answer 4559), iFixit's DSi troubleshooting page
   list('dsi', 'DSi', [

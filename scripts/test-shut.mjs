@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 
 const PAGES = ['/', '/wip/', '/apps/', '/apps/mii/', '/apps/music/', '/blogs/', '/blogs/a-post/', '/sounds/', '/gallery/', '/old/'];
-const FILES = ['/open.json', '/_astro/x.js', '/apps.md', '/blogs/a-post.md', '/art/blog/a-post.svg', '/sounds.md', '/cv.pdf', '/apps/music.md', '/art/timeline/x.svg', '/sounds/ps2.mp3'];
+const FILES = ['/open.json', '/announcement.json', '/_astro/x.js', '/apps.md', '/blogs/a-post.md', '/art/blog/a-post.svg', '/sounds.md', '/cv.pdf', '/apps/music.md', '/art/timeline/x.svg', '/sounds/ps2.mp3'];
 const LISTS = { open: ['/apps/', '/blogs/'], shut: ['/apps/music/'] };
 
 /** The built files, as Cloudflare answers them: the body is the path, so a test sees what it was given. */
@@ -34,6 +34,7 @@ async function all(cases, options) {
 await all({
   '/': '/',
   '/_astro/x.js': '/_astro/x.js',
+  '/announcement.json': '/announcement.json',
   '/apps/': '/apps/',
   '/apps/mii/': '/apps/mii/',
   '/apps.md': '/apps.md',

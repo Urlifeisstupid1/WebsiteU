@@ -160,7 +160,10 @@ const categoriesFor = (entry: Entry) => PROJECT_FILTERS.filter((f) => f.tags.som
     background: rgb(25 32 36 / 0.72);
   }
 
+  /* At the bottom: the covers have their title at the top left. */
   .badge-kind {
+    top: auto;
+    bottom: 8px;
     left: 8px;
     background: rgb(25 32 36 / 0.74);
   }

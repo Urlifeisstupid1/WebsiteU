@@ -293,6 +293,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   qrCopy?.addEventListener('change', () => void drawQr().catch((err) => say(err instanceof Error ? err.message : String(err), true)));
   qrClose?.addEventListener('click', () => {
     if (qrPanel) qrPanel.hidden = true;
+    makeQr?.focus({ preventScroll: true });
   });
   // Saves the card as a picture, as it shows: the face and name in the band of the Mii's favourite
   // colour, the code, the site under it.
@@ -541,6 +542,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
           if (!mii) return;
           load(mii, n, () => say(`${n}, from the plaza.`));
           setPicker(false);
+          pickButton?.focus({ preventScroll: true });
           stage.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
         });
         li.append(b);

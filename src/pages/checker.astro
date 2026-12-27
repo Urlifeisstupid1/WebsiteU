@@ -99,7 +99,7 @@ import { CHECKS, everyFor } from '../data/checks';
         status.textContent = 'Copied for the seller.';
         back = window.setTimeout(show, 2500);
       } catch {
-        status.textContent = "Couldn't copy it. It's below to copy by hand.";
+        status.textContent = "Couldn't copy it. The text is below for you to copy by hand.";
         message.value = text;
         message.hidden = false;
         message.focus();

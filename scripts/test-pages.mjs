@@ -89,6 +89,30 @@ check('undo works again', (await ink()) < drawn);
 await page.keyboard.press('b');
 check('then B goes back a page', await soon(page, () => location.pathname === '/apps/'));
 
+// Closed while its Mii was still loading, the popup has the Mii at its full size the next time.
+let release;
+const held = new Promise((done) => (release = done));
+await page.route('**/FFLRes*', async (route) => {
+  await held;
+  await route.continue();
+});
+await page.goto(`${BASE}/apps/doodles/`);
+await page.waitForSelector('[data-doodles][data-live]');
+for (let i = 0; i < 40 && (await page.locator('[data-submit]').isDisabled()); i++) {
+  await page.waitForTimeout(250);
+  await line(20);
+}
+await page.click('[data-submit]');
+await page.click('[data-keep-drawing]');
+release();
+// Time for it to load behind the shut popup.
+await page.waitForTimeout(3000);
+await page.click('[data-submit]');
+check('a Mii that loaded while the popup was shut is shown', await soon(page, () => {
+  const c = document.querySelector('[data-mii-canvas]');
+  return c.clientWidth > 0 && c.width >= c.clientWidth;
+}));
+
 // The gallery's viewer.
 await page.route('**/api/gallery/**', (route) => (route.request().url().endsWith('.json') ? route.fulfill({ json: { photos: [] } }) : route.abort()));
 await page.goto(`${BASE}/gallery/game-photography/`);

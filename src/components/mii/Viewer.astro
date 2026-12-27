@@ -965,7 +965,7 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
   /* What the Mii's data says about it, in two columns of label and value. */
   .mii-info {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.75rem), 1fr));
     gap: 10px;
     margin: 0;
   }

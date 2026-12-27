@@ -6,20 +6,24 @@ import { play } from '../../scripts/sfx';
 import type { SearchItem, SearchKind } from '../../lib/search';
 
 interface Item extends SearchItem {
-  /** Title and words, lowercased without accents, to match against. */
+  /** Title and words, lowercased without accents or apostrophes, to match against. */
   t: string;
   w: string;
+  /** The rest of the page's words, with a space before each. */
+  m: string;
 }
 
 /** Among equally good matches, what people most likely came for goes first. */
 const KIND_ORDER: Record<SearchKind, number> = { App: 5, Page: 4, Project: 3, Blog: 2, Timeline: 1 };
 const LIMIT = 40;
+/** Words that say nothing about what's wanted ("how do I sell my PS4"). */
+const FILLER = new Set('a an and do for how i in is it my of on or the to what with'.split(' '));
 
 const plain = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
+    .replace(/[̀-ͯ'’]/g, '');
 
 let items: Item[] | null = null;
 let failed = false;
@@ -31,7 +35,7 @@ function load() {
   loading ??= fetch('/search.json')
     .then((r) => (r.ok ? (r.json() as Promise<SearchItem[]>) : Promise.reject(new Error(String(r.status)))))
     .then((list) => {
-      items = list.map((i) => ({ ...i, t: plain(i.title), w: plain(`${i.words} ${i.kind}`) }));
+      items = list.map((i) => ({ ...i, t: plain(i.title), w: plain(`${i.words} ${i.kind}`), m: plain(` ${i.more ?? ''}`) }));
       failed = false;
     })
     .catch(() => {
@@ -55,8 +59,10 @@ function fit(item: Item, word: string) {
   if (t.startsWith(word)) return 100;
   const at = t.indexOf(word);
   if (at > 0 && !/[a-z0-9]/.test(t[at - 1])) return 80;
-  if (at > 0) return 55;
   if (item.w.includes(word)) return 25;
+  // Inside a word ("ring" in Restoring) says less than a word of the summary.
+  if (at > 0) return 20;
+  if (item.m.includes(` ${word}`)) return 12;
   // Letters in order inside one word, for a slip or a shorthand ("doodls" for Doodles, "mstd").
   if (word.length >= 3)
     for (const part of t.split(/[^a-z0-9]+/)) {
@@ -70,7 +76,9 @@ function fit(item: Item, word: string) {
 
 function match(query: string): Item[] {
   if (!items) return [];
-  const words = plain(query).split(/\s+/).filter(Boolean);
+  const typed = plain(query).match(/[\p{L}\p{N}]+/gu) ?? [];
+  const telling = typed.filter((w) => !FILLER.has(w));
+  const words = telling.length ? telling : typed;
   if (!words.length) return items.filter((i) => i.kind === 'App' || i.kind === 'Page');
   const scored: [Item, number][] = [];
   for (const item of items) {

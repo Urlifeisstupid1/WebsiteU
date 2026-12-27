@@ -10,6 +10,8 @@ export interface SearchItem {
   icon: string;
   /** Description and tags, matched after the title. */
   words: string;
+  /** Every other word in a console tool, each once: found too, but ranked below the rest. */
+  more?: string;
   /** Newest first among equals, for entries. */
   date?: number;
 }

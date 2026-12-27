@@ -140,6 +140,27 @@ for (const path of ['/cards/', '/care/', '/wipe/']) {
   check('and again from its address', (await page.$$eval('.tool-card:not([hidden]) h2', (all) => all.map((h) => h.textContent))).join() === shown.join());
 }
 
+// The quick search: what people type, and what should come first.
+await page.goto(`${BASE}/about/`);
+await page.keyboard.press('Control+k');
+for (const [typed, first] of [
+  ['how do I sell my PS4', '/wipe/'],
+  ['red ring', '/wrong/'],
+  ['RROD', '/wrong/'],
+  ['what’s wrong?', '/wrong/'],
+  ['buyers check', '/checker/'],
+  ["PS3 won't turn on", '/wrong/'],
+  ['doodls', '/apps/doodles/'],
+  ['WUP-012', '/parts/'],
+  ['wi-fi', '/which/'],
+]) {
+  await page.fill('[data-search-input]', typed);
+  const hit = page.locator('[data-search-list] a').first();
+  await hit.waitFor({ timeout: 5000 }).catch(() => {});
+  check(`"${typed}" finds ${first}`, (await hit.count()) === 1 && (await hit.getAttribute('href')) === first);
+}
+await page.fill('[data-search-input]', '');
+
 // The 404 page.
 const meant = () => document.querySelectorAll('[data-meant]:not([hidden]) a').length > 0;
 await page.goto(`${BASE}/projcts/`);

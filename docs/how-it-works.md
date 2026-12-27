@@ -89,8 +89,9 @@ pale screen with one column of text down the middle.
 - **A blog post's photos** come in several sizes, for the browser to take the one that fits (`src/lib/fitting-photos.ts`).
 - **Links out of the site** open in a new tab with a small arrow (`src/lib/external-links.ts`,
   `src/lib/external.ts`).
-- **Quick search** (`src/components/search/`, `/search.json`): Ctrl or Cmd K on any page. While the
-  site is under construction it lists only what is open.
+- **Quick search** (`src/components/search/`, `/search.json`): Ctrl or Cmd K on any page. It knows each page's title and
+  summary, and every word in the console tools, ranked in that order. While the site is under
+  construction it lists only what is open.
 
 ## Content
 

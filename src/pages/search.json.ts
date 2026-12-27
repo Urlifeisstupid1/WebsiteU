@@ -22,6 +22,11 @@ const KIND: Record<Section, SearchKind> = { blog: 'Blog', projects: 'Project', t
 const thumb = async (image: ImageMetadata) => (await getImage({ src: image, width: 80, height: 80, fit: 'cover', format: 'webp' })).src;
 const tile = (href: string) => tileFor(href)?.src ?? '';
 
+/** All the text in a tool's data, as its words, each once. */
+const text = (v: unknown): string =>
+  typeof v === 'string' ? v : v && typeof v === 'object' ? Object.entries(v).map(([key, part]) => (key === 'id' ? '' : text(part))).join(' ') : '';
+const wordsIn = (data: unknown) => [...new Set(text(data).toLowerCase().replace(/['’]/g, '').match(/[\p{L}\p{N}]+/gu))].join(' ');
+
 export async function GET() {
   const items: SearchItem[] = [];
   const seen = new Set<string>();
@@ -37,14 +42,24 @@ export async function GET() {
     checker: CHECKS.map((c) => c.name).join(' '),
     which: CONSOLES.flatMap((c) => [c.name, ...c.models.map((m) => m.name)]).join(' '),
     cards: CARDS.map((c) => `${c.name} ${c.takes}`).join(' '),
-    care: CARE.map((c) => c.name).join(' '),
-    wipe: `reset format erase sell ${WIPE.map((c) => c.name).join(' ')}`,
-    parts: PARTS.map((p) => `${p.number} ${p.consoles.join(' ')}`).join(' '),
-    wrong: FAULTS.map((c) => `${c.name} ${c.faults.flatMap((f) => [f.sign, ...f.codes]).join(' ')}`).join(' '),
+    care: `store battery ${CARE.map((c) => c.name).join(' ')}`,
+    wipe: `factory reset format erase sell ${WIPE.map((c) => c.name).join(' ')}`,
+    parts: PARTS.map((p) => `${p.number} ${p.name} ${p.consoles.join(' ')}`).join(' '),
+    // RROD and the rest are what people call them.
+    wrong: `RROD YLOD BLOD won't ${FAULTS.map((c) => `${c.name} ${c.faults.flatMap((f) => [f.sign, ...f.codes]).join(' ')}`).join(' ')}`,
+  };
+  const data: Record<string, unknown> = {
+    checker: CHECKS,
+    which: CONSOLES,
+    cards: CARDS,
+    care: CARE,
+    wipe: WIPE,
+    parts: PARTS,
+    wrong: FAULTS,
   };
   for (const app of APPS) {
     if (!app.href || app.soon) continue;
-    add({ title: app.label, href: app.href, kind: 'App', icon: tile(app.href), words: `${app.description} ${inside[app.id] ?? ''}` });
+    add({ title: app.label, href: app.href, kind: 'App', icon: tile(app.href), words: `${app.description} ${inside[app.id] ?? ''}`, more: wordsIn(data[app.id]) });
   }
 
   const pages: [string, string][] = [

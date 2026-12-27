@@ -130,13 +130,15 @@ const clip = { x: 200, y: 60, width: 700, height: 500 };
 const see = async () => (await page.screenshot({ clip })).toString('base64');
 /** The picture once it has stopped changing: heads are still being made for a while after the freeze. */
 const still = async () => {
-  for (let last = await see(), same = 0; ; ) {
+  let last = await see();
+  for (let same = 0, tries = 0; tries < 60; tries++) {
     await page.waitForTimeout(700);
     const now = await see();
     same = now === last ? same + 1 : 0;
     if (same === 3) return now;
     last = now;
   }
+  return last;
 };
 const before = await still();
 await page.evaluate(async () => {

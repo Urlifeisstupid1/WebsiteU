@@ -121,6 +121,22 @@ await page.keyboard.press('b');
 await page.waitForTimeout(600);
 check('B closes a photo and stays in its album', page.url().endsWith('/gallery/game-photography/') && !(await page.evaluate(() => !!document.querySelector('dialog[open]'))));
 
+// A swipe turns the page; two fingers are for zooming.
+const album = await browser.newPage();
+await album.route('**/api/gallery/**', (route) => (route.request().url().endsWith('.json') ? route.fulfill({ json: { photos: ['a', 'b', 'c'].map((id) => ({ id, r: 1.5, d: '2026-01-01' })) } }) : route.abort()));
+await album.goto(`${BASE}/gallery/game-photography/`);
+await album.click('[data-i="0"]');
+const touched = (...fingers) => album.evaluate((fingers) => {
+  const el = document.querySelector('dialog[open]');
+  const at = (x, identifier) => new Touch({ identifier, target: el, clientX: x, clientY: 200 });
+  fingers.forEach(([x], i) => el.dispatchEvent(new TouchEvent('touchstart', { touches: fingers.slice(0, i + 1).map(([x0], j) => at(x0, j)), changedTouches: [at(x, i)] })));
+  fingers.forEach(([, x], i) => el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [at(x, i)] })));
+  return document.querySelector('[data-vn]').textContent;
+}, fingers);
+check('two fingers on a photo leave it there', (await touched([150, 50], [250, 180])) === '1 / 3');
+check('a swipe turns to the next', (await touched([250, 100])) === '2 / 3');
+await album.close();
+
 // One album that can't be fetched, among others that can.
 const broken = await browser.newPage();
 await broken.route('**/api/gallery/**', (route) => (route.request().url().includes('game-photography') ? route.fulfill({ status: 502 }) : route.fulfill({ json: { photos: [] } })));

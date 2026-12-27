@@ -123,8 +123,12 @@ const me = ME.replace(/\.[^.]+$/, '');
     // Your own Mii joins every list under its name, and takes the first place.
     const ownSaid = $('[data-own-said]');
     const join = (mii: Uint8Array) => {
-      const name = `${miiInfo(mii).name || 'My Mii'} (yours)`;
-      people[name] = { code: encodeMii(mii) };
+      const code = encodeMii(mii);
+      const own = miiInfo(mii).name || 'My Mii';
+      let name = `${own} (yours)`;
+      // Another of yours with the same name (every new one is a "New Mii") gets a number.
+      for (let n = 2; people[name] && people[name].code !== code; n++) name = `${own} ${n} (yours)`;
+      people[name] = { code };
       for (const s of who) if (![...s.options].some((o) => o.value === name)) s.append(new Option(name));
       who[0].value = name;
       seat();

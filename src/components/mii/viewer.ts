@@ -81,19 +81,28 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     stage.dataset.busy = '';
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        show(mii, labelOverride);
-        then?.();
+        if (show(mii, labelOverride)) then?.();
         unbusy = true;
       }),
     );
   }
 
-  /** Shows `mii`, in the look the code can't carry when it is one of the plaza's (LOOKS in src/data/plaza.ts). */
+  /**
+   * Shows `mii`, in the look the code can't carry when it is one of the plaza's (LOOKS in src/data/plaza.ts).
+   * One that can't be drawn leaves the last one there, and gives false.
+   */
   function show(mii: Uint8Array, labelOverride?: string) {
-    set?.dispose();
+    stopScan();
     const drawn = withLook(kit, mii, crowd.find((c) => c.code === encodeMii(mii)));
-    set = new MiiSet(kit, renderer, [drawn], { resolution: 512, happy: true, shadows: true });
-    set.build();
+    const next = new MiiSet(kit, renderer, [drawn], { resolution: 512, happy: true, shadows: true });
+    next.build();
+    if (!next.hasHead(0)) {
+      next.dispose();
+      say("That Mii can't be drawn. Its code may be damaged.", true);
+      return false;
+    }
+    set?.dispose();
+    set = next;
     scene.add(set.group);
     const about = miiInfo(mii);
     name.textContent = labelOverride || (about.creator ? `${about.name} by ${about.creator}` : about.name);
@@ -113,6 +122,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     camera.position.set(0, TALLEST * 0.6, TALLEST * 2.75);
     camera.lookAt(0, TALLEST * 0.52, 0);
     say('');
+    return true;
   }
 
   const lookCode = (mii: Uint8Array) => {
@@ -373,8 +383,9 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     for (const track of scanning.stream.getTracks()) track.stop();
     scanning = null;
     if (video) video.srcObject = null;
+    // Only from inside the camera's view: picking another Mii has its own place to go.
+    if (scanView?.contains(document.activeElement)) scanButton?.focus({ preventScroll: true });
     if (scanView) scanView.hidden = true;
-    scanButton?.focus({ preventScroll: true });
   }
   async function startScan() {
     if (scanning || asking || !video || !scanView) return;

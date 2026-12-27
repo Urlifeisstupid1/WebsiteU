@@ -4,7 +4,9 @@ import { miiFromQr } from './data';
 /** The 96 Mii bytes in a QR code image (3DS, Wii U, Miitomo or Tomodachi Life). */
 export async function miiFromQrImage(image: Blob): Promise<Uint8Array> {
   const { default: jsQR } = await import('jsqr');
-  const bitmap = await createImageBitmap(image);
+  const bitmap = await createImageBitmap(image).catch(() => {
+    throw new Error("Couldn't read that picture. Try a JPG or PNG.");
+  });
   // A phone photo is read no bigger than this on its long side: full size takes seconds.
   const k = Math.min(1, 2048 / Math.max(bitmap.width, bitmap.height));
   const canvas = new OffscreenCanvas(Math.round(bitmap.width * k), Math.round(bitmap.height * k));

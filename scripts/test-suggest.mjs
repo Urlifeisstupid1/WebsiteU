@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
-import { decodeMii, encodeMii, lookOnly, miiInfo } from '../src/components/mii/data.ts';
+import { decodeMii, encodeMii, lookOnly, miiInfo, withCopying } from '../src/components/mii/data.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const DIST = new URL('../dist/', import.meta.url).pathname;
@@ -35,14 +35,11 @@ const plaza = JSON.parse(studio.match(/data-crowd>(.*?)<\/script>/s)[1]).map((c)
 /** A visitor's own Mii: a plaza one made a different height, so it's nobody's on the plaza. */
 const own = decodeMii(plaza[0]);
 own[0x2e] ^= 9;
-let crc = 0;
-for (const b of own.subarray(0, 94)) {
-  crc ^= b << 8;
-  for (let i = 0; i < 8; i++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
-}
-own.set([crc >> 8, crc & 0xff], 94);
+/** `mii` with its checksum written afresh. */
+const signed = (mii) => withCopying(mii, (mii[1] & 1) === 1);
+own.set(signed(own));
 
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 async function open(path, { width = 1366, height = 800, theme = 'light', miis } = {}) {
   const context = await browser.newContext({ viewport: { width, height } });
   await context.addInitScript((t) => localStorage.setItem('theme', t), theme);
@@ -127,6 +124,42 @@ try {
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/dialog-sent-${width}-${theme}.png` });
     await page.click('[data-suggest-cancel]');
     check(`${at}: Close closes it`, !(await box.evaluate((d) => d.open)));
+    await page.context().close();
+  }
+
+  // The Mii Studio: a damaged Mii, and the camera left on.
+  {
+    const page = await open('/mii/');
+    await page.waitForSelector('.mii:not([data-loading])', { timeout: 60000 });
+    const name = await page.textContent('[data-name]');
+    const bald = own.slice();
+    bald[0x32] = 250; // no such hair
+    await page.fill('[data-code]', encodeMii(signed(bald)));
+    check("a Mii that can't be drawn says so, and the last one stays", /can't be drawn/.test(await page.textContent('[data-status]')) && (await page.textContent('[data-name]')) === name, await page.textContent('[data-status]'));
+    await page.click('[data-scan]');
+    await page.waitForSelector('[data-scan-view]:not([hidden])');
+    await page.click('[data-make]');
+    await page.waitForFunction(() => document.querySelector('[data-status]').textContent.includes('brand new'), null, { timeout: 20000 }).catch(() => {});
+    check('picking another Mii turns the camera off, and the focus stays put', await page.$eval('[data-scan-view]', (v) => v.hidden && !v.querySelector('video').srcObject && document.activeElement.matches('[data-make]')));
+    await page.setInputFiles('[data-file]', { name: 'x.heic', mimeType: 'image/heic', buffer: Buffer.from('not a picture') });
+    await page.waitForFunction(() => document.querySelector('[data-status]').textContent.includes('Try a JPG'), null, { timeout: 10000 }).catch(() => {});
+    check("a picture the browser can't read says what to try", (await page.textContent('[data-status]')).includes('Try a JPG'), await page.textContent('[data-status]'));
+    await page.context().close();
+  }
+
+  // The Photo Booth: two of your own with the same name.
+  {
+    const page = await open('/booth/');
+    await page.waitForSelector('[data-snap]:not([disabled])', { timeout: 60000 });
+    await page.$$eval('details', (all) => all.forEach((d) => (d.open = true)));
+    const other = own.slice();
+    other[0x2f] ^= 9;
+    const names = async () => page.$$eval('[data-who]', (all) => [...all[0].options].map((o) => o.value).filter((v) => v.endsWith('(yours)')));
+    await page.fill('[data-code]', encodeMii(own));
+    await page.fill('[data-code]', encodeMii(signed(other)));
+    check('two of your own with one name are both kept', (await names()).length === 2, (await names()).join());
+    await page.fill('[data-code]', encodeMii(own));
+    check('and the same one twice is one', (await names()).length === 2 && (await page.$eval('[data-who]', (s) => s.value)) === (await names())[0], (await names()).join());
     await page.context().close();
   }
 

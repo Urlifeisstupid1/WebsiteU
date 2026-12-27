@@ -4,6 +4,9 @@
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { APPS } from '../data/apps';
+import { CARDS } from '../data/cards';
+import { CHECKS } from '../data/checks';
+import { CONSOLES } from '../data/models';
 import { getAllEntries, getPage, urlOf, type Section } from '../lib/content';
 import { ALBUMS } from '../lib/gallery';
 import type { SearchItem, SearchKind } from '../lib/search';
@@ -25,9 +28,15 @@ export async function GET() {
     items.push(item);
   };
 
+  // The console tools answer to every console, and every revision of one, by name.
+  const inside: Record<string, string> = {
+    checker: CHECKS.map((c) => c.name).join(' '),
+    which: CONSOLES.flatMap((c) => [c.name, ...c.models.map((m) => m.name)]).join(' '),
+    cards: CARDS.map((c) => `${c.name} ${c.takes}`).join(' '),
+  };
   for (const app of APPS) {
     if (!app.href || app.soon) continue;
-    add({ title: app.label, href: app.href, kind: 'App', icon: tile(app.href), words: app.description });
+    add({ title: app.label, href: app.href, kind: 'App', icon: tile(app.href), words: `${app.description} ${inside[app.id] ?? ''}` });
   }
 
   const pages: [string, string][] = [

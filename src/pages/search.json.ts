@@ -6,6 +6,7 @@ import type { ImageMetadata } from 'astro';
 import { APPS } from '../data/apps';
 import { CARDS } from '../data/cards';
 import { CHECKS } from '../data/checks';
+import { CONSOLES as FAULTS } from '../data/faults';
 import { CONSOLES } from '../data/models';
 import { PARTS } from '../data/parts';
 import { getAllEntries, getPage, urlOf, type Section } from '../lib/content';
@@ -35,6 +36,7 @@ export async function GET() {
     which: CONSOLES.flatMap((c) => [c.name, ...c.models.map((m) => m.name)]).join(' '),
     cards: CARDS.map((c) => `${c.name} ${c.takes}`).join(' '),
     parts: PARTS.map((p) => `${p.number} ${p.consoles.join(' ')}`).join(' '),
+    wrong: FAULTS.map((c) => `${c.name} ${c.faults.flatMap((f) => [f.sign, ...f.codes]).join(' ')}`).join(' '),
   };
   for (const app of APPS) {
     if (!app.href || app.soon) continue;

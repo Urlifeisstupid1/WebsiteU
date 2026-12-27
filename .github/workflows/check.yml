@@ -45,6 +45,8 @@ jobs:
 
       - run: pnpm test:parts
 
+      - run: pnpm test:faults
+
       - run: pnpm build
 
       - run: pnpm test:safe

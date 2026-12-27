@@ -1,0 +1,208 @@
+---
+// What's Wrong?: what a console's light, beep or error code means (src/data/faults.ts). The console and sign
+// picked are kept in the address, so an answer can be linked. Without scripts it is the whole list.
+import Page from '../layouts/Page.astro';
+import { CONSOLES } from '../data/faults';
+---
+
+<Page id="wrong" centered>
+  <div class="tool" data-wrong>
+    <p class="safety">Unplug a console before opening anything. Power supplies hold a charge: swap one, never open it.</p>
+    <div data-js hidden>
+      <label>
+        Error code, if it shows one
+        <input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="E74 or CE-34878-0" data-code />
+      </label>
+    </div>
+    <div class="tool-row" role="group" aria-label="Console" data-js data-consoles hidden>
+      {CONSOLES.map((c) => <button type="button" class="tool-chip" data-pick={c.id} aria-pressed="false">{c.name}</button>)}
+    </div>
+    <p class="status" role="status" data-status></p>
+    {
+      CONSOLES.map((c) => (
+        <section data-console={c.id}>
+          <h2>{c.name}</h2>
+          <div class="tool-row signs" role="group" aria-label={`What the ${c.name} does`} data-js hidden>
+            {c.faults.map((f) => (
+              <button type="button" class="tool-chip" data-sign={f.id} aria-pressed="false">
+                {f.sign}
+              </button>
+            ))}
+          </div>
+          <ul>
+            {c.faults.map((f) => (
+              <li class="tool-card" data-fault={f.id}>
+                <h3>{f.sign}</h3>
+                <h4>What it means</h4>
+                <p>{f.means}</p>
+                <h4>Try first</h4>
+                <ol>
+                  {f.try.map((t) => (
+                    <li>{t}</li>
+                  ))}
+                </ol>
+                <h4>Fixing it</h4>
+                <p>{f.fix}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Page>
+
+<script>
+  import { CONSOLES, look } from '../data/faults';
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-wrong]');
+    if (!root) return;
+    const all = <T extends HTMLElement = HTMLElement>(sel: string, from: HTMLElement = root) => [...from.querySelectorAll<T>(sel)];
+    const input = root.querySelector<HTMLInputElement>('[data-code]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    let console = '';
+    let sign = '';
+
+    /** The console and sign in the address. Anything it doesn't know is dropped. */
+    function read() {
+      const [c, s] = location.hash.slice(1).split('/');
+      const found = CONSOLES.find((x) => x.id === c);
+      console = found?.id ?? '';
+      sign = found?.faults.find((f) => f.id === s)?.id ?? '';
+    }
+
+    function show() {
+      const typed = look(input.value);
+      const picked = CONSOLES.find((c) => c.id === console);
+      const fault = picked?.faults.find((f) => f.id === sign);
+      // A typed code takes over until the box is emptied.
+      const shown = new Set(typed.found ? typed.found.map((x) => `${x.console.id}/${x.fault.id}`) : fault ? [`${console}/${sign}`] : []);
+      for (const b of all('[data-pick]')) b.setAttribute('aria-pressed', String(!typed.found && b.dataset.pick === console));
+      for (const section of all('[data-console]')) {
+        const id = section.dataset.console;
+        let any = false;
+        for (const li of all('[data-fault]', section)) {
+          li.hidden = !shown.has(`${id}/${li.dataset.fault}`);
+          any ||= !li.hidden;
+        }
+        const signs = section.querySelector<HTMLElement>('.signs')!;
+        signs.hidden = !!typed.found || id !== console;
+        for (const b of all('[data-sign]', signs)) b.setAttribute('aria-pressed', String(b.dataset.sign === sign));
+        section.hidden = signs.hidden && !any;
+        section.querySelector('h2')!.classList.toggle('sr-only', !typed.found);
+      }
+      const text = typed.found ? typed.text : fault ? `${picked!.name}, ${fault.sign}: ${fault.means}` : picked ? `${picked.name}. Now choose what it does.` : '';
+      // The same words again would have a screen reader say them at every key.
+      if (status.textContent !== text) status.textContent = text;
+      // A picked answer is already on screen below, so its words are for screen readers only.
+      status.classList.toggle('sr-only', !!fault && !typed.found);
+    }
+
+    /** Keeps the address in step, without a new history entry or losing the router's own state. */
+    function save() {
+      history.replaceState(history.state, '', console ? `#${console}${sign && `/${sign}`}` : location.pathname);
+      show();
+    }
+
+    root.addEventListener('click', (e) => {
+      const button = (e.target as HTMLElement).closest('button');
+      if (!button) return;
+      const { pick, sign: chosen } = button.dataset;
+      if (pick) {
+        console = pick;
+        sign = '';
+      } else if (chosen) sign = chosen;
+      else return;
+      input.value = '';
+      save();
+    });
+    input.addEventListener('input', show);
+
+    for (const el of all('[data-js]')) el.hidden = false;
+    read();
+    show();
+    const follow = () => {
+      if (!root.isConnected) return removeEventListener('hashchange', follow);
+      // Other anchors (the skip link) leave the answer alone.
+      if (CONSOLES.some((c) => location.hash.slice(1).split('/')[0] === c.id)) {
+        read();
+        show();
+      }
+    };
+    addEventListener('hashchange', follow);
+  });
+</script>
+
+<style>
+  .safety {
+    margin: 0;
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+  }
+
+  .status {
+    margin: 0;
+    color: var(--color-ink-strong);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  /* Still in the page while empty, so a screen reader hears what is put in it. */
+  .status:empty {
+    margin-block: -0.5rem;
+  }
+
+  h2 {
+    margin: 0 0 0.6rem;
+    color: var(--color-ink-strong);
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  /* A long sign wraps inside its chip. */
+  .signs .tool-chip {
+    text-align: left;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .signs:not([hidden]) + ul:has(li[data-fault]:not([hidden])) {
+    margin-top: 1rem;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--color-ink-strong);
+    font-size: 1.05rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  h4 {
+    margin: 0.75rem 0 0.15rem;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ol {
+    margin: 0;
+    padding-left: 1.2rem;
+    list-style: decimal;
+  }
+
+  section + section {
+    margin-top: 0.5rem;
+  }
+</style>

@@ -32,6 +32,7 @@ const ALL: App[] = [
   { id: 'which', label: 'Which Model Is It?', description: 'Tell which version of a console it is without opening it.', href: '/which/' },
   { id: 'cards', label: 'Right Card', description: 'Which memory card or USB drive a console takes, and how to format it.', href: '/cards/' },
   { id: 'parts', label: 'Lost Parts', description: 'What a loose charger, lead or controller is, from the number on it.', href: '/parts/' },
+  { id: 'wrong', label: "What's Wrong?", description: "What a console's light, beep or error code means, and what to try first.", href: '/wrong/' },
 ];
 
 /** The apps on show: everything not `hidden`. */

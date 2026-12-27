@@ -54,5 +54,7 @@ says('XKW10000000000', 'This is a later kind');
 says('XAE10000000000', "The published lists don't");
 says('XAW1', 'Keep typing');
 says('hello', 'Keep typing');
+says('XAW1007000000O', "That doesn't look right");
+says('XAW100700000001', "That doesn't look right");
 assert.equal(switchSerial('  '), '');
 console.log('ok   which model');

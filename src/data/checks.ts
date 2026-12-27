@@ -11,8 +11,8 @@ export const EVERY = [
 /** The lines above that are written to the buyer, as the buyer would put them to the seller. */
 export const ASK: Record<string, string> = {
   'Ask for a photo of it switched on, taken today.': 'Could you send a photo of it switched on, taken today?',
-  "The seller has signed out of their account, or it's been reset.": "You've signed out of your account, or reset it.",
-  'It goes online. If it says the console is banned, that stays with the console.': "It goes online and isn't banned.",
+  "The seller has signed out of their account, or it's been reset.": "If there's an account on it, you've signed out or reset it.",
+  'It goes online. If it says the console is banned, that stays with the console.': "If it goes online, it isn't banned.",
   "The region is one you're happy with. Older consoles only play games from their own region.": 'Which region is it?',
   'It reads a DVD game and a CD game (the ones with a blue disc). The laser can lose one and keep the other.': 'It reads both a DVD game and a CD game (blue disc).',
   'Ask which model it is. Only some early ones play PS2 games.': 'Which model is it?',

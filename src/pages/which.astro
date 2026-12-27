@@ -104,6 +104,8 @@ import { CONSOLES } from '../data/models';
         for (const b of all('[data-answer]', box)) b.setAttribute('aria-pressed', String(b.dataset.answer === (picks[q.id] ?? '')));
       }
       for (const card of all('[data-model]', section)) card.hidden = !left.some((m) => m.id === card.dataset.model);
+      // Only the original Switch's serial says anything.
+      for (const box of all('.serial', section)) box.hidden = !left.some((m) => m.id === 'v1');
       section.querySelector('[data-count]')!.textContent =
         left.length === 0
           ? "Those answers don't fit any model here. Check one again, or press Not sure on it. A repaired console can have mixed parts."
@@ -144,7 +146,11 @@ import { CONSOLES } from '../data/models';
     });
     root.addEventListener('input', (e) => {
       const input = e.target as HTMLInputElement;
-      if ('serial' in input.dataset) input.closest('.serial')!.querySelector('[data-verdict]')!.textContent = switchSerial(input.value);
+      if (!('serial' in input.dataset)) return;
+      const out = input.closest('.serial')!.querySelector('[data-verdict]')!;
+      const verdict = switchSerial(input.value);
+      // The same words again would have a screen reader say them at every key.
+      if (out.textContent !== verdict) out.textContent = verdict;
     });
 
     for (const el of all('[data-js]')) el.hidden = false;

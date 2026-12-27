@@ -38,7 +38,7 @@ const test = absUrl('/apps/test/');
     <p class="test">On the console already? Open Console Test in its browser: <a href="/apps/test/">{test.replace('https://', '')}</a></p>
     <div class="tool-row foot">
       <p role="status" data-count></p>
-      <button type="button" class="tool-chip" data-seller>Copy for the seller</button>
+      <button type="button" class="tool-chip" data-seller hidden>Copy for the seller</button>
       <button type="reset" class="tool-chip" data-sfx="back">Start again</button>
     </div>
     <textarea data-message aria-label="Message for the seller" rows="10" readonly hidden></textarea>
@@ -65,6 +65,7 @@ const test = absUrl('/apps/test/');
     for (const l of lists) for (const b of boxes(l)) b.checked = !!saved.ticks?.[l.dataset.list!]?.includes(b.value);
 
     const seller = root.querySelector<HTMLButtonElement>('[data-seller]')!;
+    seller.hidden = false;
     const message = root.querySelector('textarea')!;
     const status = root.querySelector('[data-count]')!;
     const chosen = () => lists.find((l) => l.dataset.list === pick.value)!;

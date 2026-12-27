@@ -205,7 +205,7 @@ const nswitch: Model[] = [
     id: 'v1',
     name: 'Original Switch (HAC-001)',
     sold: 'From March 2017',
-    sure: 'HAC-001 with nothing after it. The serial box below says whether it is an early one.',
+    sure: 'HAC-001 with nothing after it. The serial number says whether it is likely an early one.',
     why: ['The early ones can run custom software without being opened or chipped. These are the unpatched ones.', 'Later ones of the same model were fixed at the factory and need a chip.', 'The model number alone does not tell you which: the serial number gives a good idea.'],
   },
   {
@@ -237,7 +237,7 @@ const wii: Model[] = [
     name: 'Original Wii (RVL-001)',
     sold: 'From late 2006',
     sure: 'RVL-001 on the label, with GameCube controller ports under a flap.',
-    why: ['Plays GameCube discs, with GameCube controllers and memory cards.', 'Homebrew runs on it. Older ones can also take a deeper safety net against bricking, which cannot be told from outside.'],
+    why: ['Plays GameCube discs, with GameCube controllers and memory cards.', "Homebrew runs on it. Some older ones can also be better protected from being broken by a bad mod, but you can't tell from outside."],
   },
   {
     id: 'rvl101',

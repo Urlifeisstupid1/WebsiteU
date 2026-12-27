@@ -55,6 +55,8 @@ sound, and waking up and sleeping as you come and go.
   links where it's about. Your Mii opens with a greeting. The lines come from `src/data/plaza.ts`:
   `CHATTER`, `SECTION_TALK`, `WIP_TALK` (said half as often), `WIP_WELCOME` and `JUST_OPENED`, plus
   the site's entries. Each kind gets an equal share of turns.
+- **Slow machines** (`governor.ts`): drops the resolution, or thins the crowd, when the frame rate
+  stays low. `pnpm test:governor` checks it. **Shaking a phone** (`shake.ts`) throws everyone, as X does.
 - **Picture bubbles** come from Plaza Doodles (below). `main.ts` fetches the approved ones from
   `/api/doodles` on load and every 5 minutes. Each shows the drawing, the Plaza Doodles name and
   icon, links to `/apps/doodles/`, and the Mii saying it wears the feeling it was sent with. The

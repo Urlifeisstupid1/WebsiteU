@@ -1,5 +1,5 @@
 ---
-title: "Menu Tweaks: change the 3DS HOME Menu's status bar"
+title: "Menu Tweaks: 3DS status bar changes"
 description: "A homebrew app for modded European 3DS consoles that changes the clock, date, battery and steps on the HOME Menu's status bar."
 date: 2026-12-13
 tags: ["homebrew", "3ds"]

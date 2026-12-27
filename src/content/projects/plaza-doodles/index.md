@@ -16,21 +16,18 @@ coverAlt: "Coburn's Mii with a speech bubble holding a pixel drawing of a smilin
 
 ![The drawing screen: undo, redo, clear and dark mode buttons, three pens and three erasers, and a doodle of a smiling Wii U GamePad with stars.](./draw.webp)
 
-- The page is 320 by 120 pixels, and every pixel is black or white, with nothing in between.
-- There are three pens and three erasers: 1, 3 and 6 pixels wide.
-- On a computer or phone, you see it in a speech bubble over a Mii made up at random before you send it, and pick how they feel about it.
+You get 320 by 120 pixels, each one black or white, with pens and erasers that are 1, 3 or 6 pixels wide. On a computer or phone, you see your drawing in a speech bubble over a random Mii before you send it, and pick how they feel about it.
 
 ## On a 3DS
 
 ![A drawing of a 3DS showing the site's 3DS drawing page, with a finished doodle on the touch screen. Scan the QR code, draw with the stylus, then pick a feeling and send.](./3ds.webp)
 
-The 3DS browser is old and can't run the rest of this site. So it gets a page of its own, written the old way, with the drawing sized to fit the touch screen.
+The 3DS browser is too old to run the rest of this site, so it gets a page of its own, written the old way, with the drawing sized to fit the touch screen.
 
 ## After you press Send
 
 ![The three steps: you send it with no name, email or account; I look at it; and once approved it joins the board and the plaza.](./journey.webp)
 
-- **It's tiny.** A drawing is sent as plain pixels, one bit each, which comes to 4,800 bytes. The site makes the picture.
-- **I check every one.** Nothing shows anywhere until I approve it, on a page only I can sign in to.
-- **There are limits,** so nobody can flood it: 3 an hour and 10 a day each, and 50 waiting in all.
-- **Turned down drawings are deleted** after 7 days. The [Privacy page](/privacy/) has the rest.
+I check every drawing on a page only I can sign in to, and nothing shows anywhere until I approve it. If I turn one down, it's deleted after 7 days. So nobody can flood it, you can send 3 an hour and 10 a day, and it stops taking new ones when 50 are waiting. The [Privacy page](/privacy/) has the rest.
+
+Your browser sends plain pixels instead of a picture file: one bit each, so 4,800 bytes for the whole drawing. The site turns those back into a picture.

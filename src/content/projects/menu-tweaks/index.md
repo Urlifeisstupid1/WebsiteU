@@ -13,7 +13,7 @@ coverAlt: "A drawing of a blue 3DS beside its status bar before and after: the d
 ---
 **A homebrew app for modded 3DS consoles that changes the status bar at the top of the HOME Menu: the one with the clock and battery.**
 
-**It only works on European consoles on system version 11.17.** That covers the 3DS, 2DS, New 3DS and New 2DS, with Luma3DS custom firmware and the Homebrew Launcher. It does not work on US, Japanese or other consoles.
+**It only works on European consoles on system version 11.17.** That covers the 3DS, 2DS, New 3DS and New 2DS, with Luma3DS custom firmware and the Homebrew Launcher. US, Japanese and other consoles won't work.
 
 ## What it can change
 
@@ -32,7 +32,7 @@ The am/pm clock needs a shorter date or none, to make room. A preview on the top
 2. Turn on **Enable game patching** in Luma's settings (hold SELECT while powering on).
 3. Pick the changes, then tap **Save & restart**.
 
-The latest download is 0.3.0. Its release notes call it a pre-release that has had little testing on real hardware. The source code has moved on to 0.4.0, which is not released yet.
+The latest download is 0.3.0. Its release notes call it a pre-release that has had little testing on real hardware. The source code has moved on to 0.4.0, which isn't released yet.
 
 ![A drawing of the app: the top screen previews the status bar, and the bottom screen lists the options with a Save & restart button.](./app.webp)
 
@@ -42,9 +42,9 @@ Turn every option off and save. That removes the patch.
 
 ## How it works
 
-The console's own system files are left as they are. Luma3DS applies patch files from the SD card while the HOME Menu loads, and they live in `sd:/luma/titles/0004003000009802/`. Saving overwrites or removes any `code.ips` or `exheader.bin` already in that folder, so another HOME Menu patch using those names would be lost.
+It leaves the console's own system files as they are. Luma3DS applies patch files from the SD card while the HOME Menu loads, and they live in `sd:/luma/titles/0004003000009802/`. Saving overwrites or removes any `code.ips` or `exheader.bin` already in that folder, so another HOME Menu patch using those names would be lost.
 
-The app does not come with the HOME Menu's layout, text or font files. It reads them from the console and applies its own changes, and it refuses a HOME Menu version it was not made for.
+The app doesn't come with the HOME Menu's layout, text or font files. It reads them from the console and applies its own changes, and it refuses a HOME Menu version it wasn't made for.
 
 ## Credits
 

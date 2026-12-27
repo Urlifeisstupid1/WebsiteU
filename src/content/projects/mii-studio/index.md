@@ -14,25 +14,21 @@ coverAlt: "A Mii QR code card for Coburn's Mii, in front of the same Mii standin
 
 ## What it does
 
-- Reads a Mii QR code from a picture, or live through your camera. It's all done in your browser, so the picture never leaves your device.
-- Shows the Mii in 3D, with a card of what its data says.
-- Makes a QR code that Mii Maker on a 3DS or Wii U can scan.
+Give it a Mii QR code, as a picture or through your camera, and it shows the Mii in 3D with a card of what its data says. Your browser does all the reading, so the picture never leaves your device. Then it can make a QR code for Mii Maker to scan on a 3DS or Wii U.
 
 ## What's in the code
 
 ![A Mii QR code card, and what a code holds: how the Mii looks, its name and maker, where and when it was made, and a seal.](./data.webp)
 
-A Mii is only 96 bytes. That covers every choice made in Mii Maker, plus its name, who made it, and which console it came from.
+A Mii is only 96 bytes, and that covers every choice made in Mii Maker, its name, who made it and which console it came from.
 
 ## The tricky part
 
-The code is encrypted, and it ends with a seal: 16 bytes worked out from everything before them. To make a code that a console will scan, the seal has to be right.
-
-The catch is that Nintendo's seal also covers 8 empty bytes that aren't in the code itself. Once those were counted, my codes matched the consoles' byte for byte.
+Nintendo encrypts the code and ends it with a seal: 16 bytes worked out from everything before them. The catch is that the seal also covers 8 empty bytes that aren't in the code itself. Once those were counted, my codes matched the consoles' byte for byte.
 
 ## From one Mii to a crowd
 
-The [plaza](/) uses the same Miis, more than a hundred at a time on a computer, which is a lot to draw. So each head is photographed from 12 angles as the plaza loads. Miis far away use the flat photo that fits best, and the real 3D head comes back when you get close.
+The [plaza](/) uses the same Miis, more than a hundred at a time on a computer, which is a lot to draw, so it photographs each head from 12 angles as it loads. Miis far away use whichever flat photo fits best, and the real 3D head comes back when you get close.
 
 If a device still struggles, the plaza lowers its resolution and sends a few Miis home.
 

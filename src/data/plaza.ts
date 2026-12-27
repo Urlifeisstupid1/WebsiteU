@@ -377,8 +377,8 @@ export const SHAKING = {
 export const JUST_OPENED: Record<string, string[]> = {
   '/apps/': [
     'Shelf Care is open! Even consoles need a nap.',
-    'When did you last charge your GamePad? Shelf Care is asking.',
-    'My Game Boy still has batteries from last time in it. Oh no.',
+    'Selling a console? Clean Slate keeps your account and saves yours.',
+    'I wiped my old console before I sold it. Twice, to be sure.',
   ],
 };
 

@@ -1,0 +1,147 @@
+---
+// Advice by console: a row of consoles that picks whose card shows, each line with its kind's icon, then what
+// goes for any console (the default slot). Without scripts, every console is listed. `steps` numbers the lines.
+import HugeIcon from './ui/HugeIcon.astro';
+
+interface Props {
+  consoles: { name: string; lines: [kind: string, text: string][] }[];
+  kinds: Record<string, { label: string; icon: Parameters<typeof HugeIcon>[0]['icon']; color: 'green' | 'orange' | 'blue' | 'purple' | 'teal' | 'red' }>;
+  steps?: boolean;
+}
+
+const { consoles, kinds, steps = false } = Astro.props;
+const List = steps ? 'ol' : 'ul';
+---
+
+<div class="tool" data-advice>
+  <div class="tool-row consoles" role="group" aria-label="Console" data-picks hidden>
+    {consoles.map((c, i) => <button type="button" class="tool-chip" aria-pressed={i === 0 ? 'true' : 'false'}>{c.name}</button>)}
+  </div>
+  <div class="list" aria-live="polite">
+    {
+      consoles.map((c) => (
+        <section class="tool-card">
+          <h2>{c.name}</h2>
+          <List class="lines" role="list">
+            {c.lines.map(([kind, text], i) => (
+              <li class="line">
+                <span class={`mark is-${kinds[kind].color}`}>
+                  <HugeIcon icon={kinds[kind].icon} size={22} strokeWidth={2} />
+                </span>
+                <div>
+                  <h3>{steps && `${i + 1}. `}{kinds[kind].label}</h3>
+                  <p>{text}</p>
+                </div>
+              </li>
+            ))}
+          </List>
+        </section>
+      ))
+    }
+  </div>
+  <section class="any">
+    <h2>Any console</h2>
+    <slot />
+  </section>
+</div>
+
+<script>
+  import { pickCard } from '../scripts/pick-card';
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector('[data-advice]');
+    if (root) pickCard(root);
+  });
+</script>
+
+<style>
+  .list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  h2 {
+    margin: 0 0 0.6rem;
+    color: var(--color-ink-strong);
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  .lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.85rem;
+    padding: 0.8rem 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .line:last-child {
+    padding-bottom: 0.2rem;
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.28), transparent 52%) var(--mark);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+    color: #fff;
+  }
+
+  .is-green {
+    --mark: #3f8a2b;
+  }
+
+  .is-orange {
+    --mark: #c25a12;
+  }
+
+  .is-blue {
+    --mark: #1f74c9;
+  }
+
+  .is-purple {
+    --mark: #6a45cc;
+  }
+
+  .is-teal {
+    --mark: #14807a;
+  }
+
+  .is-red {
+    --mark: #cf3a45;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--color-ink-strong);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0.15rem 0 0;
+  }
+
+  .any {
+    margin-top: 1rem;
+  }
+
+  .any :global(ul) {
+    margin: 0;
+    padding-left: 1.2rem;
+    list-style: disc;
+  }
+
+  .any :global(li + li) {
+    margin-top: 0.5rem;
+  }
+</style>

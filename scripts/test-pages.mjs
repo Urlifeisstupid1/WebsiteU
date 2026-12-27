@@ -121,8 +121,8 @@ await page.keyboard.press('b');
 await page.waitForTimeout(600);
 check('B closes a photo and stays in its album', page.url().endsWith('/gallery/game-photography/') && !(await page.evaluate(() => !!document.querySelector('dialog[open]'))));
 
-// Right Card and Shelf Care: one console at a time (scripts/pick-card.ts).
-for (const path of ['/cards/', '/care/']) {
+// Right Card, Shelf Care and Clean Slate: one console at a time (scripts/pick-card.ts).
+for (const path of ['/cards/', '/care/', '/wipe/']) {
   await page.goto(`${BASE}${path}`);
   await page.locator('[data-picks] button:not([aria-hidden])').nth(2).click();
   const shown = await page.$$eval('.tool-card:not([hidden]) h2', (all) => all.map((h) => h.textContent));

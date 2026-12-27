@@ -11,15 +11,6 @@ export interface Care {
   lines: [Kind, string][];
 }
 
-export const KINDS: Record<Kind, string> = {
-  charge: 'Keep it charged',
-  batteries: 'Take the batteries out',
-  clock: 'Clock battery',
-  saves: 'Look after your saves',
-  update: 'Before it goes away',
-  watch: 'Watch out',
-};
-
 export const CARE: Care[] = [
   {
     name: 'Wii U',

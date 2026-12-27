@@ -139,9 +139,9 @@ and its page is in `SHUT` in `src/site.ts`, which keeps it shut after the site o
   what to try first and whether it is worth repairing. The whole list is in the page and the script shows
   the console and sign picked (kept in the address) or the code typed. Keep to what a maker's support page
   or two repair sources say; where only one does, say that people report it. `pnpm test:faults` checks the entries and the matching.
-- **Shelf Care** (`/care/`, `src/data/care.ts`): what to do before a console is stored. The same row of
-  consoles as Right Card (`src/scripts/pick-card.ts`), with an icon for each kind of advice. The same rule
-  on sources as What's Wrong?.
+- **Shelf Care** (`/care/`, `src/data/care.ts`) and **Clean Slate** (`/wipe/`, `src/data/wipe.ts`): what to do
+  before a console is stored, and before it's sold. Both are drawn by `src/components/ConsoleAdvice.astro`, with
+  the same row of consoles as Right Card (`src/scripts/pick-card.ts`). The same rule on sources as What's Wrong?.
 - **Photo Mode** (`/photo/`, `src/pages/photo.astro`, `src/components/plaza/photo.ts`): the plaza itself
   with a camera to fly. `Base.astro`'s `photo` leaves the router out, so it always loads afresh and never
   shares the home page's plaza. `main.ts` takes its view from it, and passes no time to the crowd while

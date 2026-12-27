@@ -1,0 +1,30 @@
+---
+// Clean Slate: what to do before a console is sold (src/data/wipe.ts).
+import { Alert02Icon, CdIcon, EraserIcon, FloppyDiskIcon, UserRemove01Icon } from '@hugeicons/core-free-icons';
+import ConsoleAdvice from '../components/ConsoleAdvice.astro';
+import MoreTools from '../components/MoreTools.astro';
+import Page from '../layouts/Page.astro';
+import { WIPE, type Kind } from '../data/wipe';
+
+const KINDS = {
+  save: { label: 'Save what you want', icon: FloppyDiskIcon, color: 'purple' },
+  account: { label: 'Take your account off', icon: UserRemove01Icon, color: 'blue' },
+  out: { label: 'Take things out', icon: CdIcon, color: 'orange' },
+  reset: { label: 'Wipe it', icon: EraserIcon, color: 'teal' },
+  watch: { label: 'Watch out', icon: Alert02Icon, color: 'red' },
+} as const satisfies Record<Kind, unknown>;
+---
+
+<Page id="wipe" centered>
+  <ConsoleAdvice consoles={WIPE} kinds={KINDS} steps>
+    <ul>
+      <li><strong>Wiping a console can't be undone.</strong> Check your backup is there first.</li>
+      <li>It may ask for a parental controls PIN, so find it before you start.</li>
+      <li>Already sold it? Change your password. Sony lets you deactivate every PlayStation at once online, once every six months, and Nintendo lets you deregister a Switch at ec.nintendo.com/my, once a year.</li>
+      <li>Not listed? It has no account to take off, but memory cards and games still hold your saves.</li>
+      <li>If it's modded, look up how to put it back to normal first. These steps are for consoles that aren't.</li>
+      <li>Menus move about with updates. If yours looks different, the maker's support site has the latest.</li>
+    </ul>
+  </ConsoleAdvice>
+  <MoreTools />
+</Page>

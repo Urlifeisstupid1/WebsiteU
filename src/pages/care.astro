@@ -1,143 +1,29 @@
 ---
-// Shelf Care: what to do before a console is stored (src/data/care.ts). Without scripts, every console is listed.
+// Shelf Care: what to do before a console is stored (src/data/care.ts).
 import { Alert02Icon, BatteryCharging01Icon, BatteryEmptyIcon, Clock01Icon, FloppyDiskIcon, PackageIcon } from '@hugeicons/core-free-icons';
-import HugeIcon from '../components/ui/HugeIcon.astro';
+import ConsoleAdvice from '../components/ConsoleAdvice.astro';
 import MoreTools from '../components/MoreTools.astro';
 import Page from '../layouts/Page.astro';
-import { CARE, KINDS } from '../data/care';
+import { CARE, type Kind } from '../data/care';
 
-const ICONS = { charge: BatteryCharging01Icon, batteries: BatteryEmptyIcon, clock: Clock01Icon, saves: FloppyDiskIcon, update: PackageIcon, watch: Alert02Icon };
+const KINDS = {
+  charge: { label: 'Keep it charged', icon: BatteryCharging01Icon, color: 'green' },
+  batteries: { label: 'Take the batteries out', icon: BatteryEmptyIcon, color: 'orange' },
+  clock: { label: 'Clock battery', icon: Clock01Icon, color: 'blue' },
+  saves: { label: 'Look after your saves', icon: FloppyDiskIcon, color: 'purple' },
+  update: { label: 'Before it goes away', icon: PackageIcon, color: 'teal' },
+  watch: { label: 'Watch out', icon: Alert02Icon, color: 'red' },
+} as const satisfies Record<Kind, unknown>;
 ---
 
 <Page id="care" centered>
-  <div class="tool" data-care>
-    <div class="tool-row consoles" role="group" aria-label="Console" data-picks hidden>
-      {CARE.map((c, i) => <button type="button" class="tool-chip" aria-pressed={i === 0 ? 'true' : 'false'}>{c.name}</button>)}
-    </div>
-    <div class="list" aria-live="polite">
-      {
-        CARE.map((c) => (
-          <section class="tool-card">
-            <h2>{c.name}</h2>
-            {c.lines.map(([kind, text]) => (
-              <div class="line">
-                <span class={`mark is-${kind}`}>
-                  <HugeIcon icon={ICONS[kind]} size={22} strokeWidth={2} />
-                </span>
-                <div>
-                  <h3>{KINDS[kind]}</h3>
-                  <p>{text}</p>
-                </div>
-              </div>
-            ))}
-          </section>
-        ))
-      }
-    </div>
-    <section class="any">
-      <h2>Any console</h2>
-      <ul>
-        <li>Keep it somewhere dry, away from dust, heat and direct sunlight. Sunlight and heat can turn old plastic yellow and brittle.</li>
-        <li>Keep discs in their cases.</li>
-        <li>If it comes in from the cold, let any damp dry out before you turn it on.</li>
-        <li><strong>If a battery has swollen, stop using it and don't charge it.</strong> Have it taken out, and never press on it or pierce it.</li>
-      </ul>
-    </section>
-  </div>
+  <ConsoleAdvice consoles={CARE} kinds={KINDS}>
+    <ul>
+      <li>Keep it somewhere dry, away from dust, heat and direct sunlight. Sunlight and heat can turn old plastic yellow and brittle.</li>
+      <li>Keep discs in their cases.</li>
+      <li>If it comes in from the cold, let any damp dry out before you turn it on.</li>
+      <li><strong>If a battery has swollen, stop using it and don't charge it.</strong> Have it taken out, and never press on it or pierce it.</li>
+    </ul>
+  </ConsoleAdvice>
   <MoreTools />
 </Page>
-
-<script>
-  import { pickCard } from '../scripts/pick-card';
-
-  document.addEventListener('astro:page-load', () => {
-    const root = document.querySelector('[data-care]');
-    if (root) pickCard(root);
-  });
-</script>
-
-<style>
-  .list {
-    display: grid;
-    gap: 1rem;
-  }
-
-  h2 {
-    margin: 0 0 0.6rem;
-    color: var(--color-ink-strong);
-    font-size: 1.25rem;
-    font-weight: 800;
-  }
-
-  .line {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.85rem;
-    padding: 0.8rem 0;
-    border-top: 1px solid var(--color-line);
-  }
-
-  .line:last-child {
-    padding-bottom: 0.2rem;
-  }
-
-  .mark {
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 13px;
-    background: linear-gradient(to bottom, rgb(255 255 255 / 0.28), transparent 52%) var(--mark);
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
-    color: #fff;
-  }
-
-  .is-charge {
-    --mark: #3f8a2b;
-  }
-
-  .is-batteries {
-    --mark: #c25a12;
-  }
-
-  .is-clock {
-    --mark: #1f74c9;
-  }
-
-  .is-saves {
-    --mark: #6a45cc;
-  }
-
-  .is-update {
-    --mark: #14807a;
-  }
-
-  .is-watch {
-    --mark: #cf3a45;
-  }
-
-  h3 {
-    margin: 0;
-    color: var(--color-ink-strong);
-    font-size: 1rem;
-    font-weight: 700;
-  }
-
-  p {
-    margin: 0.15rem 0 0;
-  }
-
-  .any {
-    margin-top: 1rem;
-  }
-
-  ul {
-    margin: 0;
-    padding-left: 1.2rem;
-    list-style: disc;
-  }
-
-  li + li {
-    margin-top: 0.5rem;
-  }
-</style>

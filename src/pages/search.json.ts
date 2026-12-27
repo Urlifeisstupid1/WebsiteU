@@ -10,6 +10,7 @@ import { CHECKS } from '../data/checks';
 import { CONSOLES as FAULTS } from '../data/faults';
 import { CONSOLES } from '../data/models';
 import { PARTS } from '../data/parts';
+import { WIPE } from '../data/wipe';
 import { getAllEntries, getPage, urlOf, type Section } from '../lib/content';
 import { ALBUMS } from '../lib/gallery';
 import type { SearchItem, SearchKind } from '../lib/search';
@@ -37,6 +38,7 @@ export async function GET() {
     which: CONSOLES.flatMap((c) => [c.name, ...c.models.map((m) => m.name)]).join(' '),
     cards: CARDS.map((c) => `${c.name} ${c.takes}`).join(' '),
     care: CARE.map((c) => c.name).join(' '),
+    wipe: `reset format erase sell ${WIPE.map((c) => c.name).join(' ')}`,
     parts: PARTS.map((p) => `${p.number} ${p.consoles.join(' ')}`).join(' '),
     wrong: FAULTS.map((c) => `${c.name} ${c.faults.flatMap((f) => [f.sign, ...f.codes]).join(' ')}`).join(' '),
   };

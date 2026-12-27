@@ -237,7 +237,7 @@ check('the console it remembers goes along too', await one.waitForURL((url) => u
 
 // Large text on a small screen.
 await one.setViewportSize({ width: 320, height: 640 });
-for (const path of ['/parts/', '/wipe/', '/wipe/#xbox-one', '/checker/', '/care/', '/cards/', '/which/', '/wrong/']) {
+for (const path of ['/parts/', '/wipe/', '/wipe/#xbox-one', '/checker/', '/care/', '/cards/', '/which/', '/wrong/', '/cv/']) {
   await one.goto(`${BASE}${path}`);
   await one.addStyleTag({ content: 'html { font-size: 200% !important }' });
   const wide = await one.evaluate(() => document.documentElement.scrollWidth);

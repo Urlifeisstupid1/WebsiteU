@@ -141,8 +141,6 @@
   /* The small tools' shared furniture (/booth/, /checker/): a stack of rows, pill chips that press in, and a
      white card. */
   .tool {
-    /* Long part numbers and addresses, on a small screen with large text. */
-    overflow-wrap: anywhere;
     display: grid;
     gap: 1rem;
     margin-top: 1.25rem;
@@ -731,6 +729,14 @@
   .col-body {
     flex: 1;
     padding: calc(var(--bezel-top) + 48px) var(--col-pad) 0;
+    /* Long words and addresses, on a small screen with large text. */
+    overflow-wrap: anywhere;
+  }
+
+  /* But never a title, or the name on About and the CV.
+     shortcut: a long one still sticks out with text at double size on a 320px phone, size them by the screen if anyone meets it. */
+  .col-body :is(h1, .name) {
+    overflow-wrap: normal;
   }
 
   /* A page's title, its frosted-glass section tile, and the line under it. */

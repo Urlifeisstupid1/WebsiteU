@@ -1,0 +1,256 @@
+---
+// Which Model Is It?: questions that narrow down a console's revision (src/data/models.ts). The answers
+// are kept in the address, so a result can be linked. Without JavaScript it is a list of every model.
+import Page from '../layouts/Page.astro';
+import { CONSOLES } from '../data/models';
+---
+
+<Page id="which" centered>
+  <div class="tool" data-which>
+    <div class="tool-row" role="group" aria-label="Console" data-js hidden>
+      {CONSOLES.map((c) => <button type="button" class="tool-chip" data-pick={c.id}>{c.name}</button>)}
+    </div>
+    {
+      CONSOLES.map((c) => (
+        <section data-console={c.id}>
+          <h2>{c.name}</h2>
+          <div class="questions" data-js hidden>
+            {c.questions.map((q) => (
+              <fieldset class="tool-card" data-question={q.id}>
+                <legend>{q.ask}</legend>
+                <p>{q.where}</p>
+                <div class="tool-row">
+                  {q.answers.map((a) => (
+                    <button type="button" class="tool-chip" data-answer={a.id} aria-pressed="false">
+                      {a.label}
+                    </button>
+                  ))}
+                  <button type="button" class="tool-chip" data-answer="" aria-pressed="true">
+                    Not sure
+                  </button>
+                </div>
+              </fieldset>
+            ))}
+          </div>
+          {c.id === 'switch' && (
+            <div class="tool-card serial" data-js hidden>
+              <label>
+                Serial number (for the original HAC-001)
+                <input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XAW1..." aria-describedby="serial-note" data-serial />
+              </label>
+              <p id="serial-note">It stays on this page: it isn't saved, sent or put in the address. It's on the bottom edge of the console, or on the box. The result is a guide from community lists, not a guarantee.</p>
+              <p role="status" class="result" data-verdict />
+            </div>
+          )}
+          <p role="status" class="result" data-count />
+          <ul class="models">
+            {c.models.map((m) => (
+              <li class="tool-card" data-model={m.id}>
+                <h3>{m.name}</h3>
+                <p class="sold">Sold: {m.sold}</p>
+                <p>
+                  <strong>How to be sure:</strong> {m.sure}
+                </p>
+                <p>
+                  <strong>Why it matters:</strong>
+                </p>
+                <ul>
+                  {m.why.map((w) => (
+                    <li>{w}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    <button type="button" class="tool-chip again" data-again data-sfx="back" data-js hidden>Start again</button>
+  </div>
+</Page>
+
+<script>
+  import { CONSOLES, narrow } from '../data/models';
+  import { switchSerial } from '../lib/switch-serial';
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-which]');
+    if (!root) return;
+    const all = <T extends HTMLElement = HTMLElement>(sel: string, from: HTMLElement = root) => [...from.querySelectorAll<T>(sel)];
+    let current = CONSOLES[0];
+    let picks: Record<string, string> = {};
+
+    /** The console and answers in the address. Anything it doesn't know is dropped. */
+    function read() {
+      const params = new URLSearchParams(location.hash.slice(1));
+      current = CONSOLES.find((c) => c.id === params.get('console')) ?? CONSOLES[0];
+      picks = {};
+      for (const q of current.questions) if (q.answers.some((a) => a.id === params.get(q.id))) picks[q.id] = params.get(q.id)!;
+    }
+
+    function show() {
+      const left = narrow(current, picks);
+      for (const b of all('[data-pick]')) b.setAttribute('aria-pressed', String(b.dataset.pick === current.id));
+      for (const section of all('[data-console]')) section.hidden = section.dataset.console !== current.id;
+      const section = root!.querySelector<HTMLElement>(`[data-console="${current.id}"]`)!;
+      for (const box of all('[data-question]', section)) {
+        const q = current.questions.find((q) => q.id === box.dataset.question)!;
+        // Asked only while it can still split what's left. An answered one stays, to be changed, and so does the one in use.
+        const splits = q.answers.some((a) => {
+          const fits = left.filter((m) => a.models.includes(m.id)).length;
+          return fits > 0 && fits < left.length;
+        });
+        box.hidden = !splits && !picks[q.id] && !box.contains(document.activeElement);
+        for (const b of all('[data-answer]', box)) b.setAttribute('aria-pressed', String(b.dataset.answer === (picks[q.id] ?? '')));
+      }
+      for (const card of all('[data-model]', section)) card.hidden = !left.some((m) => m.id === card.dataset.model);
+      section.querySelector('[data-count]')!.textContent =
+        left.length === 0
+          ? "Those answers don't fit any model here. Check one again, or press Not sure on it. A repaired console can have mixed parts."
+          : left.length === 1
+            ? `That leaves one: ${left[0].name}.`
+            : `${left.length} models still possible.`;
+    }
+
+    /** Keeps the address in step, without a new history entry or losing the router's own state. */
+    function save() {
+      const params = new URLSearchParams({ console: current.id, ...picks });
+      history.replaceState(history.state, '', `#${params}`);
+      show();
+    }
+
+    function forget() {
+      picks = {};
+      for (const input of all<HTMLInputElement>('[data-serial]')) input.value = '';
+      for (const out of all('[data-verdict]')) out.textContent = '';
+    }
+
+    root.addEventListener('click', (e) => {
+      const button = (e.target as HTMLElement).closest('button');
+      if (!button) return;
+      if (button.dataset.pick) {
+        forget();
+        current = CONSOLES.find((c) => c.id === button.dataset.pick)!;
+        save();
+      } else if (button.dataset.answer !== undefined) {
+        const id = button.closest<HTMLElement>('[data-question]')!.dataset.question!;
+        if (button.dataset.answer) picks[id] = button.dataset.answer;
+        else delete picks[id];
+        save();
+      } else if ('again' in button.dataset) {
+        forget();
+        save();
+      }
+    });
+    root.addEventListener('input', (e) => {
+      const input = e.target as HTMLInputElement;
+      if ('serial' in input.dataset) input.closest('.serial')!.querySelector('[data-verdict]')!.textContent = switchSerial(input.value);
+    });
+
+    for (const el of all('[data-js]')) el.hidden = false;
+    for (const h of all('[data-console] > h2')) h.classList.add('sr-only');
+    read();
+    show();
+    const follow = () => {
+      if (!root.isConnected) return removeEventListener('hashchange', follow);
+      // Other anchors (the skip link) leave the answers alone.
+      if (location.hash.startsWith('#console=')) {
+        read();
+        show();
+      }
+    };
+    addEventListener('hashchange', follow);
+  });
+</script>
+
+<style>
+  h2 {
+    margin: 0 0 0.75rem;
+    color: var(--color-ink-strong);
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  .questions {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  /* A floated legend sits inside the card, not on its edge. */
+  legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    color: var(--color-ink-strong);
+    font-weight: 700;
+  }
+
+  legend + p {
+    clear: both;
+  }
+
+  p {
+    margin: 0.25rem 0 0.6rem;
+  }
+
+  fieldset p,
+  .serial p,
+  .sold {
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+  }
+
+  .serial {
+    margin-top: 0.75rem;
+  }
+
+  .serial .result {
+    margin-bottom: 0;
+  }
+
+  .result {
+    margin-block: 1rem 0.75rem;
+    color: var(--color-ink-strong);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .result:empty {
+    margin: 0;
+  }
+
+  .models {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--color-ink-strong);
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .models ul {
+    margin: -0.35rem 0 0;
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
+
+  section + section {
+    margin-top: 1.5rem;
+  }
+
+  .again {
+    justify-self: center;
+  }
+</style>

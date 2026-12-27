@@ -11,5 +11,6 @@ export const TILES: Record<string, CubeStyle> = {
   '/booth/': { icon: 'smile', colors: ['#ff8fb1', '#e23f73'] },
   '/photo/': { icon: 'camera', colors: ['#8fa8ff', '#4a5fd0'] },
   '/checker/': { icon: 'doc', colors: ['#5fc886', '#237d45'] },
+  '/which/': { icon: 'doc', colors: ['#ffa45c', '#d4621a'] },
   '/apps/doodles/': { icon: 'pencil', colors: ['#6fe0d6', '#1aa39a'] },
 };

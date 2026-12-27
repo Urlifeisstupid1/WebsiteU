@@ -41,6 +41,8 @@ jobs:
 
       - run: pnpm test:governor
 
+      - run: pnpm test:models
+
       - run: pnpm build
 
       - run: pnpm test:safe

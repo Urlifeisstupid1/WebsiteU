@@ -51,7 +51,7 @@ async function fetchAll(slug: string): Promise<Photo[]> {
   return photos.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
 }
 
-/** An album's photos, asked for once per page view. */
+/** An album's photos, asked for once a visit, so an album opens at once from the menu. */
 const asked = new Map<string, Promise<Photo[]>>();
 export function photosOf(slug: string): Promise<Photo[]> {
   let p = asked.get(slug);

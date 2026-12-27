@@ -112,8 +112,9 @@ function start() {
   };
   check();
   // Moving to another page, or the plaza giving up (no WebGL, a failed load), lets the card rise.
+  // Watched from the root: the router swaps the body for a new one.
   document.addEventListener('astro:page-load', check);
-  new MutationObserver(check).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-state'] });
+  new MutationObserver(check).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['data-state'] });
   // The announcement's own `date` coming round while the page stays open.
   window.setInterval(check, 60_000);
 }

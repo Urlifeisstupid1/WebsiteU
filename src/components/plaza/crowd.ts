@@ -804,9 +804,10 @@ export class Crowd {
     for (const m of this.miis) {
       if (m.friend || m.gone || m.act === 'leave') continue;
       const keep = moved && m.act !== 'away';
-      if (m.stage) {
-        m.tx = this.djAt.x + m.stage.x;
-        m.tz = this.djAt.z + m.stage.z;
+      const place = m.stage ?? (m.act === 'fan' ? FANS.places[m.fan] : null);
+      if (place) {
+        m.tx = this.djAt.x + place.x;
+        m.tz = this.djAt.z + place.z;
         if (!keep) {
           m.x = m.tx;
           m.z = m.tz;
@@ -815,7 +816,8 @@ export class Crowd {
         continue;
       }
       this.claim(m, this.nearest(m.home, keep ? m.x : null, keep ? m.z : null));
-      if (!keep) {
+      // Anyone still waiting to run in keeps waiting out in the haze.
+      if (!keep && !(m.act === 'away' && m.at < Infinity)) {
         m.x = m.tx;
         m.z = m.tz;
         m.yaw = m.face;
@@ -1145,11 +1147,6 @@ export class Crowd {
   /** Who Mii `i` is, if it has a name. */
   who(i: number) {
     return this.miis[i].who;
-  }
-
-  /** Whether Mii `i` is being held. */
-  held(i: number) {
-    return this.miis[i].act === 'held';
   }
 
   /**

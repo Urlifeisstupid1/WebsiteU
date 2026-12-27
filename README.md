@@ -21,6 +21,7 @@ pnpm test:shut      # the Worker keeps shut pages shut, on a made-up site
 pnpm test:radio     # the Music app's radio, against a made-up YouTube
 pnpm test:nearest   # what the 404 page suggests
 pnpm test:governor  # the plaza keeps up on slow machines, on made-up frame rates
+pnpm test:rotation  # the plaza's bubbles don't repeat too soon
 pnpm test:models    # Which Model Is It?: every model can be found, and the Switch serial bands
 pnpm test:loop      # The row of consoles that loops on a phone
 pnpm test:parts     # Lost Parts: no number twice, and what typed numbers answer

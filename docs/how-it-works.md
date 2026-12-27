@@ -261,6 +261,7 @@ added since the last visit, and your Mii's greeting says what's new.
 - `pnpm test:radio` (`scripts/test-radio.mjs`): checks the Music app's radio against a made-up YouTube:
   pausing, broken videos, the end of the mix and a slow connection.
 - `pnpm test:nearest` (`scripts/test-nearest.mjs`): checks what the 404 page suggests (`src/lib/nearest.ts`).
+- `pnpm test:rotation` (`scripts/test-rotation.mjs`): checks that the plaza's bubbles say everything of a kind before any of it again.
 - `pnpm test:miis-sent` (`scripts/test-miis-sent.mjs`): after `pnpm build`, checks what's kept of a
   suggested Mii and `worker/miis.js`, as `test:doodles` does.
 - `pnpm test:suggest` (`scripts/test-suggest.mjs`): after `pnpm build`, opens the Mii Studio's Suggest

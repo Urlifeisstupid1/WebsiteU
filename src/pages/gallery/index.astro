@@ -74,8 +74,11 @@ const hello = `${ALBUMS.length} albums. Point at one to see what's in it.`;
     const albums = [...grid.querySelectorAll<HTMLElement>('.album')];
     const counts = albums.map(async (a) => {
       const slug = a.dataset.slug!;
-      const [photos] = await Promise.all([photosOf(slug), afterPageChange()]);
       const cells = a.querySelectorAll<HTMLElement>('.cell');
+      const [photos] = await Promise.all([photosOf(slug), afterPageChange()]).catch((err: unknown) => {
+        cells.forEach((cell) => cell.classList.replace('skel', 'gap'));
+        throw err;
+      });
       cells.forEach((cell, i) => {
         const p = photos[i];
         if (p) picture(smallUrl(slug, p), '', cell);
@@ -94,7 +97,6 @@ const hello = `${ALBUMS.length} albums. Point at one to see what's in it.`;
       if (done.every((d) => d.status === 'rejected')) {
         title.textContent = 'Photos are taking a nap!';
         text.textContent = "They couldn't be fetched just now. Try again in a little while.";
-        grid.querySelectorAll('.cell.skel').forEach((c) => c.classList.replace('skel', 'gap'));
       } else text.textContent = `${albums.length} albums and ${total} photos. Point at one to see what's in it.`;
     });
   });

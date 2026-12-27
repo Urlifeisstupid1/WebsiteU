@@ -344,12 +344,13 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   const GENERIC = ['chatter', 'wip', 'picture'];
   /** Approved Plaza Doodles, fetched once the plaza is up: pictures too (`doodles` below). */
   let doodled: PlazaPost[] = [];
-  const total = (kind: string) => data.posts.filter((p) => p.kind === kind).length + (kind === 'picture' ? doodled.length : 0);
+  // Counted by text, as `said` is: two doodles from the same minute read the same.
+  const total = (kind: string) => new Set([...data.posts, ...doodled].filter((p) => p.kind === kind).map((p) => p.text)).size;
   let said: Record<string, string[]> = {};
   try {
     said = JSON.parse(sessionStorage.getItem(SAID) ?? '{}') ?? {};
   } catch {}
-  for (const kind of GENERIC) if (!Array.isArray(said[kind]) || said[kind].length >= total(kind)) said[kind] = [];
+  for (const kind of GENERIC) if (!Array.isArray(said[kind])) said[kind] = [];
   const bubbles = new Bubbles(
     bubbleLayer,
     data.posts,
@@ -398,8 +399,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   bubbles.onSay = (post) => {
     announcementSaid(post);
     const kind = post.kind;
-    if (kind && GENERIC.includes(kind) && !said[kind].includes(post.text)) {
-      said[kind].push(post.text);
+    if (kind && GENERIC.includes(kind)) {
+      if (!said[kind].includes(post.text)) said[kind].push(post.text);
       // All of a kind said: its next round starts, in memory and here alike.
       if (said[kind].length >= total(kind)) said[kind] = [];
       try {

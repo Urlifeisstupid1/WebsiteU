@@ -626,8 +626,4 @@ export class Cubes {
     _v2.set(HALF * mesh.scale.x, 0, 0).applyQuaternion(camera.quaternion).add(mesh.position).project(camera);
     return { x, y, r: Math.abs((_v2.x + 1) * 0.5 * w - x), visible: mesh.visible && _v.z > -1 && _v.z < 1 && this.items[i].mesh.material.uniforms.uShow.value > 0.9 };
   }
-
-  position(i: number, out: THREE.Vector3) {
-    return out.copy(this.items[i].mesh.position);
-  }
 }

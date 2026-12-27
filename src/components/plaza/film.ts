@@ -53,11 +53,6 @@ export class Film {
     this.at.top = r.top;
   }
 
-  /** The video is showing, or fading. */
-  get shown() {
-    return this.level > 0;
-  }
-
   /** Each step. `on`: the plaza is up, with its blocks out. */
   tick(dt: number, on: boolean) {
     const t = performance.now() / 1000;

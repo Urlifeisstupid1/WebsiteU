@@ -23,15 +23,19 @@ export class Rotation<T> {
   constructor(
     private kindOf: (item: T) => string,
     items: T[] = [],
-    /** Items already had (an earlier visit in this tab): left out of the first deal, back in from the next. */
-    had: (item: T) => boolean = () => false,
+    /** Items already had (in this tab): left out of the first deal, and the first after `set`, back in from the next. */
+    private had: (item: T) => boolean = () => false,
     /** Kinds that come up less often: in every other round rather than every one. */
     private rare: ReadonlySet<string> = new Set(),
     /** The chance each kind has of being in a round (0 to 1): below 1, it sits some out and comes up less. */
     private chance: (kind: string) => number = () => 1,
   ) {
     for (const item of items) this.add(item);
-    for (const g of this.groups.values()) g.left = g.left.filter((item) => !had(item));
+    for (const g of this.groups.values()) this.leaveOut(g);
+  }
+
+  private leaveOut(g: Group<T>) {
+    g.left = g.left.filter((item) => !this.had(item));
   }
 
   /** Puts `item` in with the others of its kind, or `first`, next of all. */
@@ -50,6 +54,8 @@ export class Rotation<T> {
     this.ahead = this.ahead.filter((item) => this.kindOf(item) !== kind);
     if (this.current && this.kindOf(this.current) === kind) this.current = null;
     for (const item of items) this.add(item);
+    const g = this.groups.get(kind);
+    if (g) this.leaveOut(g);
   }
 
   /** What comes next, without taking it; null when there is nothing. */

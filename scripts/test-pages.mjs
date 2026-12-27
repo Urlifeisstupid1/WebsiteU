@@ -121,6 +121,14 @@ await page.keyboard.press('b');
 await page.waitForTimeout(600);
 check('B closes a photo and stays in its album', page.url().endsWith('/gallery/game-photography/') && !(await page.evaluate(() => !!document.querySelector('dialog[open]'))));
 
+// One album that can't be fetched, among others that can.
+const broken = await browser.newPage();
+await broken.route('**/api/gallery/**', (route) => (route.request().url().includes('game-photography') ? route.fulfill({ status: 502 }) : route.fulfill({ json: { photos: [] } })));
+await broken.goto(`${BASE}/gallery/`);
+await broken.waitForFunction(() => document.querySelector('[data-bar-text]').textContent.includes('albums and'), null, { timeout: 5000 }).catch(() => {});
+check("an album that fails doesn't look as if it's still loading", (await broken.locator('.album').count()) > 1 && (await broken.locator('.cell.skel').count()) === 0);
+await broken.close();
+
 // Right Card, Shelf Care and Clean Slate: one console at a time (scripts/pick-card.ts).
 for (const path of ['/cards/', '/care/', '/wipe/']) {
   await page.goto(`${BASE}${path}`);

@@ -40,6 +40,7 @@ jobs:
       - run: pnpm test:nearest
 
       - run: pnpm test:governor
+      - run: pnpm test:rotation
 
       - run: pnpm test:models
       - run: pnpm test:loop

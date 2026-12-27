@@ -30,8 +30,6 @@ export const SCORE = {
 export interface Soundtrack {
   /** Starts loading the recording, if it hasn't yet; settles once it can play, or has failed to load. Loops of your own load from `begin`. */
   ready(): Promise<void>;
-  /** Whether the browser is letting sound out. Most hold it until the visitor first touches the page. */
-  readonly live: boolean;
   /**
    * Starts playback as soon as it can: now where the browser allows, otherwise on the first
    * touch. `at` is asked at that moment for where to come in, in seconds, or null for the loop.
@@ -47,33 +45,21 @@ export interface Soundtrack {
   release(seconds: number): void;
   /** Whether it has given way to the radio. */
   readonly released: boolean;
-  /** Whether there is any sound to play here at all. */
-  readonly available: boolean;
   /** Turned down by the visitor (the sound button, or M). */
-  readonly muted: boolean;
-  /** Whether the recording has started (it keeps running while muted). */
-  readonly playing: boolean;
   setMuted(on: boolean): void;
-  /** Calls `fn` whenever the sound starts or stops being heard: muted, unmuted, or let out by the browser. */
-  onChange(fn: () => void): () => void;
   /** The audio context it plays on, which the plaza's voices share (voices.ts), or null with no sound. */
   readonly context: AudioContext | null;
 }
 
 const silent: Soundtrack = {
   ready: () => Promise.resolve(),
-  live: true,
   begin() {},
   position: () => null,
   settle() {},
   duck() {},
   release() {},
   released: true,
-  available: false,
-  muted: true,
-  playing: false,
   setMuted() {},
-  onChange: () => () => {},
   context: null,
 };
 
@@ -178,9 +164,6 @@ export function soundtrack(): Soundtrack {
     out.gain.linearRampToValueAtTime(to, now + seconds);
   };
 
-  const listeners = new Set<() => void>();
-  const emit = () => listeners.forEach((fn) => fn());
-
   const stopAll = () => {
     for (const src of sources) src.stop();
     sources = [];
@@ -250,7 +233,6 @@ export function soundtrack(): Soundtrack {
     }
     // From the top the chime keeps its attack. Anywhere else the sound eases in.
     fade(level(), offset < 0.3 ? 0.01 : 0.35);
-    emit();
   }
 
   const start = () => {
@@ -282,10 +264,7 @@ export function soundtrack(): Soundtrack {
         });
   };
 
-  ctx.addEventListener('statechange', () => {
-    start();
-    emit();
-  });
+  ctx.addEventListener('statechange', start);
   const unlock = () => {
     if (ctx.state === 'suspended' && document.visibilityState === 'visible') void ctx.resume();
   };
@@ -294,9 +273,6 @@ export function soundtrack(): Soundtrack {
 
   return {
     ready,
-    get live() {
-      return ctx.state === 'running';
-    },
     begin(at) {
       where = at;
       void ready();
@@ -326,28 +302,15 @@ export function soundtrack(): Soundtrack {
       setTimeout(() => {
         stopAll();
         opening = false;
-        emit();
       }, seconds * 1000 + 50);
     },
     get released() {
       return released;
     },
-    available: true,
-    get muted() {
-      return muted;
-    },
-    get playing() {
-      return sources.length > 0;
-    },
     setMuted(on) {
       if (on === muted) return;
       muted = on;
       fade(level(), 0.15);
-      emit();
-    },
-    onChange(fn) {
-      listeners.add(fn);
-      return () => listeners.delete(fn);
     },
     context: ctx,
   };

@@ -701,6 +701,11 @@ export class MiiSet {
     return this.slots[i].full;
   }
 
+  /** Whether Mii `i`'s head has had its turn to be built (it may have failed, or been unloaded since). */
+  tried(i: number) {
+    return i < this.built;
+  }
+
   /** Whether Mii `i` has its head built yet. */
   hasHead(i: number) {
     return this.slots[i].head !== null;

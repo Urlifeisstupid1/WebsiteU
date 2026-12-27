@@ -13,8 +13,6 @@ interface State {
   known: string[];
   unseen: Record<UpdateSection, string[]>;
   twins: Record<string, string>;
-  /** When this browser first came, so nothing from before counts as new. */
-  since: number;
 }
 
 export const INDEX: Record<UpdateSection, string> = {
@@ -64,7 +62,7 @@ function merge(list: Updates, before: State | null): State {
   const all = Object.values(list.sections).flat();
   if (!before) {
     const none = Object.fromEntries(Object.keys(list.sections).map((s) => [s, []])) as unknown as State['unseen'];
-    return { hash: list.hash, known: all, unseen: none, twins: list.twins, since: Date.now() };
+    return { hash: list.hash, known: all, unseen: none, twins: list.twins };
   }
   const known = new Set(before.known);
   const unseen = Object.fromEntries(
@@ -73,7 +71,7 @@ function merge(list: Updates, before: State | null): State {
       return [s, keys.filter((k) => !known.has(k) || was.has(k))];
     }),
   ) as State['unseen'];
-  return { hash: list.hash, known: all, unseen, twins: list.twins, since: before.since };
+  return { hash: list.hash, known: all, unseen, twins: list.twins };
 }
 
 /** Settles once this browser's state matches the page's list. Null where it can't be kept. */

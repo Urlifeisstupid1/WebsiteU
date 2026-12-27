@@ -220,6 +220,7 @@ export class HeadCards {
     const r = this.renderer;
     const n = this.set.count;
     if (this.next >= n) return true;
+    if (!this.set.tried(this.next)) return false;
     const target = r.getRenderTarget();
     const clear = r.getClearColor(new THREE.Color());
     const clearAlpha = r.getClearAlpha();
@@ -238,7 +239,10 @@ export class HeadCards {
     let done = 0;
     while (this.next < n && (done === 0 || performance.now() < deadline)) {
       const i = this.next;
-      if (!this.set.hasHead(i)) break;
+      if (!this.set.tried(i)) break;
+      this.next++;
+      // Gone from the plaza, or one FFL couldn't build: no head to take.
+      if (!this.set.hasHead(i)) continue;
       for (let a = 0; a < ANGLES; a++) {
         const t = i * ANGLES + a;
         const x = (t % this.grid.x) * this.tile;
@@ -267,7 +271,6 @@ export class HeadCards {
         });
       }
       this.baked[i] = true;
-      this.next++;
       done++;
     }
     if (done) {

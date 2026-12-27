@@ -1,7 +1,7 @@
 ---
 title: "Privacy"
 description: "What this site keeps when you visit: what stays in your browser, the drawings you send, who hosts it, and the third parties involved."
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 This is a personal website. There are no accounts, no ads and no forms that ask for your details. The only thing you can send it is a drawing, through Plaza Doodles (below).
@@ -50,7 +50,7 @@ If there's a drawing you sent that you'd like taken down, ask through the [conta
 **Limits on sending:**
 
 - **What's limited:** up to 3 drawings an hour and 10 a day. To count those, the site keeps a scrambled code made from your IP address, not the address itself.
-- **Changes daily:** the code changes every day, so one day's code doesn't match the next day's.
+- **Changes daily:** the code is mixed with a random secret that's replaced every day, so one day's code doesn't match the next day's and an old one can't be turned back into an address.
 - **How long it's kept:** only for the hour or day it counts. It's deleted after that, the next time anyone sends a drawing.
 - **Separate from drawings:** it's never stored with your drawing.
 

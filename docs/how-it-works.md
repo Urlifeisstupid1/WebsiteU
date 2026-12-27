@@ -119,7 +119,8 @@ and its page is in `SHUT` in `src/site.ts`, which keeps it shut after the site o
 - **Mii Studio** (`/mii/`, `src/components/mii/`). It loads a Mii from a QR code picture or a code,
   shows it in 3D, and makes its QR code card. The picker lists the plaza's Miis in the groups in
   `src/data/mii-groups.ts`, and a Mii missing from every group shows under "Everyone else". The Mii
-  drawing is the FFL library in WebAssembly (`public/ffl/`), loaded by `kit.ts`. `data.ts` reads and
+  drawing is the FFL library in WebAssembly (`public/ffl/`), loaded by `kit.ts`. Its parts file leaves out the
+  hair for under a hat (`FFLModelFlag.HAT`), and the bodies their animations: neither is used here. `data.ts` reads and
   writes Mii data and `qr.ts` the QR codes.
 - **Plaza Doodles** (`/apps/doodles/`). See the next section.
 - **Mii Photo Booth** (`/booth/`, `src/components/booth/booth.ts`) and **Buyer's Check** (`/checker/`,
@@ -209,7 +210,7 @@ added since the last visit, and your Mii's greeting says what's new.
   published (long dashes, a mobile number, a personal email, an IP address, where a photo was taken)
   and for dead links and pictures without alt text. It takes under a second.
 - `pnpm test:doodles` (`scripts/test-doodles.mjs`): after `pnpm build`, it starts the site on a fresh
-  local database and runs 28 checks on Plaza Doodles' sending, limits, hiding and review lock.
+  local database and runs 29 checks on Plaza Doodles' sending, limits, hiding and review lock.
 - `pnpm test:review` (`scripts/test-review.mjs`): after `pnpm build`, it opens the doodle review page
   in a browser against a stand-in review API and runs 29 checks on its buttons: approving and
   rejecting one or several, Undo (and the Z key), and that actions reach the server only once the

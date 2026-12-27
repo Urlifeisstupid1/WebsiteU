@@ -97,16 +97,7 @@ import HugeIcon from './HugeIcon.astro';
       height: 22px;
     }
 
-    /* Round and glossy like the plaza button beside it (Frame.astro), so the page doesn't show through as it scrolls under. */
-    :root:not([data-home]) .theme-toggle {
-      border-radius: 50%;
-      background: radial-gradient(circle at 50% 30%, var(--color-gloss-top) 40%, light-dark(#eaeff1, #262c30));
-      box-shadow:
-        var(--ring),
-        0 4px 10px -4px light-dark(rgb(30 50 60 / 0.3), rgb(0 0 0 / 0.6));
-      color: light-dark(#8a9499, #a3b0b6);
-    }
-
+    /* The same bare icon as on the TV; the page fades out behind the row (.col::before, global.css). */
     :root:not([data-home]) .theme-toggle svg {
       width: 19px;
       height: 19px;

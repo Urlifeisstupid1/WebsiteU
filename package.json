@@ -24,7 +24,8 @@
     "test:nearest": "node scripts/test-nearest.mjs",
     "test:shut": "node scripts/test-shut.mjs",
     "test:radio": "node scripts/test-radio.mjs",
-    "test:photo": "node scripts/test-photo.mjs"
+    "test:photo": "node scripts/test-photo.mjs",
+    "test:checker": "node scripts/test-checker.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.7",

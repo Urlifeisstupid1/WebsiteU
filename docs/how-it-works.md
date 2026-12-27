@@ -215,6 +215,8 @@ added since the last visit, and your Mii's greeting says what's new.
 - `pnpm test:radio` (`scripts/test-radio.mjs`): checks the Music app's radio against a made-up YouTube:
   pausing, broken videos, the end of the mix and a slow connection.
 - `pnpm test:nearest` (`scripts/test-nearest.mjs`): checks what the 404 page suggests (`src/lib/nearest.ts`).
+- `pnpm test:checker` (`scripts/test-checker.mjs`): after `pnpm build`, it checks in a browser the
+  Buyer's Check's message for the seller: what is copied or shared, a refused clipboard, all ticked.
 - GitHub runs the doodle, gallery, shut pages, radio and 404 tests on every push (`.github/workflows/check.yml`).
 - `pnpm test:miis` (`scripts/test-miis.mjs`): with the site running locally, it loads every plaza Mii
   in the Mii Studio and checks its QR code reads back as the same Mii.

@@ -8,6 +8,10 @@ export const EVERY = [
   "The region is one you're happy with. Older consoles only play games from their own region.",
 ];
 
+/** The message for the seller: the checks still to do, one to a line. */
+export const sellerMessage = (name: string, left: string[]) =>
+  [`Before I buy the ${name}, can we check these:`, ...left.map((check) => `- ${check}`)].join('\n');
+
 export const CHECKS: { name: string; checks: string[] }[] = [
   { name: 'PS2', checks: ['It reads a DVD game and a CD game (the ones with a blue disc). The laser can lose one and keep the other.', 'Both controller ports and both memory card slots work.', 'The disc tray opens and shuts by itself, or the lid clicks shut on a slim.'] },
   { name: 'PS3', checks: ['It runs a game for a while without going off or flashing a yellow light.', 'It reads a game disc, not only games on the hard drive.', 'Ask which model it is. Only some early ones play PS2 games.', 'If you want to mod it, ask for the model number and the system version first.'] },

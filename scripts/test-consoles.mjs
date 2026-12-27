@@ -35,5 +35,8 @@ for (const [name, tool, want] of [
 ])
   assert.equal(lands(name, tool), want, `${name} in ${tool}`);
 
+// Typed by hand.
+for (const key of ['PS4', 'ps4/']) assert.equal(['PS5', 'PS4'][findConsole(['PS5', 'PS4'], key)], 'PS4', key);
+
 if (process.argv.includes('-v')) for (const name of new Set(tools.flatMap(([, n]) => n))) console.log(name, '|', tools.map(([t]) => `${t}: ${lands(name, t) ?? '-'}`).join(', '));
 console.log('ok   the console picked is the same one in every tool');

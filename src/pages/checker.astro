@@ -54,18 +54,29 @@ import { CHECKS, everyFor } from '../data/checks';
     const pick = root.querySelector('select')!;
     const lists = [...root.querySelectorAll<HTMLElement>('[data-list]')];
     const boxes = (list: HTMLElement) => [...list.querySelectorAll<HTMLInputElement>('input')];
-    let saved: { console?: string; ticks?: Record<string, string[]> } = {};
-    try {
-      saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {};
-    } catch {
-      // Storage blocked or unreadable: start with nothing ticked.
+    /** Ticks what's kept in this browser, and gives the console it was last left on. */
+    function restore() {
+      let saved: { console?: string; ticks?: Record<string, string[]> } = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {};
+      } catch {
+        // Storage blocked or unreadable: start with nothing ticked.
+      }
+      for (const l of lists) for (const b of boxes(l)) b.checked = !!saved.ticks?.[l.dataset.list!]?.includes(b.value);
+      return saved.console;
     }
-    if (lists.some((l) => l.dataset.list === saved.console)) pick.value = saved.console!;
+    const last = restore();
+    if (lists.some((l) => l.dataset.list === last)) pick.value = last!;
     // The console in the address, which another tool may have sent (MoreTools.astro), comes before the last one here.
-    const sent = lists[findConsole(lists.map((l) => l.dataset.list!), location.hash.slice(1))];
-    if (sent) pick.value = sent.dataset.list!;
-    pick.addEventListener('change', () => history.replaceState(history.state, '', `#${consoleKeys(pick.value)[0]}`));
-    for (const l of lists) for (const b of boxes(l)) b.checked = !!saved.ticks?.[l.dataset.list!]?.includes(b.value);
+    const follow = () => {
+      const sent = lists[findConsole(lists.map((l) => l.dataset.list!), location.hash.slice(1))];
+      if (sent) pick.value = sent.dataset.list!;
+    };
+    follow();
+    // The address names the console on show, for the other tools (MoreTools.astro).
+    const name = () => history.replaceState(history.state, '', `#${consoleKeys(pick.value)[0]}`);
+    if (last && !location.hash) name();
+    pick.addEventListener('change', name);
 
     const seller = root.querySelector<HTMLButtonElement>('[data-seller]')!;
     seller.hidden = false;
@@ -83,6 +94,8 @@ import { CHECKS, everyFor } from '../data/checks';
       const done = all.filter((b) => b.checked).length;
       seller.disabled = done === all.length;
       status.textContent = done === all.length ? 'All checked. Looks like a good one.' : `${done} of ${all.length} checked`;
+    }
+    function save() {
       const ticks = Object.fromEntries(lists.map((l) => [l.dataset.list, boxes(l).filter((b) => b.checked).map((b) => b.value)]));
       try {
         localStorage.setItem(KEY, JSON.stringify({ console: pick.value, ticks }));
@@ -114,14 +127,31 @@ import { CHECKS, everyFor } from '../data/checks';
         message.scrollTop = 0;
       }
     });
-    root.addEventListener('change', show);
+    root.addEventListener('change', () => (show(), save()));
     // Only the console on show is cleared, not the others.
     root.addEventListener('reset', (e) => {
       e.preventDefault();
       for (const b of boxes(lists.find((l) => !l.hidden)!)) b.checked = false;
       show();
+      save();
     });
     show();
+    save();
+    // Ticks made in another tab. Kept in step here, or the next tick would save over them.
+    const other = (e: StorageEvent) => {
+      if (!root.isConnected) return removeEventListener('storage', other);
+      if (e.key !== KEY) return;
+      restore();
+      show();
+    };
+    addEventListener('storage', other);
+    const moved = () => {
+      if (!root.isConnected) return removeEventListener('hashchange', moved);
+      follow();
+      show();
+      save();
+    };
+    addEventListener('hashchange', moved);
   });
 </script>
 

@@ -15,6 +15,8 @@ export function consoleKeys(name: string) {
 /** Which of `names` the console `key` is, or else is part of: its index, or -1. */
 export function findConsole(names: string[], key: string) {
   const all = names.map(consoleKeys);
+  // As typed by hand, too: #PS4, #ps4/.
+  key = key.toLowerCase().replace(/\/$/, '');
   const own = all.findIndex(([first]) => first === key);
   return own < 0 ? all.findIndex((keys) => keys.includes(key)) : own;
 }

@@ -260,7 +260,7 @@ export function look(typed: string) {
   if (key.length < 3) return { text: '', found: null };
   const by = (test: (code: string) => boolean) => FAULTS.filter(({ fault }) => fault.codes.some((c) => test(fold(c))));
   let found = by((c) => c === key || (key.length >= 6 && c.replace(/^[A-Z]+/, '') === key));
-  if (found.length) return { text: `Found: ${found.map(({ console, fault }) => `${console.name}, ${fault.sign}`).join('; ')}.`, found };
+  if (found.length) return { text: `Found: ${found.map(({ console, fault }) => `${console.name}, ${fault.sign}`).join('; ')}.`, found, exact: true };
   found = by((c) => c.startsWith(key));
   return found.length
     ? { text: `${found.length} ${found.length === 1 ? 'entry starts' : 'entries start'} like that. Keep typing, or choose below.`, found }

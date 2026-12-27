@@ -141,6 +141,8 @@
   /* The small tools' shared furniture (/booth/, /checker/): a stack of rows, pill chips that press in, and a
      white card. */
   .tool {
+    /* Long part numbers and addresses, on a small screen with large text. */
+    overflow-wrap: anywhere;
     display: grid;
     gap: 1rem;
     margin-top: 1.25rem;

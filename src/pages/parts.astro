@@ -109,7 +109,7 @@ import { GROUPS } from '../data/parts';
   /* Number, then the name in its own column, so a long one wraps beside it. */
   li {
     display: grid;
-    grid-template-columns: minmax(6.5rem, auto) 1fr;
+    grid-template-columns: minmax(min(6.5rem, 45%), auto) minmax(0, 1fr);
     column-gap: 0.5rem;
     padding: 0.5rem 0;
   }

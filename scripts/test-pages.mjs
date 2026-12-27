@@ -209,6 +209,42 @@ await page.locator('[data-more-tools] a[href^="/cards/"]').click();
 const cube = await page.waitForFunction((sel) => location.pathname === '/cards/' && document.querySelector(sel)?.textContent.trim() === 'GameCube', onShow, { timeout: 5000 }).catch(() => null);
 check('and so is one picked before a code was typed', cube !== null);
 
+await page.goto(`${BASE}/wrong/#switch`);
+await page.locator('[data-code]').pressSequentially('102-2802');
+check('half a code leaves the console picked alone', new URL(page.url()).hash === '#switch');
+await page.fill('[data-code]', 'E74');
+await page.locator('[data-more-tools] a[href^="/wipe/"]').click();
+check("a code only one console has takes that console along", (await page.waitForFunction((sel) => location.pathname === '/wipe/' && document.querySelector(sel)?.textContent.trim() === 'Xbox 360', onShow, { timeout: 5000 }).catch(() => null)) !== null);
+await page.evaluate(() => (location.hash = '#ps4'));
+check('a console changed in the address is the one shown', (await page.waitForFunction((sel) => document.querySelector(sel)?.textContent.trim() === 'PS4', onShow, { timeout: 5000 }).catch(() => null)) !== null);
+
+// Buyer's Check in two tabs, then opened again.
+const buyer = await browser.newContext();
+const [one, two] = [await buyer.newPage(), await buyer.newPage()];
+await one.goto(`${BASE}/checker/#ps4`);
+await two.goto(`${BASE}/checker/#ps3`);
+const tick = (tab) => tab.locator('[data-list]:not([hidden]) input').first().check();
+await tick(one);
+await two.waitForTimeout(500);
+await tick(two);
+await two.waitForTimeout(500);
+await one.goto(`${BASE}/about/`);
+await one.goto(`${BASE}/checker/`);
+const ticks = await one.evaluate(() => JSON.parse(localStorage.getItem('checker')).ticks);
+check('ticks made in two tabs are all kept', ticks.PS4.length === 1 && ticks.PS3.length === 1);
+await one.locator('[data-more-tools] a[href^="/wipe/"]').click();
+check('the console it remembers goes along too', await one.waitForURL((url) => url.pathname === '/wipe/' && url.hash === '#ps3', { timeout: 5000 }).then(() => true, () => false));
+
+// Large text on a small screen.
+await one.setViewportSize({ width: 320, height: 640 });
+for (const path of ['/parts/', '/wipe/', '/wipe/#xbox-one', '/checker/', '/care/', '/cards/', '/which/', '/wrong/']) {
+  await one.goto(`${BASE}${path}`);
+  await one.addStyleTag({ content: 'html { font-size: 200% !important }' });
+  const wide = await one.evaluate(() => document.documentElement.scrollWidth);
+  check(`${path} fits a small screen with large text (${wide})`, wide <= 320);
+}
+await buyer.close();
+
 // A filter is still on after a reload, and after opening something and coming back.
 for (const [path, filter, item] of [
   ['/projects/', 'homebrew', '[data-proj-grid] li'],

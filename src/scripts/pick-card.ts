@@ -21,5 +21,12 @@ export function pickCard(root: Element) {
     }),
   );
   picks.hidden = false;
-  show(Math.max(0, findConsole(names, location.hash.slice(1))));
+  const sent = () => findConsole(names, location.hash.slice(1));
+  show(Math.max(0, sent()));
+  const follow = () => {
+    if (!root.isConnected) return removeEventListener('hashchange', follow);
+    // Other anchors (the skip link) leave the card alone.
+    if (sent() >= 0) show(sent());
+  };
+  addEventListener('hashchange', follow);
 }

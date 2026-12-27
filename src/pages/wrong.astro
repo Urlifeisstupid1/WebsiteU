@@ -124,6 +124,17 @@ import { CONSOLES } from '../data/faults';
       save();
     });
     input.addEventListener('input', show);
+    // Once it's typed, not on the way (102-2802 starts as 1022): a code only one console has picks that
+    // console, for the other tools (MoreTools.astro).
+    input.addEventListener('change', () => {
+      const { found, exact } = look(input.value);
+      const ids = new Set(exact ? found.map((x) => x.console.id) : []);
+      const [id] = ids;
+      if (ids.size !== 1 || id === console) return;
+      console = id;
+      sign = '';
+      save();
+    });
 
     for (const el of all('[data-js]')) el.hidden = false;
     read();

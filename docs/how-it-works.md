@@ -130,7 +130,8 @@ and its page is in `SHUT` in `src/site.ts`, which keeps it shut after the site o
   revision, from the data in `src/data/models.ts`; the answers are kept in the address. The Switch
   serial check (`src/lib/switch-serial.ts`) stays on the page. `pnpm test:models` checks both.
 - **Right Card** (`/cards/`, `src/data/cards.ts`): which memory card or USB drive each console takes and how
-  to format it. Every console is in the page; the script shows the one picked, and nothing is kept.
+  to format it. Every console is in the page; the script shows the one picked, kept in the
+  address.
 - **Lost Parts** (`/parts/`, `src/data/parts.ts`): what a loose charger, lead, controller or memory card
   is, from the number on it, or else from the maker's prefix. The whole list is in the page and the script
   narrows it. It identifies only: no volts or amps, and nothing about what is safe to plug into what.
@@ -141,7 +142,8 @@ and its page is in `SHUT` in `src/site.ts`, which keeps it shut after the site o
   or two repair sources say; where only one does, say that people report it. `pnpm test:faults` checks the entries and the matching.
 - **Shelf Care** (`/care/`, `src/data/care.ts`) and **Clean Slate** (`/wipe/`, `src/data/wipe.ts`): what to do
   before a console is stored, and before it's sold. Both are drawn by `src/components/ConsoleAdvice.astro`, with
-  the same row of consoles as Right Card (`src/scripts/pick-card.ts`). The same rule on sources as What's Wrong?.
+  the same row of consoles as Right Card (`src/scripts/pick-card.ts`), also kept in the address.
+  The same rule on sources as What's Wrong?.
 - **Photo Mode** (`/photo/`, `src/pages/photo.astro`, `src/components/plaza/photo.ts`): the plaza itself
   with a camera to fly. `Base.astro`'s `photo` leaves the router out, so it always loads afresh and never
   shares the home page's plaza. `main.ts` takes its view from it, and passes no time to the crowd while

@@ -32,7 +32,7 @@ export const WIPE: Wipe[] = [
   {
     name: 'PS3',
     lines: [
-      ['save', 'Sync your trophies, as the backup leaves them out. Then use the Backup Utility in Settings, System Settings. Some saves are copy protected and may not come back.'],
+      ['save', 'Sync your trophies first, because the backup leaves them out. Then use the Backup Utility in Settings, System Settings. Some saves are copy protected and may not come back.'],
       ['account', 'Go to PlayStation Network, Sign In, Account Management, System Activation, and deactivate it for both Game and Video.'],
       ['out', 'Take out the disc.'],
       ['reset', "Go to Settings, System Settings, Restore PS3 System, and choose Full Format. Don't turn it off while it works."],
@@ -99,7 +99,7 @@ export const WIPE: Wipe[] = [
       ['watch', "Don't delete your Nintendo Network ID. That loses the eShop games you bought with it, including on a 3DS."],
       ['save', "Saves on its USB drive or SD card stop working once it's wiped, so finish with them first."],
       ['out', 'Take out the disc, the SD card and the USB drive.'],
-      ['reset', 'While online, go to System Settings, Delete All Content and Settings, Delete Everything. Your Nintendo Network ID still belongs to this console, so it will not work on another Wii U.'],
+      ['reset', 'While online, go to System Settings, Delete All Content and Settings, Delete Everything. Your Nintendo Network ID still belongs to this console, so the ID will not work on another Wii U.'],
     ],
   },
   {
@@ -115,7 +115,7 @@ export const WIPE: Wipe[] = [
     name: '3DS and 2DS',
     lines: [
       ['save', 'Moving to another 3DS? Do a System Transfer first. It is the only way to move your Nintendo Network ID, and what you bought stays behind without it.'],
-      ['account', 'No Nintendo Network ID on it? Delete the eShop account in the eShop, under Settings / Other.'],
+      ['account', 'No Nintendo Network ID on it? After any System Transfer, delete the eShop account in the eShop, under Settings / Other. Expect to lose what you bought.'],
       ['out', "Take out the game and the SD card. Downloaded games on the card stop working once it's wiped."],
       ['reset', 'While online, go to System Settings, Other Settings, Format System Memory, on the last page.'],
     ],

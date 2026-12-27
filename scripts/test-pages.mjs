@@ -128,6 +128,8 @@ for (const path of ['/cards/', '/care/', '/wipe/']) {
   const shown = await page.$$eval('.tool-card:not([hidden]) h2', (all) => all.map((h) => h.textContent));
   const pressed = await page.locator('[data-picks] button:not([aria-hidden])[aria-pressed="true"]').allTextContents();
   check(`${path} shows the console picked, alone`, shown.length === 1 && shown.join() === pressed.join());
+  await page.reload();
+  check('and again from its address', (await page.$$eval('.tool-card:not([hidden]) h2', (all) => all.map((h) => h.textContent))).join() === shown.join());
 }
 
 // The 404 page.

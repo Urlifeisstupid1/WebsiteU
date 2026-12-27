@@ -80,7 +80,7 @@ In the [Mii Studio](/mii/), **Suggest for the plaza** sends a Mii of yours to jo
 - **Approved:** it can walk the plaza as a nameless Mii, for anyone visiting (a few of the approved ones are picked on each visit).
 - **Not approved:** it's never shown to anyone.
 
-**How long it's kept:** as for drawings (above): turned down, it's deleted once it's 7 days old; approved, it's kept until Coburn takes it down; and the database's restore points can hold it for up to 30 days after. To have one taken down, ask through the [contact page](/contact/) and describe it.
+**How long it's kept:** as for drawings (above): turned down, it's deleted 7 days after that; approved, it's kept until Coburn takes it down; and the database's restore points can hold it for up to 30 days after. To have one taken down, ask through the [contact page](/contact/) and describe it.
 
 **Limits on sending:** up to 3 Miis an hour and 10 a day, counted apart from drawings, with the same kind of scrambled code, kept the same way.
 

@@ -181,7 +181,7 @@ Visitors can suggest a Mii of their own for the plaza crowd. Nothing shows until
 - **Review:** the doodle review page's two Miis tabs, each Mii drawn in 3D with its face close up, and "Same as <name>" when it looks
   like a plaza Mii. A Mii can't be approved until its pictures are on screen. The review API is under
   `/apps/doodles/review/api/miis/`, so the same Cloudflare Access rule covers it.
-- **The plaza** (`suggestedMiis` in `main.ts`) fetches the list as it loads, waiting a second at most,
+- **The plaza** (`suggestedMiis` in `main.ts`) fetches the list as it loads, waiting half a second at most,
   and adds at most 20 of them, at random, to the crowd's pool as nameless strangers (never in the middle
   group). `pnpm test:miis-sent` checks all this.
 

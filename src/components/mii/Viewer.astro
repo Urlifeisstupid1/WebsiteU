@@ -70,7 +70,7 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
       <HugeIcon icon={QrCodeIcon} size={18} strokeWidth={2.1} />
       Make QR code
     </button>
-    <button type="button" class="mii-pill" data-suggest disabled title="Load, scan or make a Mii of your own first" data-sfx>
+    <button type="button" class="mii-pill" data-suggest aria-disabled="true" data-sfx>
       <HugeIcon icon={SentIcon} size={18} strokeWidth={2.1} />
       Suggest for the plaza
     </button>
@@ -675,12 +675,12 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     scale: 0.96;
   }
 
-  .mii-pill:disabled {
+  .mii-pill:is(:disabled, [aria-disabled='true']) {
     opacity: 0.5;
     cursor: default;
   }
 
-  .mii-pill:disabled:hover {
+  .mii-pill:is(:disabled, [aria-disabled='true']):hover {
     border-color: light-dark(rgb(55 70 78 / 0.18), rgb(255 255 255 / 0.12));
     translate: none;
     scale: none;

@@ -81,8 +81,10 @@ try {
     };
     await paste(plaza[1]);
     check(`${at}: nor a plaza Mii`, await button.isDisabled());
+    await button.click({ force: true });
+    check(`${at}: and tapping it says why`, (await page.textContent('[data-status]')).includes('of your own first') && !(await box.evaluate((d) => d.open)));
     await page.click('[data-make]');
-    await page.waitForFunction(() => !document.querySelector('[data-suggest]').disabled);
+    await page.waitForFunction(() => document.querySelector('[data-suggest]').ariaDisabled === 'false');
     check(`${at}: a Mii you made can be suggested`, true);
     await paste(encodeMii(own));
     check(`${at}: and one you loaded`, await button.isEnabled());

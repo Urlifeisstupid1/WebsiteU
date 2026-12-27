@@ -98,12 +98,12 @@ export interface PlazaControl {
 
 /**
  * The Miis people suggested and Coburn approved (worker/miis.js), to join the crowd as nameless
- * strangers. Given a second at most, and anything that isn't a drawable Mii is left out: the plaza
+ * strangers. Given half a second at most, and anything that isn't a drawable Mii is left out: the plaza
  * starts just as well without them.
  */
 async function suggestedMiis(): Promise<PlazaMii[]> {
   try {
-    const res = await fetch('/api/miis', { signal: AbortSignal.timeout(1000) });
+    const res = await fetch('/api/miis', { signal: AbortSignal.timeout(500) });
     const codes: unknown = res.ok ? await res.json() : [];
     if (!Array.isArray(codes)) return [];
     const drawable = codes.slice(0, 100).flatMap((code) => {

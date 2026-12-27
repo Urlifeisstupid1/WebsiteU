@@ -99,8 +99,8 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     name.textContent = labelOverride || (about.creator ? `${about.name} by ${about.creator}` : about.name);
     current = mii;
     // Only a Mii of the visitor's own can be suggested: not one that looks just like a plaza Mii.
-    if (suggest) suggest.disabled = !!suggestable(mii).reason;
-    if (suggest) suggest.title = suggestable(mii).reason;
+    // Still pressable: it then says why.
+    suggest?.setAttribute('aria-disabled', String(!!suggestable(mii).reason));
     currentName = labelOverride || about.name || 'Mii';
     describe(mii);
     if (qrPanel) qrPanel.hidden = true;
@@ -151,8 +151,9 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   }
   suggest?.addEventListener('click', () => {
     if (!current || !box) return;
-    offered = suggestable(current).code;
-    if (!offered) return;
+    const { code, reason } = suggestable(current);
+    if (reason) return say(reason);
+    offered = code;
     stopScan();
     // Drawn and read in the same task: the canvas doesn't keep its picture afterwards.
     renderer.render(scene, camera);

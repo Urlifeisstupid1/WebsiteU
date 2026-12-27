@@ -55,6 +55,8 @@ sound, and waking up and sleeping as you come and go.
   links where it's about. Your Mii opens with a greeting. The lines come from `src/data/plaza.ts`:
   `CHATTER`, `SECTION_TALK`, `WIP_TALK` (said half as often), `WIP_WELCOME` and `JUST_OPENED`, plus
   the site's entries. Each kind gets an equal share of turns.
+- **Slow machines** (`governor.ts`): drops the resolution, or thins the crowd, when the frame rate
+  stays low. `pnpm test:governor` checks it. **Shaking a phone** (`shake.ts`) throws everyone, as X does.
 - **Picture bubbles** come from Plaza Doodles (below). `main.ts` fetches the approved ones from
   `/api/doodles` on load and every 5 minutes. Each shows the drawing, the Plaza Doodles name and
   icon, links to `/apps/doodles/`, and the Mii saying it wears the feeling it was sent with. The
@@ -117,7 +119,8 @@ and its page is in `SHUT` in `src/site.ts`, which keeps it shut after the site o
 - **Mii Studio** (`/mii/`, `src/components/mii/`). It loads a Mii from a QR code picture or a code,
   shows it in 3D, and makes its QR code card. The picker lists the plaza's Miis in the groups in
   `src/data/mii-groups.ts`, and a Mii missing from every group shows under "Everyone else". The Mii
-  drawing is the FFL library in WebAssembly (`public/ffl/`), loaded by `kit.ts`. `data.ts` reads and
+  drawing is the FFL library in WebAssembly (`public/ffl/`), loaded by `kit.ts`. Its parts file leaves out the
+  hair for under a hat (`FFLModelFlag.HAT`), and the bodies their animations: neither is used here. `data.ts` reads and
   writes Mii data and `qr.ts` the QR codes.
 - **Plaza Doodles** (`/apps/doodles/`). See the next section.
 - **Mii Photo Booth** (`/booth/`, `src/components/booth/booth.ts`) and **Buyer's Check** (`/checker/`,
@@ -224,8 +227,11 @@ added since the last visit, and your Mii's greeting says what's new.
 ## Tests and checks
 
 - `pnpm check && pnpm build` before every change. `AGENTS.md` has the rest of the rules.
+- `pnpm test:safe` (`scripts/test-safe.mjs`): after `pnpm build`, it looks for what must never be
+  published (long dashes, a mobile number, a personal email, an IP address, where a photo was taken)
+  and for dead links and pictures without alt text. It takes under a second.
 - `pnpm test:doodles` (`scripts/test-doodles.mjs`): after `pnpm build`, it starts the site on a fresh
-  local database and runs 28 checks on Plaza Doodles' sending, limits, hiding and review lock.
+  local database and runs 29 checks on Plaza Doodles' sending, limits, hiding and review lock.
 - `pnpm test:review` (`scripts/test-review.mjs`): after `pnpm build`, it opens the doodle review page
   in a browser against a stand-in review API and runs 29 checks on its buttons: approving and
   rejecting one or several, Undo (and the Z key), and that actions reach the server only once the
@@ -241,7 +247,10 @@ added since the last visit, and your Mii's greeting says what's new.
   suggested Mii and `worker/miis.js`, as `test:doodles` does.
 - `pnpm test:suggest` (`scripts/test-suggest.mjs`): after `pnpm build`, opens the Mii Studio's Suggest
   dialog and the plaza in a browser against a made-up `/api/miis`: good, empty, rubbish and slow.
-- GitHub runs the doodle, suggested Mii, gallery, shut pages, radio and 404 tests on every push (`.github/workflows/check.yml`).
+- `pnpm test:pages` (`scripts/test-pages.mjs`): after `pnpm build`, it uses the pages in a browser as
+  a visitor would: Plaza Doodles' popups, closing things with B and Escape, the 404 page, the search,
+  the Mii Studio, and the plaza after the graphics card drops it.
+- GitHub runs all of these and `pnpm test:photo` on every push (`.github/workflows/check.yml`).
 - `pnpm test:miis` (`scripts/test-miis.mjs`): with the site running locally, it loads every plaza Mii
   in the Mii Studio and checks its QR code reads back as the same Mii.
 

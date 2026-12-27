@@ -28,7 +28,7 @@ export const SCORE = {
 } as const;
 
 export interface Soundtrack {
-  /** Starts loading the recording, if it hasn't yet; settles once it can play, or has failed to load. */
+  /** Starts loading the recording, if it hasn't yet; settles once it can play, or has failed to load. Loops of your own load from `begin`. */
   ready(): Promise<void>;
   /** Whether the browser is letting sound out. Most hold it until the visitor first touches the page. */
   readonly live: boolean;
@@ -185,24 +185,29 @@ export function soundtrack(): Soundtrack {
     for (const src of sources) src.stop();
     sources = [];
     opener = null;
+    loopsFrom = null;
   };
 
   /** Starts every loop at context time `when`, the recording's own from where it circles. */
   function startLoops(when: number) {
     follow(0);
-    for (const track of loops) {
-      const buf = track ? buffers.get(track) : buffer;
-      if (!buf) continue;
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.loop = true;
-      const [from, to] = track ? (track.loop ?? [0, buf.duration]) : SCORE.loop;
-      src.loopStart = from;
-      src.loopEnd = to;
-      src.connect(gains.get(track)!);
-      src.start(Math.max(when, ctx.currentTime), from);
-      sources.push(src);
-    }
+    loopsFrom = Math.max(when, ctx.currentTime);
+    loops.forEach(startLoop);
+  }
+  /** When the loops started, or will, in context time: one still loading then joins in step. */
+  let loopsFrom: number | null = null;
+  function startLoop(track: PlazaTrack | null) {
+    const buf = track ? buffers.get(track) : buffer;
+    if (!buf || loopsFrom === null) return;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const [from, to] = track ? (track.loop ?? [0, buf.duration]) : SCORE.loop;
+    src.loopStart = from;
+    src.loopEnd = to;
+    src.connect(gains.get(track)!);
+    src.start(loopsFrom, from + (Math.max(0, ctx.currentTime - loopsFrom) % (to - from)));
+    sources.push(src);
   }
 
   function play(at: number | null) {
@@ -252,21 +257,30 @@ export function soundtrack(): Soundtrack {
     if (buffer && where && !sources.length && ctx.state === 'running') play(where());
   };
 
+  const load = (src: string, use: (decoded: AudioBuffer) => void) =>
+    fetch(src)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`Plaza sound ${src} failed to load (${r.status})`))))
+      .then((data) => ctx.decodeAudioData(data))
+      .then(use)
+      .catch((err: unknown) => console.warn(err));
   let loading: Promise<void> | null = null;
   const ready = () =>
-    (loading ??= Promise.all(
-      // The recording, and your own loops (a loop that fails to load leaves that one silent).
-      [null, ...loops.filter((t): t is PlazaTrack => t !== null)].map((track) =>
-        fetch(track?.src ?? SRC)
-          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`Plaza sound ${track?.src ?? SRC} failed to load (${r.status})`))))
-          .then((data) => ctx.decodeAudioData(data))
-          .then((decoded) => {
-            if (track) buffers.set(track, decoded);
-            else buffer = decoded;
-          })
-          .catch((err: unknown) => console.warn(err)),
-      ),
-    ).then(() => start()));
+    (loading ??= load(SRC, (decoded) => {
+      buffer = decoded;
+      start();
+    }));
+  /** Your own loops, big and not heard until the opening's over: loaded once someone is here (one that fails stays silent). */
+  let looping = false;
+  const readyLoops = () => {
+    if (looping) return;
+    looping = true;
+    for (const track of loops)
+      if (track)
+        void load(track.src, (decoded) => {
+          buffers.set(track, decoded);
+          startLoop(track);
+        });
+  };
 
   ctx.addEventListener('statechange', () => {
     start();
@@ -286,6 +300,7 @@ export function soundtrack(): Soundtrack {
     begin(at) {
       where = at;
       void ready();
+      readyLoops();
       start();
     },
     position() {

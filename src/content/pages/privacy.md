@@ -50,8 +50,8 @@ If there's a drawing you sent that you'd like taken down, ask through the [conta
 **Limits on sending:**
 
 - **What's limited:** up to 3 drawings an hour and 10 a day. To count those, the site keeps a scrambled code made from your IP address, not the address itself.
-- **Changes daily:** the code changes every day, so one day's code doesn't match the next day's.
-- **How long it's kept:** only for the hour or day it counts. It's deleted after that, the next time anyone sends a drawing or a Mii.
+- **Changes daily:** the code is mixed with a random secret that's replaced every day, so one day's code doesn't match the next day's. Without that secret, a code can't be turned back into an address.
+- **How long it's kept:** only for the hour or day it counts. It's deleted after that, the next time anyone sends a drawing or a Mii. Cloudflare, which hosts the database, can keep backups for up to 30 days.
 - **Separate from drawings:** it's never stored with your drawing.
 
 Drawings are stored in Cloudflare's database, with the rest of the site (see Hosting).

@@ -42,7 +42,7 @@ for (let i = 0; i < args.length; i++) {
 const clean = (s, n) =>
   String(s ?? '')
     .replace(/[\x00-\x1f\x7f]/g, '')
-    .replace(/[–—]/g, '-')
+    .replace(/[\u2013\u2014]/g, '-')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, n);

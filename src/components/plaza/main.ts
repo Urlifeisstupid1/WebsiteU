@@ -23,6 +23,7 @@ import { Cubes } from './cubes';
 import { captureLobbyDock } from './dock';
 import { Film } from './film';
 import { Floor, HAZE } from './floor';
+import { Governor } from './governor';
 import { HeadCards } from './heads';
 import { drawIcons, thumb } from './icons';
 import { NowPlaying } from './nowplaying';
@@ -31,6 +32,7 @@ import type { PlazaCube, PlazaData, PlazaMii, PlazaPost } from './types';
 import { isOpen } from '../../site';
 import { Rotation } from './rotation';
 import { clamp, damp, easeInOut, rng, smoothstep } from './util';
+import { onShake } from './shake';
 import { voices, type Sound } from './voices';
 import { greeting as updatesGreeting } from '../../scripts/updates';
 
@@ -196,12 +198,14 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
 
   // With an alpha channel, so the Music block can leave a window onto its video (film.ts).
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-  // Resolution steps the plaza can drop through if a device can't keep up (see `govern` below).
+  // Resolution steps the plaza can drop through if a device can't keep up (governor.ts).
   const ratios = [Math.min(devicePixelRatio, 2), 1.5, 1.25, 1, 0.8, 0.65].filter((r, i, all) => r <= all[0] && all.indexOf(r) === i);
-  // Sharp from the start: a phone draws its small screen at 2x easily, and `govern` steps down if not.
-  let ratioLevel = weak ? ratios.findIndex((r) => r <= 1.5) : 0;
-  renderer.setPixelRatio(ratios[ratioLevel]);
+  // Sharp from the start: a phone draws its small screen at 2x easily, and the governor steps down if not.
+  const startStep = weak ? ratios.findIndex((r) => r <= 1.5) : 0;
+  renderer.setPixelRatio(ratios[startStep]);
   renderer.setSize(w, h, false);
+  // Three.js forgets the sky's colour when the graphics card drops the page and gives it back.
+  canvas.addEventListener('webglcontextrestored', () => renderer.setClearColor(HAZE, 1));
   // Every shader here writes display colors directly, as the Mii shader does.
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.setClearColor(HAZE, 1);
@@ -794,8 +798,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     endOpening();
     crowd.scatter(time, power, aim);
     bubbles.thrown(time);
-    // A phone's throw gets the same calm after it as letting go of X (see `holdEnd`).
-    if (how === 'shake') calmUntil = performance.now() + THROWN_CALM * 1000;
+    // A phone's throw gets the same calm after it as letting go of X.
+    if (how === 'shake') governor.thrown();
     if (!calm) cubes.knock(Math.min(1, power / THROW.launch), time);
     return true;
   };
@@ -813,13 +817,13 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (!active || waiting) return;
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], [data-music-widget], [data-lobby]')) return;
     charging = performance.now();
-    holdStart();
+    governor.hold();
   });
   addEventListener('keyup', (e) => {
     if (charging === null || e.key.toLowerCase() !== 'x') return;
     const through = charged();
     charging = null;
-    holdEnd();
+    governor.letGo();
     if (throwAll('key', THROW.cap * through ** 2)) {
       shakeAt = time;
       shakePower = Math.max(0.25, through);
@@ -828,55 +832,9 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   addEventListener('blur', () => {
     if (charging === null) return;
     charging = null;
-    holdEnd();
+    governor.letGo();
   });
-  // A shake is two really hard jolts (the phone's own movement, gravity aside, at well over twice
-  // the pull of gravity) within half a second, so walking about, putting it down or a gentle wiggle
-  // doesn't count. The harder the hardest jolt, the harder the throw, from 0 up to 1000, and the
-  // first jolt (the way the phone was pushed) is the way they go, as the screen faces. The
-  // readings stay on the phone.
-  const SHAKE = { least: 25, most: 60 };
-  let jolt = -Infinity;
-  let peak = 0;
-  let push: { x: number; y: number } | null = null;
-  addEventListener('devicemotion', (e) => {
-    const a = e.acceleration;
-    const g = e.accelerationIncludingGravity;
-    const own = !!a && a.x !== null;
-    const force = own ? Math.hypot(a.x ?? 0, a.y ?? 0, a.z ?? 0) : g ? Math.abs(Math.hypot(g.x ?? 0, g.y ?? 0, g.z ?? 0) - 9.81) : 0;
-    if (force < SHAKE.least) return;
-    const now = performance.now();
-    if (now - jolt > 600) {
-      // A fresh shake. Across the screen is the phone's x; into the scene is up the screen, or
-      // pushing the phone away from you (its z points out at you), turned to how the screen sits.
-      jolt = now;
-      peak = force;
-      push = null;
-      if (own) {
-        const turn = ((screen.orientation?.angle ?? 0) * Math.PI) / 180;
-        const [x, y] = [a.x ?? 0, a.y ?? 0];
-        const up = x * Math.sin(turn) + y * Math.cos(turn);
-        push = { x: x * Math.cos(turn) - y * Math.sin(turn), y: (up - (a.z ?? 0)) / Math.SQRT2 };
-      }
-      return;
-    }
-    peak = Math.max(peak, force);
-    if (now - jolt < 120) return;
-    const hard = Math.min(1, (peak - SHAKE.least) / (SHAKE.most - SHAKE.least));
-    let aim: { x: number; z: number } | null = null;
-    if (push && Math.hypot(push.x, push.y) > 1) {
-      // The screen's across and into the scene, as directions on the floor.
-      camera.updateMatrixWorld();
-      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize();
-      const ahead = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 2).negate().setY(0).normalize();
-      const x = right.x * push.x + ahead.x * push.y;
-      const z = right.z * push.x + ahead.z * push.y;
-      const d = Math.hypot(x, z) || 1;
-      aim = { x: x / d, z: z / d };
-    }
-    throwAll('shake', THROW.cap * hard, aim);
-    jolt = -Infinity;
-  });
+  onShake(camera, (hard, aim) => throwAll('shake', THROW.cap * hard, aim));
   // iPhones only send motion once the visitor allows it, and only ask from a tap: the first tap
   // into the plaza asks, once.
   let askedMotion = false;
@@ -1518,148 +1476,29 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
 
   let raf = 0;
   let last = 0;
-  /**
-   * Keeps the frame rate up on slow machines. It checks the average frame rate every
-   * GOVERN_WINDOW seconds, and if it stays slow for SLOW_FOR seconds it drops the resolution a
-   * step, easing back up later if there is room, so it settles rather than hunting.
-   *
-   * Slow means under SHARP_FPS, and slower than the display's own pace too, learnt from the
-   * quickest frames lately: a phone in Low Power Mode, or a browser holding a page to 30, shows
-   * every frame at 30 however light it is, and dropping the resolution then only blurs the plaza.
-   */
-  const SHARP_FPS = 30;
-  /**
-   * The frame rate is judged every GOVERN_WINDOW seconds, on that stretch's average: SLOW_FOR
-   * seconds of slow stretches running (under SHARP_FPS) drop the resolution a step, and FAST_FOR
-   * seconds keeping up with the display raise it again.
-   */
-  const GOVERN_WINDOW = 10;
-  const SLOW_FOR = 30;
-  const FAST_FOR = 20;
-  let windowFrames = 0;
-  let windowTime = 0;
-  let slowFor = 0;
-  let fastFor = 0;
-  const recent: number[] = [];
-  function govern(realDt: number) {
-    if (realDt > 0.25) return; // a stall (tab switch, compile), not a slow device
-    // While X is held it may drop as usual (it is put back on letting go, `holdEnd`); for
-    // THROWN_CALM seconds after, while everyone flies, it stays where it was put back.
-    if (heldRatio === null && performance.now() < calmUntil) {
-      recent.length = 0;
-      slowFor = fastFor = 0;
-      windowFrames = windowTime = 0;
-      return;
-    }
-    recent.push(realDt);
-    if (recent.length > 90) recent.shift();
-    if (recent.length < 45) return;
-    // Judged on each GOVERN_WINDOW seconds as a whole, not frame by frame.
-    windowFrames++;
-    windowTime += realDt;
-    if (windowTime < GOVERN_WINDOW) return;
-    const frame = windowTime / windowFrames;
-    windowFrames = windowTime = 0;
-    const pace = clamp([...recent].sort((a, b) => a - b)[Math.floor(recent.length * 0.2)], 1 / 144, 1 / 24);
-    // Slow: under SHARP_FPS on average, and slower than the display's own pace.
-    if (frame > 1 / SHARP_FPS && frame > pace * 1.15) slowFor += GOVERN_WINDOW;
-    else slowFor = 0;
-    // Room to spare: keeping up with the display, over SHARP_FPS.
-    if (frame < pace * 1.12 && frame < 1 / SHARP_FPS) fastFor += GOVERN_WINDOW;
-    else fastFor = 0;
-    let next = ratioLevel;
-    if (slowFor >= SLOW_FOR && ratioLevel < ratios.length - 1) next++;
-    else if (fastFor >= FAST_FOR && ratioLevel > 0) next--;
-    if (next === ratioLevel) return;
-    setRatio(next);
-  }
-  function setRatio(level: number) {
-    ratioLevel = level;
-    slowFor = fastFor = 0;
-    renderer.setPixelRatio(ratios[ratioLevel]);
+  /** Resizes everything drawn to the governor's resolution. */
+  const setRatio = (step: number) => {
+    renderer.setPixelRatio(ratios[step]);
     renderer.setSize(w, h, false);
     floor.resize(renderer);
     sizeBehind();
-  }
-
-  /**
-   * Holding X piles the plaza with bubbles and shakes it, and the throw sends everyone flying,
-   * which is slow on purpose and passes. The resolution may drop while X is held, but letting go
-   * puts back the one from before and keeps it there THROWN_CALM seconds; the crowd isn't thinned
-   * from pressing X until then.
-   */
-  const THROWN_CALM = 20;
-  let heldRatio: number | null = null;
-  let calmUntil = 0;
-  const throwing = () => heldRatio !== null || !!photo?.frozen || performance.now() < calmUntil;
-  function holdStart() {
-    heldRatio = ratioLevel;
-  }
-  /** Let go: back to the resolution from before, and the slow frames of the hold forgotten. */
-  function holdEnd() {
-    if (heldRatio !== null && heldRatio !== ratioLevel) setRatio(heldRatio);
-    heldRatio = null;
-    calmUntil = performance.now() + THROWN_CALM * 1000;
-    recent.length = 0;
-    slowFor = fastFor = 0;
-    slowSecs = fastSecs = 0;
-    sizeFrom = performance.now();
-    sizeFrames = 0;
-  }
-
-  /**
-   * Sizes the crowd to what the device can manage, once the plaza is in, judged on the frame rate
-   * over each SIZE_WINDOW seconds.
-   * - Under THIN_FPS for THIN_AFTER seconds (two windows running): a few Miis run off into the haze
-   *   and are unloaded, then it waits as long again before the next few, never under CROWD.min.
-   * - A crowd that started small (a phone) grows instead after a window over GROW_FPS: a few more
-   *   come in from the reserve (made ready a batch ahead), up to CROWD.desktop. Once it has ever
-   *   had to thin, it grows no more that visit, so it never see-saws.
-   * Nothing counts while the plaza isn't in front of you (another tab or window, or the device
-   * pausing): background tabs run slowly by design.
-   */
-  const SIZE_WINDOW = 10;
-  const THIN_FPS = 30;
-  const THIN_AFTER = 20;
-  const GROW_FPS = 50;
-  const GROW_AFTER = 10;
+  };
+  /** How many Miis leave or come in at a time. */
   const CROWD_STEP = 10;
-  let sizeFrames = 0;
-  let sizeFrom = 0;
-  let slowSecs = 0;
-  let fastSecs = 0;
-  let thinned = false;
-  const away = () => document.hidden || !document.hasFocus();
-  addEventListener('blur', () => (slowSecs = fastSecs = 0));
-  function sizeCrowd(t: number) {
-    if (since() < SCORE.settled || !built || away() || throwing()) {
-      sizeFrom = t;
-      sizeFrames = 0;
-      return;
-    }
-    // A gap of seconds is the tab or the device pausing, not running slow: that window starts over.
-    if (t - last > 3000) {
-      sizeFrom = t;
-      sizeFrames = 0;
-      return;
-    }
-    sizeFrames++;
-    if (t - sizeFrom < SIZE_WINDOW * 1000) return;
-    const span = t - sizeFrom;
-    const fps = (sizeFrames * 1000) / span;
-    sizeFrom = t;
-    sizeFrames = 0;
-    slowSecs = fps < THIN_FPS ? slowSecs + span / 1000 : 0;
-    fastSecs = fps > GROW_FPS ? fastSecs + span / 1000 : 0;
-    if (slowSecs >= THIN_AFTER) {
-      slowSecs = 0;
-      if (crowd.shed(CROWD_STEP, data.crowd.min, time)) thinned = true;
-    } else if (fastSecs >= GROW_AFTER && !thinned && crowd.reserved()) {
-      fastSecs = 0;
-      // Those called come in, and the next batch starts being made ready.
+  const governor = new Governor(startStep, {
+    steps: ratios.length,
+    setStep: setRatio,
+    // They run off into the haze and are unloaded, never under CROWD.min.
+    shed: () => crowd.shed(CROWD_STEP, data.crowd.min, time) > 0,
+    // Those called come in from the reserve, up to CROWD.desktop, and the next batch starts being made ready.
+    grow() {
+      if (!crowd.reserved()) return false;
       if (crowd.grow(CROWD_STEP, time)) built = false;
-    }
-  }
+      return true;
+    },
+  });
+  const away = () => document.hidden || !document.hasFocus();
+  addEventListener('blur', () => governor.blurred());
 
   /**
    * Moves the world on by `real` seconds of wall time, in small steps so nothing is skipped. While
@@ -1701,8 +1540,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
         counted.from = t;
       }
     }
-    govern(real);
-    sizeCrowd(t);
+    governor.sharpness(real);
+    governor.crowd(t, t - last, built && since() >= SCORE.settled && !away() && !photo?.frozen);
     last = t;
     // Crowd heads are made a few per frame, so the opening never stalls on them.
     if (!built) built = crowd.build(performance.now() + 5);
@@ -1778,7 +1617,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
       sizeBehind();
       draw(tick(0).target);
       canvas.toBlob(done, 'image/png');
-      setRatio(ratioLevel);
+      governor.setStep(governor.step);
       draw(tick(0).target);
     });
   }

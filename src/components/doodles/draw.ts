@@ -313,6 +313,8 @@ export function mount(root: HTMLElement): () => void {
     if (sendButton?.dataset.state === 'sending') e.preventDefault();
   });
   post.addEventListener('close', () => {
+    // A browser stops asking after a few Escapes and closes it anyway.
+    if (sendButton?.dataset.state === 'sending') return post.showModal();
     if (sendButton) {
       sendButton.disabled = false;
       delete sendButton.dataset.state;

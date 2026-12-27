@@ -67,10 +67,18 @@ export function setUp(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)'),
   ])
     .then(() => seed(env))
+    .then(() =>
+      // Yesterday's counts and the secret behind them (`visitor`), gone even if nobody sends anything
+      // today. The board still shows if this fails.
+      env.DB.batch([
+        env.DB.prepare('DELETE FROM limits WHERE until < ?').bind(now()),
+        env.DB.prepare("DELETE FROM meta WHERE key LIKE 'salt:%' AND key < ?").bind(saltKey()),
+      ]).catch((err) => console.error('old counts not cleared', err)),
+    )
     .catch((err) => {
-    ready = null;
-    throw err;
-  });
+      ready = null;
+      throw err;
+    });
   return ready;
 }
 
@@ -139,7 +147,7 @@ async function send(request, env, ctx) {
 export async function queueUp(request, env, ctx, table, prefix, insert) {
   // A few an hour and a day for each visitor, told apart only by a scrambled form of their address
   // that changes every day.
-  const who = await visitor(request);
+  const who = await visitor(request, env);
   const t = now();
   const full = () => json({ error: `Lots of ${table === 'miis' ? 'Miis' : table} are waiting to be looked at already. Try again later!` }, 429);
   const waiting = () => env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE status = 'pending'`).first();
@@ -265,11 +273,21 @@ export function network(ip) {
   return groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(':');
 }
 
-/** A scrambled form of the visitor's address, different every day, so nothing about them is kept. */
-async function visitor(request) {
+/** Where a day's secret is kept (`visitor`). */
+const saltKey = () => `salt:${Math.floor(now() / 86400)}`;
+
+/**
+ * A scrambled form of the visitor's address, for counting. It's mixed with a random secret made
+ * each day and deleted after it, or anyone with the database could try every address to undo it.
+ */
+async function visitor(request, env) {
   const ip = network(request.headers.get('CF-Connecting-IP') ?? 'unknown');
-  const day = Math.floor(now() / 86400);
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`plaza-doodles|${day}|${ip}`));
+  const key = saltKey();
+  const [, made] = await env.DB.batch([
+    env.DB.prepare("DELETE FROM meta WHERE key LIKE 'salt:%' AND key < ?").bind(key),
+    env.DB.prepare('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = value RETURNING value').bind(key, crypto.randomUUID()),
+  ]);
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${made.results[0].value}|${ip}`));
   return [...new Uint8Array(hash).slice(0, 12)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 

@@ -13,7 +13,7 @@
 //   section; on a phone, where it covers the page, it folds away first. Escape closes it. B goes
 //   back.
 // - On a phone the two buttons step aside while you read down a page, and come back when you
-//   scroll up.
+//   scroll up. The page's own back button does the same on every screen (moveBack).
 // - To and from the plaza the router changes the page too, so the site stays one document and the
 //   music never stops: the plaza zooms into a block and fades into its haze before the page fades
 //   in, and coming back the page fades out as the plaza pulls back out of the block
@@ -246,13 +246,36 @@ addEventListener('keydown', (e) => {
     if (sheet.dispatchEvent(new Event('cancel', { cancelable: true }))) sheet.close();
     return;
   }
-  const back = document.querySelector<HTMLAnchorElement>('[data-back]');
+  const back = document.querySelector<HTMLAnchorElement>('a[data-back]');
   if (back) back.click();
   else {
     play('back');
     history.back();
   }
 });
+
+/**
+ * The page's back button scrolls away with the page, drops into the corner as soon as you scroll up,
+ * and slides back into its place when that is in view again. data-dock is 'here' in the corner,
+ * 'away' just above it, and gone while the button is in its place.
+ */
+function moveBack(y: number, up: boolean) {
+  const slot = document.querySelector<HTMLElement>('.back-slot');
+  const btn = slot?.querySelector<HTMLElement>('.back-btn');
+  if (!slot || !btn) return;
+  const place = slot.getBoundingClientRect();
+  if (!('dock' in btn.dataset)) {
+    if (!up || place.bottom > 0) return;
+    btn.dataset.dock = 'away';
+    // Read, so it starts from above the corner rather than appearing in it.
+    void btn.offsetTop;
+    btn.dataset.dock = 'here';
+  } else if (y < 5 || place.top >= Math.min(btn.offsetTop, 30)) {
+    const was = btn.getBoundingClientRect();
+    delete btn.dataset.dock;
+    if (!calm()) btn.animate({ translate: [`${was.left - place.left}px ${was.top - place.top}px`, '0 0'] }, { duration: 350, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  } else btn.dataset.dock = up ? 'here' : 'away';
+}
 
 // On a phone the buttons step aside while you read down the page and come back as soon as you
 // scroll up, or reach the top.
@@ -270,6 +293,7 @@ addEventListener(
       if (!narrow.matches || y < 60) delete html.dataset.reading;
       else if (y > lastY + 6) html.dataset.reading = '';
       else if (y < lastY - 6) delete html.dataset.reading;
+      if (Math.abs(y - lastY) > 6 || y < 5) moveBack(y, y < lastY);
       if (Math.abs(y - lastY) > 6 || y < 60) lastY = y;
     });
   },

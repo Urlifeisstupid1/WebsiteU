@@ -606,6 +606,50 @@
     font-size: 0.875rem;
   }
 
+  .back-slot {
+    height: 44px;
+    margin-bottom: 18px;
+  }
+
+  /* Popped into the corner, under the plaza button, or beside it on a phone (src/scripts/motion.ts). */
+  .back-btn[data-dock] {
+    position: fixed;
+    z-index: 50;
+    top: calc(var(--bezel-top) + 90px);
+    left: calc(var(--bezel) + 26px);
+    transition:
+      box-shadow 0.18s ease,
+      translate 0.35s var(--ease-glide),
+      scale 0.3s var(--ease-spring),
+      opacity 0.25s ease;
+  }
+
+  .back-btn[data-dock='away']:not(:focus-visible) {
+    opacity: 0;
+    translate: 0 -140px;
+    pointer-events: none;
+  }
+
+  @media (max-width: 879px) {
+    .back-btn[data-dock] {
+      top: calc(var(--bezel-top) + 16px);
+      left: calc(var(--bezel) + 112px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .back-btn[data-dock] {
+      transition: opacity 0.25s ease;
+    }
+  }
+
+  /* A small phone has no room for the picture between the moon and the menu. */
+  @media (max-width: 359px) {
+    .back-btn[data-dock] :is(.tile, .back-home) {
+      display: none;
+    }
+  }
+
   .back-btn .chev {
     flex: none;
     color: var(--color-ink-faint);
@@ -1604,6 +1648,10 @@ html[data-plaza-move]::view-transition-new(root) {
   /* Paper is white, whatever the theme. */
   :root[data-theme] {
     color-scheme: light;
+  }
+
+  .back-slot {
+    display: none;
   }
 
   /* Never a heading left alone at the foot of a page. */

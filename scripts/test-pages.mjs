@@ -121,6 +121,27 @@ await page.keyboard.press('b');
 await page.waitForTimeout(600);
 check('B closes a photo and stays in its album', page.url().endsWith('/gallery/game-photography/') && !(await page.evaluate(() => !!document.querySelector('dialog[open]'))));
 
+// The back button scrolls away, drops into the corner on the way up and slides home at the top.
+for (const width of [390, 1100]) {
+  const read = await browser.newPage({ viewport: { width, height: 760 } });
+  await read.goto(`${BASE}/care/`);
+  const dock = () => read.evaluate(() => document.querySelector('.back-btn').dataset.dock ?? 'home');
+  const to = async (y) => {
+    await read.evaluate((y) => scrollTo(0, y), y);
+    await read.waitForTimeout(100);
+    return dock();
+  };
+  const seen = [];
+  for (const y of [400, 380, 500, 480, 25]) seen.push(await to(y));
+  check(`${width}px: the back button follows the scroll`, seen.join() === 'home,here,away,here,home');
+  await to(400);
+  await to(380);
+  await read.waitForTimeout(500);
+  await read.click('.back-btn');
+  check(`${width}px: and works from the corner`, await soon(read, () => location.pathname === '/apps/'));
+  await read.close();
+}
+
 // A swipe turns the page; two fingers are for zooming.
 const album = await browser.newPage();
 await album.route('**/api/gallery/**', (route) => (route.request().url().endsWith('.json') ? route.fulfill({ json: { photos: ['a', 'b', 'c'].map((id) => ({ id, r: 1.5, d: '2026-01-01' })) } }) : route.abort()));

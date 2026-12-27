@@ -6,7 +6,9 @@
 // the title and everything under it on one reading measure in the middle of the column.
 import { render } from 'astro:content';
 import Base from './Base.astro';
+import BackButton from '../components/ui/BackButton.astro';
 import Tile from '../components/ui/Tile.astro';
+import { APPS } from '../data/apps';
 import { formatDate, getPage, isoDate, pagePath } from '../lib/content';
 import { ogPathForPage } from '../lib/og';
 import { PERSON_ID, breadcrumbs, webPage } from '../lib/schema';
@@ -44,6 +46,7 @@ const hasTile = Boolean(tileFor(path));
   schema={[webPage(pageType, path, title, description, aboutYou), ...crumbs, ...schema]}
 >
   <Measure {...centered ? { class: 'measure' } : {}}>
+    {APPS.some((a) => a.href === path) && <BackButton href="/apps/" label="Apps" tile="/apps/" />}
     <header class="head">
       <div class="head-bar">
         {hasTile && <Tile {path} size={58} class="head-tile" />}

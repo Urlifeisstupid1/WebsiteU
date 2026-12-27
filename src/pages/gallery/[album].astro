@@ -13,7 +13,7 @@ const { album } = Astro.props as { album: Album };
 ---
 
 <Base title={album.title} description={album.blurb}>
-  <BackButton href="/gallery/" label="Gallery" />
+  <BackButton href="/gallery/" label="Gallery" tile="/gallery/" />
 
   <div class="album" style={`--accent: ${album.accent}`} data-album data-slug={album.slug} data-title={album.title} data-blurb={album.blurb}>
     <header class="bar">

@@ -22,7 +22,7 @@ const me = ME.replace(/\.[^.]+$/, '');
   <div class="tool" data-booth>
     <script type="application/json" data-people set:html={JSON.stringify(people)} />
     <div class="stage">
-      <canvas data-back aria-hidden="true"></canvas>
+      <canvas data-behind aria-hidden="true"></canvas>
       <canvas data-stage role="img" aria-label="Your Miis in front of the backdrop"></canvas>
       <span class="flash" aria-hidden="true"></span>
       <p class="wait" data-wait>Getting the Miis ready...</p>
@@ -110,7 +110,7 @@ const me = ME.replace(/\.[^.]+$/, '');
     const snap = $<HTMLButtonElement>('[data-snap]');
     const said = $('[data-said]');
     const { mountBooth } = await import('../components/booth/booth');
-    const booth = await mountBooth($<HTMLCanvasElement>('[data-stage]'), $<HTMLCanvasElement>('[data-back]')).catch(() => null);
+    const booth = await mountBooth($<HTMLCanvasElement>('[data-stage]'), $<HTMLCanvasElement>('[data-behind]')).catch(() => null);
     if (!booth) {
       $('[data-wait]').textContent = "The booth couldn't start here. Try another browser?";
       return;

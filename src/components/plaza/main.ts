@@ -270,6 +270,9 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   // And, once a track's video is playing, the video itself in place of the cover.
   const film = musicCube >= 0 && !calm && !musicShut ? new Film(cubes, musicCube, root, canvas) : null;
   const random = rng(2012);
+  const usual = small || weak ? data.crowd.mobile : data.crowd.desktop;
+  /** Miis held back at the start by Battery saver, who come in if it is switched off. */
+  let owed = settings.saver ? usual - SAVER.crowd : 0;
   const crowd = new Crowd(scene, {
     kit,
     renderer,
@@ -279,7 +282,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     // A phone (or a slow device) starts with the smaller crowd, the rest waiting in reserve to join
     // if it shows it has room (`thin` below); a computer starts with all of them.
     count: data.crowd.desktop,
-    start: settings.saver ? SAVER.crowd : small || weak ? data.crowd.mobile : data.crowd.desktop,
+    start: settings.saver ? SAVER.crowd : usual,
     cubes: data.cubes.length,
     // No DJ while Music is shut: the radio is off, and pressing them would open its player.
     djCube: musicShut ? -1 : musicCube,
@@ -445,8 +448,8 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   const cameFrom = routed ?? sameSite(document.referrer);
   const returning = embedded || photographing || location.hash === '#0' || (traversed && cameFrom !== null);
   if (location.hash === '#0') whenShown(() => history.replaceState(history.state, '', location.pathname + location.search));
-  /** No opening and no waiting: reduced motion, or coming back. */
-  const quiet = calm || returning;
+  /** No opening and no waiting: reduced motion, coming back, or asked for in the settings. */
+  const quiet = calm || returning || settings.skip;
   let opening = !quiet;
   /**
    * The first time a visitor sees the opening in this browser session it plays through: clicks,
@@ -838,12 +841,12 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     charging = null;
     governor.letGo();
   });
-  onShake(camera, (hard, aim) => throwAll('shake', THROW.cap * hard, aim));
+  onShake(camera, (hard, aim) => settings.shake && throwAll('shake', THROW.cap * hard, aim));
   // iPhones only send motion once the visitor allows it, and only ask from a tap: the first tap
   // into the plaza asks, once.
   let askedMotion = false;
   const askMotion = () => {
-    if (askedMotion || photo) return;
+    if (askedMotion || photo || !settings.shake) return;
     askedMotion = true;
     const ask = (globalThis.DeviceMotionEvent as unknown as { requestPermission?: () => Promise<string> } | undefined)?.requestPermission;
     if (typeof ask === 'function') void ask.call(DeviceMotionEvent).catch(() => {});
@@ -1402,7 +1405,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     const pxPerUnit = size.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     if (photo) crowd.sharpen(camera, pxPerUnit, performance.now() / 1000);
     cards.update(camera, pxPerUnit, true);
-    floor.mirror(renderer, scene, camera, target, time);
+    floor.mirror(renderer, scene, camera, target, time, settings.mirror);
     renderer.render(scene, camera);
     opaque();
     // The glass looks through a copy of everything drawn so far, then goes on top of it.
@@ -1440,7 +1443,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
    */
   let featureAt = Infinity;
   function turnFeatures() {
-    if (!featureSlots.length || waiting || opening || diving || stepping || root.dataset.leaving) return;
+    if (!settings.swap || !featureSlots.length || waiting || opening || diving || stepping || root.dataset.leaving) return;
     if (featureAt === Infinity) featureAt = time + FEATURE_EVERY;
     if (time < featureAt) return;
     featureAt = time + FEATURE_EVERY;
@@ -1522,7 +1525,19 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     },
   });
   const away = () => document.hidden || !document.hasFocus();
+  /** Holds the screen on, or lets it sleep. Browsers let go themselves whenever the tab is hidden. */
+  let lock: WakeLockSentinel | null = null;
+  async function keepAwake() {
+    const want = () => settings.awake && active && !document.hidden;
+    if (want() && (!lock || lock.released)) lock = (await navigator.wakeLock?.request('screen').catch(() => null)) ?? null;
+    if (want()) return;
+    void lock?.release();
+    lock = null;
+  }
+  void keepAwake();
+  document.addEventListener('visibilitychange', () => void keepAwake());
   bubbles.few = settings.bubbles === 'few';
+  root.toggleAttribute('data-names', settings.names);
   addEventListener('site-setting', (e) => {
     mixVoices();
     hearVoices(0.08);
@@ -1530,8 +1545,10 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     if (boombox) boombox.calm = calm;
     if (fps) fps.hidden = !settings.fps;
     bubbles.few = settings.bubbles === 'few';
+    root.toggleAttribute('data-names', settings.names);
     if (settings.bubbles === 'off') bubbles.dismiss();
-    if ((e as CustomEvent<string>).detail === 'saver' && !settings.saver) crowd.recall(time);
+    if (!settings.saver) crowd.recall(time);
+    if ((e as CustomEvent<string>).detail === 'awake') void keepAwake();
   });
   addEventListener('blur', () => governor.blurred());
 
@@ -1583,6 +1600,10 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     governor.crowd(t, t - last, built && since() >= SCORE.settled && !away() && !photo?.frozen && !settings.saver);
     // Whoever isn't free to go yet (in hand, mid sentence) goes once they are.
     if (settings.saver && !opening && crowd.present() > SAVER.crowd) crowd.shed(Infinity, SAVER.crowd, time, true);
+    if (!settings.saver && owed > 0 && built && !opening) {
+      owed -= crowd.grow(Math.min(owed, CROWD_STEP), time);
+      built = false;
+    }
     last = t;
     // Crowd heads are made a few per frame, so the opening never stalls on them.
     if (!built) built = crowd.build(performance.now() + 5);
@@ -1801,10 +1822,12 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
       hideCard();
       closeOver();
       film?.stop();
+      void keepAwake();
     },
     wake(from) {
       if (active) return;
       active = true;
+      void keepAwake();
       // The TV's plaza button opens /#0; the mark comes off so a refresh plays the opening.
       if (location.hash === '#0') history.replaceState(history.state, '', location.pathname + location.search);
       diving = false;

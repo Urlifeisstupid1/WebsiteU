@@ -166,8 +166,8 @@ export class Floor {
     miiUniforms.uFogColor.value.copy(HAZE);
   }
 
-  /** Draws the mirrored Miis for this frame. Call before the main render. */
-  mirror(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, target: THREE.Vector3, time: number) {
+  /** Draws the mirrored Miis for this frame, or, not `shiny`, nobody. Call before the main render. */
+  mirror(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, target: THREE.Vector3, time: number, shiny: boolean) {
     this.uniforms.uTime.value = time;
     const eye = this.eye;
     eye.fov = camera.fov;
@@ -186,7 +186,7 @@ export class Floor {
     renderer.setRenderTarget(this.target);
     renderer.setClearAlpha(0);
     renderer.clear();
-    renderer.render(scene, eye);
+    if (shiny) renderer.render(scene, eye);
     renderer.setRenderTarget(null);
     renderer.setClearAlpha(alpha);
     miiUniforms.uReflectPass.value = 0;

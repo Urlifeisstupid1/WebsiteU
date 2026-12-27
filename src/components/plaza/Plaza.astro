@@ -281,8 +281,21 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
     scale: 1;
   }
 
+  /* Always up, if the settings say so: no wider than fits beside the next block's. */
+  .plaza[data-state='live'][data-names] .plaza-links a:not(.is-held, :hover, :focus-visible) span {
+    max-width: calc(100% + 20px);
+    opacity: 1;
+    translate: -50% 0;
+    scale: 1;
+  }
+
+  /* All of them over the speech bubbles would hide what's said. */
+  .plaza[data-names] .plaza-links:not(:has(.is-held)) {
+    z-index: 1;
+  }
+
   @media (hover: none) {
-    .plaza[data-state='live'] .plaza-links a:hover:not(.is-held, :focus-visible) span {
+    .plaza[data-state='live']:not([data-names]) .plaza-links a:hover:not(.is-held, :focus-visible) span {
       opacity: 0;
     }
   }

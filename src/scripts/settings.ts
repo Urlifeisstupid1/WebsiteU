@@ -17,9 +17,21 @@ export interface Settings {
   bubbles: 'off' | 'few' | 'all';
   calm: boolean;
   saver: boolean;
+  /** The screen stays on while the plaza is up. */
+  awake: boolean;
+  /** The blocks' names stay up. */
+  names: boolean;
+  /** The feature block turns to another page now and then. */
+  swap: boolean;
+  /** The floor mirrors the Miis. */
+  mirror: boolean;
+  /** Straight into the plaza, without the start screen and the fall. */
+  skip: boolean;
+  /** A shaken phone throws everyone. */
+  shake: boolean;
   fps: boolean;
 }
-const DEFAULTS: Settings = { volume: 1, music: 1, voices: 1, pops: 1, clicks: 1, leave: false, bubbles: 'all', calm: false, saver: false, fps: false };
+const DEFAULTS: Settings = { volume: 1, music: 1, voices: 1, pops: 1, clicks: 1, leave: false, bubbles: 'all', calm: false, saver: false, awake: false, names: false, swap: true, mirror: true, skip: false, shake: true, fps: false };
 
 /** What's stored, less anything that isn't a value its setting can have. */
 function stored(): Partial<Settings> {
@@ -49,7 +61,7 @@ export function change<K extends keyof Settings>(key: K, value: Settings[K]) {
   } catch {
     // Private windows and blocked storage: it's only remembered for this visit.
   }
-  if (key === 'calm') markCalm();
+  markCalm();
   dispatchEvent(new CustomEvent('site-setting', { detail: key }));
 }
 

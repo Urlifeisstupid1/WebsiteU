@@ -544,7 +544,10 @@ export function hold(reason: string) {
 export function release(reason: string) {
   if (!holds.delete(reason)) return;
   emit();
-  if (!holds.size && state.playing && player && state.index >= 0) load(state.index);
+  if (holds.size || !state.playing || !player || state.index < 0) return;
+  // Let go before the fade out was over: it's still playing, so it's only brought back up.
+  if (yt === STATE.PLAYING) fade(1, 0.3);
+  else load(state.index);
 }
 
 document.addEventListener('visibilitychange', () => {

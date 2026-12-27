@@ -295,7 +295,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
       qrPanel.style.setProperty('--fav', favourite(mii));
       qrPanel.hidden = false;
       if (pickPanel) setPicker(false);
-      qrPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      qrPanel.scrollIntoView({ behavior: lessMovement() ? 'auto' : 'smooth', block: 'nearest' });
       say('');
     } catch (err) {
       say(err instanceof Error ? err.message : String(err), true);

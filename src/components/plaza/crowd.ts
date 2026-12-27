@@ -1099,8 +1099,14 @@ export class Crowd {
   recall(time: number) {
     const { far } = this.layout;
     this.miis.filter((m) => m.resting).forEach((m, j) => {
-      m.resting = m.gone = false;
       this.claim(m, this.nearest(m.home, null, null));
+      m.resting = false;
+      // Still on the way out: they turn round.
+      if (!m.gone) {
+        m.act = 'dash';
+        return;
+      }
+      m.gone = false;
       m.x = m.tx * 0.6 + (this.r() - 0.5) * far.halfWidth * 0.9;
       m.z = far.z - 3 - this.r() * 10;
       m.yaw = Math.atan2(m.tx - m.x, m.tz - m.z);

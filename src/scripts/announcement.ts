@@ -1,3 +1,4 @@
+import { settings } from './settings';
 import { navigate } from 'astro:transitions/client';
 import type { PlazaPost } from '../components/plaza/types';
 import { isExternal, isLive, type Announcement } from '../lib/announcement';
@@ -57,7 +58,7 @@ function due(now = Date.now()): Announcement | null {
 /** Whether the plaza on this page is running or starting, so it says the announcement rather than the card. */
 function plazaSays() {
   const state = document.querySelector<HTMLElement>('[data-plaza]')?.dataset.state;
-  return location.pathname === '/' && (state === 'loading' || state === 'live');
+  return location.pathname === '/' && (state === 'loading' || state === 'live') && settings.bubbles !== 'off';
 }
 
 /** The plaza's greeting while an announcement is due: your Mii says it, with its icon. Pressing it opens it. */

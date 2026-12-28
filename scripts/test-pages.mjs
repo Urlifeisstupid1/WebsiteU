@@ -338,6 +338,41 @@ for (const path of ['/parts/', '/wipe/', '/wipe/#xbox-one', '/checker/', '/care/
   const wide = await one.evaluate(() => document.documentElement.scrollWidth);
   check(`${path} fits a small screen with large text (${wide})`, wide <= 320);
 }
+
+// Between pages a phone fades the screen, never a picture of a whole long page (it came out stretched),
+// and a tool arrives as its skeleton, which goes once it's ready.
+await one.goto(`${BASE}/apps/`);
+await one.evaluate(() => {
+  const start = document.startViewTransition.bind(document);
+  document.startViewTransition = (change) => {
+    const move = start(change);
+    move.ready.then(() => {
+      window.faded = document.getAnimations().map((a) => a.effect?.pseudoElement).filter((p) => p?.startsWith('::view-transition'));
+    });
+    return move;
+  };
+  document.addEventListener('astro:after-swap', () => (window.arrived = !!document.querySelector('.tool[data-loading]') && document.querySelectorAll('.list > .tool-card').length > 5 && [...document.querySelectorAll('.list > .tool-card')].filter((c) => c.offsetHeight).length), { once: true });
+});
+await one.click('a[href="/care/"]');
+const faded = await one.waitForFunction(() => window.faded, null, { timeout: 15000 }).then((h) => h.jsonValue(), () => []);
+check(`a phone fades the screen, not the page (${faded.join()})`, faded.includes('::view-transition-new(root)') && !faded.some((p) => p.includes('(col')));
+check('a tool arrives as its skeleton', (await one.evaluate(() => window.arrived)) === 1);
+await one.goto(`${BASE}/wrong/#ps4`);
+await one.locator('[data-sign]:visible').first().click();
+await one.locator('[data-more-tools] a').first().scrollIntoViewIfNeeded();
+const left = await one.evaluate(() => scrollY);
+await one.locator('[data-more-tools] a').first().click();
+await one.waitForURL((url) => url.pathname !== '/wrong/');
+await one.waitForTimeout(600);
+await one.goBack();
+await one.waitForSelector('[data-wrong]:not([data-loading])');
+await one.waitForTimeout(600);
+const landed = await one.evaluate(() => scrollY);
+check(`going back to an answer lands where it was left (${left}, ${landed})`, left > 300 && Math.abs(left - landed) < 5);
+for (const path of ['/parts/', '/wipe/', '/checker/', '/care/', '/cards/', '/which/', '/wrong/']) {
+  await one.goto(`${BASE}${path}`);
+  check(`${path} has its skeleton go`, await one.waitForSelector('.tool:not([data-loading])', { timeout: 5000 }).then(() => true, () => false));
+}
 await buyer.close();
 
 // A filter is still on after a reload, and after opening something and coming back.

@@ -1,21 +1,23 @@
 ---
 // What's Wrong?: what a console's light, beep or error code means (src/data/faults.ts). The console and sign
 // picked are kept in the address, so an answer can be linked. Without scripts it is the whole list.
+import Loading from '../components/Loading.astro';
 import MoreTools from '../components/MoreTools.astro';
 import Page from '../layouts/Page.astro';
 import { CONSOLES } from '../data/faults';
 ---
 
 <Page id="wrong" centered>
-  <div class="tool" data-wrong>
+  <div class="tool" data-wrong data-loading>
+    <Loading />
     <p class="safety">Unplug a console before opening anything. Power supplies hold a charge: swap one, never open it.</p>
-    <div data-js hidden>
+    <div data-js>
       <label>
         Error code, if it shows one
         <input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="E74 or CE-34878-0" data-code />
       </label>
     </div>
-    <div class="tool-row consoles" role="group" aria-label="Console" data-js data-consoles hidden>
+    <div class="tool-row consoles" role="group" aria-label="Console" data-js data-consoles>
       {CONSOLES.map((c) => <button type="button" class="tool-chip" data-pick={c.id} aria-pressed="false">{c.name}</button>)}
     </div>
     <p class="status" role="status" data-status></p>
@@ -23,7 +25,7 @@ import { CONSOLES } from '../data/faults';
       CONSOLES.map((c) => (
         <section data-console={c.id}>
           <h2>{c.name}</h2>
-          <div class="tool-row signs" role="group" aria-label={`What the ${c.name} does`} data-js hidden>
+          <div class="tool-row signs" role="group" aria-label={`What the ${c.name} does`} data-js>
             {c.faults.map((f) => (
               <button type="button" class="tool-chip" data-sign={f.id} aria-pressed="false">
                 {f.sign}
@@ -139,6 +141,7 @@ import { CONSOLES } from '../data/faults';
     for (const el of all('[data-js]')) el.hidden = false;
     read();
     show();
+    delete root.dataset.loading;
     const follow = () => {
       if (!root.isConnected) return removeEventListener('hashchange', follow);
       // Other anchors (the skip link) leave the answer alone.

@@ -1,21 +1,23 @@
 ---
 // Which Model Is It?: questions that narrow down a console's revision (src/data/models.ts). The answers
 // are kept in the address, so a result can be linked. Without JavaScript it is a list of every model.
+import Loading from '../components/Loading.astro';
 import MoreTools from '../components/MoreTools.astro';
 import Page from '../layouts/Page.astro';
 import { CONSOLES } from '../data/models';
 ---
 
 <Page id="which" centered>
-  <div class="tool" data-which>
-    <div class="tool-row consoles" role="group" aria-label="Console" data-js hidden>
-      {CONSOLES.map((c) => <button type="button" class="tool-chip" data-pick={c.id}>{c.name}</button>)}
+  <div class="tool" data-which data-loading>
+    <Loading />
+    <div class="tool-row consoles" role="group" aria-label="Console" data-js>
+      {CONSOLES.map((c, i) => <button type="button" class="tool-chip" data-pick={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>{c.name}</button>)}
     </div>
     {
       CONSOLES.map((c) => (
         <section data-console={c.id}>
           <h2>{c.name}</h2>
-          <div class="questions" data-js hidden>
+          <div class="questions" data-js>
             {c.questions.map((q) => (
               <fieldset class="tool-card" data-question={q.id}>
                 <legend>{q.ask}</legend>
@@ -34,7 +36,7 @@ import { CONSOLES } from '../data/models';
             ))}
           </div>
           {c.id === 'switch' && (
-            <div class="tool-card serial" data-js hidden>
+            <div class="tool-card serial" data-js>
               <label>
                 Serial number (for the original HAC-001)
                 <input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XAW1..." aria-describedby="serial-note" data-serial />
@@ -43,7 +45,7 @@ import { CONSOLES } from '../data/models';
               <p role="status" class="result" data-verdict />
             </div>
           )}
-          <p role="status" class="result" data-count />
+          <p role="status" class="result" data-count data-js>{c.models.length} models still possible.</p>
           <ul class="models">
             {c.models.map((m) => (
               <li class="tool-card" data-model={m.id}>
@@ -66,7 +68,7 @@ import { CONSOLES } from '../data/models';
         </section>
       ))
     }
-    <button type="button" class="tool-chip again" data-again data-sfx="back" data-js hidden>Start again</button>
+    <button type="button" class="tool-chip again" data-again data-sfx="back" data-js>Start again</button>
   </div>
   <MoreTools />
 </Page>
@@ -163,6 +165,7 @@ import { CONSOLES } from '../data/models';
     for (const h of all('[data-console] > h2')) h.classList.add('sr-only');
     read();
     show();
+    delete root.dataset.loading;
     const follow = () => {
       if (!root.isConnected) return removeEventListener('hashchange', follow);
       // Other anchors (the skip link) leave the answers alone.

@@ -1,12 +1,14 @@
 ---
 // The Buyer's Check: a list to tick off per console (src/data/checks.ts), kept in this browser.
+import Loading from '../components/Loading.astro';
 import MoreTools from '../components/MoreTools.astro';
 import Page from '../layouts/Page.astro';
 import { CHECKS, everyFor } from '../data/checks';
 ---
 
 <Page id="checker" centered>
-  <form class="tool" data-checker>
+  <form class="tool" data-checker data-loading>
+    <Loading />
     <label>
       Console
       <select data-console>
@@ -34,8 +36,8 @@ import { CHECKS, everyFor } from '../data/checks';
       ))
     }
     <div class="tool-row foot">
-      <p role="status" data-count></p>
-      <button type="button" class="tool-chip" data-seller hidden>Copy for the seller</button>
+      <p role="status" data-count data-js>0 of {everyFor(CHECKS[0].name).length + CHECKS[0].checks.length} checked</p>
+      <button type="button" class="tool-chip" data-seller data-js>Copy for the seller</button>
       <button type="reset" class="tool-chip" data-sfx="back">Start again</button>
     </div>
     <textarea data-message aria-label="Message for the seller" rows="10" readonly hidden></textarea>
@@ -79,7 +81,7 @@ import { CHECKS, everyFor } from '../data/checks';
     pick.addEventListener('change', name);
 
     const seller = root.querySelector<HTMLButtonElement>('[data-seller]')!;
-    seller.hidden = false;
+    for (const el of root.querySelectorAll<HTMLElement>('[data-js]')) el.hidden = false;
     const message = root.querySelector('textarea')!;
     const status = root.querySelector('[data-count]')!;
     const chosen = () => lists.find((l) => l.dataset.list === pick.value)!;
@@ -137,6 +139,7 @@ import { CHECKS, everyFor } from '../data/checks';
     });
     show();
     save();
+    delete root.dataset.loading;
     // Ticks made in another tab. Kept in step here, or the next tick would save over them.
     const other = (e: StorageEvent) => {
       if (!root.isConnected) return removeEventListener('storage', other);

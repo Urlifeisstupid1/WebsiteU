@@ -1,13 +1,15 @@
 ---
 // Lost Parts: what a loose part is, from its number (src/data/parts.ts). Without scripts it is the whole list.
+import Loading from '../components/Loading.astro';
 import MoreTools from '../components/MoreTools.astro';
 import Page from '../layouts/Page.astro';
 import { GROUPS } from '../data/parts';
 ---
 
 <Page id="parts" centered>
-  <div class="tool" data-parts>
-    <div data-js hidden>
+  <div class="tool" data-parts data-loading>
+    <Loading />
+    <div data-js>
       <label>
         Number printed on it, or a console's name
         <input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="RVL-002" data-number />
@@ -59,6 +61,7 @@ import { GROUPS } from '../data/parts';
     root.querySelector<HTMLElement>('[data-js]')!.hidden = false;
     // A browser can put the last number back after going back.
     show();
+    delete root.dataset.loading;
   });
 </script>
 

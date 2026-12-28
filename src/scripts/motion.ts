@@ -3,6 +3,7 @@
 // - On the TV a page change is a fade: the casing, its buttons and the menu are one element
 //   throughout and stay put, and only the column fades out and the new one in. The old column stays
 //   where it was scrolled to (--vt-dy).
+//   On a phone or tablet the picture is of the screen, not the column (html[data-flat]).
 // - An app is the screen going full size (html[data-nav] app-in and app-out): the casing slides off
 //   past the screen's edges as the app grows in, and back as you leave. The page's column is named
 //   col-page meanwhile, so it fades on its own. A link marked data-grow (a channel on /apps/) grows
@@ -37,6 +38,10 @@ let from = location.pathname;
 export const previousPath = () => from;
 /** 'enter' leaving the plaza, 'return' coming back to it, for one page change. */
 let plazaMove: 'enter' | 'return' | null = null;
+/** A fade of the screen rather than the column: from page to page on a phone or tablet (global.css). */
+let flat = false;
+/** Counts page changes, so one that ends late leaves the next one's data-flat alone. */
+let turn = 0;
 let oldTop = 0;
 
 /** Elements given a transition name for one move, cleared once it is over. */
@@ -51,6 +56,8 @@ function clearNames() {
 }
 
 const narrow = matchMedia('(max-width: 879px)');
+/** Phones and tablets: what can't always take a picture of a long page. */
+const handheld = matchMedia('(max-width: 879px), (pointer: coarse)');
 const isApp = (doc: Document) => !!doc.querySelector('.col-app');
 
 type Rect = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>;
@@ -99,6 +106,8 @@ let doorFrom: Rect | null = null;
 document.addEventListener('astro:before-preparation', (event) => {
   const e = event as TransitionBeforePreparationEvent;
   nav = 'page';
+  flat = false;
+  turn++;
   from = e.from.pathname;
   clearNames();
   door = null;
@@ -122,7 +131,12 @@ document.addEventListener('astro:before-preparation', (event) => {
   e.loader = async () => {
     await Promise.all([load(), folded]);
     const toApp = isApp(e.newDocument);
-    if (plazaMove || toApp === isApp(document)) return;
+    // Another page was asked for while this one loaded.
+    if (e.signal.aborted) return;
+    const toPage = toApp === isApp(document);
+    flat = !plazaMove && toPage && handheld.matches;
+    document.documentElement.toggleAttribute('data-flat', flat);
+    if (plazaMove || toPage) return;
     nav = toApp ? 'app-in' : 'app-out';
     const glass = document.querySelector('.tv-glass');
     if (glass) casing = screenOf(glass);
@@ -162,9 +176,14 @@ document.addEventListener('astro:before-swap', (event) => {
     }
   }
 
+  const tool = e.navigationType === 'traverse' && e.newDocument.querySelector<HTMLElement>('.tool[data-loading]');
+  if (tool) tool.dataset.loading = 'back';
+
+  const mine = turn;
   e.viewTransition.finished.finally(() => {
     clearNames();
     delete document.documentElement.dataset.plazaMove;
+    if (turn === mine) delete document.documentElement.dataset.flat;
   });
 });
 
@@ -173,6 +192,7 @@ document.addEventListener('astro:after-swap', () => {
   html.dataset.nav = nav;
   if (plazaMove) html.dataset.plazaMove = plazaMove;
   plazaMove = null;
+  html.toggleAttribute('data-flat', flat);
   html.toggleAttribute('data-door', !!door);
   const main = document.getElementById('main');
   const app = nav !== 'page';

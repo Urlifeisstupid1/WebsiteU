@@ -104,6 +104,17 @@ await page.touchscreen.tap(at.x, box.y + 4);
 await page.waitForTimeout(1500);
 check('a tap outside closes it, and nothing more', !(await isOpen()) && new URL(page.url()).pathname === '/' && !(await page.$('.plaza[data-leaving]')));
 
+// The same with the click let through to the block, as a slow phone sometimes does.
+await open();
+await page.evaluate(() => {
+  const link = document.querySelector('.plaza-links a[href="/timeline/"]');
+  document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  document.getElementById('site-settings').hidePopover();
+  link.click();
+});
+await page.waitForTimeout(1500);
+check('even if its click lands on a block', new URL(page.url()).pathname === '/' && !(await page.$('.plaza[data-leaving]')));
+
 // A finger on a block.
 await open();
 await page.click('[data-go="plaza"]');

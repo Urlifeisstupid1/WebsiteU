@@ -167,6 +167,79 @@
     margin-top: 1.25rem;
   }
 
+  /* What only works with scripts. */
+  @media (scripting: none) {
+    .tool [data-js] {
+      display: none !important;
+    }
+  }
+
+  /* Until a console tool's script has it ready (Loading.astro), what it opens on is its own skeleton: the real
+     words, buttons and boxes painted grey, so everything is already its true size. */
+  @media (scripting: enabled) {
+    .tool[data-loading] {
+      --bone: light-dark(#e6eaec, #2a3135);
+      position: relative;
+      pointer-events: none;
+    }
+
+    /* Gone back to (motion.ts): room to land where the page was left, however long its answer was. */
+    .tool[data-loading='back'] {
+      min-height: 400svh;
+      align-content: start;
+    }
+
+    .tool[data-loading] :is([data-console] ~ [data-console], .list > .tool-card ~ .tool-card),
+    .tool[data-loading] [data-console] > h2,
+    .tool[data-wrong][data-loading] [data-console] {
+      display: none;
+    }
+
+    .tool[data-loading] *,
+    .tool[data-loading] ::placeholder {
+      color: transparent !important;
+    }
+
+    /* A bar through each line of words, as long as the words are. */
+    .tool[data-loading] :is(h2, h3, legend, label, p, dt, dd, li, a, strong) {
+      text-decoration: line-through 0.72em var(--bone) !important;
+    }
+
+    .tool[data-loading] :is(.tool-chip, summary, select, input, .mark, .tick) {
+      border-color: transparent;
+      background: var(--bone) !important;
+      box-shadow: none;
+    }
+
+    .tool[data-loading] :is(svg, summary::after) {
+      visibility: hidden;
+    }
+
+    /* The same sheen as .skel, over the lot. */
+    .tool[data-loading]::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, transparent 30%, light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04)) 50%, transparent 70%) 0 0 / 250% 100%;
+      animation: skel-sheen 1.4s ease-in-out infinite;
+    }
+  }
+
+  /* The looping row opens with the first console in the middle and the last ones before it. */
+  @media (scripting: enabled) and (max-width: 639px) {
+    .tool[data-loading] .consoles {
+      scroll-snap-type: x mandatory;
+    }
+
+    .tool[data-loading] .consoles > :first-child {
+      scroll-snap-align: center;
+    }
+
+    .tool[data-loading] .consoles > :nth-last-child(-n + 3) {
+      order: -1;
+    }
+  }
+
   .tool label {
     display: grid;
     align-content: start;
@@ -1764,6 +1837,25 @@ html[data-plaza-move]::view-transition-new(root) {
   mix-blend-mode: normal;
 }
 
+/* From page to page on a phone or tablet: the same fade, of the screen and not the column (html[data-flat], motion.ts).
+   A picture of the column is the whole page's length, which a phone can't always take: it came out stretched. */
+html[data-flat] .col {
+  view-transition-name: none !important;
+}
+
+html[data-flat]::view-transition {
+  background: var(--color-surface);
+}
+
+html[data-flat]::view-transition-old(root) {
+  display: block;
+  animation: fade-out var(--vt-out) var(--ease-fade) both;
+}
+
+html[data-flat]::view-transition-new(root) {
+  animation: fade-in var(--vt-in) var(--ease-fade) calc(var(--vt-out) * 0.5) both;
+}
+
 /* A page opened directly, with no page change to come from, fades in (Base.astro). */
 html[data-arrive] body {
   /* Backwards only: once in, it lets go, so a fade out (leaving the plaza) is never held up. */
@@ -1960,7 +2052,8 @@ html[data-plaza-move]::view-transition-new(root) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skel {
+  .skel,
+  .tool[data-loading]::after {
     animation: none;
   }
 }

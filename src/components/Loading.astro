@@ -1,0 +1,13 @@
+---
+// First inside a .tool[data-loading]: the tool is painted as its own skeleton (global.css) until its script has it
+// ready. If that hasn't come after 8 seconds, this shows the whole list, as without scripts.
+---
+
+<script is:inline data-astro-rerun>
+  setTimeout(() => {
+    const tool = document.querySelector('.tool[data-loading]');
+    if (!tool) return;
+    for (const el of tool.querySelectorAll('[data-js]')) el.hidden = true;
+    delete tool.dataset.loading;
+  }, 8000);
+</script>

@@ -452,6 +452,8 @@ export function mount(root: HTMLElement): () => void {
         img.width = 320;
         img.height = 120;
         img.loading = 'lazy';
+        img.className = 'skel';
+        img.onload = img.onerror = () => img.classList.remove('skel');
         const caption = document.createElement('figcaption');
         const face = document.createElement('img');
         face.src = `/plaza/feelings/${d.feeling}.png`;

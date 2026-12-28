@@ -3,7 +3,7 @@
 import { consoleKeys, findConsole } from '../lib/console-key';
 import { loopRow } from './loop-row';
 
-export function pickCard(root: Element) {
+export function pickCard(root: HTMLElement) {
   const picks = root.querySelector<HTMLElement>('[data-picks]')!;
   loopRow(picks);
   // Three of each: the row's own and its two copies.
@@ -23,6 +23,7 @@ export function pickCard(root: Element) {
   picks.hidden = false;
   const sent = () => findConsole(names, location.hash.slice(1));
   show(Math.max(0, sent()));
+  delete root.dataset.loading;
   const follow = () => {
     if (!root.isConnected) return removeEventListener('hashchange', follow);
     // Other anchors (the skip link) leave the card alone.

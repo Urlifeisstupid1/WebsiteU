@@ -177,7 +177,7 @@ for (const width of [390, 1100]) {
   };
   const seen = [];
   for (const y of [400, 380, 500, 480, 25]) seen.push(await to(y));
-  check(`${width}px: the back button follows the scroll`, seen.join() === 'home,here,away,here,home', seen.join());
+  check(`${width}px: the back button follows the scroll (${seen})`, seen.join() === 'home,here,away,here,home');
   await to(400);
   await to(380);
   await read.waitForTimeout(500);

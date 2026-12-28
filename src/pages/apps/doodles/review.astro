@@ -404,6 +404,7 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
       pick.title = 'Select';
       const box = document.createElement('input');
       box.type = 'checkbox';
+      box.className = 'tick';
       box.setAttribute('aria-label', d.mii ? 'Select this Mii' : 'Select this doodle');
       box.addEventListener('change', () => {
         if (box.checked) picked.add(d.id);
@@ -905,14 +906,6 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
     border-radius: 10px;
     background: light-dark(rgb(255 255 255 / 0.92), rgb(44 51 56 / 0.92));
     box-shadow: var(--rim);
-    cursor: pointer;
-  }
-
-  .rv-pick input {
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    accent-color: #1f96d6;
     cursor: pointer;
   }
 

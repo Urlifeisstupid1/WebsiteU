@@ -49,13 +49,13 @@ const { title, description } = (await getPage('photo')).data;
         Object.entries(COLOURS).map(([key, label]) => (
           <label>
             {label}
-            <input type="range" min={key === 'edges' || key === 'blur' ? 0 : -100} max="100" step="1" value="0" data-colour={key} />
+            <input type="range" class="slide" min={key === 'edges' || key === 'blur' ? 0 : -100} max="100" step="1" value="0" data-colour={key} />
           </label>
         ))
       }
       <hr />
-      <label>Zoom <input type="range" min="0" max="100" step="any" value="32" data-zoom /></label>
-      <label>Tilt <input type="range" min="-45" max="45" step="1" value="0" data-tilt /></label>
+      <label>Zoom <input type="range" class="slide" min="0" max="100" step="any" value="32" data-zoom /></label>
+      <label>Tilt <input type="range" class="slide" min="-45" max="45" step="1" value="0" data-tilt /></label>
     </section>
 
     <div class="dock" role="group" aria-label="Camera">
@@ -372,10 +372,7 @@ const { title, description } = (await getPage('photo')).data;
   }
 
   .panel-card input {
-    width: 100%;
-    height: 28px;
-    margin: 0;
-    accent-color: var(--color-on);
+    height: 32px;
   }
 
   .panel-card hr {

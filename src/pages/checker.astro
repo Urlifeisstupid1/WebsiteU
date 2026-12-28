@@ -24,7 +24,7 @@ import { CHECKS, everyFor } from '../data/checks';
               <legend>{title}</legend>
               {(checks as string[]).map((text) => (
                 <label>
-                  <input type="checkbox" value={text} />
+                  <input type="checkbox" class="tick" value={text} />
                   <span>{text}</span>
                 </label>
               ))}
@@ -184,13 +184,6 @@ import { CHECKS, everyFor } from '../data/checks';
 
   fieldset label:last-child {
     border-bottom: 0;
-  }
-
-  input {
-    flex: none;
-    width: 22px;
-    height: 22px;
-    accent-color: var(--color-on);
   }
 
   input:checked + span {

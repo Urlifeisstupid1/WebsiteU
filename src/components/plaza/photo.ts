@@ -124,8 +124,13 @@ export function photoMode({ root, camera, crowd, hero, calm, holder, letGo, now,
   cover.frustumCulled = false;
   let copy: THREE.FramebufferTexture | null = null;
   const size = new THREE.Vector2();
+  /** Fills a slider up to its knob (.slide, global.css). */
+  const fill = (i: HTMLInputElement) => i.style.setProperty('--v', String(((Number(i.value) - Number(i.min)) / (Number(i.max) - Number(i.min))) * 100));
   function recolour() {
-    for (const { key, input } of colours) uniforms[key].value = Number(input.value) / 100;
+    for (const { key, input } of colours) {
+      uniforms[key].value = Number(input.value) / 100;
+      fill(input);
+    }
     for (const b of ui.querySelectorAll<HTMLElement>('[data-look]')) {
       const look = LOOKS[b.dataset.look!];
       b.setAttribute('aria-pressed', String(colours.every(({ key, input }) => Number(input.value) === (look[key] ?? 0))));
@@ -168,6 +173,8 @@ export function photoMode({ root, camera, crowd, hero, calm, holder, letGo, now,
       turn.y -= go[3] * 1.3 * slow * dt;
       turn.x = clamp(turn.x + go[4] * slow * dt, -1.5, 1.5);
       turn.z = THREE.MathUtils.degToRad(-Number(tilt.value));
+      fill(zoom);
+      fill(tilt);
       camera.quaternion.setFromEuler(turn);
       ahead.set(0, 0, -1).applyQuaternion(camera.quaternion);
       // Sideways stays level however the camera is tilted.

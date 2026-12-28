@@ -68,6 +68,11 @@
     --glow: 0 0 0 3px var(--color-glow), 0 0 18px 3px rgb(70 195 240 / 0.5);
     /* Subtle resting ring matching the theme, paired with --glow so hover transitions stay smooth. */
     --ring: 0 0 0 1px light-dark(rgb(55 70 78 / 0.18), rgb(255 255 255 / 0.14)), 0 0 0 0 rgb(70 195 240 / 0);
+    /* Sliders and switches: a groove sunk in the panel, and a glossy white knob that moves along it. */
+    --groove: light-dark(#cbd3d7, #3a4347);
+    --groove-edge: inset 0 2px 4px light-dark(rgb(30 45 55 / 0.28), rgb(0 0 0 / 0.5)), 0 1px 0 light-dark(#fff, rgb(255 255 255 / 0.1));
+    --knob: linear-gradient(#fff 45%, #dde3e6);
+    --knob-edge: 0 0 0 1px rgb(40 60 70 / 0.22), 0 2px 5px rgb(0 0 0 / 0.32), inset 0 -2px 2px rgb(40 60 70 / 0.08);
     --rim: 0 0 0 1px light-dark(rgb(55 70 78 / 0.2), rgb(0 0 0 / 0.6));
     --lift:
       0 2px 3px light-dark(rgb(30 50 60 / 0.08), rgb(0 0 0 / 0.3)),
@@ -301,7 +306,79 @@
     rotate: 225deg;
   }
 
-  /* A console's key details, a box each. */
+  /* The site's slider. Its script keeps --v at how full it is, 0 to 100. Taller than its
+     groove, so there's more to grab. Browsers drop a rule naming another's parts, so each has its own. */
+  .slide {
+    --at: calc(13px + (100% - 26px) * var(--v, 0) / 100);
+    --track: linear-gradient(90deg, transparent var(--at), var(--groove) 0), var(--glossy-blue);
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    background: none;
+    appearance: none;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  .slide::-webkit-slider-runnable-track {
+    height: 14px;
+    border-radius: 7px;
+    background: var(--track);
+    box-shadow: var(--groove-edge);
+  }
+
+  .slide::-moz-range-track {
+    height: 14px;
+    border-radius: 7px;
+    background: var(--track);
+    box-shadow: var(--groove-edge);
+  }
+
+  .slide::-webkit-slider-thumb {
+    margin-top: -6px;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--knob);
+    box-shadow: var(--knob-edge);
+    appearance: none;
+  }
+
+  .slide::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--knob);
+    box-shadow: var(--knob-edge);
+  }
+
+  /* The site's tick box: a glossy square that turns blue. */
+  .tick {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    border-radius: 8px;
+    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
+    box-shadow: var(--rim), inset 0 -2px 2px rgb(40 60 70 / 0.06), 0 1px 2px rgb(0 0 0 / 0.12);
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .tick:checked {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 14l4.2 4.2L19.5 9' stroke='%23005f80' stroke-opacity='.45' stroke-width='3.6'/%3E%3Cpath d='M7 13l4.2 4.2L19.5 8' stroke='%23fff' stroke-width='3.6'/%3E%3C/svg%3E") center / 100% no-repeat,
+      var(--glossy-blue);
+  }
+
+  :is(.slide, .tick):focus-visible {
+    outline: 3px solid var(--color-glow);
+    outline-offset: 2px;
+  }
+
+  /* A console's key details, a box each. For a word or two: sentences read better as a plain list. */
   .facts {
     display: flex;
     flex-wrap: wrap;
@@ -326,17 +403,6 @@
     color: var(--color-ink-strong);
     font-weight: 700;
     line-height: 1.35;
-  }
-
-  /* Sentences, not a word or two: each under its name, at any width. */
-  .facts.long div {
-    display: block;
-    flex-basis: 100%;
-  }
-
-  .facts.long dd {
-    font-weight: 500;
-    text-align: left;
   }
 
   .skip-link {

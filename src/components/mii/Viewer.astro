@@ -117,7 +117,7 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
         <li>Point the camera at this code</li>
       </ol>
       <label class="mii-qr-copy" data-qr-copy-row>
-        <input type="checkbox" data-qr-copy />
+        <input type="checkbox" class="tick" data-qr-copy />
         <span>
           <b>Allow copying</b>
           <small>Lets the console copy and edit this Mii, which its maker turned off.</small>
@@ -919,11 +919,7 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
   }
 
   .mii-qr-copy input {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    margin: 2px 0 0;
-    accent-color: var(--color-on);
+    margin-top: 2px;
   }
 
   .mii-qr-copy b {

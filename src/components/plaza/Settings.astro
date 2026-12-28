@@ -87,7 +87,7 @@ const PLAZA = [
         <label class="row">
           <svg viewBox="0 0 38 38" aria-hidden="true" set:html={icon} />
           <span><b>{name}</b><small>{about}</small></span>
-          <input type="range" min="0" max="100" data-set={key} /><output aria-hidden="true"></output>
+          <input type="range" class="slide" min="0" max="100" data-set={key} /><output aria-hidden="true"></output>
         </label>
       ))}
       <label class="row">
@@ -387,10 +387,8 @@ const PLAZA = [
     height: 30px;
     margin: 0;
     border-radius: 15px;
-    background: light-dark(#c3cbcf, #59646a);
-    box-shadow:
-      inset 0 1px 3px rgb(0 0 0 / 0.25),
-      0 0 0 1px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.22));
+    background: var(--groove);
+    box-shadow: var(--groove-edge);
     appearance: none;
     cursor: pointer;
   }
@@ -403,8 +401,8 @@ const PLAZA = [
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: linear-gradient(#fff, #e6eaec);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+    background: var(--knob);
+    box-shadow: var(--knob-edge);
     transition: translate 0.2s var(--ease-spring);
   }
 
@@ -414,36 +412,6 @@ const PLAZA = [
 
   [role='switch']:checked::after {
     translate: 22px 0;
-  }
-
-  /* The whole height of the row to grab, a thin track drawn across the middle of it. */
-  [type='range'] {
-    --at: calc(10px + (100% - 20px) * var(--v) / 100);
-    width: 100%;
-    height: 44px;
-    margin: 0;
-    background: linear-gradient(90deg, var(--color-on) var(--at), light-dark(#c9d0d4, #4a5358) 0) center / 100% 10px no-repeat;
-    appearance: none;
-    cursor: pointer;
-    touch-action: pan-y;
-  }
-
-  [type='range']::-webkit-slider-thumb {
-    width: 20px;
-    height: 26px;
-    border-radius: 6px;
-    background: linear-gradient(#fff, #dfe4e7);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
-    appearance: none;
-  }
-
-  [type='range']::-moz-range-thumb {
-    width: 20px;
-    height: 26px;
-    border: 0;
-    border-radius: 6px;
-    background: linear-gradient(#fff, #dfe4e7);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
   }
 
   /* Nothing to shake. */

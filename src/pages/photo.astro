@@ -88,7 +88,6 @@ const { title, description } = (await getPage('photo')).data;
     --left: max(12px, env(safe-area-inset-left));
     --right: max(12px, env(safe-area-inset-right));
     --glass: light-dark(rgb(255 255 255 / 0.86), rgb(30 36 40 / 0.86));
-    --blue: light-dark(#155a9f, #7cc0ff);
     position: fixed;
     z-index: 20;
     inset: 0;
@@ -112,7 +111,7 @@ const { title, description } = (await getPage('photo')).data;
   }
 
   .photo :is(button, a, input):focus-visible {
-    outline: 3px solid #2b9af3;
+    outline: 3px solid var(--color-glow);
     outline-offset: 2px;
   }
 
@@ -227,8 +226,9 @@ const { title, description } = (await getPage('photo')).data;
   }
 
   .act:is([aria-pressed='true'], [aria-expanded='true']) {
-    background: light-dark(#dcedfd, #1d3d59);
-    color: var(--blue);
+    /* Set in, so two side by side don't touch. */
+    outline: 2px solid light-dark(var(--color-on), var(--color-sky));
+    outline-offset: -4px;
     font-weight: 700;
   }
 
@@ -254,9 +254,9 @@ const { title, description } = (await getPage('photo')).data;
     padding: 0;
     border: 4px solid light-dark(#fff, #e8eef1);
     border-radius: 50%;
-    background: radial-gradient(circle at 50% 25%, #63bbff, #1f74c9 75%);
+    background: radial-gradient(circle at 50% 25%, #4fd0ea, var(--color-on) 75%);
     box-shadow:
-      0 0 0 2px #1f74c9,
+      0 0 0 2px var(--color-on),
       0 4px 14px -2px rgb(31 116 201 / 0.6);
     transition: scale 0.12s ease;
   }
@@ -342,7 +342,7 @@ const { title, description } = (await getPage('photo')).data;
   }
 
   .looks button[aria-pressed='true'] {
-    box-shadow: 0 0 0 2px #2b9af3;
+    box-shadow: var(--picked);
     font-weight: 700;
   }
 
@@ -375,7 +375,7 @@ const { title, description } = (await getPage('photo')).data;
     width: 100%;
     height: 28px;
     margin: 0;
-    accent-color: #1f74c9;
+    accent-color: var(--color-on);
   }
 
   .panel-card hr {
@@ -459,7 +459,7 @@ const { title, description } = (await getPage('photo')).data;
     min-height: 44px;
     padding: 0 1.2rem;
     border: 0;
-    border-radius: 99px;
+    border-radius: 14px;
     background: #e9eef1;
     color: #23282a;
     font-size: 0.9375rem;
@@ -468,8 +468,9 @@ const { title, description } = (await getPage('photo')).data;
   }
 
   .pill.main {
-    background: #1f74c9;
+    background: var(--glossy-blue);
     color: #fff;
+    text-shadow: 0 1px 2px var(--words-blue);
   }
 
   .flash {

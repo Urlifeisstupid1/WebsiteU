@@ -252,7 +252,7 @@ const SIZES = [
       inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / 0.14));
   }
 
-  /* Pens and erasers: a light pill of two button groups, the one in use in the site's blue. */
+  /* Pens and erasers: a light pill of two button groups, a ring in the site's blue round the one in use. */
   .mv-tools {
     display: flex;
     gap: 10px;
@@ -284,6 +284,11 @@ const SIZES = [
 
   .mv-tool:first-child {
     border-left: 0;
+    border-radius: 11px 0 0 11px;
+  }
+
+  .mv-tool:last-child {
+    border-radius: 0 11px 11px 0;
   }
 
   .mv-tool svg {
@@ -301,32 +306,16 @@ const SIZES = [
     stroke: light-dark(#3a3f42, #eef3f5);
   }
 
-  /* The tool in use, in the site's own blue (as its buttons). */
+  /* The tool in use, and invert while it's on. The ring is inside, as the group cuts off what's outside. */
   .mv-tool[aria-pressed='true'] {
-    background: var(--glossy-blue);
-    --words: var(--words-blue);
-    text-shadow: 0 1px 2px var(--words);
+    box-shadow: inset 0 0 0 3px light-dark(var(--color-on), var(--color-sky));
   }
 
-  .mv-tool[aria-pressed='true'] path {
-    fill: #fff;
-  }
-
-  .mv-tool[aria-pressed='true'] rect {
-    stroke: #fff;
-    fill: #0096c8;
-  }
-
-  /* The invert button, lit while on. */
   .mv-square[aria-pressed='true'] {
-    background: var(--glossy-blue);
-    --words: var(--words-blue);
-    text-shadow: 0 1px 2px var(--words);
-    color: #fff;
     box-shadow:
-      0 3px 0 #17729f,
-      0 6px 10px rgb(0 0 0 / 0.35),
-      inset 0 1px 0 rgb(255 255 255 / 0.42);
+      inset 0 0 0 3px light-dark(var(--color-on), var(--color-sky)),
+      0 3px 0 light-dark(#b3b8ba, #2f3639),
+      0 6px 10px rgb(0 0 0 / 0.35);
   }
 
   /* The paper: white with the faint grid Miiverse showed, the drawing's black pixels over it,
@@ -645,7 +634,7 @@ const SIZES = [
     align-items: center;
     gap: 8px;
     margin: 0;
-    color: #d6382d;
+    color: #c93035;
     font-size: 1.375rem;
     font-weight: 800;
   }

@@ -141,7 +141,7 @@
 
 .search-item[aria-selected='true'] {
   background: light-dark(#eaf8fe, #1b3540);
-  box-shadow: inset 0 0 0 2px #46c3f0;
+  box-shadow: inset 0 0 0 2px var(--color-glow);
 }
 
 .search-item .tile {

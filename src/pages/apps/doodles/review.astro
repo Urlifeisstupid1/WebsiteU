@@ -640,8 +640,11 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
     cursor: default;
   }
 
-  .rv-btn.go,
   .rv-tool[aria-pressed='true'] {
+    box-shadow: var(--picked);
+  }
+
+  .rv-btn.go {
     border-color: rgb(47 178 230 / 0.65);
     background: var(--glossy-blue);
     --words: var(--words-blue);
@@ -739,10 +742,8 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
   }
 
   .rv-tabs button[aria-selected='true'] {
-    background: var(--glossy-blue);
-    --words: var(--words-blue);
-    text-shadow: 0 1px 2px var(--words);
-    color: #fff;
+    box-shadow: var(--picked);
+    color: var(--color-ink-strong);
   }
 
   .rv-tabs b {
@@ -752,10 +753,6 @@ const plazaMiis = [[AUTHOR.name.split(' ')[0], await resolveMii(ME, 'ME')], ...[
     background: light-dark(rgb(55 70 78 / 0.1), rgb(255 255 255 / 0.12));
     font-size: 0.8rem;
     text-align: center;
-  }
-
-  .rv-tabs button[aria-selected='true'] b {
-    background: rgb(255 255 255 / 0.28);
   }
 
   .rv-note:empty,

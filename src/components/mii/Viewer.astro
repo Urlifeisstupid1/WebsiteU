@@ -923,7 +923,7 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     width: 18px;
     height: 18px;
     margin: 2px 0 0;
-    accent-color: #2aa6e8;
+    accent-color: var(--color-on);
   }
 
   .mii-qr-copy b {
@@ -1039,6 +1039,6 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
   }
 
   .mii-status[data-error] {
-    color: #ee4a4f;
+    color: light-dark(#c93035, #ff7b76);
   }
 </style>

@@ -48,7 +48,7 @@ const me = ME.replace(/\.[^.]+$/, '');
         ))
       }
     </div>
-    <details class="own">
+    <details class="own fold">
       <summary>Use your own Mii</summary>
       <div class="own-row">
         <label>
@@ -236,13 +236,6 @@ const me = ME.replace(/\.[^.]+$/, '');
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0.75rem;
-  }
-
-  .own summary {
-    margin-block: -8px;
-    padding-block: 8px;
-    cursor: pointer;
-    font-weight: 700;
   }
 
   .own-row {

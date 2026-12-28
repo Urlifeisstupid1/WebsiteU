@@ -375,11 +375,9 @@ const PLAZA = [
   }
 
   .picks :checked + span {
-    background: var(--glossy-blue);
-    --words: var(--words-blue);
-    text-shadow: 0 1px 2px var(--words);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
-    color: #fff;
+    background: var(--color-raise);
+    box-shadow: var(--picked);
+    color: var(--color-ink-strong);
     font-weight: 700;
   }
 
@@ -411,7 +409,7 @@ const PLAZA = [
   }
 
   [role='switch']:checked {
-    background: linear-gradient(#4ec6f7, #1c94d4);
+    background: var(--glossy-blue);
   }
 
   [role='switch']:checked::after {
@@ -424,7 +422,7 @@ const PLAZA = [
     width: 100%;
     height: 44px;
     margin: 0;
-    background: linear-gradient(90deg, #33aee6 var(--at), light-dark(#c9d0d4, #4a5358) 0) center / 100% 10px no-repeat;
+    background: linear-gradient(90deg, var(--color-on) var(--at), light-dark(#c9d0d4, #4a5358) 0) center / 100% 10px no-repeat;
     appearance: none;
     cursor: pointer;
     touch-action: pan-y;
@@ -457,7 +455,7 @@ const PLAZA = [
 
   .settings :focus-visible,
   .picks :focus-visible + span {
-    outline: 3px solid #46c3f0;
+    outline: 3px solid var(--color-glow);
     outline-offset: 2px;
   }
 

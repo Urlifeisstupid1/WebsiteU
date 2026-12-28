@@ -167,13 +167,17 @@ for (const width of [390, 1100]) {
   await read.goto(`${BASE}/care/`);
   const dock = () => read.evaluate(() => document.querySelector('.back-btn').dataset.dock ?? 'home');
   const to = async (y) => {
-    await read.evaluate((y) => scrollTo(0, y), y);
+    // Three frames, however slow the machine: the page notices a scroll on the frame after it.
+    await read.evaluate(async (y) => {
+      scrollTo(0, y);
+      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    }, y);
     await read.waitForTimeout(100);
     return dock();
   };
   const seen = [];
   for (const y of [400, 380, 500, 480, 25]) seen.push(await to(y));
-  check(`${width}px: the back button follows the scroll`, seen.join() === 'home,here,away,here,home');
+  check(`${width}px: the back button follows the scroll`, seen.join() === 'home,here,away,here,home', seen.join());
   await to(400);
   await to(380);
   await read.waitForTimeout(500);

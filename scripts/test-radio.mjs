@@ -27,7 +27,7 @@ const vite = await createServer({
 
 // Just enough of a browser: the page's one element that matters is the player's frame.
 const frames = new Set();
-const html = { append: (el) => frames.add(el) };
+const html = { append: (el) => frames.add(el), toggleAttribute() {} };
 const element = () => {
   const el = { setAttribute() {}, append() {}, dataset: {}, style: {}, remove: () => frames.delete(el) };
   return el;

@@ -1,7 +1,7 @@
 // The row of consoles on a phone: swiped sideways, it goes round and round. Wider screens show them all, wrapped,
 // and hide the copies (global.css). Call it once the row holds its buttons.
 
-import { lessMovement } from './settings';
+import { lessMovement } from './settings.ts';
 
 /** How far to move so the middle of the row is over the real buttons and not a copy, given how far the middle is past the first one. */
 export const homeward = (middle: number, span: number) => (span > 0 ? -Math.floor(middle / span) * span : 0);

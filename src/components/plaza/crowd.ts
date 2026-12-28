@@ -1355,8 +1355,8 @@ export class Crowd {
   }
 
   /** Draws everyone where they are, with no time passing. */
-  freeze(time: number, calm: boolean) {
-    for (const m of this.miis) this.draw(m, time, calm);
+  freeze(time: number) {
+    for (const m of this.miis) this.draw(m, time);
     for (const set of this.sets) set.commit();
   }
 
@@ -1518,7 +1518,7 @@ export class Crowd {
     this.physics(dt, time);
     this.separate();
     this.wall();
-    for (const m of this.miis) this.draw(m, time, calm);
+    for (const m of this.miis) this.draw(m, time);
     for (const set of this.sets) set.commit();
   }
 
@@ -1600,7 +1600,7 @@ export class Crowd {
   private think(m: Mii, dt: number, time: number, camera: THREE.Vector3, calm: boolean) {
     if (time > m.blink + 0.13) m.blink = time + 1.6 + this.r() * 4.5;
     // Standing still, any leftover speed dies away, so strides shrink to nothing rather than stop.
-    const going = m.act === 'dash' || m.act === 'stroll' || m.act === 'flee' || (m.act === 'fan' && m.until === Infinity);
+    const going = m.act === 'dash' || m.act === 'leave' || m.act === 'stroll' || m.act === 'flee' || (m.act === 'fan' && m.until === Infinity);
     if (!going) m.vel *= Math.exp(-8 * dt);
     const toCamera = Math.atan2(camera.x - m.x, camera.z - m.z);
 
@@ -2681,13 +2681,12 @@ export class Crowd {
   }
 
   /** Writes one animation's pose for this moment into `out`. */
-  private evaluate(m: Mii, clip: motion.Clip, since: number, time: number, calm: boolean, out: Pose) {
+  private evaluate(m: Mii, clip: motion.Clip, since: number, time: number, out: Pose) {
     if (clip === HOLD) return motion.copyJoints(m.held, out);
     motion.neutral(out);
     const gait = clip === motion.run || clip === motion.walk || clip === motion.flee;
     // Your Mii arches back to look up; friends take whichever way their own number gives them.
     const k = m.lead && clip === motion.skyward ? 0.5 : m.k;
-    if (calm && gait) return;
     // Dancing keeps the music's beat, so everyone on stage dances together however they came to
     // start, each a touch ahead or behind (`lag`).
     const solo = motion.onBeat(clip);
@@ -2713,17 +2712,17 @@ export class Crowd {
     }
   }
 
-  private draw(m: Mii, time: number, calm: boolean) {
+  private draw(m: Mii, time: number) {
     if (m.act === 'away') return m.set.hide(m.slot);
 
-    this.evaluate(m, m.clip, m.since, time, calm, pose);
+    this.evaluate(m, m.clip, m.since, time, pose);
     // A clip can be queued to start a moment from now (so a group doesn't move in unison); until
     // then the blend holds at the old pose. Never let it run outside 0..1, where the smoothing
     // curve would push past either pose and fling the arms about.
     const w = clamp01((time - m.faded) / m.fadeLen);
     if (m.faded >= 0 && w < 1) {
       // The old animation still plays underneath and gives way along a soft S curve.
-      this.evaluate(m, m.prev, m.prevSince, time, calm, other);
+      this.evaluate(m, m.prev, m.prevSince, time, other);
       motion.blend(pose, other, 1 - w * w * w * (w * (w * 6 - 15) + 10));
     }
     motion.copyJoints(pose, m.shown);

@@ -19,13 +19,14 @@ const me = ME.replace(/\.[^.]+$/, '');
 ---
 
 <Page id="booth" centered>
-  <div class="tool" data-booth>
+  <div class="tool" data-booth data-waiting>
     <script type="application/json" data-people set:html={JSON.stringify(people)} />
     <div class="stage">
       <canvas data-behind aria-hidden="true"></canvas>
       <canvas data-stage role="img" aria-label="Your Miis in front of the backdrop"></canvas>
       <span class="flash" aria-hidden="true"></span>
-      <p class="wait skel" data-wait>Getting the Miis ready...</p>
+      <span class="outline mii-figure mii-sk" aria-hidden="true"></span>
+      <p class="wait" data-wait><span class="sr-only">Getting the Miis ready</span></p>
     </div>
     <div class="who">
       {
@@ -113,7 +114,7 @@ const me = ME.replace(/\.[^.]+$/, '');
     const { mountBooth } = await import('../components/booth/booth');
     const booth = await mountBooth($<HTMLCanvasElement>('[data-stage]'), $<HTMLCanvasElement>('[data-behind]')).catch(() => null);
     if (!booth) {
-      $('[data-wait]').classList.remove('skel');
+      root.removeAttribute('data-waiting');
       $('[data-wait]').textContent = "The booth couldn't start here. Try another browser?";
       return;
     }
@@ -156,6 +157,7 @@ const me = ME.replace(/\.[^.]+$/, '');
     });
     seat();
     $('[data-wait]').hidden = true;
+    root.removeAttribute('data-waiting');
     snap.disabled = false;
 
     const choose = (kind: 'pose' | 'backdrop') => {
@@ -227,6 +229,17 @@ const me = ME.replace(/\.[^.]+$/, '');
     place-items: center;
     margin: 0;
     color: light-dark(#3d4245, #dfe6e9);
+  }
+
+  /* Where the first Mii will stand, at its size (sizeTo in booth.ts). */
+  .outline {
+    top: 92.8%;
+    left: 50%;
+    height: 68.3%;
+  }
+
+  [data-booth]:not([data-waiting]) .outline {
+    display: none;
   }
 
   .wait[hidden] {

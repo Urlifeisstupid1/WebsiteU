@@ -769,7 +769,8 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
   }
 
   /* Photo Mode is only the scene: nothing of the page over it but its own controls. */
-  html[data-photo] .plaza > :is(.plaza-links, .plaza-dj, .plaza-bubbles, .plaza-corner, .plaza-start) {
+  html[data-photo] .plaza > :is(.plaza-links, .plaza-dj, .plaza-bubbles, .plaza-corner, .plaza-start),
+  html[data-photo] .plaza-veil img {
     display: none;
   }
 

@@ -153,6 +153,7 @@ export function photoMode({ root, camera, crowd, hero, calm, holder, letGo, now,
     tilt.value = '0';
   }
   reset();
+  for (const el of ui.querySelectorAll('[inert]')) el.removeAttribute('inert');
 
   const state = {
     frozen: false,

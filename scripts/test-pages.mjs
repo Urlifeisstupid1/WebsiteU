@@ -131,8 +131,11 @@ check('the drawing paper follows dark mode', nightPaper && !(await paperDark()))
   await turn('light');
   await cv.waitForTimeout(500);
   await turn('dark');
+  const outline = () => cv.locator('[data-booth] .mii-figure').isVisible();
+  check("a Mii's outline stands in the booth while it loads", await outline());
   letIn();
   await cv.waitForSelector('[data-snap]:not([disabled])');
+  check('and goes once it has', !(await outline()));
   check("the booth's plaza is dark at night", await dayOrNight(false));
   await turn('light');
   check('and light by day', await dayOrNight(true));

@@ -233,32 +233,13 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
   /* The picker: every plaza Mii, a face and a name each, in groups, with a search over them all. */
   /*
    * Loading: until the Mii engine is ready (data-loading on .mii), everything is in its place as
-   * grey shapes with a shine sweeping over them: the buttons too, there but not yet pressable.
+   * grey shapes with a shine sweeping over them (.mii-sk, global.css): the buttons too, there but not yet pressable.
    * The stage shows the outline of the Mii that loads first (yours, public/mii/outline.webp,
    * framed as the stage frames it), and shows it again while each new Mii is made (data-busy).
    */
-  .mii-sk {
-    background-color: light-dark(#cfdee5, #2d383d);
-    background-image: linear-gradient(100deg, transparent 35%, light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.1)) 50%, transparent 65%);
-    background-size: 250% 100%;
-    background-repeat: no-repeat;
-    animation: mii-shine 1.5s linear infinite;
-  }
-
-  @keyframes mii-shine {
-    from {
-      background-position: 130% 0;
-    }
-    to {
-      background-position: -30% 0;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .mii-sk,
     .mii[data-loading] .mii-name,
-    .mii[data-loading] .mii-code-row::after,
-    .mii[data-loading] .mii-pill::after {
+    .mii[data-loading] .mii-code-row::after {
       animation: none;
     }
   }
@@ -309,24 +290,9 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
     animation: mii-shine 1.5s linear infinite;
   }
 
-  /* The buttons: there, dimmed, and shining. */
+  /* The buttons: there, dimmed, and shining (global.css). */
   .mii[data-loading] .mii-actions {
     pointer-events: none;
-  }
-
-  .mii[data-loading] .mii-pill {
-    position: relative;
-    overflow: hidden;
-    opacity: 0.6;
-  }
-
-  .mii[data-loading] .mii-pill::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(100deg, transparent 35%, light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.14)) 50%, transparent 65%) no-repeat;
-    background-size: 250% 100%;
-    animation: mii-shine 1.5s linear infinite;
   }
 
   /* The code box: a grey bar where the code will be. */

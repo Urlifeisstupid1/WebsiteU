@@ -2057,3 +2057,55 @@ html[data-plaza-move]::view-transition-new(root) {
     animation: none;
   }
 }
+
+/* Waiting for the Miis (the Mii Studio, the Photo Booth, Photo Mode): grey shapes with a shine sweeping over them. */
+.mii-sk {
+  background-color: light-dark(#cfdee5, #2d383d);
+  background-image: linear-gradient(100deg, transparent 35%, light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.1)) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  animation: mii-shine 1.5s linear infinite;
+}
+
+@keyframes mii-shine {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+
+/* Coburn's Mii at rest, as a shape. Its body stands a little right of its middle, for the hair. */
+.mii-figure {
+  position: absolute;
+  aspect-ratio: 163 / 406;
+  mask: url('/mii/outline-figure.webp') center / 100% 100% no-repeat;
+  translate: -55% -100%;
+  pointer-events: none;
+}
+
+/* Its buttons: there, dimmed, and shining. */
+:is(.mii[data-loading] .mii-pill, [data-booth][data-waiting] :is(.tool-chip, .tool-go, .who label)) {
+  position: relative;
+  overflow: hidden;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+:is(.mii[data-loading] .mii-pill, [data-booth][data-waiting] :is(.tool-chip, .tool-go, .who label))::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.14)) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  animation: mii-shine 1.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mii-sk,
+  .mii-pill::after,
+  [data-booth][data-waiting] *::after {
+    animation: none !important;
+  }
+}

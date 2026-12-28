@@ -32,8 +32,18 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 async function open(options) {
   const page = await (await browser.newContext(options)).newPage();
   page.on('pageerror', (e) => check(`no errors (${e.message})`, false));
+  // The Miis are held back until the controls have been looked at waiting.
+  let letIn;
+  const seen = new Promise((done) => (letIn = done));
+  await page.route('**/FFLRes*', (route) => seen.then(() => route.continue()));
   await page.goto(URL_);
+  await page.waitForSelector('.plaza[data-state="loading"]');
+  const dock = async () => JSON.stringify(await page.locator('.dock').boundingBox());
+  const waiting = await dock();
+  check('your outline and the controls show while it loads, not yet pressable', (await page.locator('.hero .mii-figure').isVisible()) && waiting !== 'null' && (await page.locator('.dock[inert]').count()) === 1);
+  letIn();
   await page.waitForSelector('.plaza[data-state="live"]', { timeout: 60000 });
+  check('then the controls are ready in the same place', (await dock()) === waiting && !(await page.locator('.photo [inert]').count()));
   const { width, height } = page.viewportSize();
   // The middle of the scene, clear of the controls.
   const clip = { x: width * 0.2, y: 60, width: width * 0.6, height: height * 0.35 };

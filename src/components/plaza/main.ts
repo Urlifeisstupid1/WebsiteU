@@ -1341,7 +1341,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     // The stage keeps the beat of whatever the radio plays, wherever it is in the track.
     const playing = radio.snapshot();
     crowd.listen(dt, heard && playing.index >= 0 ? playing.tracks[playing.index] : null, radio.playhead());
-    if (photo?.frozen) crowd.freeze(time, calm);
+    if (photo?.frozen) crowd.freeze(time);
     else crowd.update(dt, time, camera.position, calm);
     for (const { i, worn } of gear) worn.place(crowd.headOf(i));
     if (boombox) {

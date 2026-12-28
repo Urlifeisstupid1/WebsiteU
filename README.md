@@ -22,6 +22,7 @@ pnpm test:radio     # the Music app's radio, against a made-up YouTube
 pnpm test:nearest   # what the 404 page suggests
 pnpm test:governor  # the plaza keeps up on slow machines, on made-up frame rates
 pnpm test:rotation  # the plaza's bubbles don't repeat too soon
+pnpm test:crowd     # Miis leaving the plaza run off, not glide
 pnpm test:models    # Which Model Is It?: every model can be found, and the Switch serial bands
 pnpm test:consoles  # a console picked in one tool is the same one in the next
 pnpm test:loop      # The row of consoles that loops on a phone

@@ -271,6 +271,7 @@ new once it opens. A first visit takes everything as seen. The Privacy page says
   pausing, broken videos, the end of the mix and a slow connection.
 - `pnpm test:nearest` (`scripts/test-nearest.mjs`): checks what the 404 page suggests (`src/lib/nearest.ts`).
 - `pnpm test:rotation` (`scripts/test-rotation.mjs`): checks that the plaza's bubbles say everything of a kind before any of it again.
+- `pnpm test:crowd` (`scripts/test-crowd.mjs`): checks that a Mii leaving the plaza keeps running, legs and all, until it's gone.
 - `pnpm test:governor` (`scripts/test-governor.mjs`): checks when the plaza turns its quality down and up, on made-up frame rates.
 - `pnpm test:models`, `test:consoles`, `test:loop`, `test:parts` and `test:faults`: the console tools' data and
   matching, and the looping row of consoles (see Apps).

@@ -26,6 +26,7 @@
     "test:nearest": "node scripts/test-nearest.mjs",
     "shots": "node scripts/shots.mjs",
     "test:rotation": "node --experimental-transform-types --no-warnings scripts/test-rotation.mjs",
+    "test:crowd": "node --experimental-transform-types --no-warnings scripts/test-crowd.mjs",
     "test:safe": "node scripts/test-safe.mjs",
     "test:governor": "node scripts/test-governor.mjs",
     "test:consoles": "node scripts/test-consoles.mjs",

@@ -15,6 +15,7 @@ const { title, description } = (await getPage('photo')).data;
   <main id="main" class="photo" data-photo-ui>
     <h1 class="sr-only">{title}</h1>
     <p class="fail">Photo Mode couldn't start here. Try another browser?</p>
+    <div class="hero" aria-hidden="true"><span class="mii-figure mii-sk"></span></div>
     <span class="finder" aria-hidden="true"></span>
     <span class="flash" aria-hidden="true"></span>
     <a class="round leave" href="/apps/" aria-label="Back to Apps" title="Back to Apps" data-sfx><HugeIcon icon={ArrowLeft01Icon} size={22} strokeWidth={2} /></a>
@@ -23,8 +24,8 @@ const { title, description } = (await getPage('photo')).data;
     <p class="note keys touch">Stick to fly, drag to look, pinch to zoom.<br />Hold a Mii to pick it up.</p>
     <p class="note said" data-said role="status"></p>
 
-    <div class="stick" data-stick aria-hidden="true"><i></i></div>
-    <div class="rise" role="group" aria-label="Camera height">
+    <div class="stick" inert data-stick aria-hidden="true"><i></i></div>
+    <div class="rise" inert role="group" aria-label="Camera height">
       <button type="button" class="round" data-key="KeyE" aria-label="Up"><HugeIcon icon={ArrowUp01Icon} size={24} strokeWidth={2} /></button>
       <button type="button" class="round" data-key="KeyQ" aria-label="Down"><HugeIcon icon={ArrowDown01Icon} size={24} strokeWidth={2} /></button>
     </div>
@@ -58,7 +59,7 @@ const { title, description } = (await getPage('photo')).data;
       <label>Tilt <input type="range" class="slide" min="-45" max="45" step="1" value="0" data-tilt /></label>
     </section>
 
-    <div class="dock" role="group" aria-label="Camera">
+    <div class="dock" inert role="group" aria-label="Camera">
       <button type="button" class="act" data-freeze aria-pressed="false" aria-keyshortcuts="F"><HugeIcon icon={SnowIcon} size={24} strokeWidth={1.8} /><span>Freeze <kbd>F</kbd></span></button>
       <button type="button" class="act" data-smile aria-pressed="false" aria-keyshortcuts="V"><HugeIcon icon={SmileIcon} size={24} strokeWidth={1.8} /><span>Smile <kbd>V</kbd></span></button>
       <button type="button" class="shutter" data-shoot aria-label="Take photo" title="Take photo (P)" aria-keyshortcuts="P"></button>
@@ -115,10 +116,70 @@ const { title, description } = (await getPage('photo')).data;
     outline-offset: 2px;
   }
 
-  /* Nothing to press until the plaza is up. */
-  :global(.plaza:not([data-state='live'])) ~ .photo > :is(.stick, .rise, .dock, .note, .finder),
+  /* Nothing to press where the plaza can't start. */
+  :global(.plaza[data-state='static']) ~ .photo > :is(.stick, .rise, .dock, .note, .finder),
   :global(.plaza:not([data-state='static'])) ~ .photo > .fail {
     display: none;
+  }
+
+  /*
+   * Until the plaza is up: your Mii's outline where it will stand (reset in photo.ts), at its size.
+   * The controls are in their places as grey shapes.
+   */
+  .hero {
+    inset: 0;
+    container-type: size;
+    transition: opacity 0.5s ease;
+  }
+
+  .hero span {
+    top: 67.2cqh;
+    left: 50%;
+    height: 18.65cqh;
+  }
+
+  :global(.plaza:not([data-state='loading'])) ~ .photo .hero {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0s 0.5s;
+  }
+
+  :global(.plaza[data-state='loading']) ~ .photo {
+    & .act {
+      outline: none;
+    }
+
+    & :is(.act, .rise) :global(svg),
+    & .act span,
+    & .note,
+    & .shutter,
+    & .stick i {
+      border-color: transparent;
+      background: linear-gradient(100deg, transparent 35%, light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.1)) 50%, transparent 65%) 0 0 / 250% 100% no-repeat light-dark(#cfdee5, #3a474d);
+      box-shadow: none;
+      color: transparent;
+      animation: mii-shine 1.5s linear infinite;
+    }
+
+    & :is(.act, .rise) :global(svg) {
+      border-radius: 8px;
+    }
+
+    & .act span {
+      border-radius: 99px;
+    }
+
+    & .note :global(*),
+    & kbd {
+      background: none;
+      color: transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.plaza[data-state='loading']) ~ .photo * {
+      animation: none !important;
+    }
   }
 
   .fail {

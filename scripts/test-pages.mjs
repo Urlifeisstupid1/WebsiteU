@@ -377,10 +377,11 @@ check(`a phone fades the screen, not the page (${faded.join()})`, faded.includes
 check('a tool arrives as its skeleton', (await one.evaluate(() => window.arrived)) === 1);
 await one.goto(`${BASE}/wrong/#ps4`);
 await one.locator('[data-sign]:visible').first().click();
-await one.locator('[data-more-tools] a').first().scrollIntoViewIfNeeded();
-const left = await one.evaluate(() => scrollY);
+// Noted at the click itself, which may scroll the link further into view first.
+await one.evaluate(() => addEventListener('click', () => (window.left = scrollY), { capture: true, once: true }));
 await one.locator('[data-more-tools] a').first().click();
 await one.waitForURL((url) => url.pathname !== '/wrong/');
+const left = await one.evaluate(() => window.left);
 await one.waitForTimeout(600);
 await one.goBack();
 await one.waitForSelector('[data-wrong]:not([data-loading])');

@@ -147,7 +147,8 @@ and its page is in `SHUT` in `src/site.ts`, which keeps it shut after the site o
   before a console is stored, and before it's sold. Both are drawn by `src/components/ConsoleAdvice.astro`, with
   the same row of consoles as Right Card (`src/scripts/pick-card.ts`), also kept in the address.
   The same rule on sources as What's Wrong?. The links at the foot of every console tool
-  (`src/components/MoreTools.astro`) take the console along in the address (`src/lib/console-key.ts`; `pnpm test:consoles`).
+  (`src/components/MoreTools.astro`) take the console along in the address (`src/lib/console-key.ts`; `pnpm test:consoles`),
+  and leave out the tools that have nothing on it.
 - **Skeletons:** until its script is ready, a console tool shows its own first screen painted grey
   (`.tool[data-loading]` in `src/styles/global.css`, `Loading.astro`). If the script never comes, the whole
   list shows after 8 seconds.

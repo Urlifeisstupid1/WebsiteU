@@ -38,7 +38,7 @@ import { GROUPS } from '../data/parts';
 </Page>
 
 <script>
-  import { look } from '../data/parts';
+  import { look, partsConsole } from '../data/parts';
 
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-parts]');
@@ -57,10 +57,21 @@ import { GROUPS } from '../data/parts';
         section.hidden = rows.every((li) => li.hidden);
       }
     }
-    input.addEventListener('input', show);
+    input.addEventListener('input', () => {
+      // What's typed isn't the console another tool sent.
+      if (location.hash) history.replaceState(history.state, '', location.pathname);
+      show();
+    });
     root.querySelector<HTMLElement>('[data-js]')!.hidden = false;
+    const follow = () => {
+      if (!root.isConnected) return removeEventListener('hashchange', follow);
+      // The console another tool sent (MoreTools.astro).
+      input.value = partsConsole(location.hash.slice(1)) ?? input.value;
+      show();
+    };
+    addEventListener('hashchange', follow);
     // A browser can put the last number back after going back.
-    show();
+    follow();
     delete root.dataset.loading;
   });
 </script>

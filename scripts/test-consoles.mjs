@@ -6,6 +6,7 @@ import { CARE } from '../src/data/care.ts';
 import { CHECKS } from '../src/data/checks.ts';
 import { CONSOLES as FAULTS } from '../src/data/faults.ts';
 import { CONSOLES as MODELS } from '../src/data/models.ts';
+import { look, partsConsole } from '../src/data/parts.ts';
 import { WIPE } from '../src/data/wipe.ts';
 import { consoleKeys, findConsole } from '../src/lib/console-key.ts';
 
@@ -35,6 +36,14 @@ for (const [name, tool, want] of [
   ['Switch 2', 'which', undefined],
 ])
   assert.equal(lands(name, tool), want, `${name} in ${tool}`);
+
+// Lost Parts lists the parts for a console sent to it, and isn't offered one it has none for.
+for (const [key, want] of [['ps4', 'PlayStation 4'], ['ps1', 'PlayStation'], ['series-s', 'Xbox Series X and S'], ['snes', 'Super Nintendo'], ['new-3ds', 'New 3DS'], ['xbox', undefined], ['mega-drive', undefined], ['', undefined]])
+  assert.equal(partsConsole(key), want, `${key} in parts`);
+for (const key of new Set(tools.flatMap(([, names]) => names.flatMap(consoleKeys)))) {
+  const name = partsConsole(key);
+  if (name) assert.ok(look(name).show.every((p) => p.consoles.some((c) => c === name || c === 'PS one')) && look(name).show.length, `${key}: ${name}`);
+}
 
 // Typed by hand.
 for (const key of ['PS4', 'ps4/']) assert.equal(['PS5', 'PS4'][findConsole(['PS5', 'PS4'], key)], 'PS4', key);

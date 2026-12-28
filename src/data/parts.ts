@@ -323,6 +323,9 @@ export const UNKNOWN =
 
 const CONSOLES = [...new Set(PARTS.flatMap((p) => p.consoles))];
 
+/** The console another tool sent (console-key.ts), as the parts call it, if there are any for it. */
+export const partsConsole = (key: string) => CONSOLES.find((c) => plain(c) === (NICKNAMES[plain(key)] ?? plain(key)));
+
 /** The consoles a name means: that one, or else all that start that way. */
 function consolesIn(text: string) {
   const name = NICKNAMES[plain(text)] ?? plain(text);

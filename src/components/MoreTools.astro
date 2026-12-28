@@ -1,36 +1,66 @@
 ---
-// The other console tools, at the foot of each one. They open on the console picked in this one, if they have it.
+// The other console tools, at the foot of each one: those that have the console picked in this one, opened on it.
 import MenuButton from './ui/MenuButton.astro';
 import { APPS } from '../data/apps';
+import { CARDS } from '../data/cards';
+import { CARE } from '../data/care';
+import { CHECKS } from '../data/checks';
+import { CONSOLES as FAULTS } from '../data/faults';
+import { CONSOLES as MODELS } from '../data/models';
+import { partsConsole } from '../data/parts';
+import { WIPE } from '../data/wipe';
+import { consoleKeys } from '../lib/console-key';
 import { pagePath } from '../lib/content';
 
 const here = pagePath(Astro.url);
-const tools = APPS.filter((app) => ['checker', 'which', 'cards', 'parts', 'wrong', 'care', 'wipe'].includes(app.id) && app.href !== here);
+const keys = Object.fromEntries(
+  Object.entries({ checker: CHECKS, which: MODELS, cards: CARDS, wrong: FAULTS, care: CARE, wipe: WIPE }).map(([id, list]) => [id, list.flatMap((c) => consoleKeys(c.name))]),
+);
+// Lost Parts goes by part, so it has whichever of the others' consoles a part is for.
+keys.parts = [...new Set(Object.values(keys).flat())].filter(partsConsole);
+const tools = APPS.filter((app) => keys[app.id] && app.href !== here);
 ---
 
 <nav aria-labelledby="more-tools" data-more-tools>
   <h2 id="more-tools">More for your consoles</h2>
   <div class="tools">
-    {tools.map((app) => <MenuButton href={app.href} label={app.label} tile={app.href} />)}
+    {tools.map((app) => (
+      <div data-has={keys[app.id].join(' ')}>
+        <MenuButton href={app.href} label={app.label} tile={app.href} />
+      </div>
+    ))}
   </div>
 </nav>
 
 <script>
-  import { consoleKeys } from '../lib/console-key';
+  import { consoleKeys, findConsole } from '../lib/console-key';
 
-  // On the way out, before the router reads the link: the address already names the console picked.
-  document.addEventListener(
-    'click',
-    (e) => {
-      const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('[data-more-tools] a');
-      if (!link) return;
-      // What's Wrong? and Which Model Is It? have ids of their own, with answers after them.
-      const id = location.hash.replace(/^#(console=)?/, '').split(/[/&]/)[0];
-      const own = [...document.querySelectorAll<HTMLElement>('.consoles [data-pick]')].find((b) => b.dataset.pick === id);
-      link.hash = own ? consoleKeys(own.textContent!.trim())[0] : id;
-    },
-    true,
-  );
+  /** Follows the console in the address, which each tool keeps in step with the one picked. */
+  function follow() {
+    const nav = document.querySelector('[data-more-tools]');
+    if (!nav) return;
+    const id = location.hash.replace(/^#(console=)?/, '').split(/[/&]/)[0];
+    const picks = [...document.querySelectorAll<HTMLElement>('.consoles button:not([aria-hidden]), [data-checker] option')];
+    const names = picks.map((p) => p.textContent!.trim());
+    // What's Wrong? and Which Model Is It? have ids of their own, with answers after them.
+    const own = picks.findIndex((p) => p.dataset.pick === id);
+    const key = own < 0 ? id.toLowerCase() : consoleKeys(names[own])[0];
+    const name = names[own < 0 ? findConsole(names, id) : own] ?? document.querySelector<HTMLInputElement>('[data-number]')?.value;
+    const tools = [...nav.querySelectorAll<HTMLElement>('[data-has]')];
+    const has = (tool: HTMLElement) => tool.dataset.has!.split(' ').includes(key);
+    // None have it when none is picked, or it's Clean Slate's card for older ones: then it's every tool.
+    const known = tools.some(has);
+    for (const tool of tools) {
+      tool.hidden = known && !has(tool);
+      const link = tool.querySelector('a')!;
+      link.href = link.pathname + (key && `#${key}`);
+    }
+    nav.querySelector('h2')!.textContent = `More for your ${known && name && name !== 'Older consoles' ? name : 'consoles'}`;
+  }
+  // Once the tool itself has put the console in the address.
+  document.addEventListener('astro:page-load', () => queueMicrotask(follow));
+  for (const event of ['click', 'change', 'input']) document.addEventListener(event, follow);
+  addEventListener('hashchange', follow);
 </script>
 
 <style>

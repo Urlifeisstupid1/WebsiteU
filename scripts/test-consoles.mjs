@@ -24,14 +24,15 @@ for (const [name, tool, want] of [
   ['DSi', 'care', 'DS and DSi'],
   ['DSi', 'which', 'DS family'],
   ['DSi or 3DS', 'wipe', 'DSi'],
+  ['DS and DSi', 'wipe', 'DSi'],
+  ['DS family', 'wipe', 'DSi'],
   ['New 3DS', 'checker', 'DSi or 3DS'],
   ['3DS and 2DS', 'cards', '3DS'],
   ['3DS family', 'care', '3DS and 2DS'],
+  ...['SNES', 'Xbox', 'Game Boy', 'DS', 'PS2', 'Saturn'].map((n) => [n, 'wipe', 'Older consoles']),
   // Not a near miss instead.
-  ['SNES', 'wipe', undefined],
-  ['Xbox', 'wipe', undefined],
+  ['Xbox 360', 'wipe', 'Xbox 360'],
   ['Switch 2', 'which', undefined],
-  ['Game Boy', 'wipe', undefined],
 ])
   assert.equal(lands(name, tool), want, `${name} in ${tool}`);
 

@@ -214,12 +214,27 @@ await broken.close();
 for (const path of ['/cards/', '/care/', '/wipe/']) {
   await page.goto(`${BASE}${path}`);
   await page.locator('[data-picks] button:not([aria-hidden])').nth(2).click();
-  const shown = await page.$$eval('.tool-card:not([hidden]) h2', (all) => all.map((h) => h.textContent));
+  const shown = await page.$$eval('.tool-card:not([hidden], .any) h2', (all) => all.map((h) => h.textContent));
   const pressed = await page.locator('[data-picks] button:not([aria-hidden])[aria-pressed="true"]').allTextContents();
   check(`${path} shows the console picked, alone`, shown.length === 1 && shown.join() === pressed.join());
   await page.reload();
-  check('and again from its address', (await page.$$eval('.tool-card:not([hidden]) h2', (all) => all.map((h) => h.textContent))).join() === shown.join());
+  check('and again from its address', (await page.$$eval('.tool-card:not([hidden], .any) h2', (all) => all.map((h) => h.textContent))).join() === shown.join());
 }
+
+// Shelf Care keeps it short until More is pressed, from the keyboard too.
+await page.goto(`${BASE}/care/#switch`);
+const more = page.locator('.tool-card:not([hidden], .any) details').first();
+const rest = more.locator('ul');
+check('Shelf Care starts short', !(await rest.isVisible()));
+await more.locator('summary').press('Enter');
+check('and More opens the rest', await rest.isVisible());
+check('with the card for any console under it', await page.locator('.any').isVisible());
+await page.goto(`${BASE}/wipe/`);
+
+// Clean Slate numbers what to do, not what to know (ConsoleAdvice's `note`).
+const heads = await page.$$eval('.tool-card:not([hidden], .any) h3', (all) => all.map((h) => h.textContent.trim()));
+const numbered = heads.map((h) => h.match(/^(\d+)\. /)?.[1]).filter(Boolean);
+check('Clean Slate counts its steps from 1, leaving out the notes', numbered.length > 1 && numbered.every((n, i) => +n === i + 1) && !/^\d/.test(heads[0]));
 
 // The quick search: what people type, and what should come first.
 await page.goto(`${BASE}/about/`);

@@ -1,29 +1,39 @@
 ---
 // Shelf Care: what to do before a console is stored (src/data/care.ts).
-import { Alert02Icon, BatteryCharging01Icon, BatteryEmptyIcon, Clock01Icon, FloppyDiskIcon, PackageIcon } from '@hugeicons/core-free-icons';
+import { Alert02Icon, ArchiveIcon, BatteryCharging01Icon, BatteryEmptyIcon, BatteryFullIcon, Calendar03Icon, CleanIcon, FloppyDiskIcon, Home01Icon, PackageIcon, PackageOpenIcon, Plug01Icon } from '@hugeicons/core-free-icons';
+import type { ComponentProps } from 'astro/types';
 import ConsoleAdvice from '../components/ConsoleAdvice.astro';
 import MoreTools from '../components/MoreTools.astro';
 import Page from '../layouts/Page.astro';
 import { CARE, type Kind } from '../data/care';
 
 const KINDS = {
-  charge: { label: 'Keep it charged', icon: BatteryCharging01Icon, color: 'green' },
-  batteries: { label: 'Take the batteries out', icon: BatteryEmptyIcon, color: 'orange' },
-  clock: { label: 'Clock battery', icon: Clock01Icon, color: 'blue' },
+  before: { label: 'Before you put it away', icon: PackageIcon, color: 'teal' },
+  battery: { label: 'Battery', icon: BatteryCharging01Icon, color: 'green' },
   saves: { label: 'Look after your saves', icon: FloppyDiskIcon, color: 'purple' },
-  update: { label: 'Before it goes away', icon: PackageIcon, color: 'teal' },
-  watch: { label: 'Watch out', icon: Alert02Icon, color: 'red' },
+  watch: { label: 'Weak spots', icon: Alert02Icon, color: 'red' },
+  after: { label: 'When you get it out again', icon: PackageOpenIcon, color: 'blue' },
 } as const satisfies Record<Kind, unknown>;
+
+// Every card in the same order, whatever order its lines were written in.
+const order = Object.keys(KINDS);
+const consoles = CARE.map((c) => ({ ...c, lines: c.lines.toSorted(([a], [b]) => order.indexOf(a) - order.indexOf(b)) }));
+
+// What goes for any console.
+const ANY: ComponentProps<typeof ConsoleAdvice>['any'] = [
+  { label: 'If a battery has swollen', icon: Alert02Icon, color: 'red', points: ["Stop using it, and don't charge it. Never press on it or pierce it, and don't bin it. Ask your council's recycling centre how to hand it in. If it smokes, get out and call 999."] },
+  { label: 'Clean it first', icon: CleanIcon, color: 'teal', points: ["Wipe the case with a soft dry cloth. Never put a cotton bud in a console's card slot.", 'For cartridge contacts, use a cotton bud with a little isopropyl alcohol, 90% or stronger, and let them dry.'] },
+  { label: 'Where to keep it', icon: Home01Icon, color: 'blue', points: ['In a cupboard in a room you live in, off the floor.', 'Lofts, garages and sheds swing between hot, cold and damp, which is hard on batteries, rubber and circuit boards.', 'Keep it out of the sun.'] },
+  { label: 'What to keep it in', icon: ArchiveIcon, color: 'orange', points: ['Its own box, or a plastic tub with a lid.', 'Add a few silica gel packets, and let everything dry out before you shut it in.', "Don't leave foam or soft plastic pressed against the case for years, because it can mark it."] },
+  { label: 'Built-in batteries', icon: BatteryFullIcon, color: 'green', points: ['Store them at 40 to 60%, unless the card for your console says otherwise.', 'Full wears them out and empty can kill them.', 'In tests at 25°C, a full battery lost about 20% of its capacity in a year, and one at 40% lost about 4%.'] },
+  { label: 'Loose batteries', icon: BatteryEmptyIcon, color: 'green', points: ['Take out every AA and AAA. They can leak and ruin the contacts.'] },
+  { label: 'Cables', icon: Plug01Icon, color: 'purple', points: ['Loop them loosely, and label the power supplies. A wrong one can break a console.'] },
+  { label: 'Every six months', icon: Calendar03Icon, color: 'teal', points: ['Look for swelling, leaks and damp, and top up the batteries as the card for your console says.'] },
+  { label: 'Getting it out again', icon: PackageOpenIcon, color: 'blue', points: ['Let it warm up to the room before you turn it on.', "Leave it longer if it's misted up.", 'Then charge it, and go online for updates.'] },
+];
 ---
 
 <Page id="care" centered>
-  <ConsoleAdvice consoles={CARE} kinds={KINDS}>
-    <ul>
-      <li>Keep it somewhere dry, away from dust, heat and direct sunlight. Sunlight and heat can turn old plastic yellow and brittle.</li>
-      <li>Keep discs in their cases.</li>
-      <li>If it comes in from the cold, let any damp dry out before you turn it on.</li>
-      <li><strong>If a battery has swollen, stop using it and don't charge it.</strong> Have it taken out, and never press on it or pierce it.</li>
-    </ul>
-  </ConsoleAdvice>
+  <ConsoleAdvice {consoles} kinds={KINDS} any={ANY} />
   <MoreTools />
 </Page>

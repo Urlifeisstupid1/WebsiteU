@@ -1,0 +1,184 @@
+---
+// One piece of advice: its icon, its name, and its points. The first shows, with the rest behind More, so
+// nothing anyone would regret missing goes there.
+import HugeIcon from './ui/HugeIcon.astro';
+
+/** What's always on show, one or several, then what More opens. */
+export type Points = [shown: string | string[], ...more: string[]];
+
+export interface Kind {
+  label: string;
+  icon: Parameters<typeof HugeIcon>[0]['icon'];
+  color: 'green' | 'orange' | 'blue' | 'purple' | 'teal' | 'red';
+}
+
+interface Props extends Kind {
+  points: Points;
+  /** Whose advice it is, for screen readers. */
+  of: string;
+  step?: number;
+}
+
+const { label, icon, color, points, of, step } = Astro.props;
+const [shown, ...rest] = points;
+---
+
+<li class="line">
+  <span class={`mark is-${color}`}>
+    <HugeIcon icon={icon} size={22} strokeWidth={2} />
+  </span>
+  <div>
+    <h3>{step && `${step}. `}{label}</h3>
+    {Array.isArray(shown) ? <ul class="points">{shown.map((point) => <li>{point}</li>)}</ul> : <p>{shown}</p>}
+    {
+      rest.length > 0 && (
+        <details class="more">
+          <summary><span class="less">Less</span><span class="full">More</span><span class="sr-only"> about {label}, {of}</span></summary>
+          <ul class="points">{rest.map((point) => <li>{point}</li>)}</ul>
+        </details>
+      )
+    }
+  </div>
+</li>
+
+<style>
+  .line {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.85rem;
+    padding: 0.8rem 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .line:last-child {
+    padding-bottom: 0.2rem;
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.28), transparent 52%) var(--mark);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+    color: #fff;
+  }
+
+  .is-green {
+    --mark: #3f8a2b;
+  }
+
+  .is-orange {
+    --mark: #c25a12;
+  }
+
+  .is-blue {
+    --mark: #1f74c9;
+  }
+
+  .is-purple {
+    --mark: #6a45cc;
+  }
+
+  .is-teal {
+    --mark: #14807a;
+  }
+
+  .is-red {
+    --mark: #cf3a45;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--color-ink-strong);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0.15rem 0 0;
+  }
+
+  .points {
+    margin: 0.15rem 0 0;
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
+
+  .points li + li {
+    margin-top: 0.35rem;
+  }
+
+  summary {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.45rem;
+    padding: 0.2rem 0.8rem;
+    border: 1px solid var(--color-line);
+    border-radius: 99px;
+    background: linear-gradient(to bottom, var(--color-gloss-top), var(--color-gloss-bottom));
+    color: var(--color-ink-strong);
+    font-size: 0.875rem;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Room for a finger, without moving anything. */
+  summary::before {
+    content: '';
+    position: absolute;
+    inset: -7px -6px;
+  }
+
+  summary::after {
+    content: '';
+    width: 0.45em;
+    height: 0.45em;
+    border: solid currentcolor;
+    border-width: 0 2px 2px 0;
+    translate: 0 -20%;
+    rotate: 45deg;
+  }
+
+  .more[open] summary::after {
+    translate: 0 20%;
+    rotate: 225deg;
+  }
+
+  .more[open] .full,
+  .more:not([open]) .less {
+    display: none;
+  }
+
+  .more[open] summary {
+    margin-bottom: 0.45rem;
+  }
+
+  /* On phones the words run under their icon, not in what's left beside it. */
+  @media (max-width: 639px) {
+    .line {
+      gap: 0.5rem 0.7rem;
+    }
+
+    .line > div {
+      display: contents;
+    }
+
+    .line h3 {
+      align-self: center;
+    }
+
+    .line > div > :is(ul, p, details) {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+  }
+</style>

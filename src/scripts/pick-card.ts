@@ -1,4 +1,4 @@
-// One console's card at a time: the row of consoles (data-picks) picks which of the root's cards shows.
+// One console's card at a time: the row of consoles (data-picks) picks which of the root's cards shows, bar the one for `.any`.
 // It's kept in the address (#wii-u), so it can be shared.
 import { consoleKeys, findConsole } from '../lib/console-key';
 import { loopRow } from './loop-row';
@@ -8,7 +8,7 @@ export function pickCard(root: Element) {
   loopRow(picks);
   // Three of each: the row's own and its two copies.
   const buttons = [...picks.querySelectorAll('button')];
-  const cards = [...root.querySelectorAll<HTMLElement>('.tool-card')];
+  const cards = [...root.querySelectorAll<HTMLElement>('.tool-card:not(.any)')];
   const names = cards.map((c) => c.querySelector('h2')!.textContent!);
   function show(on: number) {
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i % cards.length === on)));

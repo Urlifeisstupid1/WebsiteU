@@ -1,47 +1,55 @@
 ---
-// Advice by console: a row of consoles that picks whose card shows, each line with its kind's icon, then what
-// goes for any console (the default slot). Without scripts, every console is listed. `steps` numbers the lines.
-import HugeIcon from './ui/HugeIcon.astro';
+// Advice by console: a row of consoles that picks whose card shows, then a card of what goes for any console.
+// `facts` are a card's key details, over its lines. Without scripts, every console is listed. `steps` numbers the
+// lines, bar the kinds that are a `note`. Each line shows its first point, with the rest behind More.
+import AdviceLine, { type Kind, type Points } from './AdviceLine.astro';
 
 interface Props {
-  consoles: { name: string; lines: [kind: string, text: string][] }[];
-  kinds: Record<string, { label: string; icon: Parameters<typeof HugeIcon>[0]['icon']; color: 'green' | 'orange' | 'blue' | 'purple' | 'teal' | 'red' }>;
+  consoles: { name: string; facts: [name: string, value: string][]; lines: [kind: string, ...points: Points][] }[];
+  kinds: Record<string, Kind & { note?: boolean }>;
+  any: (Kind & { points: Points })[];
   steps?: boolean;
 }
 
-const { consoles, kinds, steps = false } = Astro.props;
-const List = steps ? 'ol' : 'ul';
+const { consoles, kinds, any, steps = false } = Astro.props;
 ---
 
 <div class="tool" data-advice>
   <div class="tool-row consoles" role="group" aria-label="Console" data-picks hidden>
     {consoles.map((c, i) => <button type="button" class="tool-chip" aria-pressed={i === 0 ? 'true' : 'false'}>{c.name}</button>)}
   </div>
-  <div class="list" aria-live="polite">
+  <div class="list">
     {
       consoles.map((c) => (
         <section class="tool-card">
           <h2>{c.name}</h2>
-          <List class="lines" role="list">
-            {c.lines.map(([kind, text], i) => (
-              <li class="line">
-                <span class={`mark is-${kinds[kind].color}`}>
-                  <HugeIcon icon={kinds[kind].icon} size={22} strokeWidth={2} />
-                </span>
-                <div>
-                  <h3>{steps && `${i + 1}. `}{kinds[kind].label}</h3>
-                  <p>{text}</p>
-                </div>
-              </li>
+          <dl class="facts">
+            {c.facts.map(([name, value]) => (
+              <div>
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </div>
             ))}
-          </List>
+          </dl>
+          <ul class="lines" role="list">
+            {c.lines.map(([kind, ...points], i) => (
+              <AdviceLine
+                {...kinds[kind]}
+                {points}
+                of={c.name}
+                step={steps && !kinds[kind].note ? c.lines.slice(0, i + 1).filter(([k]) => !kinds[k].note).length : undefined}
+              />
+            ))}
+          </ul>
         </section>
       ))
     }
   </div>
-  <section class="any">
+  <section class="any tool-card">
     <h2>Any console</h2>
-    <slot />
+    <ul class="lines" role="list">
+      {any.map((line) => <AdviceLine {...line} of="any console" />)}
+    </ul>
   </section>
 </div>
 
@@ -67,81 +75,61 @@ const List = steps ? 'ol' : 'ul';
     font-weight: 800;
   }
 
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+  }
+
+  .facts div {
+    flex: 1 1 8.5rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+  }
+
+  .facts dt {
+    color: var(--color-ink-mid);
+    font-size: 0.8125rem;
+  }
+
+  .facts dd {
+    margin: 0;
+    color: var(--color-ink-strong);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
   .lines {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .line {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.85rem;
-    padding: 0.8rem 0;
-    border-top: 1px solid var(--color-line);
-  }
+  /* On phones the words run under their icon, not in what's left beside it, and the facts are a list. */
+  @media (max-width: 639px) {
+    .facts {
+      gap: 0.4rem;
+    }
 
-  .line:last-child {
-    padding-bottom: 0.2rem;
-  }
+    .facts div {
+      display: flex;
+      flex-wrap: wrap;
+      flex-basis: 100%;
+      justify-content: space-between;
+      align-items: baseline;
+      column-gap: 0.75rem;
+    }
 
-  .mark {
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 13px;
-    background: linear-gradient(to bottom, rgb(255 255 255 / 0.28), transparent 52%) var(--mark);
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
-    color: #fff;
-  }
-
-  .is-green {
-    --mark: #3f8a2b;
-  }
-
-  .is-orange {
-    --mark: #c25a12;
-  }
-
-  .is-blue {
-    --mark: #1f74c9;
-  }
-
-  .is-purple {
-    --mark: #6a45cc;
-  }
-
-  .is-teal {
-    --mark: #14807a;
-  }
-
-  .is-red {
-    --mark: #cf3a45;
-  }
-
-  h3 {
-    margin: 0;
-    color: var(--color-ink-strong);
-    font-size: 1rem;
-    font-weight: 700;
-  }
-
-  p {
-    margin: 0.15rem 0 0;
+    .facts dd {
+      margin-left: auto;
+      text-align: right;
+      text-wrap: balance;
+    }
   }
 
   .any {
     margin-top: 1rem;
-  }
-
-  .any :global(ul) {
-    margin: 0;
-    padding-left: 1.2rem;
-    list-style: disc;
-  }
-
-  .any :global(li + li) {
-    margin-top: 0.5rem;
   }
 </style>

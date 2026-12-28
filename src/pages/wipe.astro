@@ -1,30 +1,35 @@
 ---
 // Clean Slate: what to do before a console is sold (src/data/wipe.ts).
-import { Alert02Icon, CdIcon, EraserIcon, FloppyDiskIcon, UserRemove01Icon } from '@hugeicons/core-free-icons';
+import { Alert02Icon, BarcodeScanIcon, CdIcon, CheckmarkCircle02Icon, EraserIcon, FloppyDiskIcon, HeartbreakIcon, HelpCircleIcon, Menu01Icon, SdCardIcon, ShoppingBasketRemove01Icon, SquareLock02Icon, UserRemove01Icon, Wrench01Icon } from '@hugeicons/core-free-icons';
+import type { ComponentProps } from 'astro/types';
 import ConsoleAdvice from '../components/ConsoleAdvice.astro';
 import MoreTools from '../components/MoreTools.astro';
 import Page from '../layouts/Page.astro';
 import { WIPE, type Kind } from '../data/wipe';
 
 const KINDS = {
+  lose: { label: "What you'd lose", icon: HeartbreakIcon, color: 'red', note: true },
   save: { label: 'Save what you want', icon: FloppyDiskIcon, color: 'purple' },
   account: { label: 'Take your account off', icon: UserRemove01Icon, color: 'blue' },
   out: { label: 'Take things out', icon: CdIcon, color: 'orange' },
-  reset: { label: 'Wipe it', icon: EraserIcon, color: 'teal' },
-  watch: { label: 'Watch out', icon: Alert02Icon, color: 'red' },
+  reset: { label: 'Wipe it (no undo)', icon: EraserIcon, color: 'teal' },
+  sold: { label: "Already sold, or won't turn on?", icon: ShoppingBasketRemove01Icon, color: 'green', note: true },
 } as const satisfies Record<Kind, unknown>;
+
+// What goes for any console.
+const ANY: ComponentProps<typeof ConsoleAdvice>['any'] = [
+  { label: "Wiping can't be undone", icon: Alert02Icon, color: 'red', points: ['Check your backup is there first, on something other than the console.'] },
+  { label: 'Discs, cards and drives', icon: SdCardIcon, color: 'orange', points: ['Wiping the console mostly leaves these alone, so whatever is on them goes to the buyer too.'] },
+  { label: 'Parental controls PIN', icon: SquareLock02Icon, color: 'purple', points: ['Find it before you start, because it may ask.'] },
+  { label: 'Serial number', icon: BarcodeScanIcon, color: 'blue', points: ["Write it down, in case there's a problem later.", 'It helps to show which one was yours.'] },
+  { label: 'Check it worked', icon: CheckmarkCircle02Icon, color: 'green', points: ['Turn it on again and look for your name and saves.', 'Most consoles ask for a language, like a new one.'] },
+  { label: 'Not on this page?', icon: HelpCircleIcon, color: 'blue', points: ['If you ever signed in on it, take your account off and change the password.', 'Then take out any memory cards and drives.'] },
+  { label: 'Modded?', icon: Wrench01Icon, color: 'orange', points: ['Look up how to put it back to normal first, because a reset can break some mods.', "Tell the buyer, and say if it's banned from going online."] },
+  { label: 'Menu looks different?', icon: Menu01Icon, color: 'teal', points: ["Menus move about with updates. The maker's support site has the latest."] },
+];
 ---
 
 <Page id="wipe" centered>
-  <ConsoleAdvice consoles={WIPE} kinds={KINDS} steps>
-    <ul>
-      <li><strong>Wiping a console can't be undone.</strong> Check your backup is there first.</li>
-      <li>It may ask for a parental controls PIN, so find it before you start.</li>
-      <li>Already sold it? Change your password. Sony lets you deactivate every PlayStation at once online, once every six months. Nintendo lets you deregister a Switch at ec.nintendo.com/my, once a year.</li>
-      <li>Not listed? There's nothing to sign out of online, but check the memory cards, the games and an original Xbox's hard drive for your saves.</li>
-      <li>If it's modded, look up how to put it back to normal first. These steps are for consoles that aren't.</li>
-      <li>Menus move about with updates. If yours looks different, the maker's support site has the latest.</li>
-    </ul>
-  </ConsoleAdvice>
+  <ConsoleAdvice consoles={WIPE} kinds={KINDS} steps any={ANY} />
   <MoreTools />
 </Page>

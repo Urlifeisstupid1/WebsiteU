@@ -61,6 +61,7 @@ const me = ME.replace(/\.[^.]+$/, '');
           <input type="file" accept="image/*" class="sr-only" data-file />
         </label>
       </div>
+      <p class="own-scan">Got a QR code to scan? Use your camera in the <a href="/mii/">Mii Studio</a>, then press Use in Photo Booth.</p>
       <p class="own-said" data-own-said role="status"></p>
     </details>
     <h2 id="booth-pose">Pose</h2>
@@ -131,12 +132,20 @@ const me = ME.replace(/\.[^.]+$/, '');
         return;
       }
       const code = encodeMii(mii);
+      // One of the plaza's own, brought over from the Mii Studio, is in the lists already.
+      const known = Object.keys(people).find((n) => people[n].code === code);
+      if (known) {
+        who[0].value = known;
+        seat();
+        ownSaid.textContent = `${known} is in the first place.`;
+        return;
+      }
       const own = miiInfo(mii).name || 'My Mii';
       let name = `${own} (yours)`;
       // Another of yours with the same name (every new one is a "New Mii") gets a number.
-      for (let n = 2; people[name] && people[name].code !== code; n++) name = `${own} ${n} (yours)`;
+      for (let n = 2; people[name]; n++) name = `${own} ${n} (yours)`;
       people[name] = { code };
-      for (const s of who) if (![...s.options].some((o) => o.value === name)) s.append(new Option(name));
+      for (const s of who) s.append(new Option(name));
       who[0].value = name;
       seat();
       ownSaid.textContent = `${name} is in the first place. You can pick it in the others too.`;
@@ -156,6 +165,9 @@ const me = ME.replace(/\.[^.]+$/, '');
       await miiFromQrImage(file).then(join, () => (ownSaid.textContent = "Couldn't find a Mii QR code in that picture."));
     });
     seat();
+    // Sent over from the Mii Studio (Use in Photo Booth).
+    const sent = decodeMii(location.hash.slice(1));
+    if (sent) join(sent);
     $('[data-wait]').hidden = true;
     root.removeAttribute('data-waiting');
     snap.disabled = false;
@@ -269,6 +281,11 @@ const me = ME.replace(/\.[^.]+$/, '');
 
   .file:focus-within {
     box-shadow: var(--glow);
+  }
+
+  .own-scan {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
   }
 
   .own-said {

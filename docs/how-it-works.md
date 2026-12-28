@@ -127,7 +127,8 @@ and its page is in `SHUT` in `src/site.ts`, which keeps it shut after the site o
 - **Plaza Doodles** (`/apps/doodles/`). See the next section.
 - **Mii Photo Booth** (`/booth/`, `src/components/booth/booth.ts`) and **Buyer's Check** (`/checker/`,
   `src/data/checks.ts`): one page each, everything done in the browser. They share the `.tool` styles
-  in `src/styles/global.css`.
+  in `src/styles/global.css`. The Mii Studio's Use in Photo Booth sends its Mii over after the `#` in the
+  address, which browsers never send to the site.
 - **Which Model Is It?** (`/which/`, `src/pages/which.astro`): questions that narrow down a console's
   revision, from the data in `src/data/models.ts`; the answers are kept in the address. The Switch
   serial check (`src/lib/switch-serial.ts`) stays on the page. `pnpm test:models` checks both.

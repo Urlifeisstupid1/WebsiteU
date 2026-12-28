@@ -1,6 +1,6 @@
 ---
 // Loads a Mii from a QR code image, a Mii code, or the plaza's own Miis (the picker), or makes a new one.
-import { Camera01Icon, Cancel01Icon, Copy01Icon, Download04Icon, MagicWand01Icon, QrCode01Icon, QrCodeIcon, Search01Icon, SentIcon, UserGroupIcon } from '@hugeicons/core-free-icons';
+import { Camera01Icon, Cancel01Icon, Copy01Icon, Download04Icon, Image01Icon, MagicWand01Icon, QrCode01Icon, QrCodeIcon, Search01Icon, SentIcon, UserGroupIcon } from '@hugeicons/core-free-icons';
 import HugeIcon from '../ui/HugeIcon.astro';
 import { LOOKS, ME } from '../../data/plaza';
 import { SITE } from '../../site';
@@ -70,6 +70,10 @@ const groups = [...MII_GROUPS, { label: 'Everyone else', names: crowd.map((c) =>
       <HugeIcon icon={QrCodeIcon} size={18} strokeWidth={2.1} />
       Make QR code
     </button>
+    <a class="mii-pill" href="/booth/" data-to-booth data-sfx>
+      <HugeIcon icon={Image01Icon} size={18} strokeWidth={2.1} />
+      Use in Photo Booth
+    </a>
     <button type="button" class="mii-pill" data-suggest aria-disabled="true" data-sfx>
       <HugeIcon icon={SentIcon} size={18} strokeWidth={2.1} />
       Suggest for the plaza

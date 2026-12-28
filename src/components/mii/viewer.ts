@@ -26,6 +26,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   const pickClose = root.querySelector<HTMLButtonElement>('[data-pick-close]');
   const make = root.querySelector<HTMLButtonElement>('[data-make]');
   const suggest = root.querySelector<HTMLButtonElement>('[data-suggest]');
+  const toBooth = root.querySelector<HTMLAnchorElement>('[data-to-booth]');
   const box = root.querySelector<HTMLDialogElement>('[data-suggest-box]');
   const crowdEl = root.querySelector<HTMLScriptElement>('[data-crowd]');
   const groupsEl = root.querySelector<HTMLScriptElement>('[data-groups]');
@@ -116,6 +117,8 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     if (qrPanel) qrPanel.hidden = true;
     if (makeQr) makeQr.hidden = mii.length !== MII_SIZE;
     code.value = encodeMii(mii);
+    // After the #, so the Mii goes along in the browser only and is never sent (booth.astro reads it).
+    if (toBooth) toBooth.hash = code.value;
     yaw = 0;
     shown = performance.now();
     // The same view for every Mii, framed for the tallest there can be, so each shows at its own

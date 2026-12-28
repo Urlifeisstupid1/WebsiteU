@@ -147,6 +147,23 @@ try {
     await page.context().close();
   }
 
+  // Use in Photo Booth: whoever is on show in the Mii Studio takes the first place there.
+  {
+    const page = await open('/mii/');
+    await page.waitForSelector('[data-mii]:not([data-loading])', { timeout: 60000 });
+    for (const [what, code, mine] of [['your own Mii', encodeMii(own), true], ["one of the plaza's", plaza[2], false]]) {
+      await page.fill('[data-code]', code);
+      await page.click('[data-to-booth]');
+      await page.waitForSelector('[data-snap]:not([disabled])', { timeout: 60000 });
+      const first = await page.$eval('[data-who]', (s) => s.value);
+      const seated = await page.$eval('[data-people]', (el, name) => JSON.parse(el.textContent)[name]?.code, first);
+      check(`${what} goes over to the booth`, mine ? first.endsWith('(yours)') : seated === code, first);
+      await page.goBack();
+      await page.waitForSelector('[data-mii]:not([data-loading])', { timeout: 60000 });
+    }
+    await page.context().close();
+  }
+
   // The Photo Booth: two of your own with the same name.
   {
     const page = await open('/booth/');

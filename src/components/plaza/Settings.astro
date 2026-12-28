@@ -121,11 +121,10 @@ const PLAZA = [
 </section>
 
 <script>
-  import { change, settings, type Settings } from '../../scripts/settings';
+  import { change, level, setLevel, settings, type Settings, type Sound } from '../../scripts/settings';
   import { play } from '../../scripts/sfx';
   import { choice, choose, type Choice } from '../../scripts/theme';
 
-  type Sound = 'music' | 'voices' | 'pops' | 'clicks';
   type Switch = 'leave' | 'calm' | 'saver' | 'fps' | 'awake' | 'names' | 'swap' | 'mirror' | 'skip' | 'shake';
   const card = () => document.getElementById('site-settings');
 
@@ -135,7 +134,7 @@ const PLAZA = [
       if (input.type === 'radio') input.checked = input.value === (input.name === 'set-theme' ? choice : settings.bubbles);
       else if (input.type === 'checkbox') input.checked = settings[input.dataset.set as Switch];
       else {
-        input.value = String(Math.round(settings[input.dataset.set as Sound] * 100));
+        input.value = String(Math.round(level(input.dataset.set as Sound) * 100));
         input.style.setProperty('--v', input.value);
         input.nextElementSibling!.textContent = input.value;
       }
@@ -154,7 +153,7 @@ const PLAZA = [
       if (input.name === 'set-theme') choose(input.value as Choice);
       else if (input.name === 'set-bubbles') change('bubbles', input.value as Settings['bubbles']);
       else if (input.type === 'checkbox') change(input.dataset.set as Switch, input.checked);
-      else change(input.dataset.set as Sound, Number(input.value) / 100);
+      else setLevel(input.dataset.set as Sound, Number(input.value) / 100);
     });
     // Clicks are the one sound that isn't going already: letting go of their slider plays one.
     el.addEventListener('change', (e) => (e.target as HTMLElement).dataset.set === 'clicks' && play('select'));

@@ -6,7 +6,7 @@ const KEY = 'site_settings';
 const OLD_VOLUME = 'plaza_volume';
 
 export interface Settings {
-  /** The slider at the top right (VolumeSlider.astro), then each kind of sound: 0 to 1. */
+  /** The slider at the top right (VolumeSlider.astro), then each kind of sound's share of what it allows (`most`): 0 to 1. */
   volume: number;
   music: number;
   voices: number;
@@ -65,8 +65,19 @@ export function change<K extends keyof Settings>(key: K, value: Settings[K]) {
   dispatchEvent(new CustomEvent('site-setting', { detail: key }));
 }
 
+export type Sound = 'music' | 'voices' | 'pops' | 'clicks';
+/**
+ * The loudest each kind of sound gets with the slider at the top right where it is, 0 to 1: that slider
+ * silences the music and the bubble pops, takes the voices down to half their power, and leaves the clicks.
+ */
+export const most = (sound: Sound) => (sound === 'clicks' ? 1 : sound === 'voices' ? Math.sqrt((1 + settings.volume ** 2) / 2) : settings.volume);
+/** How loud a kind of sound is, as its slider shows it. */
+export const level = (sound: Sound) => settings[sound] * most(sound);
+/** Its slider moved to `to`: past the most it can be, it stays there. */
+export const setLevel = (sound: Sound, to: number) => change(sound, most(sound) ? Math.min(1, to / most(sound)) : settings[sound]);
+
 /** How loud the music is, the plaza's and the radio's: 0 to 1. */
-export const musicLevel = () => settings.volume * settings.music;
+export const musicLevel = () => level('music');
 
 /** Whether to keep things still: asked for here, or by the device. */
 export const lessMovement = () => settings.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;

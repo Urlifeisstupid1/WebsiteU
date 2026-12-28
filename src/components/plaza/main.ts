@@ -7,7 +7,7 @@ import { navigate } from 'astro:transitions/client';
 import { sectionOf } from '../../lib/nav';
 import { previousPath } from '../../scripts/motion';
 import * as radio from '../../scripts/music/engine';
-import { lessMovement, settings } from '../../scripts/settings';
+import { lessMovement, settings, most } from '../../scripts/settings';
 import { closeOver, followPlayer, openOver, playerOpen, showOver, type Spot } from '../../scripts/music/widget';
 import { decodeMii, encodeMii, lookOnly } from '../mii/data';
 import { loadMiiKit } from '../mii/kit';
@@ -321,14 +321,14 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   }
   /**
    * How loud the voices and Mii SFX are: a little under the theme, the radio and the UI
-   * sounds, following the radio's volume (scaled down below 33) and the settings (between
-   * `VOICES.low` and `VOICES.high`), a little under
+   * sounds, following the radio's volume (scaled down below 33) and the volume slider
+   * (`most` in scripts/settings.ts), a little under
    * that while a track plays, and silent when muted, diving out or away from the plaza.
    */
-  const VOICES = { low: 0.2, high: 0.4 };
+  const VOICES = 0.4;
   // The plaza's slider sets them between their old level and their full level, and the bubble pop all the
   // way to silence. Their own volumes (scripts/settings.ts) come on top.
-  const voiceLevel = () => VOICES.low + (VOICES.high - VOICES.low) * settings.volume ** 2;
+  const voiceLevel = () => VOICES * most('voices') ** 2;
   const mixVoices = () => {
     voice?.setBubbles(settings.volume ** 2);
     voice?.setMix(settings.voices, settings.pops);

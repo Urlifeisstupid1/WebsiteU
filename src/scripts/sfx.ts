@@ -25,7 +25,8 @@ function wake() {
     out.gain.value = loud();
     out.connect(ctx.destination);
   }
-  if (ctx.state === 'suspended') void ctx.resume();
+  // Not just 'suspended': an iPhone says 'interrupted' after a call.
+  if (ctx.state !== 'running') void ctx.resume();
 }
 for (const type of ['pointerdown', 'keydown'] as const) addEventListener(type, wake, { passive: true });
 

@@ -260,7 +260,8 @@ export function soundtrack(): Soundtrack {
 
   ctx.addEventListener('statechange', start);
   const unlock = () => {
-    if (ctx.state === 'suspended' && document.visibilityState === 'visible') void ctx.resume();
+    // Not just 'suspended': an iPhone says 'interrupted' after a call.
+    if (ctx.state !== 'running' && document.visibilityState === 'visible') void ctx.resume();
   };
   for (const type of ['pointerdown', 'keydown', 'touchend'] as const) addEventListener(type, unlock, { passive: true });
   // The plaza keeps going in a background tab, so the music does too, unless asked not to.

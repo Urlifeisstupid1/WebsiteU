@@ -175,16 +175,26 @@
     font-weight: 700;
   }
 
-  .tool :is(select, input:not([type='checkbox'], [type='file'])) {
+  .tool :is(select, input):not(:where([type='checkbox'], [type='file'])) {
     width: 100%;
     min-height: 44px;
     padding: 0.4rem 0.8rem;
     border: 1px solid var(--color-line);
     border-radius: 12px;
-    background: var(--color-surface);
+    background-color: var(--color-surface);
     color: var(--color-ink-strong);
     font-size: 1rem;
     font-weight: 400;
+  }
+
+  /* Its own arrow: left to it, Safari draws the whole box its own way. */
+  .tool select {
+    padding-right: 2.2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23809099' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5'/%3E%3C/svg%3E");
+    background-position: right 0.9rem center;
+    background-size: 12px;
+    background-repeat: no-repeat;
+    appearance: none;
   }
 
   /* The one button that does the thing. */
@@ -1118,7 +1128,7 @@
   }
 
   /* The same shade under a glossy button's icon. */
-  :is(.mv-submit, .mii-pill.primary, .rss-pill, .cta-go, .rv-btn.go) svg {
+  :is(.mv-submit, .mv-tool[aria-pressed='true'], .mv-square[aria-pressed='true'], .mii-pill.primary, .rss-pill, .cta-go, .rv-btn.go) svg {
     filter: drop-shadow(0 1px 1px var(--words));
   }
 
@@ -1797,7 +1807,16 @@ html[data-plaza-move]::view-transition-new(root) {
 /* Less movement in the settings (src/scripts/settings.ts): everything goes straight to where it ends up. */
 :root[data-calm] *,
 :root[data-calm] *::before,
-:root[data-calm] *::after,
+:root[data-calm] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  --vt-s: 1 !important;
+}
+
+/* On their own: a browser without page transitions drops the whole rule that names them. */
 :root[data-calm]::view-transition-group(*),
 :root[data-calm]::view-transition-old(*),
 :root[data-calm]::view-transition-new(*) {
@@ -1807,6 +1826,15 @@ html[data-plaza-move]::view-transition-new(root) {
   transition-duration: 0.01ms !important;
   transition-delay: 0s !important;
   --vt-s: 1 !important;
+}
+
+/* An iPhone zooms the page in on any text box under 16px. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem) !important;
+  }
 }
 
 /* Since your last visit (src/scripts/updates/): a count or a dot on whatever leads to something new,

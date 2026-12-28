@@ -42,7 +42,8 @@ export function loopRow(row: HTMLElement) {
   function centre(behavior: ScrollBehavior) {
     shown = real.find((b) => b.getAttribute('aria-pressed') === 'true');
     if (shown) stop(shown);
-    row.scrollBy({ left: middle(shown ?? real[0]) - middle(row), behavior });
+    // Not scrollBy: called again on the way, Firefox adds that to where the first was going.
+    row.scrollTo({ left: row.scrollLeft + middle(shown ?? real[0]) - middle(row), behavior });
   }
 
   // A copy looks the same as the real one a whole turn away, so the jump can't be seen. It waits for the swipe to end.
@@ -67,4 +68,6 @@ export function loopRow(row: HTMLElement) {
   }).observe(row, { subtree: true, attributeFilter: ['aria-pressed'] });
   // Also runs once at the start, when the row is first shown.
   new ResizeObserver(() => centre('instant')).observe(row);
+  // The buttons change width when the site's font arrives, and the row itself doesn't.
+  void document.fonts.ready.then(() => centre('instant'));
 }

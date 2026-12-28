@@ -22,7 +22,7 @@ It runs on [my home server](/projects/home-server/), an HP mini PC with Windows 
 
 ![A drawing of what Home Assistant sits on, from the bottom up: the HP mini PC, Windows, VirtualBox, then Home Assistant OS.](./layers.webp)
 
-Home Assistant also works with Frigate, which records my security cameras and detects objects. Other people have their own accounts, and shared screens have one too. Those can only use the dashboard and what's been shared with them.
+Home Assistant also works with Frigate, which does object detection on my security cameras. Other people have their own accounts, and shared screens have one too. Those can only use the dashboard and what's been shared with them.
 
 ## The quirks
 

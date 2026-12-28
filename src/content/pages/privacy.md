@@ -1,7 +1,7 @@
 ---
 title: "Privacy"
 description: "What this site keeps when you visit: what stays in your browser, the drawings and Miis you send, who hosts it, and the third parties involved."
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 This is a personal website. There are no accounts, no ads and no forms that ask for your details. The only things you can send it are a drawing, through Plaza Doodles, and a Mii's look, from the Mii Studio (both below).
@@ -17,6 +17,7 @@ The site keeps a few settings in your browser's storage so it remembers them nex
 - **Plaza opening:** whether you've already seen the opening this visit, so it can be skipped (kept only until you close the tab).
 - **Plaza bubbles:** which lines the Miis have already said this visit, so they don't repeat (kept only until you close the tab).
 - **Announcements:** which ones you've already seen, so each shows only once.
+- **Since your last visit:** which posts, projects, timeline entries and apps were on the site last time, and which new ones you haven't seen yet, so it can mark what's new. This stays until you clear the site's data. What was new on this visit is kept only until you close the tab.
 - **Buyer's Check:** the console you picked and what you've ticked off.
 
 Pictures from the **Mii Photo Booth** and **Photo Mode**, and any Mii you add to the booth, stay on your device too.

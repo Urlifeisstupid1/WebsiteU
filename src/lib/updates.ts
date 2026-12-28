@@ -1,8 +1,9 @@
 // What's on the site, for "since your last visit" (src/scripts/updates/): every blog post, project,
-// timeline event, game and built app by its path, per section, and a short hash of those paths. Each
+// timeline event and built app that is open, by its path, per section, and a short hash of those paths. Each
 // page carries the hash (Base.astro), so a browser that already knows this list never fetches it
 // again (/updates.json).
 import { APPS, appPath } from '../data/apps';
+import { isOpen } from '../site';
 import { getEntries, urlOf, type Section } from './content';
 
 export type UpdateSection = Section | 'apps';
@@ -30,10 +31,10 @@ export function getUpdates(): Promise<Updates> {
     const [blog, projects, timeline] = await Promise.all([getEntries('blog'), getEntries('projects'), getEntries('timeline')]);
     const twins: Record<string, string> = {};
     const sections: Record<UpdateSection, string[]> = {
-      blog: blog.map(urlOf),
-      projects: projects.map(urlOf),
-      timeline: timeline.map(urlOf),
-      apps: APPS.filter((a) => a.href && !a.soon).map(appPath),
+      blog: blog.map(urlOf).filter(isOpen),
+      projects: projects.map(urlOf).filter(isOpen),
+      timeline: timeline.map(urlOf).filter(isOpen),
+      apps: APPS.filter((a) => a.href && !a.soon).map(appPath).filter(isOpen),
     };
     const hash = hashOf(Object.values(sections).flat().sort().join('\n'));
     return { hash, sections, twins };

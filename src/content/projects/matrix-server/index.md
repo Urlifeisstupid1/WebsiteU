@@ -26,7 +26,7 @@ From May to July 2026, Discord's AI moderation [wrongly banned over 8,000 people
 ## How it's set up
 
 - **Synapse**, the main Matrix server software, runs in Docker with a **PostgreSQL** database behind it, deployed and managed with Komodo.
-- **Caddy** sits in front as the reverse proxy and handles HTTPS. For Matrix, Cloudflare only does the DNS, so traffic goes straight to my server rather than through Cloudflare's proxy.
+- **Caddy** sits in front as the reverse proxy and handles HTTPS.
 - **Element Call** handles voice and video calls, running on **LiveKit**.
 - It updates itself automatically, for security fixes and new features, and its data is backed up to the cloud.
 

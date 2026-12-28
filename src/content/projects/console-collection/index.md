@@ -150,7 +150,7 @@ Microsoft's first console, from 2001: a PC in a big black box, with a hard drive
 
 **Mine:**
 
-- **Original Xbox (2003):** clock capacitor removed before it can leak, so it's preventive surgery
+- **Original Xbox (2003):** clock capacitor removed. It had already leaked a tiny amount, which I scratched off
 
 <!-- Photos of these go here: ![What the photo shows](./file-name.webp) -->
 

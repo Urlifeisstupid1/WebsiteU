@@ -1,7 +1,7 @@
 // Serves the site's built files (dist/, the ASSETS binding). While the site is under construction
 // (`WIP` in wrangler.jsonc, with UNDER_CONSTRUCTION in src/site.ts), only the plaza is open: every
 // other page answers with the /wip/ page, and the site's other files (Markdown copies, feeds,
-// PDFs) are not found, but the search data lists only what is open. Sections listed in OPEN (src/site.ts, served as /open.json) are
+// PDFs) are not found, but the search data and the list of what's new name only what is open. Sections listed in OPEN (src/site.ts, served as /open.json) are
 // already live. An address that was never a page still gets the 404 page. What the plaza and the
 // WIP page need to run still loads.
 import { handle, isDoodles } from './doodles.js';
@@ -23,7 +23,7 @@ const FILES = [
   /^\/art\/(lobby|icon|tile|channel)\//,
   /^\/og\/pages\/[\w-]+\.jpg$/,
   /^\/\.well-known\//,
-  /^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml|open\.json|announcement\.json|search\.json|llms\.txt|site\.webmanifest|icon-(192|512)\.png)$/,
+  /^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|robots\.txt|sitemap\.xml|open\.json|announcement\.json|search\.json|updates\.json|llms\.txt|site\.webmanifest|icon-(192|512)\.png)$/,
 ];
 
 /** The sections already open (OPEN in src/site.ts) and the pages under them kept shut (SHUT), read from /open.json and kept once that works. */

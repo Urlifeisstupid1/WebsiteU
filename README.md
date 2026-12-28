@@ -2,7 +2,7 @@
 
 My personal website, live at **[www.coburnstaniland.com](https://www.coburnstaniland.com)**. The home page is a Wii U style plaza: my Mii drops in, a crowd of Miis runs in, and each glass block opens a part of the site, to the Wii U Menu music.
 
-It's still under construction. **Open:** About, Contact, CV, Projects, Apps (the Mii Studio and Plaza Doodles), Privacy and Credits. **Coming soon:** Blog, Timeline and Music.
+It's still under construction. **Open:** About, Contact, CV, Blog, Projects, Timeline, Gallery, Welcome, Privacy, Credits and Apps (Mii Studio, Plaza Doodles, Mii Photo Booth, Photo Mode, Buyer's Check, Which Model Is It?, Right Card, Lost Parts, What's Wrong?, Shelf Care and Clean Slate). **Still shut:** Music and the Console Sound Board.
 
 Built with [Astro](https://astro.build), [three.js](https://threejs.org) and Tailwind, hosted on Cloudflare.
 ## Running it
@@ -17,7 +17,7 @@ pnpm test:doodles   # after a build: Plaza Doodles' Worker, on a throwaway local
 pnpm test:review    # after a build: the doodle review page's buttons, in a browser
 pnpm test:miis-sent # after a build: Miis suggested for the plaza, on a throwaway local database
 pnpm test:gallery   # the gallery's Worker, on a made-up album of 100 months
-pnpm test:shut      # the Worker keeps shut pages shut, on a made-up site
+pnpm test:shut      # after a build: the Worker keeps shut pages shut, on a made-up site, and what's new names none
 pnpm test:radio     # the Music app's radio, against a made-up YouTube
 pnpm test:nearest   # what the 404 page suggests
 pnpm test:governor  # the plaza keeps up on slow machines, on made-up frame rates
@@ -29,6 +29,8 @@ pnpm test:parts     # Lost Parts: no number twice, and what typed numbers answer
 pnpm test:faults    # What's Wrong?: every entry is whole, and what typed codes find
 pnpm test:photo     # after a build: Photo Mode's camera, freezing and photos, in a browser
 pnpm test:suggest   # after a build: Suggest for the plaza's dialog, and the plaza with suggested Miis
+pnpm test:settings  # after a build: the plaza's settings menu, in a browser
+pnpm test:checker   # after a build: the Buyer's Check's message for the seller, in a browser
 pnpm test:pages     # after a build: popups, B and Escape, the 404 page and more, in a browser
 pnpm shots /apps/   # after a build: a sheet of pictures of any pages, computer and phone, light and dark
 ```

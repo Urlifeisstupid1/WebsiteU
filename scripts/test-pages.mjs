@@ -375,6 +375,34 @@ for (const path of ['/parts/', '/wipe/', '/checker/', '/care/', '/cards/', '/whi
 }
 await buyer.close();
 
+// Since your last visit: nothing on a first one, then what was added since, until it's opened.
+{
+  const context = await browser.newContext();
+  const guest = await context.newPage();
+  const marked = () => guest.$$eval('[data-badge]:not([hidden]), [data-new]:not([hidden])', (all) => all.map((el) => el.dataset.badge ?? el.dataset.new).join());
+  const go = async (path) => {
+    await guest.goto(`${BASE}${path}`);
+    await guest.waitForFunction(() => localStorage.site_updates);
+    await guest.waitForTimeout(400);
+  };
+  await go('/apps/');
+  check('nothing is new on a first visit', (await marked()) === '');
+  await guest.evaluate(() => {
+    const state = JSON.parse(localStorage.site_updates);
+    state.known = state.known.filter((path) => path !== '/care/');
+    state.hash = 'before';
+    localStorage.site_updates = JSON.stringify(state);
+    sessionStorage.clear();
+  });
+  await go('/apps/');
+  check('an app added since is marked, and only that one', (await marked()) === '/care/');
+  await go('/care/');
+  await guest.evaluate(() => sessionStorage.clear());
+  await go('/apps/');
+  check('opened, it is not new the next time', (await marked()) === '');
+  await context.close();
+}
+
 // A filter is still on after a reload, and after opening something and coming back.
 for (const [path, filter, item] of [
   ['/projects/', 'homebrew', '[data-proj-grid] li'],

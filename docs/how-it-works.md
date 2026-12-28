@@ -147,6 +147,9 @@ and its page is in `SHUT` in `src/site.ts`, which keeps it shut after the site o
   the same row of consoles as Right Card (`src/scripts/pick-card.ts`), also kept in the address.
   The same rule on sources as What's Wrong?. The links at the foot of every console tool
   (`src/components/MoreTools.astro`) take the console along in the address (`src/lib/console-key.ts`; `pnpm test:consoles`).
+- **Skeletons:** until its script is ready, a console tool shows its own first screen painted grey
+  (`.tool[data-loading]` in `src/styles/global.css`, `Loading.astro`). If the script never comes, the whole
+  list shows after 8 seconds.
 - **Photo Mode** (`/photo/`, `src/pages/photo.astro`, `src/components/plaza/photo.ts`): the plaza itself
   with a camera to fly. `Base.astro`'s `photo` leaves the router out, so it always loads afresh and never
   shares the home page's plaza. `main.ts` takes its view from it, and passes no time to the crowd while
@@ -163,7 +166,7 @@ turns up as a picture bubble on the plaza.
 
 - **Drawing** (`src/components/doodles/Draw.astro`, `draw.ts`): 320 by 120 pixels, each black or
   white, with three pens and three erasers as on the Wii U. The sender picks a feeling (normal,
-  happy, like, surprised, frustrated, puzzled) and can sign with one of the plaza's Miis.
+  happy, like, surprised, frustrated, puzzled). A random Mii shows it off before it's sent; the Mii isn't saved.
 - **The 3DS page** (`src/pages/apps/doodles/3ds.astro`): the same drawing screen for the 3DS
   browser. It stands alone in plain ES5 with no site scripts or styles, since that browser is old.
 - **The Worker** (`worker/doodles.js`), on the `doodles` D1 database (`DB` in `wrangler.jsonc`, its
@@ -243,7 +246,9 @@ and on any other page (or when the plaza can't run) a card rises into the corner
 ## Since your last visit
 
 `src/lib/updates.ts`, `src/scripts/updates/` and `/updates.json`: badges and New tags on what was
-added since the last visit, and your Mii's greeting says what's new.
+added since the last visit, and your Mii's greeting says what's new. It runs under construction too,
+and the list names only pages that are open (`isOpen` in `src/site.ts`), so a section's pages count as
+new once it opens. A first visit takes everything as seen. The Privacy page says what it keeps.
 
 ## Tests and checks
 
@@ -252,19 +257,23 @@ added since the last visit, and your Mii's greeting says what's new.
   published (long dashes, a mobile number, a personal email, an IP address, where a photo was taken)
   and for dead links and pictures without alt text. It takes under a second.
 - `pnpm test:doodles` (`scripts/test-doodles.mjs`): after `pnpm build`, it starts the site on a fresh
-  local database and runs 29 checks on Plaza Doodles' sending, limits, hiding and review lock.
+  local database and checks Plaza Doodles' sending, limits, hiding and review lock.
 - `pnpm test:review` (`scripts/test-review.mjs`): after `pnpm build`, it opens the doodle review page
-  in a browser against a stand-in review API and runs 29 checks on its buttons: approving and
+  in a browser against a stand-in review API and checks its buttons: approving and
   rejecting one or several, Undo (and the Z key), and that actions reach the server only once the
   Undo runs out, or at once when something else is done or the page is left.
 - `pnpm test:gallery` (`scripts/test-gallery.mjs`): checks the gallery's Worker on a made-up album of
   100 months: every photo comes, on the right day, within Cloudflare's 50 requests.
-- `pnpm test:shut` (`scripts/test-shut.mjs`): checks the Worker on a made-up site: what's open, what's
-  shut, and that only the word opens the owner's preview.
+- `pnpm test:shut` (`scripts/test-shut.mjs`): after `pnpm build`, checks the Worker on a made-up site:
+  what's open, what's shut, and that only the word opens the owner's preview. Then it checks that the
+  built `/updates.json` names nothing shut.
 - `pnpm test:radio` (`scripts/test-radio.mjs`): checks the Music app's radio against a made-up YouTube:
   pausing, broken videos, the end of the mix and a slow connection.
 - `pnpm test:nearest` (`scripts/test-nearest.mjs`): checks what the 404 page suggests (`src/lib/nearest.ts`).
 - `pnpm test:rotation` (`scripts/test-rotation.mjs`): checks that the plaza's bubbles say everything of a kind before any of it again.
+- `pnpm test:governor` (`scripts/test-governor.mjs`): checks when the plaza turns its quality down and up, on made-up frame rates.
+- `pnpm test:models`, `test:consoles`, `test:loop`, `test:parts` and `test:faults`: the console tools' data and
+  matching, and the looping row of consoles (see Apps).
 - `pnpm test:miis-sent` (`scripts/test-miis-sent.mjs`): after `pnpm build`, checks what's kept of a
   suggested Mii and `worker/miis.js`, as `test:doodles` does.
 - `pnpm test:suggest` (`scripts/test-suggest.mjs`): after `pnpm build`, opens the Mii Studio's Suggest
@@ -274,14 +283,18 @@ added since the last visit, and your Mii's greeting says what's new.
   the Mii Studio, and the plaza after the graphics card drops it.
 - `pnpm test:checker` (`scripts/test-checker.mjs`): after `pnpm build`, it checks in a browser the
   Buyer's Check's message for the seller: what is copied or shared, a refused clipboard, all ticked.
-- GitHub runs all of these and `pnpm test:photo` on every push (`.github/workflows/check.yml`).
+- `pnpm test:settings` (`scripts/test-settings.mjs`): after `pnpm build`, it goes through the plaza's
+  settings in a browser: each does what it says, and is still picked after a reload.
+- `pnpm test:photo` (`scripts/test-photo.mjs`): after `pnpm build`, it checks Photo Mode's camera, freezing
+  and photos in a browser.
+- GitHub runs all of these on every push (`.github/workflows/check.yml`).
 - `pnpm test:miis` (`scripts/test-miis.mjs`): with the site running locally, it loads every plaza Mii
   in the Mii Studio and checks its QR code reads back as the same Mii.
 
 ## Structure
 
 ```
-worker/            the Cloudflare Worker: index.js (pages, under construction), doodles.js, miis.js, seed.js
+worker/            the Cloudflare Worker: index.js (pages, under construction), doodles.js, miis.js, gallery.js, seed.js
 wrangler.jsonc     Cloudflare settings: assets, the D1 database, vars
 src/site.ts        name, socials, nav, OPEN and SHUT, settings
 src/pages/         the routes (apps/, projects/, blogs/, timeline/, mii, cv, wip, x, player...)
@@ -290,9 +303,9 @@ src/components/    plaza/, mii/, doodles/, music/, search/, ui/, announcement/
 src/content/       blog, projects, timeline, pages, announcements
 src/data/          apps, plaza (the plaza's words and settings), miis/, mii-groups, resume, music
 src/lib/           content, links, og cards, search, twins, updates
-src/scripts/       menu, motion, theme, volume, sfx, music, updates, analytics
+src/scripts/       menu, motion, theme, settings, sfx, music, updates
 src/styles/        global.css
 public/            ffl/ (Mii drawing), plaza/, fonts/, cv.pdf, icons
-scripts/           og-capture, favicons, music tools, test-doodles, test-miis
-docs/              this file, planned-features, launch-checklist, rollback, nightly reports
+scripts/           og-capture, favicons, music tools, the tests (test-*)
+docs/              this file, planned-features, launch-checklist, rollback
 ```

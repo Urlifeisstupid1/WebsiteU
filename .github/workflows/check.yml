@@ -33,8 +33,6 @@ jobs:
 
       - run: pnpm test:gallery
 
-      - run: pnpm test:shut
-
       - run: pnpm test:radio
 
       - run: pnpm test:nearest
@@ -53,6 +51,8 @@ jobs:
       - run: pnpm build
 
       - run: pnpm test:safe
+
+      - run: pnpm test:shut
 
       # Fetched first, so the test's server starts in time.
       - run: npx --yes wrangler --version

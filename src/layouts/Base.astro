@@ -17,7 +17,7 @@ import '@fontsource/m-plus-1p/latin-800.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 // The body text's own weight, asked for straight away so text doesn't start in a stand-in font.
 import bodyFont from '@fontsource/m-plus-1p/files/m-plus-1p-latin-400-normal.woff2?url';
-import { AUTHOR, FOOTER_NAV, SITE, UNDER_CONSTRUCTION, isOpen } from '../site';
+import { AUTHOR, FOOTER_NAV, SITE, isOpen } from '../site';
 import { absUrl, pagePath } from '../lib/content';
 import { OG_HEIGHT, OG_WIDTH, ogAlt, ogPathForPage } from '../lib/og';
 import { person, website } from '../lib/schema';
@@ -124,8 +124,8 @@ const colors = tileFor(path)?.colors;
 const accent = colors ? `--c1:${colors[0]};--c2:${colors[1]}` : undefined;
 const year = new Date().getFullYear();
 // What's new since a visitor was last here is worked out in the browser (src/scripts/updates/), from this hash.
-// Not while under construction: there is nothing open to be new (and /updates.json is shut).
-const updates = embed || UNDER_CONSTRUCTION ? undefined : (await getUpdates()).hash;
+// Under construction too: the list names only what's open. Not in an embed, which nobody comes back to.
+const updates = embed ? undefined : (await getUpdates()).hash;
 ---
 
 <!doctype html>

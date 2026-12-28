@@ -1,9 +1,11 @@
 // Checks what the Worker (worker/index.js) lets people see while the site is under construction and
-// after, on a made-up site: `pnpm test:shut`. Needs no build.
+// after, on a made-up site, and that the real list of what's new (dist/updates.json) names nothing shut.
+// Run `pnpm build` first, then `pnpm test:shut`.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 
 const PAGES = ['/', '/wip/', '/apps/', '/apps/mii/', '/apps/music/', '/blogs/', '/blogs/a-post/', '/sounds/', '/gallery/', '/old/'];
-const FILES = ['/open.json', '/announcement.json', '/_astro/x.js', '/apps.md', '/blogs/a-post.md', '/art/blog/a-post.svg', '/sounds.md', '/cv.pdf', '/apps/music.md', '/art/timeline/x.svg', '/sounds/ps2.mp3'];
+const FILES = ['/open.json', '/announcement.json', '/updates.json', '/_astro/x.js', '/apps.md', '/blogs/a-post.md', '/art/blog/a-post.svg', '/sounds.md', '/cv.pdf', '/apps/music.md', '/art/timeline/x.svg', '/sounds/ps2.mp3'];
 const LISTS = { open: ['/apps/', '/blogs/'], shut: ['/apps/music/'] };
 
 /** The built files, as Cloudflare answers them: the body is the path, so a test sees what it was given. */
@@ -35,6 +37,7 @@ await all({
   '/': '/',
   '/_astro/x.js': '/_astro/x.js',
   '/announcement.json': '/announcement.json',
+  '/updates.json': '/updates.json',
   '/apps/': '/apps/',
   '/apps/mii/': '/apps/mii/',
   '/apps.md': '/apps.md',
@@ -77,5 +80,16 @@ const inside = { Cookie: cookie, 'Sec-Fetch-Mode': 'cors' };
 await all({ '/sounds/': '/sounds/' }, { env, headers: inside });
 await all({ '/sounds/': '/wip/' }, { env, headers: { ...inside, Cookie: 'wip_preview=guess' } });
 await all({ '/sounds/': '/wip/' }, { env, headers: { ...inside, 'Sec-Fetch-Mode': 'navigate' } });
+
+// Since your last visit, as built: the Worker lets everyone see the list, so all it names must be open.
+const built = async (file) => JSON.parse(await readFile(new URL(`../dist/${file}`, import.meta.url), 'utf8'));
+const { underConstruction, open, shut } = await built('open.json');
+const { sections } = await built('updates.json');
+const under = (path) => (p) => path.startsWith(p);
+const listed = Object.values(sections).flat();
+assert.ok(listed.length, 'updates.json lists something');
+for (const path of listed) {
+  assert.ok(!shut.some(under(path)) && (!underConstruction || open.some(under(path))), `updates.json names ${path}, which is shut`);
+}
 
 console.log('ok   shut pages stay shut');

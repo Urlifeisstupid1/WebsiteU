@@ -25,7 +25,7 @@ stack: ["Docker", "Komodo", "Caddy", "Cloudflare", "VirtualBox", "Windows"]
 - **Immich:** photo and video backups, like Google Photos but at home
 - **Jellyfin:** my own film and TV streaming
 - **Home Assistant:** smart home control, in its own virtual machine
-- **Frigate:** recording and object detection for security cameras
+- **Frigate:** object detection for security cameras
 - **Outline:** a wiki where I document everything on the server
 - **Uptime Kuma:** watches every service and tells me when something goes down
 - **Homarr:** a dashboard with everything in one place

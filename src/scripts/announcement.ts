@@ -88,7 +88,13 @@ function start() {
   if (!card || card.dataset.ready !== undefined) return;
   card.dataset.ready = '';
 
+  // Where the keyboard was before it came to the card, to go back to once that closes.
+  let from: HTMLElement | null = null;
+  card.addEventListener('focusin', (e) => {
+    if (!card.contains(e.relatedTarget as Node | null)) from = e.relatedTarget as HTMLElement | null;
+  });
   const sink = () => {
+    if (card.contains(document.activeElement) && from?.isConnected) from.focus({ preventScroll: true });
     card.classList.add('is-out');
     window.setTimeout(() => {
       card.hidden = true;

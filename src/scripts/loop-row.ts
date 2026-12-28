@@ -21,6 +21,19 @@ export function loopRow(row: HTMLElement) {
   row.prepend(...before);
   row.append(...after);
 
+  // One stop for the Tab key, however many consoles: the arrows go along them.
+  row.setAttribute('role', 'toolbar');
+  const stop = (on: HTMLElement) => real.forEach((b) => (b.tabIndex = b === on ? 0 : -1));
+  stop(real[0]);
+  row.addEventListener('focusin', (e) => real.includes(e.target as HTMLElement) && stop(e.target as HTMLElement));
+  row.addEventListener('keydown', (e) => {
+    const at = real.indexOf(e.target as HTMLElement);
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: real.length - 1 }[e.key];
+    if (at < 0 || to === undefined || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    real.at(to % real.length)!.focus();
+  });
+
   const middle = (el: HTMLElement) => el.getBoundingClientRect().left + el.offsetWidth / 2;
   const left = (el: HTMLElement) => el.getBoundingClientRect().left;
   const span = () => left(real[0]) - left(before[0]);
@@ -28,6 +41,7 @@ export function loopRow(row: HTMLElement) {
 
   function centre(behavior: ScrollBehavior) {
     shown = real.find((b) => b.getAttribute('aria-pressed') === 'true');
+    if (shown) stop(shown);
     row.scrollBy({ left: middle(shown ?? real[0]) - middle(row), behavior });
   }
 

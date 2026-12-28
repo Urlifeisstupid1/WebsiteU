@@ -160,6 +160,10 @@ try {
     check('two of your own with one name are both kept', (await names()).length === 2, (await names()).join());
     await page.fill('[data-code]', encodeMii(own));
     check('and the same one twice is one', (await names()).length === 2 && (await page.$eval('[data-who]', (s) => s.value)) === (await names())[0], (await names()).join());
+    const bald = own.slice();
+    bald[0x32] = 250; // no such hair
+    await page.fill('[data-code]', encodeMii(signed(bald)));
+    check("the booth says when a Mii can't be drawn, and doesn't seat it", /can't be drawn/.test(await page.textContent('[data-own-said]')) && (await names()).length === 2, await page.textContent('[data-own-said]'));
     await page.context().close();
   }
 

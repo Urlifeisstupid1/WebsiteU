@@ -178,6 +178,14 @@ export async function mountBooth(canvas: HTMLCanvasElement, back: HTMLCanvasElem
   raf = requestAnimationFrame(frame);
 
   return {
+    /** Whether `mii` can be drawn: a damaged one can have a good checksum and still no face. */
+    draws(mii: Uint8Array) {
+      const one = new MiiSet(kit, renderer, [withLook(kit, mii, undefined)], { resolution: 64, happy: true, shadows: false });
+      one.build();
+      const ok = one.hasHead(0);
+      one.dispose();
+      return ok;
+    },
     people(list: Person[]) {
       const data = list.flatMap((p) => {
         const mii = decodeMii(p.code);

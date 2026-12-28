@@ -287,6 +287,17 @@ check("a code only one console has takes that console along", (await page.waitFo
 await page.evaluate(() => (location.hash = '#ps4'));
 check('a console changed in the address is the one shown', (await page.waitForFunction((sel) => document.querySelector(sel)?.textContent.trim() === 'PS4', onShow, { timeout: 5000 }).catch(() => null)) !== null);
 
+// The consoles are one stop for the Tab key.
+await page.goto(`${BASE}/wrong/#ps4`);
+await page.focus('[data-code]');
+await page.keyboard.press('Tab');
+const at = () => page.evaluate(() => document.activeElement.textContent.trim());
+const first = await at();
+await page.keyboard.press('ArrowRight');
+check('the arrows go along the consoles, from the one picked', first === 'PS4' && (await at()) === 'PS5', `${first}, ${await at()}`);
+await page.keyboard.press('Tab');
+check('and Tab goes on to what the console does', await page.evaluate(() => document.activeElement.matches('[data-console="ps4"] [data-sign]')));
+
 // Buyer's Check in two tabs, then opened again.
 const buyer = await browser.newContext();
 const [one, two] = [await buyer.newPage(), await buyer.newPage()];

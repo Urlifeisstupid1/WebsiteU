@@ -93,6 +93,13 @@
     text-align: center;
   }
 
+  /* On the smallest phones they would sit on the icons in the other corner. */
+  @media (max-width: 359px) {
+    .volume-end {
+      display: none;
+    }
+  }
+
   /* The notch: cut into the casing, black inside, rounded at its top corners. */
   .volume input {
     --at: 100%;

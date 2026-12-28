@@ -124,6 +124,10 @@ const me = ME.replace(/\.[^.]+$/, '');
     // Your own Mii joins every list under its name, and takes the first place.
     const ownSaid = $('[data-own-said]');
     const join = (mii: Uint8Array) => {
+      if (!booth.draws(mii)) {
+        ownSaid.textContent = "That Mii can't be drawn. Its code may be damaged.";
+        return;
+      }
       const code = encodeMii(mii);
       const own = miiInfo(mii).name || 'My Mii';
       let name = `${own} (yours)`;

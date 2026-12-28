@@ -72,19 +72,18 @@ check('every block shows its name', await page.$$eval('.plaza-links a span', (al
 await page.click('[data-screen="plaza"] [data-go="main"]');
 check('back goes to the row it was opened from', await page.evaluate(() => document.activeElement?.dataset.go === 'plaza'));
 await page.click('[data-go="volume"]');
-check('the old slider value carries over', (await value('volume')) === '40');
+const slider = () => page.inputValue('[data-volume-input]');
+check('the old slider value carries over', (await slider()) === '40');
 await slide('[data-set="pops"]', '15');
-await slide('[data-set="volume"]', '30');
-check('Everything is the slider at the top right', (await page.inputValue('[data-volume-input]')) === '30');
 await slide('[data-volume-input]', '55');
-check('both ways', (await value('volume')) === '55');
+check('the slider leaves the separate sounds alone', (await value('pops')) === '15' && (await value('music')) === '100');
 await page.click('label:has([data-set="leave"])');
 await page.keyboard.press('Escape');
 check('Escape closes it', !(await isOpen()));
 
 await page.reload();
 await up();
-check('kept after a reload: volumes', (await value('volume')) === '55' && (await value('pops')) === '15' && (await value('music')) === '100');
+check('kept after a reload: volumes', (await slider()) === '55' && (await value('pops')) === '15' && (await value('music')) === '100');
 check('kept after a reload: switches', (await Promise.all(['calm', 'saver', 'fps', 'leave', 'awake', 'names', 'skip'].map(value))).every(Boolean) && !(await Promise.all(['shake', 'swap', 'mirror'].map(value))).some(Boolean));
 check('kept after a reload: picks', (await page.isChecked('[value="auto"]')) && (await page.isChecked('[value="off"]')) && (await theme()) === 'dark');
 await page.click('[data-theme-toggle]');

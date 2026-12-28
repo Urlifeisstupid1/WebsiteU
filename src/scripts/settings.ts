@@ -6,7 +6,7 @@ const KEY = 'site_settings';
 const OLD_VOLUME = 'plaza_volume';
 
 export interface Settings {
-  /** Everything, which is also the slider at the top right (VolumeSlider.astro), then each kind of sound: 0 to 1. */
+  /** The slider at the top right (VolumeSlider.astro), then each kind of sound: 0 to 1. */
   volume: number;
   music: number;
   voices: number;

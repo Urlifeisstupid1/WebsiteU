@@ -83,20 +83,13 @@ const PLAZA = [
       </button>
     </h2>
     <div class="rows">
-      <label class="row">
-        <svg viewBox="0 0 38 38" aria-hidden="true" set:html={ICONS.vol} />
-        <span><b>Everything</b><small>All the sounds</small></span>
-        <input type="range" min="0" max="100" data-set="volume" /><output aria-hidden="true"></output>
-      </label>
-      <div class="each">
-        {SOUNDS.map(([key, name, about, icon]) => (
-          <label class="row">
-            <svg viewBox="0 0 38 38" aria-hidden="true" set:html={icon} />
-            <span><b>{name}</b><small>{about}</small></span>
-            <input type="range" min="0" max="100" data-set={key} /><output aria-hidden="true"></output>
-          </label>
-        ))}
-      </div>
+      {SOUNDS.map(([key, name, about, icon]) => (
+        <label class="row">
+          <svg viewBox="0 0 38 38" aria-hidden="true" set:html={icon} />
+          <span><b>{name}</b><small>{about}</small></span>
+          <input type="range" min="0" max="100" data-set={key} /><output aria-hidden="true"></output>
+        </label>
+      ))}
       <label class="row">
         <svg viewBox="0 0 38 38" aria-hidden="true" set:html={ICONS.away} />
         <span><b>Pause music when I leave</b><small>Stops when you switch tab</small></span>
@@ -132,7 +125,7 @@ const PLAZA = [
   import { play } from '../../scripts/sfx';
   import { choice, choose, type Choice } from '../../scripts/theme';
 
-  type Sound = 'volume' | 'music' | 'voices' | 'pops' | 'clicks';
+  type Sound = 'music' | 'voices' | 'pops' | 'clicks';
   type Switch = 'leave' | 'calm' | 'saver' | 'fps' | 'awake' | 'names' | 'swap' | 'mirror' | 'skip' | 'shake';
   const card = () => document.getElementById('site-settings');
 
@@ -299,10 +292,6 @@ const PLAZA = [
   }
 
   .row:has([type='range']) {
-    grid-template-columns: 38px 1fr minmax(70px, 118px) 24px;
-  }
-
-  .each .row {
     grid-template-columns: 38px 1fr minmax(70px, 102px) 24px;
   }
 
@@ -312,11 +301,6 @@ const PLAZA = [
 
   .row + .row {
     border-top: 1px solid var(--color-line);
-  }
-
-  .each {
-    padding-left: 12px;
-    border-block: 1px solid var(--color-line);
   }
 
   .row > svg:first-child {
@@ -496,8 +480,7 @@ const PLAZA = [
       justify-self: start;
     }
 
-    .row:has([type='range']),
-    .each .row {
+    .row:has([type='range']) {
       grid-template-columns: 38px 1fr 24px;
       row-gap: 0;
     }

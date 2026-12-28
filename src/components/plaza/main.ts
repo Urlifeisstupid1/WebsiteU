@@ -326,9 +326,9 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
    * that while a track plays, and silent when muted, diving out or away from the plaza.
    */
   const VOICES = { low: 0.2, high: 0.4 };
-  // The settings' Everything (scripts/settings.ts) sets them between their old level and their full
-  // level, the bubble pop the same way, but for the last stretch of it, down to silence.
-  const voiceLevel = () => (VOICES.low + (VOICES.high - VOICES.low) * settings.volume ** 2) * Math.min(1, settings.volume * 10);
+  // The plaza's slider sets them between their old level and their full level, and the bubble pop all the
+  // way to silence. Their own volumes (scripts/settings.ts) come on top.
+  const voiceLevel = () => VOICES.low + (VOICES.high - VOICES.low) * settings.volume ** 2;
   const mixVoices = () => {
     voice?.setBubbles(settings.volume ** 2);
     voice?.setMix(settings.voices, settings.pops);

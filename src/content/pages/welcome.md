@@ -45,7 +45,7 @@ When you turned a Wii U on, you landed in the **WaraWara Plaza**: a big open spa
 - **Tap a speech bubble** to go where it's talking about.
 - **Zoom** with the scroll wheel, or by pinching on a phone.
 - **The list button** (top right) takes you back to the start screen.
-- **The volume slider** (top right) turns everything up or down. The **M** key mutes it all.
+- **The volume slider** (top right) sets the music, the voices and the bubble pops. The **M** key mutes it all.
 - **The cog** (bottom left) opens the settings: each sound's volume, speech bubbles, less movement and more.
 - **Hold a glass block** on a phone to see its name.
 - **The moon or sun** switches between light and dark.

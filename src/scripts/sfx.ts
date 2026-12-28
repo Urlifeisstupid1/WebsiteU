@@ -12,7 +12,7 @@ let muted = false;
 /** Whether M has muted everything: the music follows it (music/engine.ts). */
 export const isMuted = () => muted;
 
-const loud = () => 0.55 * settings.volume * settings.clicks ** 2;
+const loud = () => 0.55 * settings.clicks ** 2;
 addEventListener('site-setting', () => {
   if (out) out.gain.value = loud();
 });

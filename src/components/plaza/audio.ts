@@ -87,22 +87,48 @@ export function soundtrack(): Soundtrack {
   const loops: (PlazaTrack | null)[] = [...new Set([PLAZA_MUSIC.focused, PLAZA_MUSIC.away ?? PLAZA_MUSIC.focused])];
   const trackFor = (front: boolean) => (front ? PLAZA_MUSIC.focused : (PLAZA_MUSIC.away ?? PLAZA_MUSIC.focused));
   const bus = ctx.createGain();
-  // The looping music's own volume, and the opening's, which follows it down to half before the last
-  // stretch to silence. Both from the settings (scripts/settings.ts).
+  // The looping music's own volume, and the opening's, which the plaza's slider never takes below half,
+  // only the music's own. Both from the settings (scripts/settings.ts).
   const loopVolume = ctx.createGain();
   bus.connect(loopVolume);
   loopVolume.connect(out);
   const introLevel = ctx.createGain();
   introLevel.connect(out);
   const loopGain = () => musicLevel() ** 2;
-  const introGainNow = () => (0.5 + 0.5 * loopGain()) * Math.min(1, musicLevel() * 10);
+  const introGainNow = () => (0.5 + 0.5 * settings.volume ** 2) * settings.music ** 2;
   loopVolume.gain.value = loopGain();
   introLevel.gain.value = introGainNow();
+  let was = settings.volume;
   addEventListener('site-setting', () => {
     loopVolume.gain.setTargetAtTime(loopGain(), ctx.currentTime, 0.03);
     introLevel.gain.setTargetAtTime(introGainNow(), ctx.currentTime, 0.03);
+    if ((was === 0) !== (settings.volume === 0)) shapeIntro();
+    was = settings.volume;
   });
 
+  /** The opening's own fade into the loops, while it's still sounding. */
+  let opener: { gain: GainNode; handover: number; blend: number } | null = null;
+  /**
+   * How the opening fades: into the loops from the handover as usual, or, with the slider down to
+   * nothing (no loops to hear), out by the time the crowd's last footsteps stop.
+   */
+  function shapeIntro() {
+    if (!opener) return;
+    const { gain, handover, blend } = opener;
+    const now = ctx.currentTime;
+    if (now >= handover + blend) return;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    if (settings.volume === 0) {
+      gain.gain.linearRampToValueAtTime(0, Math.max(now + 0.25, origin + SCORE.settled));
+    } else {
+      if (now < handover) {
+        gain.gain.linearRampToValueAtTime(1, Math.min(handover, now + 0.3));
+        gain.gain.setValueAtTime(1, handover);
+      }
+      gain.gain.linearRampToValueAtTime(0, handover + blend);
+    }
+  }
   const gains = new Map(
     loops.map((track) => {
       const g = ctx.createGain();
@@ -135,6 +161,7 @@ export function soundtrack(): Soundtrack {
   const stopAll = () => {
     for (const src of sources) src.stop();
     sources = [];
+    opener = null;
     loopsFrom = null;
   };
 
@@ -184,6 +211,10 @@ export function soundtrack(): Soundtrack {
       introGain.gain.linearRampToValueAtTime(0, handover + blend);
       intro.stop(handover + blend);
       sources.push(intro);
+      if (blend) {
+        opener = { gain: introGain, handover, blend };
+        shapeIntro();
+      }
       bus.gain.cancelScheduledValues(now);
       bus.gain.setValueAtTime(blend ? 0 : 1, now);
       bus.gain.setValueAtTime(blend ? 0 : 1, handover);
